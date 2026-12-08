@@ -473,31 +473,38 @@ let fxClock=0;
 function decayFx(dt){fxClock+=dt;if(fxClock<.5)return;fxClock=0;if(!fxLive)return;let any=false;const slow=Math.random()<.25;
  for(let o=0;o<fxData.length;o+=4){if(fxData[o+1]>0){fxData[o+1]=Math.max(0,fxData[o+1]-2);any=true}if(slow&&fxData[o]>0){fxData[o]--;any=true}else if(fxData[o]>0)any=true}
  fxLive=any;fxDirty=true}
-const fxs=[];let flash=0,shake=0,stormVis=0,stormT=0,holdTerrain=0;
-export function startFx(e){
- if(e.t==='meteor'){fxs.push({t:'meteor',x:e.x,z:e.z,m:e.m,rad:e.rad,age:0,hit:false});holdTerrain++}
- else if(e.t==='volcano'){const v=S.W.volc[e.vi];fxs.push({t:'volcano',x:v.x,z:v.z,R:v.R,m:e.m,age:0,dur:9+16*e.m});stampFx(v.x,v.z,v.R*(.45+.6*e.m),.85,1);shake=Math.max(shake,.25+.6*e.m)}
- else if(e.t==='solar'){if(stormT<=0&&stormVis<.05)U.uStormT.value=NOW;stormT=25+45*e.m;flash=Math.max(flash,.12+.2*e.m)}
- else if(e.t==='life'){const x=rcx(e.k),z=rcz(e.k),y=Math.min(H(x,z)+3,SEA-1);for(let i=0;i<70;i++){const a=Math.random()*TAU,b=Math.random()*3;part(x,y,z,Math.cos(a)*b,(Math.random()-.3)*2,Math.sin(a)*b,4+Math.random()*5,1.6,ACCENT,0,0,.9)}}}
+/* This is a picture to have on beside your work, so an event must not startle: the light of an impact swells and
+   fades (flash follows flashT), the ground rumbles slowly instead of rattling, and both are weaker from far away. */
+const fxs=[];let flash=0,flashT=0,shake=0,stormVis=0,stormT=0,holdTerrain=0;
+const near=(x,z)=>Math.exp(-Math.hypot(x-cam.x,z-cam.z)/300);
+/* delay: seconds to wait before it shows, so the camera can turn that way first. The ground keeps its old shape until then. */
+export function startFx(e,delay=0){
+ if(e.t==='meteor'){fxs.push({t:'meteor',x:e.x,z:e.z,m:e.m,rad:e.rad,age:-delay,hit:false});holdTerrain++}
+ else if(e.t==='volcano'){const v=S.W.volc[e.vi];fxs.push({t:'volcano',x:v.x,z:v.z,R:v.R,m:e.m,age:-delay,dur:9+16*e.m,on:false});holdTerrain++}
+ else if(e.t==='solar'){if(stormT<=0&&stormVis<.05)U.uStormT.value=NOW;stormT=25+45*e.m;flashT=Math.max(flashT,.05+.07*e.m)}
+ else if(e.t==='life')fxs.push({t:'life',k:e.k,age:-delay})}
 function stepFx(dt,time){
- const ring=U.uRing.value;flash*=Math.exp(-dt*2.2);shake*=Math.exp(-dt*1.6);ring.z+=75*dt;ring.w*=Math.exp(-dt*.8);
+ const ring=U.uRing.value;flash+=(flashT-flash)*(1-Math.exp(-dt*4));flashT*=Math.exp(-dt*.9);shake*=Math.exp(-dt*1.2);ring.z+=75*dt;ring.w*=Math.exp(-dt*.8);
  if(stormT>0){stormT-=dt;stormVis=Math.min(1,stormVis+dt*.5)}else stormVis=Math.max(0,stormVis-dt*.12);
  const W=S.W;
- for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.age+=dt;
-  if(f.t==='meteor'){const T=1.7,y0=Math.max(H(f.x,f.z),SEA);
+ for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.age+=dt;if(f.age<0)continue;
+  if(f.t==='life'){const x=rcx(f.k),z=rcz(f.k),y=Math.min(H(x,z)+3,SEA-1);fxs.splice(i,1);
+   for(let j=0;j<70;j++){const a=Math.random()*TAU,b=Math.random()*1.7;part(x,y,z,Math.cos(a)*b,(Math.random()-.3)*1.3,Math.sin(a)*b,5+Math.random()*6,1.1,ACCENT,0,0,.9)}}
+  else if(f.t==='meteor'){const T=1.7,y0=Math.max(H(f.x,f.z),SEA);
    if(!f.hit){const qq=1-f.age/T,x=f.x-150*qq,y=y0+210*qq,z=f.z-80*qq,s=5+18*f.m;glow(x,y,z,s*2.4,[1,.9,.7],1);glow(x,y,z,s,WHITE,1);
     for(let j=0;j<4;j++)part(x+(Math.random()-.5)*s*.3,y+(Math.random()-.5)*s*.3,z,(Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4,1+Math.random()*1.4,s*(.5+Math.random()*.5),[1,.6,.25],0,0,.8);
-    if(f.age>=T){f.hit=true;holdTerrain--;flash=Math.max(flash,.45+.55*f.m);shake=Math.max(shake,.4+1.5*f.m);ring.set(f.x,f.z,f.rad,.5+.8*f.m);
+    if(f.age>=T){f.hit=true;holdTerrain--;const nr=near(f.x,f.z);flashT=Math.max(flashT,(.1+.14*f.m)*nr);shake=Math.max(shake,(.08+.2*f.m)*nr);ring.set(f.x,f.z,f.rad,.5+.8*f.m);
      stampFx(f.x,f.z,f.rad*2.2,.95,0);stampFx(f.x,f.z,f.rad*1.2,1,.9);const wet=H(f.x,f.z)<SEA-1,n=50+110*f.m,v0=9+22*f.m;
      for(let j=0;j<n;j++){const a=Math.random()*TAU,b=Math.random(),u=v0*(.4+.6*Math.random());part(f.x+Math.cos(a)*f.rad*b*.6,y0+1,f.z+Math.sin(a)*f.rad*b*.6,Math.cos(a)*u*.55,u,Math.sin(a)*u*.55,2+Math.random()*3,1.2+Math.random()*2.5,wet&&j&1?[.8,.9,1]:[1,.55,.2],0,11,1)}
      for(let j=0;j<24+50*f.m;j++){const a=Math.random()*TAU,b=Math.random()*f.rad;part(f.x+Math.cos(a)*b,y0+1+Math.random()*4,f.z+Math.sin(a)*b,Math.cos(a)*2,2.5+Math.random()*(5+9*f.m),Math.sin(a)*2,6+Math.random()*9,2+Math.random()*(2+5*f.m),wet?[.82,.86,.9]:ASH,1,0)}}}
    else if(f.age>T+1)fxs.splice(i,1)}
   else if(f.t==='volcano'){const y=H(f.x,f.z)+2;
+   if(!f.on){f.on=true;holdTerrain--;stampFx(f.x,f.z,f.R*(.45+.6*f.m),.85,1);shake=Math.max(shake,(.05+.1*f.m)*near(f.x,f.z))}
    if(f.age>f.dur){fxs.splice(i,1);continue}
    const k=Math.min(1,(f.dur-f.age)/3);glow(f.x,y+2,f.z,(16+30*f.m)*k,[1,.45,.1],.8);
    let n=(14+70*f.m)*dt*k;while(n>Math.random()){n--;const a=Math.random()*TAU,u=6+Math.random()*(8+22*f.m);part(f.x,y,f.z,Math.cos(a)*u*.32,u,Math.sin(a)*u*.32,2+Math.random()*3,.9+Math.random()*1.8,[1,.5+Math.random()*.3,.15],0,10,1)}
    n=(5+14*f.m)*dt*k;while(n>Math.random()){n--;part(f.x+(Math.random()-.5)*6,y+2,f.z+(Math.random()-.5)*6,2+Math.random()*3,4+Math.random()*(4+8*f.m),(Math.random()-.5)*3,9+Math.random()*10,3+Math.random()*(3+6*f.m),ASH,1,0)}
-   if(f.m>.4)shake=Math.max(shake,.12*f.m*k)}}
+   if(f.m>.4)shake=Math.max(shake,.035*f.m*k*near(f.x,f.z))}}
  for(const v of W.volc){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz<330*330&&Math.random()<dt*.7)part(v.x+(Math.random()-.5)*3,H(v.x,v.z)+1,v.z+(Math.random()-.5)*3,1+Math.random(),1.6+Math.random()*1.5,(Math.random()-.5),14+Math.random()*8,2.2+Math.random()*2,[.5,.48,.5],1,0)}}
 
 /* ---------- keep the painting in step with the simulation: about once a second ---------- */
@@ -545,7 +552,7 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   vec3 c=textureLod(tPic,uv,0.).rgb;
   /* light spreads a little in the varnish: the brightest paint glows into what is next to it */
   vec3 g=(textureLod(tPic,uv,3.).rgb+textureLod(tPic,uv,4.).rgb+textureLod(tPic,uv,5.).rgb+textureLod(tPic,uv,6.5).rgb)*.25;
-  c+=max(g-.42,0.)*uGlow;c*=uExpo;c+=uFlash*vec3(1.6,1.4,1.1);
+  c+=max(g-.42,0.)*uGlow;c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
   c=mix(c/m*tm,vec3(tm),smoothstep(1.2,5.,m)*.55);
@@ -568,12 +575,13 @@ export function setWorld(world,time){
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
- actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
+ actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
 function terrainChanged(time){uploadHeights();bakeShade();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
 /* the air and the water take their colour from the state of the world */
-function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;d.value+=(Math.min(1.3,S.dust)-d.value)*k;
+function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
+
  const w=mix3(mix3([.05,.062,.03],[.012,.045,.065],a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
 
 const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
@@ -583,7 +591,7 @@ export function render(time,dt){
  NOW=time;if(S.terrainDirty&&!holdTerrain){terrainChanged(time);S.terrainDirty=false}
  if(Math.abs(S.sea-SEA)>.02){SEA=S.sea;U.uSea.value=SEA}
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
- const sk=shake*(reduced?0:1),ex=cam.x+(Math.random()-.5)*sk,ey=cam.y+(Math.random()-.5)*sk,ez=cam.z+(Math.random()-.5)*sk;
+ const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
