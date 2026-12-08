@@ -32,7 +32,7 @@ let S=null,SEA=0,T0=0,NOW=0;
    THE MOTIF
    ===================================================================== */
 /* The light never changes: a low sun, a cool sky above, warm light thrown back by the ground. */
-const SUN=norm([.5,.3,-.81]),SUNH=norm([SUN[0],0,SUN[2]]),SUNAZ=Math.atan2(SUN[0],-SUN[2]);
+const SUN=norm([.5,.3,-.81]),SUNH=norm([SUN[0],0,SUN[2]]);export const SUNAZ=Math.atan2(SUN[0],-SUN[2]);
 const SUNC=[1.45,.74,.3],AMB=[.2,.21,.37],BNC=[.06,.038,.026];
 const shade=new Float32Array(HN*HN);
 function sunVis(x,y,z){let v=1;const W=S.W;
@@ -225,12 +225,12 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
    Each region has fixed places; a place holds whichever species its random number falls on. A plant is a
    handful of gestures, always the same ones for the same place and species, so a region can be rebuilt
    at any time without anything jumping. */
-const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotS=new Array(NS).fill(null);
+const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null);
 const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
 const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(64),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
-function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0}
+function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
 let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
 const q=(a,b)=>a+(b-a)*pr(),vary=(c,a)=>{const k=1+(pr()-.5)*a,h=(pr()-.5)*a*.6;return[c[0]*k*(1+h),c[1]*k,c[2]*k*(1-h)]};
@@ -309,6 +309,26 @@ function plantRegion(r){
   else SHADE.a[o+23]=0}
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
 let shadeDirty=false;
+/* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
+const tall=s=>s.kind==='tree'?(4+s.size*12)*1.25:s.kind==='treefern'?(2+s.size*5)*1.15+1:s.kind==='kelp'?4+s.size*14:1.5;
+/* the top of the trees round a point, or far below if there are none: an eye inside a crown sees only a wall of leaves.
+   With out, out[0] is also set to the height at which the lowest crown there begins (far above if there are no trees). */
+export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),cj=clamp(Math.floor((z+WS/2)/RS),0,RG-1);let top=-1e9,base=1e9;
+ for(let j=Math.max(0,cj-1);j<=Math.min(RG-1,cj+1);j++)for(let i=Math.max(0,ci-1);i<=Math.min(RG-1,ci+1);i++){const b=(j*RG+i)*SLOTS;
+  for(let q=b;q<b+SLOTS;q++){const h=slotH[q];if(h<3.5||!slotS[q]||slotY[q]<SEA)continue;const d=Math.hypot(slotX[q]-x,slotZ[q]-z),r=2+h*.5;if(d<r){top=Math.max(top,slotY[q]+h*Math.min(1.05,2.1*(1-d/r)));base=Math.min(base,slotY[q]+h*.36)}}}
+ if(out)out[0]=base;return top}
+/* With id: one of that lineage near (x,z), an animal in view or else a rooted plant. Without: the most watchable animal
+   there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
+export function subject(id,x,z,water,rad=45){let best=null,bs=-1e9;
+ for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
+  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad);if(sc<=bs)continue;
+  if(a.m===4&&canopy(a.x,a.z)>-1e8)sc*=.3;   /* one that walks in the open can be seen; one under the trees is leaves from above */
+  if(sc>bs){bs=sc;best=a}}
+ /* a fast one cannot be followed without swinging the camera about: give the middle of its school instead */
+ if(best&&best.spd>1.2){let sx=0,sy=0,sz=0,n=0;for(const a of actors)if(a.s===best.s&&!a.dying&&Math.hypot(a.x-best.x,a.z-best.z)<28){sx+=a.x;sy+=a.y;sz+=a.z;n++}return{x:sx/n,y:sy/n,z:sz/n,L:best.L,m:best.m,flock:true}}
+ if(best||!id)return best;
+ for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);if(d<rad*2&&-d>bs){bs=-d;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}
+ return best}
 /* the chimneys of the deep vents */
 function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
  for(const v of S.W.vents){const y=H(v.x,v.z);pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){const dx=q(-1.8,1.8),dz=q(-1.8,1.8),h=2+pr()*4.5,c=mad(lit([.2,.16,.15],[SUNH[0]*.4,.6,SUNH[2]*.4],1,y+h*.5,q(.7,1.2)),VENTL,q(.5,1.1));   /* no sun comes down here: the vent's own glow lights them */
@@ -528,7 +548,7 @@ export function sync(time){
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
-   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
+   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
  /* moving things, only near the eye */
  want.clear();have.clear();
