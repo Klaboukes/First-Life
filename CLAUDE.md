@@ -5,7 +5,9 @@ Two self-contained pages, each one HTML file with inline CSS and a single inline
 - `index.html`: the original 2D generative artwork that animates how life could arise from lifeless matter, in seven stages.
 - `game.html`: the game built from it. A painted 3D planet you fly around while evolution runs from chemistry to complex life over a chosen real-time span (15 minutes to 8 hours).
 
-Open either file in a browser to run it. `.claude/launch.json` serves the folder on port 8765 for the preview pane.
+Open either file in a browser to run it. `.claude/launch.json` serves the folder on port 8765 for the preview pane. The repo is also served by GitHub Pages from `main`, so a push publishes both pages.
+
+`tools/harness.js` is an optional Node script for tuning the game's simulation headlessly. Nothing else needs Node.
 
 ## game.html
 
@@ -21,7 +23,7 @@ The script is one IIFE in three parts, in this order.
    - `INN` lists the innovations with their prerequisites and target times. A pacing governor makes steps likelier when the world is behind schedule, so most worlds get far, but none is guaranteed to reach land, flight or minds.
    - `makeRoom` enforces the caps (64 species, 7 or 9 per kind).
    - `evMeteor`, `evVolcano`, `evSolar`: events. Each takes a magnitude 0..1 and kills selectively (by size, habitat, shell, ozone cover).
-   - `saveSim` / `loadSim`: JSON save, about 60 KB. A loaded world continues plausibly but is not bit-identical to an unsaved run (values are rounded).
+   - `saveSim` / `loadSim`: JSON save, 60 to 90 KB. A loaded world continues plausibly but is not bit-identical to an unsaved run (values are rounded).
 2. **Painting** (from the `PAINTING` banner). Raw WebGL2. Reads the simulation, never writes to it.
    - The scene renders to an offscreen buffer, then a Kuwahara filter with canvas grain gives the brushed look (`FS_POST`).
    - Everything alive is built from instanced brush strokes (`em(...)`), glows from `glow(...)`.
@@ -37,7 +39,7 @@ The script is one IIFE in three parts, in this order.
 - Time is wall-clock based. `frame` adds ticks from real elapsed time, and a save stores the wall time, so a hidden tab or a closed page catches up on return (capped at one full story).
 - Saves live in `localStorage` under `firstlife.game.v1`, wrapped in try/catch because some hosts block storage.
 - `window.FL` is a debug handle: `FL.S`, `FL.tick(n)`, `FL.warp(sec)`, `FL.look(x,y,z,tx,ty,tz)`, `FL.clock`, `FL.bench(n)`, `FL.trigger('meteor')`.
-- The simulation part runs under Node if `$` is stubbed out, which is how it was tuned: a full story takes about 4 seconds headless.
+- `tools/harness.js` runs the simulation part under Node, which is how it was tuned: a full story takes about 4 seconds headless. It cuts the script at the `PAINTING` banner and strips the `$` helper from the first line, so keep both where they are. Run `node tools/harness.js sum` from the repo root after changing simulation numbers; the other modes are listed at the top of the file.
 - Keep it a single file with no external fetches. The first page was published as a Claude artifact, which blocks network requests other than a short list of CDNs and Google Fonts.
 
 ### What has been checked
