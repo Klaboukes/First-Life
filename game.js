@@ -207,7 +207,9 @@ function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter
  tickAcc=(o.acc||0)+(o.paused?0:Math.min(TOTAL,Math.max(0,(Date.now()-o.wall)/1000)*rate()))}
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
  setTimeout(()=>$('help').classList.add('off'),16000)}
-function toSetup(){save();mode='setup';$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();preview()}
+function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
+ document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
+function toSetup(){save();showP();mode='setup';$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();preview()}
 function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue world No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing */
