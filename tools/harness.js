@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-/* Headless tuning harness for game.html.
+/* Headless tuning harness for the game.
 
-   Pulls the simulation section out of game.html (everything in the script
-   before the PAINTING banner), runs it under Node without a browser, and
-   prints what happened. A full 20000-tick story takes about 4 seconds.
+   Reads the simulation (sim.js, everything before its export line), runs
+   it under Node without a browser, and prints what happened. A full 20000-tick story takes about 4 seconds.
 
    Usage, from the repo root:
      node tools/harness.js sum                    12 seeds at default settings
@@ -20,24 +19,17 @@
 const fs = require('fs');
 const path = require('path');
 
-const file = path.join(__dirname, '..', 'game.html');
-const html = fs.readFileSync(file, 'utf8');
+const file = path.join(__dirname, '..', 'sim.js');
+const src = fs.readFileSync(file, 'utf8');
 
-const start = html.indexOf('<script>');
-const banner = html.indexOf('PAINTING.');
-const end = html.lastIndexOf('/*', banner);
-const domHelper = 'const $=id=>document.getElementById(id),';
-if (start < 0 || banner < 0 || end < start) {
-  throw new Error('Could not find the simulation section in game.html (script tag or PAINTING banner missing).');
+const end = src.lastIndexOf('\nexport');
+if (end < 0) {
+  throw new Error('Could not find the export line that ends sim.js.');
 }
-let sim = html.slice(start + '<script>'.length, end);
-if (!sim.includes(domHelper)) {
-  throw new Error('The first line of the script changed; update domHelper in tools/harness.js.');
-}
-sim = sim.replace(domHelper, 'const ');
+const sim = src.slice(0, end);
 
-/* The tests run inside the game's own closure, so they see newSim, simTick
-   and the rest directly. */
+/* The tests run in the same scope as the simulation, so they see newSim,
+   simTick and the rest directly. */
 const tests = String.raw`
 const [MODE = 'sum', ARG1, ARG2] = process.argv.slice(2);
 const DEFAULTS = { warm: .5, ocean: .5, geo: .5, tide: .5, nature: true };
@@ -120,4 +112,4 @@ if (MODE === 'sum') {
 }
 `;
 
-new Function(sim + tests + '\n})();')();
+new Function('"use strict";' + sim + tests)();

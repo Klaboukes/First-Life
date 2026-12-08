@@ -15,6 +15,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Action | Control |
 | --- | --- |
 | Look around | Drag |
+| Have the painter work a place over again | Click it |
 | Fly | W A S D (arrow keys move and turn) |
 | Sink and rise | Q and E |
 | Hurry | Shift |
@@ -30,9 +31,15 @@ The world keeps evolving while the tab is in the background and is saved in your
 
 ## What is in this repo
 
-- [`game.html`](game.html): the game. One self-contained file, no build step. It needs a browser with WebGL 2.
+- [`game.html`](game.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
 - [`index.html`](index.html): the 2D generative artwork the game grew out of, showing how life could arise from lifeless matter in seven stages. [View it here](https://klaboukes.github.io/First-Life/).
+- [`studies.html`](studies.html), [`painter.html`](painter.html), [`easel.html`](easel.html): the look studies that led to the game's painting style.
+- [`vendor/`](vendor/): three.js, and the MIT oil painter from patch.gg/blendi/oil-paint that one of the studies uses. Sources and licences are in [`vendor/README.md`](vendor/README.md).
 - [`tools/harness.js`](tools/harness.js): an optional Node script that runs the game's simulation without a browser, for tuning. Run `node tools/harness.js sum` from the repo root.
 - [`CLAUDE.md`](CLAUDE.md): notes on how the code is organized.
 
-To run locally, open `game.html` in a browser.
+To run locally, serve the folder and open the address it prints (the game loads modules, so opening the file from disk does not work):
+
+```
+python tools/serve.py
+```
