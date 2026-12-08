@@ -211,7 +211,7 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 /* =====================================================================
    LIFE
    ===================================================================== */
-const WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
+const VENTL=[.16,.075,.035],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 const SESSILE=new Set(['weed','kelp','moss','fern','treefern','tree','flower','sponge','coral','ventgarden']);
 const MOVE={chemo:[0,.3,.2,0],bloom:[0,.3,.2,0],microbe:[0,.5,.24,0],alga:[0,.3,.36,0],protist:[0,.6,.42,0],jelly:[1,.45,.6,2.4],worm:[3,.5,.8,2],shellback:[3,.6,.7,2.4],squid:[2,2.4,.9,3.4],
  fish:[2,2.2,.6,5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
@@ -293,7 +293,7 @@ function plant(s,v,x,y,z,top){const g=s.v,sz=s.size;
    PS(mid,add(mad(mid,d,h*.3),[0,h*.12,0]),e,.32,col,vary(col,.3),1,.35,0,0,.3,0);
    PS(e,add(mad(e,d,h*.08),[0,h*.2,0]),add(mad(e,d,h*.15),[0,h*.4,0]),.24,vary(col,.2),mul(col,1.25),1,.4,0,0,.3,0);
    const tp=add(mad(e,d,h*.35),[0,h*.2,0]),ac=lit(v.aA,[0,1,0],sv,tp[1],1.15);PS(e,add(mad(e,d,h*.2),[0,h*.06,0]),tp,.22,ac,mul(ac,1.3),1,.4,0,0,.4,0)}break}
- case'ventgarden':{for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=lit(WHITE,[0,.7,.7],1,y+h*.5,.8),tip=[bx+lean,y+h,bz+lean*.5];
+ case'ventgarden':{for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=mad(lit(WHITE,[0,.7,.7],1,y+h*.5,.8),VENTL,1.6),tip=[bx+lean,y+h,bz+lean*.5];
    PS([bx,y-.1,bz],[bx+lean*.3,y+h*.5,bz],tip,.2,wh,mul(wh,1.25),1,.3,0,.08,.2,0);
    const c=mul(v.c2,.9);PS(add(tip,[0,-.12,0]),add(tip,[.03,.1,0]),add(tip,[0,.34,0]),.26,c,mul(c,1.4),3,.2,.08,.12,0,1)}break}
  }
@@ -311,7 +311,7 @@ function plantRegion(r){
 let shadeDirty=false;
 /* the chimneys of the deep vents */
 function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
- for(const v of S.W.vents){const y=H(v.x,v.z);pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){const dx=q(-1.8,1.8),dz=q(-1.8,1.8),h=2+pr()*4.5,c=lit([.2,.16,.15],[SUNH[0]*.4,.6,SUNH[2]*.4],1,y+h*.5,q(.7,1.2));
+ for(const v of S.W.vents){const y=H(v.x,v.z);pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){const dx=q(-1.8,1.8),dz=q(-1.8,1.8),h=2+pr()*4.5,c=mad(lit([.2,.16,.15],[SUNH[0]*.4,.6,SUNH[2]*.4],1,y+h*.5,q(.7,1.2)),VENTL,q(.5,1.1));   /* no sun comes down here: the vent's own glow lights them */
   PS([v.x+dx,y-2.5,v.z+dz],[v.x+dx*.85+q(-.2,.2),y+h*.3,v.z+dz*.85],[v.x+dx*.7,y+h-1.5,v.z+dz*.7],q(1.3,2.1),c,vary(c,.4),0,.35,0,0,0,0)}}
  fixedM.sync()}
 
@@ -438,7 +438,7 @@ function drawMotes(dt,time){
   else{m.x+=Math.sin(m.ph*.5+m.sd)*dt*.3;m.z+=Math.cos(m.ph*.4+m.sd*2)*dt*.3}
   if(m.life<0){moteSpot(m);m.life=18+Math.random()*24}
   const dx=m.x-cam.x,dz=m.z-cam.z,d2=dx*dx+dz*dz;if(d2>240*240)continue;
-  const org=S.org[m.k],act=ch>=3&&hr(m.sd,2)<org*.9,c=act?ACCENT:ATOMS[m.ci],b=(.3+.7*org)*Math.min(1,m.life*.5,(42-m.life)*.5+1);
+  const org=S.org[m.k],act=ch>=3&&hr(m.sd,2)<org*.9,c=act?ACCENT:ATOMS[m.ci],dy=m.y-cam.y,b=(.3+.7*org)*Math.min(1,m.life*.5,(42-m.life)*.5+1)*clamp((d2+dy*dy-16)/600,.12,1);   /* dimmer right before the eye */
   glow(m.x,m.y,m.z,act?1.7:1.1,c,b*(act?.75:.5));
   if(d2>70*70)continue;
   const r=.11,qq=m.ph,sd=m.sd*.01;
@@ -446,7 +446,8 @@ function drawMotes(dt,time){
   if(ch>=4&&hr(m.sd,4)<.35){let ox=m.x-.4,oy=m.y;for(let j=0;j<5;j++){const nx=m.x-.4+j*.2,ny=m.y+Math.sin(qq*2+j)*.07;atom(nx,ny,m.z,r*.8,ATOMS[(m.ci+j)&3],sd+j*.13);if(j)bond(ox,oy,m.z,nx,ny,m.z,sd+.5);ox=nx;oy=ny}}
   else if(ch>=1){const k2=2+(hr(m.sd,5)*3|0);let ox=0,oy=0;for(let j=0;j<k2;j++){const an=qq+j*TAU/k2,nx=m.x+Math.cos(an)*.2,ny=m.y+Math.sin(an)*.2;atom(nx,ny,m.z,r,ATOMS[(m.ci+j)&3],sd+j*.13);if(j)bond(ox,oy,m.z,nx,ny,m.z,sd+.5);ox=nx;oy=ny}}
   else atom(m.x,m.y,m.z,r,c,sd)}
- for(const v of W.vents){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz>300*300)continue;const y=H(v.x,v.z);glow(v.x,y+1.5,v.z,11*S.ventBoost,WARM,.42+.08*Math.sin(time*.9+v.x));
+ for(const v of W.vents){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz>300*300)continue;const y=H(v.x,v.z),dy=y-cam.y;glow(v.x,y+1.5,v.z,11*S.ventBoost,WARM,(.42+.08*Math.sin(time*.9+v.x))*clamp(Math.sqrt(dx*dx+dy*dy+dz*dz)/34,.3,1));   /* from inside it, the glow would be all there is to see */
+ 
   if(Math.random()<dt*3)part(v.x+(Math.random()-.5)*2,y+1,v.z+(Math.random()-.5)*2,(Math.random()-.5)*.5,1.2+Math.random()*1.6,(Math.random()-.5)*.5,5+Math.random()*4,1.3,WARM,0,0,.5)}}
 
 /* =====================================================================
