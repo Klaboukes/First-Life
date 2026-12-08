@@ -384,12 +384,12 @@ function saveSim(S){
   dead:S.dead,log:S.log,pending:S.pending}}
 function loadSim(o){
  const S=newSim(o.P);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
- S.tick=o.tick;S.R.o.a=o.rng;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.era=o.era;
+ S.tick=o.tick;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.era=o.era;
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge]=o.g;
  S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
  for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
- updateEnv(S);S.terrainDirty=true;return S}
+ updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
 export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,ERAS,CHEM,hsl,KN,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive};
