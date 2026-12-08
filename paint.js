@@ -22,7 +22,7 @@ function fbm(x,y,o){let a=.5,s=0,n=0;for(let k=0;k<o;k++){s+=a*vn(x,y);n+=a;x=x*
 const hr=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 
 export const cv=document.getElementById('gl');
-export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0};
+export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52};
 export const cR=[1,0,0],cU=[0,1,0],cF=[0,0,-1];
 export function camBasis(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  cF[0]=sy*cp;cF[1]=sp;cF[2]=-cy*cp;cR[0]=cy;cR[1]=0;cR[2]=sy;cU[0]=cR[1]*cF[2]-cR[2]*cF[1];cU[1]=cR[2]*cF[0]-cR[0]*cF[2];cU[2]=cR[0]*cF[1]-cR[1]*cF[0]}
@@ -583,6 +583,7 @@ export function render(time,dt){
  if(Math.abs(S.sea-SEA)>.02){SEA=S.sea;U.uSea.value=SEA}
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
  const sk=shake*(reduced?0:1),ex=cam.x+(Math.random()-.5)*sk,ey=cam.y+(Math.random()-.5)*sk,ez=cam.z+(Math.random()-.5)*sk;
+ if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
