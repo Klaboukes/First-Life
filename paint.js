@@ -543,16 +543,19 @@ export function sync(time){
 /* the picture is painted into a buffer, the mirror image into a smaller one, and the last pass puts it on canvas */
 const rtOpt={type:THREE.HalfFloatType,samples:4,depthBuffer:true,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true};
 const picture=new THREE.WebGLRenderTarget(4,4,rtOpt),mirror=new THREE.WebGLRenderTarget(4,4,rtOpt);U.tRefl.value=mirror.texture;
-const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime},depthTest:false,depthWrite:false,
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),uVeil={value:0};
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,uVeil,uWaterC:U.uWaterC},depthTest:false,depthWrite:false,
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime;
+ fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uVeil;uniform vec3 uWaterC;
  void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes;
   if(uUnder>.5)uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014;
   vec3 c=textureLod(tPic,uv,0.).rgb;
   /* light spreads a little in the varnish: the brightest paint glows into what is next to it */
   vec3 g=(textureLod(tPic,uv,3.).rgb+textureLod(tPic,uv,4.).rgb+textureLod(tPic,uv,5.).rgb+textureLod(tPic,uv,6.5).rgb)*.25;
-  c+=max(g-.42,0.)*uGlow;c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
+  c+=max(g-.42,0.)*uGlow;
+  /* going through the surface, the water washes over the eye: the two views never cut from one to the other */
+  c=mix(c,(uWaterC*3.4+vec3(.004,.008,.008))*(.6+.8*g),uVeil);
+  c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
   c=mix(c/m*tm,vec3(tm),smoothstep(1.2,5.,m)*.55);
@@ -593,6 +596,7 @@ export function render(time,dt){
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
  const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
+ uVeil.value=.92*(1-smooth(.35,1.6,Math.abs(ey-SEA)));
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
