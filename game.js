@@ -276,7 +276,12 @@ function toggleDrift(){drift.on=!drift.on;drift.manual=-99;$('btnDrift').setAttr
 $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('aria-pressed',drift.on);
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
 $('speed').addEventListener('change',e=>{speed=+e.target.value});
-$('detail').addEventListener('change',e=>setDetail(+e.target.value));
+/* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
+const PREFS='firstlife.prefs.v1';let fps=0,lastDraw=0;
+function keepPrefs(){try{localStorage.setItem(PREFS,JSON.stringify({detail:+$('detail').value,fps}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].includes(o.detail)&&o.detail!==1){$('detail').value=String(o.detail);setDetail(o.detail)}if(o.fps===30){fps=30;$('rate').value='30'}}}catch(e){}
+$('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()});
+$('rate').addEventListener('change',e=>{fps=+e.target.value;keepPrefs()});
 window.addEventListener('keydown',e=>{
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
@@ -317,6 +322,8 @@ function drawTree(){
 function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(const e of S.fx)if(!big||e.t==='life')startFx(e,big?0:watch(e,clock));S.fx.length=0}}
 function frame(now){
  requestAnimationFrame(frame);
+ /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
+ if(fps&&now-lastDraw<1000/fps-4)return;lastDraw=now;
  const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
  if(mode==='run'&&!paused){
   tickAcc=Math.min(tickAcc+real*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
