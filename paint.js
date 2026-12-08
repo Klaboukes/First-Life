@@ -576,6 +576,7 @@ function terrainChanged(time){uploadHeights();bakeShade();terrainShape();slotGro
 function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;d.value+=(Math.min(1.3,S.dust)-d.value)*k;
  const w=mix3(mix3([.05,.062,.03],[.012,.045,.065],a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
 
+const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function seen(r,mir){sph.center.set(r.cx,mir?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
 export function render(time,dt){
@@ -611,10 +612,13 @@ export function render(time,dt){
  skyM.visible=farM.visible=waterM.visible=!under;aurM.visible=!under&&stormVis>.01;
  /* the mirror image: the same world upside down, seen with the same eye. Not needed from under water. */
  if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);
-  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1)r.l1.M.visible=v&&r.l1.ok&&r.d<110;if(r.l2)r.l2.M.visible=false;if(r.pl)r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0}
-  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true}
+  for(const m of coarseInMirror)m.coarse(1);
+  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.pl){r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0;r.pl.M.coarse(2)}}
+  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;for(const m of coarseInMirror)m.coarse(0)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
- for(const r of reg){const v=seen(r,false);if(r.l1)r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl)r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330)}
+ /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
+ for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1?0:r.d*zf<LOD2?1:2)}}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
 
