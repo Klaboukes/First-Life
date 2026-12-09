@@ -41,26 +41,33 @@ function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
 export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
  tRefl:{value:null},tH:{value:null},tFx:{value:null},uSea:{value:0},uUnder:{value:0},uAir:{value:1},uDust:{value:0},tIce:{value:null},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},
  uHaze:{value:.0019},uTouch:{value:new THREE.Vector4(0,0,0,-1e4)},uTouchR:{value:0},uRing:{value:new THREE.Vector4(0,0,0,0)},uStorm:{value:0},uStormT:{value:0},
- uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uFlash:{value:0},uLod:{value:new THREE.Vector2(1e6,1e6)}};
+ uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uFlash:{value:0},uLod:{value:new THREE.Vector2(1e6,1e6)},
+ /* the light of this world (paint.js sets them): the eighteen colours of its sky, in the order skyBase and skyCol take them,
+    and what its sun does to the warm accents (surf, light through a leaf, rays under water). The values here are the golden hour. */
+ uSky:{value:new Float32Array([.33,.20,.14, .26,.22,.42, 1.02,.52,.13, .95,.44,.13, .25,.15,.11, .09,.15,.40, .60,.30,.13, .44,.22,.36, .12,.078,.06, .022,.065,.21,
+  .9,.36,.08, 1.5,.9,.35, .10,.07,.06, .075,.07,.17, .30,.11,.14, .66,.36,.2, .62,.27,.26, 1.35,.62,.2])},uTint:{value:new THREE.Vector3(1,1,1)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uUnder,uAir,uDust;uniform vec2 uRes;uniform vec3 uSun,uWaterC;uniform sampler2D tNoise,tH,tFx,tIce;
+uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uUnder,uAir,uDust;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uTint,uSky[18];uniform sampler2D tNoise,tH,tFx,tIce;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
 vec3 wash(vec3 c,float w){float l=dot(c,vec3(.3,.5,.2));return mix(CANVAS,mix(vec3(1.5,1.08,.72)*l,c,uTone),w);}
 float iceAt(vec2 p){vec2 u=p/WS+.5;return smoothstep(.38,.62,textureLod(tIce,clamp(u,0.,1.),0.).r+(textureLod(tNoise,p*.011,0.).r-.5)*.5);}
 float groundH(vec2 p){vec2 u=p/WS+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return uSea-70.;return textureLod(tH,(u*(HN-1.)+.5)/HN,0.).r;}
-/* the clear sky: gold and rose toward the sun, lilac away from it, deep blue overhead; before there is oxygen, ochre and umber */
+/* the clear sky. In the golden hour: gold and rose toward the sun, lilac away from it, deep blue overhead; before there is
+   oxygen, ochre and umber. uSky: 0-3 the horizon (away from the sun without and with oxygen, toward it without and with),
+   4-7 the band above it in the same order, 8, 9 overhead, 10 the glow round the sun, 11 its core, 12-14 the dark of a cloud
+   (without oxygen, with, near the sun), 15-17 its bright side */
 vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
  /* clamped: straight away from the sun the sum can come out a hair below 0, and pow of that is not a number */
  float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz)),0.,1.);
- vec3 hor=mix(mix(vec3(.33,.20,.14),vec3(.26,.22,.42),uAir),mix(vec3(1.02,.52,.13),vec3(.95,.44,.13),uAir),pow(side,1.6));
- vec3 mid=mix(mix(vec3(.25,.15,.11),vec3(.09,.15,.40),uAir),mix(vec3(.60,.30,.13),vec3(.44,.22,.36),uAir),pow(side,1.3)*.9);
- vec3 zen=mix(vec3(.12,.078,.06),vec3(.022,.065,.21),uAir);
+ vec3 hor=mix(mix(uSky[0],uSky[1],uAir),mix(uSky[2],uSky[3],uAir),pow(side,1.6));
+ vec3 mid=mix(mix(uSky[4],uSky[5],uAir),mix(uSky[6],uSky[7],uAir),pow(side,1.3)*.9);
+ vec3 zen=mix(uSky[8],uSky[9],uAir);
  vec3 c=mix(hor,mid,smoothstep(0.,.13,h));c=mix(c,zen,smoothstep(.05,.5,h));
- c+=vec3(.9,.36,.08)*pow(s,10.)*.55+vec3(1.5,.9,.35)*pow(s,90.);
+ c+=uSky[10]*pow(s,10.)*.55+uSky[11]*pow(s,90.);
  return mix(c,vec3(.115,.085,.07)*(1.+3.*pow(s,5.)),min(uDust,1.)*.82);}
 float cloudDen(vec3 d,float t){vec2 uv=d.xz/(max(d.y,0.)+.16)*.13+vec2(t*.0016,t*.0006);
  return textureLod(tNoise,uv,0.).r*.62+textureLod(tNoise,uv*2.7+.31,0.).g*.28+textureLod(tNoise,uv*6.3+.7,0.).b*.1;}
@@ -69,8 +76,8 @@ vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);float n=cloudDen(d,t);
  float cov=smoothstep(.55,.70,n)*smoothstep(-.01,.09,d.y);
  float n2=cloudDen(normalize(d+uSun*.07-vec3(0.,.03,0.)),t);
  float l=clamp((n-n2)*7.+.42,0.,1.),s=max(dot(d,uSun),0.);cov*=1.-.85*pow(s,14.);
- vec3 dark=mix(mix(vec3(.10,.07,.06),vec3(.075,.07,.17),uAir),vec3(.30,.11,.14),pow(s,2.5));
- vec3 bright=mix(mix(vec3(.66,.36,.2),vec3(.62,.27,.26),uAir),vec3(1.35,.62,.2),pow(s,2.5));
+ vec3 dark=mix(mix(uSky[12],uSky[13],uAir),uSky[14],pow(s,2.5));
+ vec3 bright=mix(mix(uSky[15],uSky[16],uAir),uSky[17],pow(s,2.5));
  return mix(c,mix(dark,bright,l*l)*(1.-.6*min(uDust,1.)),cov*.94);}
 /* what lies between the eye and a thing: air, thicker low down and warm toward the sun, or water */
 vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
@@ -162,7 +169,7 @@ void main(){
   c1=mix(c1,soot,fx.r*.92)+hot;c2=mix(c2,soot,fx.r*.85)+hot*1.25;old=mix(old,soot,fx.r*.92)+hot;}
 #endif
  float dim=1.-.55*min(uDust,1.);
- vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4))*mix(dim,1.,a6.w);c1*=thru;c2*=thru;old*=thru;
+ vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*mix(dim,1.,a6.w);c1*=thru;c2*=thru;old*=thru;
  float hz=1.-.6*a6.w;c1=mix(c1,hazed(c1,M),hz);c2=mix(c2,hazed(c2,M),hz);old=mix(old,hazed(old,M),hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
@@ -178,7 +185,7 @@ void main(){
  float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
  if(reworked&&uTime<tb+2.5){birth=tb;hasOld=0.;}
- vec3 pale=vec3(.84,.6,.42)*(1.-.5*min(uDust,1.))*(.8+.35*h11(seed*5.3));
+ vec3 pale=vec3(.84,.6,.42)*uTint*(1.-.5*min(uDust,1.))*(.8+.35*h11(seed*5.3));
  c1=hazed(mix(waterCol(M,seed+cyc*.61),pale,surf*.62),M);old=hazed(mix(waterCol(M,seed+(cyc-1.)*.61),pale,surf*.62),M);c2=c1*1.12;
 #endif
 #ifndef SKY
