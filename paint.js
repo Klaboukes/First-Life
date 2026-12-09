@@ -211,7 +211,7 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 /* =====================================================================
    LIFE
    ===================================================================== */
-const VENTL=[.16,.075,.035],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
+const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 const SESSILE=new Set(['weed','kelp','moss','fern','treefern','tree','flower','sponge','coral','ventgarden']);
 const MOVE={chemo:[0,.3,.2,0],bloom:[0,.3,.2,0],microbe:[0,.5,.24,0],alga:[0,.3,.36,0],protist:[0,.6,.42,0],jelly:[1,.45,.6,2.4],worm:[3,.5,.8,2],shellback:[3,.6,.7,2.4],squid:[2,2.4,.9,3.4],
  fish:[2,2.2,.6,5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
@@ -228,7 +228,7 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
 const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null);
 const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
-const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(64),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
+const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
 function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
@@ -331,8 +331,16 @@ export function subject(id,x,z,water,rad=45){let best=null,bs=-1e9;
  return best}
 /* the chimneys of the deep vents */
 function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
- for(const v of S.W.vents){const y=H(v.x,v.z);pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){const dx=q(-1.8,1.8),dz=q(-1.8,1.8),h=2+pr()*4.5,c=mad(lit([.2,.16,.15],[SUNH[0]*.4,.6,SUNH[2]*.4],1,y+h*.5,q(.7,1.2)),VENTL,q(.5,1.1));   /* no sun comes down here: the vent's own glow lights them */
-  PS([v.x+dx,y-2.5,v.z+dz],[v.x+dx*.85+q(-.2,.2),y+h*.3,v.z+dz*.85],[v.x+dx*.7,y+h-1.5,v.z+dz*.7],q(1.3,2.1),c,vary(c,.4),0,.35,0,0,0,0)}}
+ /* a chimney is built up, not cut out: narrow strokes standing round an axis and closing toward the top, ledges of rust and sulphur
+    across them, a warm rim at the mouth. No sun comes down here; the side turned to the vent takes its glow */
+ for(const v of S.W.vents){pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){
+  const dx=i?q(-2.1,2.1):q(-.4,.4),dz=i?q(-2.1,2.1):q(-.4,.4),bx=v.x+dx,bz=v.z+dz,y=H(bx,bz),h=i?1.6+pr()*3.2:4.2+pr()*2.6,w=(i?.7:1)*q(.9,1.25),lx=q(-.25,.25)-dx*.08,lz=q(-.25,.25)-dz*.08,dl=Math.hypot(dx,dz)+.01;
+  for(let j=0;j<4;j++){const a=j*TAU/4+q(-.5,.5),ca=Math.cos(a),sa=Math.sin(a),ox=ca*w*.3,oz=sa*w*.3,warm=i?.3+.9*Math.max(0,-(ca*dx+sa*dz)/dl):.75,
+    c=mad(lit(VROCK,[ca*.5,.5,sa*.5],1,y+h*.5,q(.65,1.15)),VENTL,warm);
+   PS([bx+ox,y-1.2,bz+oz],[bx+ox*.9+lx*.5+q(-.12,.12),y+h*.5,bz+oz*.9+lz*.5],[bx+ox*.35+lx,y+h*q(.86,1),bz+oz*.35+lz],w*q(.42,.6),c,vary(c,.45),0,q(.3,.5),0,0,0,0)}
+  for(let j=h>3.5?3:2;j>0;j--){const t=q(.2,.85),yy=y+h*t,ww=w*(1-.55*t)*.5,a=pr()*TAU,ex=Math.cos(a)*ww,ez=Math.sin(a)*ww,cx=bx+lx*t,cz=bz+lz*t,c=mad(lit(pr()<.5?VRUST:VSULPH,[0,.8,0],1,yy,q(.7,1.1)),VENTL,.8);
+   PS([cx-ex,yy,cz-ez],[cx,yy+q(.03,.1),cz],[cx+ex,yy+q(-.05,.05),cz+ez],q(.2,.34),c,vary(c,.4),3,.3,0,0,0,0)}
+  const yy=y+h*.97,c=mad(lit(VRUST,[0,1,0],1,yy),VENTL,2.6),r=w*.22;PS([bx+lx-r,yy,bz+lz],[bx+lx,yy+.08,bz+lz],[bx+lx+r,yy,bz+lz],.26,c,vary(c,.3),3,.2,0,0,0,i?.25:.5)}}
  fixedM.sync()}
 
 /* ---------- things that move: gathered again every frame ---------- */
