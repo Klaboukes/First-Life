@@ -1,6 +1,6 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
 import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,ERAS,CHEM,KN,placeName,I,simTick,smooth,HN,WS} from './sim.js';
-import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,rework,actors,debug,SUNAZ,canopy,subject,pace} from './paint.js';
+import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,pace} from './paint.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
@@ -204,8 +204,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;p[2]+=Math.hypot(dx,dy);if(p[2]<5&&ptrs.size<2)return;touchCam();
  if(ptrs.size>=2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch){const m=(d-pinch)*.25;cam.x+=cF[0]*m;cam.y+=cF[1]*m;cam.z+=cF[2]*m}pinch=d}
  else{cam.yaw-=dx*.004;cam.pitch+=dy*.004}});
-/* a click that did not drag: the painter works that place over again */
-const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(p&&p[2]<5&&ptrs.size===1&&e.type==='pointerup')rework(e.clientX,e.clientY);ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)cv.classList.remove('drag')};
+const ptrUp=e=>{ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)cv.classList.remove('drag')};
 cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();const m=-e.deltaY*.06;cam.vx+=cF[0]*m;cam.vy+=cF[1]*m;cam.vz+=cF[2]*m},{passive:false});
 function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*t,z=cam.z+cF[2]*t;if(Math.abs(x)>232||Math.abs(z)>232)break;if(y<Math.max(hAt(S.W,x,z),cam.y>S.sea?S.sea:-1e9))return[x,z]}return null}
@@ -366,7 +365,7 @@ S=fresh();worldChanged();camBasis();
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
- bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,rework,frames:()=>frameNo,get S(){return S},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);
