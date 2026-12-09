@@ -279,7 +279,10 @@ const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
 const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
-function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
+/* nothing roots on the upper cone of a volcano: none within .3 of its radius (the crater is .15), thinning in to there from .62 */
+function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);
+  let grow=1;for(const v of S.W.volc)grow=Math.min(grow,smooth(.3,.62,Math.hypot(slotX[i]-v.x,slotZ[i]-v.z)/v.R));
+  slotA[i]=grow>0?hr(i,3)/grow:2;slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
 let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
 const q=(a,b)=>a+(b-a)*pr(),vary=(c,a)=>{const k=1+(pr()-.5)*a,h=(pr()-.5)*a*.6;return[c[0]*k*(1+h),c[1]*k,c[2]*k*(1-h)]};
