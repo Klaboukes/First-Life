@@ -244,8 +244,11 @@ void main(){
  if(vQ.w>.5)col=mix(vOld*(.9+.2*nb.r),col,fr);else a*=fr;
  /* body of the paint, lit from the upper left like a picture on a wall */
  float h=a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);
- /* a small mark has no body to speak of: without this, far strokes turn to hair */
- float rel=clamp(dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8))*uRelief,-.3,.34)*smoothstep(5.,22.,vPx);
+ /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the
+    picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on
+    that is a comb of light and dark rows that crawls when the eye moves */
+ float px=min(vPx,min(2./max(length(vec2(dFdx(u),dFdy(u))),1e-4),1./max(length(vec2(dFdx(v),dFdy(v))),1e-4)));
+ float rel=clamp(dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8))*uRelief,-.3,.34)*smoothstep(5.,22.,px);
  col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+.1);
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
