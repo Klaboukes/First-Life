@@ -287,9 +287,11 @@ $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
 $('speed').addEventListener('change',e=>{speed=+e.target.value});
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
-const PREFS='firstlife.prefs.v1';let fps=0,lastDraw=0;
-function keepPrefs(){try{localStorage.setItem(PREFS,JSON.stringify({detail:+$('detail').value,fps}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].includes(o.detail)&&o.detail!==1){$('detail').value=String(o.detail);setDetail(o.detail)}if(o.fps===30){fps=30;$('rate').value='30'}}}catch(e){}
+/* fps: 0 every frame the screen gives, 30 half of them, -1 by itself: every frame while the window has the focus, 30 a second
+   while the owner works in another one and sees this in the corner of an eye */
+const PREFS='firstlife.prefs.v1';let fps=-1,lastDraw=0;const fpsNow=()=>fps<0?(document.hasFocus()?0:30):fps;
+function keepPrefs(){try{localStorage.setItem(PREFS,JSON.stringify({detail:+$('detail').value,rate:fps}))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].includes(o.detail)&&o.detail!==1){$('detail').value=String(o.detail);setDetail(o.detail)}const r=o.rate!==undefined?o.rate:o.fps===30?30:-1;if([-1,0,30].includes(r)){fps=r;$('rate').value=String(r)}   /* o.fps: how it was kept before there was Auto; only a chosen 30 is taken over */}}catch(e){}
 $('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()});
 $('rate').addEventListener('change',e=>{fps=+e.target.value;keepPrefs()});
 window.addEventListener('keydown',e=>{
@@ -333,7 +335,7 @@ function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(cons
 function frame(now){
  requestAnimationFrame(frame);
  /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
- if(fps&&now-lastDraw<1000/fps-4)return;lastDraw=now;
+ const lim=fpsNow();if(lim&&now-lastDraw<1000/lim-4)return;lastDraw=now;
  const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
  if(mode==='run'&&!paused){
   tickAcc=Math.min(tickAcc+real*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
