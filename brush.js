@@ -40,7 +40,7 @@ function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
 /* Shared by every material. uAir runs from the brown haze of a world without oxygen (0) to clear air (1). */
 export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
  tRefl:{value:null},tH:{value:null},tFx:{value:null},uSea:{value:0},uUnder:{value:0},uAir:{value:1},uDust:{value:0},tIce:{value:null},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},
- uHaze:{value:.0019},uTouch:{value:new THREE.Vector4(0,0,0,-1e4)},uTouchR:{value:0},uRing:{value:new THREE.Vector4(0,0,0,0)},uStorm:{value:0},uStormT:{value:0},
+ uHaze:{value:.0019},uRing:{value:new THREE.Vector4(0,0,0,0)},uStorm:{value:0},uStormT:{value:0},
  uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uFlash:{value:0},uLod:{value:new THREE.Vector2(1e6,1e6)},
  /* the light of this world (paint.js sets them): the eighteen colours of its sky, in the order skyBase and skyCol take them,
     and what its sun does to the warm accents (surf, light through a leaf, rays under water). The values here are the golden hour. */
@@ -89,7 +89,7 @@ vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
 
 const VS=/* glsl */`
 in vec4 a0;in vec4 a1;in vec4 a2;in vec4 a3;in vec4 a4;in vec4 a5;in vec4 a6;in vec4 a7;
-uniform sampler2D tRefl;uniform vec4 uTouch,uRing;uniform float uTouchR,uRipple,uStorm,uStormT;uniform vec2 uLod;
+uniform sampler2D tRefl;uniform vec4 uRing;uniform float uRipple,uStorm,uStormT;uniform vec2 uLod;
 out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;
 #ifdef FORM
 out vec2 vF;
@@ -142,12 +142,7 @@ void main(){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
   A=Mw-vec3(dr.x,0.,dr.y)*len*.5;B=Mw+vec3(dr.x,0.,dr.y)*len*.5;C=Mw+vec3(-dr.y,0.,dr.x)*a1.x*len;N=vec3(0.,1.,0.);birth=a2.w+uT0;}
 #endif
-#ifndef SKY
- vec3 M0=(A+B)*.5;float dT=distance(M0,uTouch.xyz),tb=uTouch.w+.5+dT*.05;
- bool reworked=dT<uTouchR&&uTime>uTouch.w+dT*.015;
-#endif
 #ifdef WORLD
- if(reworked)birth=max(birth,tb);
  float ph=A.x*.031+A.z*.023;
  vec2 sw=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5));
  A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
@@ -157,7 +152,7 @@ void main(){
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
 #else
 #ifdef REPAINT
- old=a7.rgb;hasOld=reworked?0.:a7.w;
+ old=a7.rgb;hasOld=a7.w;
 #endif
 #ifdef MORTAL
  if(a7.x>0.)op*=1.-smoothstep(0.,2.5,uTime-a7.x);
@@ -184,7 +179,6 @@ void main(){
  vec3 M=A*.25+C*.5+B*.25;
  float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
- if(reworked&&uTime<tb+2.5){birth=tb;hasOld=0.;}
  vec3 pale=vec3(.84,.6,.42)*uTint*(1.-.5*min(uDust,1.))*(.8+.35*h11(seed*5.3));
  c1=hazed(mix(waterCol(M,seed+cyc*.61),pale,surf*.62),M);old=hazed(mix(waterCol(M,seed+(cyc-1.)*.61),pale,surf*.62),M);c2=c1*1.12;
 #endif

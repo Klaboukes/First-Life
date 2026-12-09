@@ -711,7 +711,7 @@ export function setWorld(world,time){
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
- actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
+ actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
@@ -776,10 +776,6 @@ export function render(time,dt){
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
-
-/* touch the picture and the painter works that place over again */
-export function rework(cx,cy){const v=new THREE.Vector3(cx/innerWidth*2-1,1-cy/innerHeight*2,.5).unproject(camera).sub(camera.position).normalize(),p=camera.position;
- for(let d=2;d<900;d*=1.045){const x=p.x+v.x*d,y=p.y+v.y*d,z=p.z+v.z*d;if(y<Math.max(H(x,z),p.y>SEA?SEA:-1e9)){U.uTouch.value.set(x,y,z,U.uTime.value);U.uTouchR.value=5+d*.22;return}}}
 
 /* for the console, through FL in game.js */
 export const debug={U,renderer,scene,camera,reg,gov,govFeed,
