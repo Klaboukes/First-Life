@@ -214,11 +214,11 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 const SESSILE=new Set(['weed','kelp','moss','fern','treefern','tree','flower','sponge','coral','ventgarden']);
 const MOVE={chemo:[0,.3,.2,0],bloom:[0,.3,.2,0],microbe:[0,.5,.24,0],alga:[0,.3,.36,0],protist:[0,.6,.42,0],jelly:[1,.45,.6,2.4],worm:[3,.5,.8,2],shellback:[3,.6,.7,2.4],squid:[2,2.4,.9,3.4],
- fish:[2,2.2,.6,5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
+ fish:[2,2.2,.5,2.5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
 const VC=new Map();
 /* how a species looks: c1..cl are its colours as the interface shows them, a1..aL the same as pigments */
 export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=s.hue,plant=s.guild<2,mv=MOVE[s.kind];
- v={kind:s.kind,c1:hsl(h,plant?.44:.6,plant?.38:.52),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,.45,.27),cl:hsl(h-8,plant?.42:.55,plant?.58:.66),sess:SESSILE.has(s.kind),mv,L:mv?mv[2]+s.size*mv[3]:1};
+ v={kind:s.kind,c1:hsl(h,plant?.44:.6,plant?.38:.52),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,.45,.27),cl:hsl(h-8,plant?.42:.55,plant?.58:.66),sess:SESSILE.has(s.kind),mv,L:mv?mv[2]+s.size*mv[3]:1};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
  const k=plant?.55:.62;v.a1=mul(v.c1,k);v.aL=mul(v.cl,k);v.aD=mul(v.c3,plant?.7:.8);v.aA=mul(v.c2,.9);VC.set(s.id,v);return v}
 
 /* ---------- plants and other things that stay put ----------
@@ -353,34 +353,59 @@ const MOVING=layer(16000),GLOW=layer(7000);
 const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
 export const actors=[];let MAXA=1300;const T3=[0,0,0],groups=new Map();
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
-function findSpot(a,out){
+/* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
+   the bed and from the surface. One that is on its way (from) only takes a place it can reach in such water in a straight
+   line, so nothing sets out across a beach or a spit of land. */
+function findSpot(a,out,from){
  const m=a.m,cx=rcx(a.k),cz=rcz(a.k),sea=SEA,sp=m===5?3:1.5;
  for(let i=0;i<6;i++){const x=clamp(cx+(Math.random()-.5)*RS*sp,-234,234),z=clamp(cz+(Math.random()-.5)*RS*sp,-234,234),g=H(x,z);
-  if(m<=3){if(g>sea-1.3)continue;let lo=g+.5,hi=sea-.5;if(a.hi)lo=Math.max(lo,sea-6);if(a.lo)hi=Math.min(hi,g+5);out[0]=x;out[2]=z;out[1]=m===3?g+.15:lo+Math.random()*(hi-lo);return true}
+  if(m<=3){if(g>sea-a.nd)continue;
+   if(from){let ok=true;for(let j=1;j<6&&ok;j++)ok=H(a.x+(x-a.x)*j/6,a.z+(z-a.z)*j/6)<sea-a.nd*.8;if(!ok)continue}
+   let lo=g+a.dr,hi=sea-a.dr;if(a.hi)lo=Math.max(lo,sea-6);if(a.lo)hi=Math.min(hi,g+5);out[0]=x;out[2]=z;out[1]=m===3?g+.15:lo+Math.random()*(hi-lo);return true}
   if(m===4){if(g<sea+.25)continue;out[0]=x;out[1]=g;out[2]=z;return true}
   out[0]=x;out[1]=Math.max(g,sea)+5+Math.random()*20;out[2]=z;return true}
  return false}
+/* how much of a region's water is deep enough: the ground at 25 points of the area its animals roam, kept until the land changes */
+const RGN=25,regH=new Float32Array(NR*RGN);
+function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(clamp(rcx(k)+((i%5+.5)/5-.5)*RS*1.5,-234,234),clamp(rcz(k)+(((i/5|0)+.5)/5-.5)*RS*1.5,-234,234))}
+function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
-  L:v.L*(.8+.4*Math.random()),hi:s.kind==='bloom'||s.kind==='alga',lo:s.kind==='chemo',spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false};
+  L:v.L*(.8+.4*Math.random()),hi:s.kind==='bloom'||s.kind==='alga',lo:s.kind==='chemo',spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0};
+ a.dr=.3+.3*a.L;if(a.m<3)a.nd=Math.max(1.3,2*a.dr+.3);
  if(!findSpot(a,T3))return null;
- a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
+ a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];a.g=H(a.x,a.z);const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
  a.spd=mv[1]*(a.m===2||a.m===4?.6+a.L*.25:1)*(.8+.4*Math.random());a.turn=a.m===5?.8:a.m===2?1.6:1.2;a.freq=a.m<2?1:clamp(5/Math.sqrt(a.L),1.2,9);
  a.school=(a.m===2||a.m===5)&&s.v[5]>.35;if(a.school){const r=2+a.L;a.ox=(Math.random()-.5)*r*2;a.oy=(Math.random()-.5)*r;a.oz=(Math.random()-.5)*r*2}
  actors.push(a);return a}
 function stepActor(a,dt,now){
  a.tt-=dt;let dx=a.tx-a.x,dy=a.ty-a.y,dz=a.tz-a.z,d=Math.hypot(dx,dy,dz);
  if(d<1+a.L*.5||a.tt<0){
-  if(a.school){let g=groups.get(a.key);if(!g||g.until<now){if(!g){g={x:0,y:0,z:0,until:0};groups.set(a.key,g)}if(findSpot(a,T3)){g.x=T3[0];g.y=T3[1];g.z=T3[2]}else{g.x=a.x;g.y=a.y;g.z=a.z}g.until=now+7+Math.random()*8}
-   a.tx=g.x+a.ox;a.ty=g.y+a.oy;a.tz=g.z+a.oz;a.tt=g.until-now+.2}
-  else{if(findSpot(a,T3)){a.tx=T3[0];a.ty=T3[1];a.tz=T3[2]}a.tt=5+Math.random()*10}
+  if(a.school){let g=groups.get(a.key);if(!g||g.until<now){if(!g){g={x:0,y:0,z:0,until:0};groups.set(a.key,g)}if(findSpot(a,T3,true)){g.x=T3[0];g.y=T3[1];g.z=T3[2]}else{g.x=a.x;g.y=a.y;g.z=a.z}g.until=now+7+Math.random()*8}
+   a.tx=g.x+a.ox;a.ty=g.y+a.oy;a.tz=g.z+a.oz;a.tt=g.until-now+.2;
+   /* its own place in the school has to be in the water too */
+   if(a.m===2){const gg=H(a.tx,a.tz);if(gg>SEA-a.nd){a.tx=g.x;a.ty=g.y;a.tz=g.z}else a.ty=clamp(a.ty,gg+a.dr,SEA-a.dr)}}
+  else{if(findSpot(a,T3,true)){a.tx=T3[0];a.ty=T3[1];a.tz=T3[2]}a.tt=5+Math.random()*10}
   dx=a.tx-a.x;dy=a.ty-a.y;dz=a.tz-a.z;d=Math.hypot(dx,dy,dz)}
  if(a.m>=3&&a.m<=4)dy=0;
  if(d>.05){const k=Math.min(1,a.turn*dt);a.hx+=(dx/d-a.hx)*k;a.hy+=(dy/d-a.hy)*k;a.hz+=(dz/d-a.hz)*k;const n=Math.hypot(a.hx,a.hy,a.hz)||1;a.hx/=n;a.hy/=n;a.hz/=n}
- const sp=a.spd*(d<1.5?.3:1);a.x+=a.hx*sp*dt;a.y+=a.hy*sp*dt;a.z+=a.hz*sp*dt;
- const g=H(a.x,a.z);
+ const sp=a.spd*(d<1.5?.3:1);let nx=a.x+a.hx*sp*dt,nz=a.z+a.hz*sp*dt,g=H(nx,nz);a.y+=a.hy*sp*dt;
+ if(a.m<3){
+  /* a swimmer does not go where the water gets too shallow for it: it stops short, and a fast one that sees the shallows
+     coming turns off to the deeper side before it is there */
+  const lim=SEA-a.nd*.75;let shy=g>lim&&g>a.g;
+  if(shy){nx=a.x;nz=a.z;g=a.g}else if(a.m===2){const la=1.5+a.L+sp;shy=H(a.x+a.hx*la,a.z+a.hz*la)>lim}
+  if(shy&&now>a.av){a.av=now+1.2;
+   if(a.m===2){const r=4+a.L*1.5,lx=a.x-(a.hx*.4+a.hz)*r,lz=a.z-(a.hz*.4-a.hx)*r,rx=a.x-(a.hx*.4-a.hz)*r,rz=a.z-(a.hz*.4+a.hx)*r,left=H(lx,lz)<H(rx,rz);
+    a.tx=left?lx:rx;a.tz=left?lz:rz;a.ty=a.y;a.tt=1.5+Math.random()*2}
+   else a.tt=-1}}
+ a.x=nx;a.z=nz;a.g=g;
  if(a.m===4){a.y=g;if(g<SEA-.2)a.tt=-1}else if(a.m===3){a.y=g+.15;if(g>SEA-.6)a.tt=-1}
- else if(a.m<3){if(a.y<g+.4)a.y=g+.4;if(a.y>SEA-.3)a.y=SEA-.3}else if(a.y<Math.max(g,SEA)+2)a.y=Math.max(g,SEA)+2;
+ else if(a.m<3){
+  /* held between the bed and the surface it levels out, and where the water has gone from under it (the sea fell, the land rose) it fades */
+  const lo=g+a.dr,hi=SEA-a.dr;let held=false;if(a.y<lo){a.y=lo;held=a.hy<0}if(a.y>hi){a.y=hi;held=a.hy>0}
+  if(held)a.hy-=a.hy*Math.min(1,6*dt);if(g>SEA-a.nd*.4)a.dying=true}
+ else if(a.y<Math.max(g,SEA)+2)a.y=Math.max(g,SEA)+2;
  a.ph+=dt*a.freq*(d<1.5?.3:1);
  if(a.dying)a.sc-=dt*.5;else if(a.sc<1)a.sc=Math.min(1,a.sc+dt*.35)}
 /* local drawing frame for one creature: forward f, right r, up u, scale L. One call is one mark of the brush:
@@ -401,7 +426,7 @@ function drawActor(a,time,far){
  /* the light where it is: sun and shade on land, filtered sun under water */
  {const sv=shadeAt(px,pz),dep=SEA-py;if(dep>0){const att=Math.exp(-dep*.05),d=(.55*sv+.25)*att,am=.45+.55*att;AL[0]=SUNC[0]*d*.55+.03*am;AL[1]=SUNC[1]*d*1.05+.085*am;AL[2]=SUNC[2]*d*1.5+.1*am}
   else{const d=.2+.62*sv;AL[0]=SUNC[0]*d+AMB[0]+BNC[0];AL[1]=SUNC[1]*d+AMB[1]+BNC[1];AL[2]=SUNC[2]*d+AMB[2]+BNC[2]}}
- let hx=a.hx,hy=a.hy,hz=a.hz;if(hy>.7||hy<-.7){hy=hy>0?.7:-.7;const n=Math.hypot(hx,hz)||1,qq=Math.sqrt(1-hy*hy)/n;hx*=qq;hz*=qq}
+ let hx=a.hx,hy=a.hy,hz=a.hz;const mp=a.m===2?.42:.7;if(hy>mp||hy<-mp){hy=hy>0?mp:-mp;const n=Math.hypot(hx,hz)||1,qq=Math.sqrt(1-hy*hy)/n;hx*=qq;hz*=qq}
  const hn=Math.hypot(hx,hz)||1;fx_=hx;fy_=hy;fz_=hz;rx_=-hz/hn;rz_=hx/hn;ux_=-rz_*fy_;uy_=rz_*fx_-rx_*fz_;uz_=rx_*fy_;
  const w=Math.sin(ph),w2=Math.cos(ph),fat=.7+g[0]*.7;
  switch(v.kind){
@@ -563,10 +588,10 @@ export function sync(time){
    if(cur===pick)continue;
    if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
- /* moving things, only near the eye */
+ /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  want.clear();have.clear();
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z),lod=d<120?1:d<200?.5:d<260?.25:0;if(!lod)continue;
-  for(const s of sp){const p=s.pop[k];if(p<.6)continue;const v=vis(s);if(v.sess)continue;const n=Math.round(Math.min(v.mv[0]<2?5:6,Math.ceil(.55*Math.sqrt(p)))*lod);if(n>0)want.set(s.id*NR+k,n)}}
+  for(const s of sp){const p=s.pop[k];if(p<.6)continue;const v=vis(s);if(v.sess)continue;const n=Math.round(Math.min(v.mv[0]<2?5:6,Math.ceil(.55*Math.sqrt(p)))*lod*(v.mv[0]<=3?Math.min(1,2*wetRoom(k,v.nd)):1));if(n>0)want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
  if(actors.length<MAXA)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<MAXA;i++)if(!spawn(s,k,key,time))break}
  if(groups.size>600)groups.clear()}
@@ -633,13 +658,13 @@ export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)acto
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
  S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);VC.clear();
- uploadHeights();bakeShade();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
+ uploadHeights();bakeShade();regGround();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
-function terrainChanged(time){uploadHeights();bakeShade();terrainShape();slotGround();
+function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
 /* the air and the water take their colour from the state of the world */
 function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
