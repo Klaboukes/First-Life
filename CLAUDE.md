@@ -15,6 +15,10 @@ The other pages are studies that led to the game's look. The game does not use t
 
 `tools/harness.js` is an optional Node script for tuning the game's simulation headlessly. Nothing else needs Node; `tools/serve.py` needs Python.
 
+## Showing a change
+
+Whenever a change is ready for the owner to look at, open the page it shows on in Firefox, without being asked: `Start-Process firefox 'http://localhost:8765/game.html'` (the page that changed, on the port the server has). The preview pane is for measuring and stepping; the owner looks in Firefox. First make sure nothing can show old code: one server only, `tools/serve.py` run from this checkout. Look at what is listening (`Get-NetTCPConnection -State Listen` with each process's command line) and stop every other local server left from an earlier session, another folder or a plain `python -m http.server`. Firefox keeps a world of its own under `localhost:8765`, apart from the pane's.
+
 ## The game
 
 ### How it is organized
