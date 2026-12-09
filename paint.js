@@ -31,9 +31,58 @@ let S=null,SEA=0,T0=0,NOW=0;
 /* =====================================================================
    THE MOTIF
    ===================================================================== */
-/* The light never changes: a low sun, a cool sky above, warm light thrown back by the ground. */
-const SUN=norm([.5,.3,-.81]),SUNH=norm([SUN[0],0,SUN[2]]);export const SUNAZ=Math.atan2(SUN[0],-SUN[2]);
-const SUNC=[1.45,.74,.3],AMB=[.2,.21,.37],BNC=[.06,.038,.026];
+/* The light never changes while a world lasts: a low sun, a cool sky above, warm light thrown back by the ground. But each
+   world has its own. A look is a whole palette that was tuned as one: where the sun stands, the colour it throws (sun), what
+   the sky gives the shade (amb), what the ground throws back (bnc), the eighteen colours of the sky (the order is with
+   skyBase in brush.js), the sun's disc, the far ranges in shade and in sun, what the sun does to the warm accents (tint),
+   clear water, and the thickness of the air.
+
+   GOLDEN is the golden hour, the one light every world had at first, and its numbers are the constants from then, kept
+   exactly. A world whose P.light is not set (every save from before) is painted in it, and FL.paint.light('golden') shows
+   any world in it. To go back to it for good, set LIGHT in game.js to 0. */
+const GOLDEN={name:'golden',dir:[.5,.3,-.81],sun:[1.45,.74,.3],amb:[.2,.21,.37],bnc:[.06,.038,.026],
+ sky:[[.33,.20,.14],[.26,.22,.42],[1.02,.52,.13],[.95,.44,.13],[.25,.15,.11],[.09,.15,.40],[.60,.30,.13],[.44,.22,.36],[.12,.078,.06],[.022,.065,.21],
+  [.9,.36,.08],[1.5,.9,.35],[.10,.07,.06],[.075,.07,.17],[.30,.11,.14],[.66,.36,.2],[.62,.27,.26],[1.35,.62,.2]],
+ disc:[[2.6,1.5,.5],[3.2,2.1,.8]],far:[[.16,.15,.27],[.62,.36,.30]],tint:[1,1,1],water:[.012,.045,.065],haze:.0019};
+GOLDEN.el=Math.asin(norm(GOLDEN.dir)[1])*180/Math.PI;
+/* The other looks give the sky with oxygen and the light round the sun (c: horizon away from the sun and toward it, the band
+   above it away and toward, overhead, a cloud's dark and bright side, the glow, the core, a cloud's dark and bright side near
+   the sun). The sky before oxygen is made from those: the same values in the hue of that world's haze (early). */
+const mulc=(a,b)=>[a[0]*b[0],a[1]*b[1],a[2]*b[2]],lum=c=>c[0]*.3+c[1]*.5+c[2]*.2;
+function mkLook(name,el,sun,amb,bnc,c,early,tint,water,haze){const hz=x=>mul(early,lum(x)*.92),hs=mulc(c[1],[1.07,1.18,1]),ma=hz(c[2]),G=GOLDEN;
+ return{name,el,sun,amb,bnc,sky:[hz(c[0]),c[0],hs,c[1],ma,c[2],mix3(hs,ma,.5),c[3],hz(c[4]),c[4],c[7],c[8],hz(c[5]),c[5],c[9],mix3(mul(early,lum(c[6])),c[10],.25),c[6],c[10]],
+  disc:[mul(c[8],1.75),mul(c[8],2.2)],far:[mulc(G.far[0],[amb[0]/G.amb[0],amb[1]/G.amb[1],amb[2]/G.amb[2]]),mix3(mul(c[6],1.05),c[1],.12)],tint,water,haze}}
+const LOOKS=[GOLDEN,
+ /* a rose dawn: a peach sun, pink over mauve, soft */
+ mkLook('rose',13,[1.34,.70,.50],[.23,.2,.37],[.058,.036,.032],[[.36,.26,.44],[1.0,.5,.3],[.13,.18,.42],[.56,.3,.42],[.035,.075,.23],[.1,.075,.18],[.74,.36,.38],[.9,.34,.2],[1.5,.85,.55],[.34,.12,.2],[1.35,.62,.4]],[1.42,.86,.72],[1,.95,1.25],[.014,.042,.068],.0021),
+ /* a silver morning: a pale sun that stands higher, clear cool air, pearly clouds */
+ mkLook('silver',25,[1.12,.9,.62],[.19,.25,.36],[.05,.045,.034],[[.36,.4,.5],[.95,.74,.42],[.12,.24,.46],[.5,.46,.46],[.03,.1,.27],[.13,.14,.2],[.78,.68,.58],[.8,.55,.25],[1.5,1.2,.75],[.34,.26,.2],[1.3,1.0,.62]],[1.22,.97,.7],[.92,1.08,1.3],[.011,.05,.07],.0016),
+ /* embers: a red sun nearly down, magenta over violet */
+ mkLook('ember',9.5,[1.5,.6,.2],[.19,.16,.35],[.07,.034,.022],[[.3,.17,.38],[1.1,.36,.09],[.1,.1,.34],[.56,.17,.28],[.028,.04,.17],[.085,.055,.15],[.7,.22,.22],[1.0,.26,.05],[1.6,.75,.22],[.34,.08,.1],[1.5,.48,.13]],[1.56,.8,.56],[1.06,.84,.8],[.014,.036,.06],.0022),
+ /* a jade evening: a lemon sun in a sea-green sky */
+ mkLook('jade',15,[1.22,.86,.4],[.15,.25,.33],[.045,.042,.03],[[.2,.34,.4],[.95,.64,.2],[.05,.2,.34],[.42,.42,.32],[.014,.08,.19],[.06,.1,.14],[.62,.46,.3],[.85,.5,.12],[1.5,1.05,.4],[.26,.16,.1],[1.3,.82,.28]],[1.15,1.0,.62],[.96,1.1,1.05],[.008,.052,.058],.0018)];
+/* The light of a world: one look with up to half of a second one mixed in, both drawn from its number, so the same world
+   always has the same light. Its sun (the Sun of the setup screen) weighs in: a faint, far one is a small pale disc that
+   leaves more to the sky and is found in the cool looks more often, a close, fierce one is large, strong and often red.
+   Where the sun stands round the compass and how high (8.5° to 27°, always low: the picture lives on raking light) come from
+   the number too. */
+const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0],GK=.3/Math.hypot(.5,.81);export let SUNAZ=0;
+let LIGHT=GOLDEN,SHK=1,FORCE=null;
+function lightFor(P){
+ if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return L===GOLDEN?{...L,dir:norm(L.dir),size:1,desc:'golden (shown)'}:{...L,dir:aim(L.el,SUNAZ),size:1,desc:L.name+' (shown)'}}
+ if(!P.light)return{...GOLDEN,dir:norm(GOLDEN.dir),size:1,desc:'golden'};
+ const r=mkRng(P.seed*53+19),w=clamp(P.warm,0,1),wt=[1.3,1,lerp(1.6,.5,w),lerp(.4,1.7,w),lerp(1.5,.6,w)];
+ const pick=skip=>{let t=0;for(let i=0;i<wt.length;i++)if(i!==skip)t+=wt[i];let x=r()*t;for(let i=0;i<wt.length;i++){if(i===skip)continue;x-=wt[i];if(x<0)return i}return skip?0:1};
+ const ia=pick(-1),ib=pick(ia),A=LOOKS[ia],B=LOOKS[ib],t=r()*r()*.55,m=(a,b)=>mix3(a,b,t),ks=lerp(.86,1.14,w),ka=lerp(1.08,.94,w);
+ const el=clamp(lerp(A.el,B.el,t)+(r()-.5)*6,8.5,27),az=r()*TAU;
+ return{name:A.name,dir:aim(el,az),sun:mul(m(A.sun,B.sun),ks),amb:mul(m(A.amb,B.amb),ka),bnc:m(A.bnc,B.bnc),sky:A.sky.map((c,i)=>m(c,B.sky[i])),disc:[m(A.disc[0],B.disc[0]),m(A.disc[1],B.disc[1])],
+  far:[m(A.far[0],B.far[0]),m(A.far[1],B.far[1])],tint:m(A.tint,B.tint),water:m(A.water,B.water),haze:lerp(A.haze,B.haze,t)*(.9+.25*r())*lerp(.92,1.1,P.ocean===undefined?.5:P.ocean),size:lerp(.72,1.36,w),
+  desc:`${A.name} with ${Math.round(t*100)}% ${B.name}, sun ${el.toFixed(1)}° up at ${Math.round(az*180/Math.PI)}°`}}
+function aim(el,az){const e=el*Math.PI/180,c=Math.cos(e);return[Math.sin(az)*c,Math.sin(e),-Math.cos(az)*c]}
+function setLight(P){const L=LIGHT=lightFor(P),d=L.dir;
+ for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i]}
+ const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=Math.atan2(d[0],-d[2]);SHK=clamp(GK/(d[1]/hl),.6,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
+ U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);U.uHaze.value=L.haze;L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3))}
 const shade=new Float32Array(HN*HN);
 function sunVis(x,y,z){let v=1;const W=S.W;
  for(let k=1;k<=26;k++){const d=k*k*.6+1.5,g=hAt(W,x+SUN[0]*d,z+SUN[2]*d),py=y+SUN[1]*d;v=Math.min(v,clamp((py-g)/(d*.045)+.55,0,1));if(v<=0)return 0}return v}
@@ -73,7 +122,6 @@ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:false,po
 renderer.outputColorSpace=THREE.LinearSRGBColorSpace;renderer.autoClear=false;renderer.sortObjects=true;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(52,1,.3,16000);
 const hang=(mesh,order)=>{mesh.renderOrder=order;mesh.frustumCulled=false;scene.add(mesh);return mesh};
-U.uSun.value.set(...SUN);
 
 /* the height of the ground, what events left on it, and where the sea is frozen, as textures for the brush */
 const h16=new Uint16Array(HN*HN),texH=new THREE.DataTexture(h16,HN,HN,THREE.RedFormat,THREE.HalfFloatType);texH.magFilter=texH.minFilter=THREE.LinearFilter;U.tH.value=texH;
@@ -81,17 +129,17 @@ const FXN=128,fxData=new Uint8Array(FXN*FXN*4),texFx=new THREE.DataTexture(fxDat
 const iceData=new Uint8Array(NR),texIce=new THREE.DataTexture(iceData,RG,RG,THREE.RedFormat);texIce.magFilter=texIce.minFilter=THREE.LinearFilter;U.tIce.value=texIce;
 function uploadHeights(){const h=S.W.h;for(let i=0;i<h16.length;i++)h16[i]=THREE.DataUtils.toHalfFloat(h[i]);texH.needsUpdate=true}
 
-/* ---------- the sky: long strokes on a dome, swept round the sun; laid once, repainted by the brush ---------- */
+/* ---------- the sky: long strokes on a dome, swept round the sun; laid once for a world, repainted by the brush ---------- */
 const SKY=layer(3700),AUR=layer(380),FARL=layer(560);
-{const R=mkRng(11),rr=(a,b)=>a+(b-a)*R();
+function paintSky(){const R=mkRng(11),rr=(a,b)=>a+(b-a)*R(),ds=LIGHT.size;SKY.n=0;AUR.n=0;
  for(let i=0;i<3600;i++){const y=-.02+Math.pow(R(),1.55)*1.0,az=R()*TAU,c=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*c,y,-Math.cos(az)*c];
   const sd=Math.max(dot(d,SUN),0),flat=norm(cross(d,[0,1,0])),ring=norm(cross(d,SUN)),k=Math.pow(sd,2.5)*.8;
   let t=norm(add(mul(flat,1-k),mul(ring,k*(dot(flat,ring)<0?-1:1))));const up=norm(cross(t,d)),j=(R()-.5)*(.25+.5*y);t=norm(add(mul(t,Math.cos(j)),mul(up,Math.sin(j))));
   const len=(.07+.13*R())*(.7+1.1*Math.max(y,0))*(1-.45*Math.pow(sd,6)),w=len*rr(.2,.34),bow=(R()-.5)*len*.3,p0=norm(mad(d,t,-len/2)),pm=norm(mad(d,up,bow)),p2=norm(mad(d,t,len/2));
   put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,[0,0,0],[0,0,0],0,.5+(1-y)*1.6+R()*1.6,rr(.25,.6),1,R())}
  const e1=norm(cross(SUN,[0,1,0])),e2=cross(e1,SUN);
- for(let i=0;i<7;i++){const a=R()*TAU,r=i?.012:0,d=norm(add(SUN,add(mul(e1,Math.cos(a)*r),mul(e2,Math.sin(a)*r)))),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-.02)),p2=norm(mad(d,t,.02));
-  put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.034,[2.6,1.5,.5],[3.2,2.1,.8],3,3.2+i*.12,.2,1,R())}
+ for(let i=0;i<7;i++){const a=R()*TAU,r=i?.012*ds:0,d=norm(add(SUN,add(mul(e1,Math.cos(a)*r),mul(e2,Math.sin(a)*r)))),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-.02*ds)),p2=norm(mad(d,t,.02*ds));
+  put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.034*ds,LIGHT.disc[0],LIGHT.disc[1],3,3.2+i*.12,.2,1,R())}
  /* the storm lights: tall curtains in the dark half of the sky, shown only while a storm lasts */
  const dir=(a,y)=>norm([Math.sin(a)*Math.sqrt(1-y*y),y,-Math.cos(a)*Math.sqrt(1-y*y)]);
  for(let cu=0;cu<7;cu++){const az0=SUNAZ+Math.PI+rr(-1.5,1.5),span=rr(.35,.85),yb=rr(.06,.2),ph=R()*7,n=26,lean=rr(-.05,.05);
@@ -100,12 +148,13 @@ const SKY=layer(3700),AUR=layer(380),FARL=layer(560);
     g=mul([.1,.8,.36],rr(.8,1.35)),v=mul([.5,.16,.8],rr(.5,.95));let a=dir(az,y0),m=dir(az+lean*.25,(y0+ym)/2),b=dir(az+lean*.5,ym);
    put(AUR,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],wd,g,mul(g,1.3),4,cu*1.2+u*3,.3,1,sd);
    a=dir(az+lean*.4,ym-hg*.12);m=dir(az+lean*.7,(ym+y1)/2);b=dir(az+lean,y1);
-   put(AUR,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],wd,v,mul(v,1.3),4,cu*1.2+u*3+.6,.3,1,sd+.004)}}}
+   put(AUR,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],wd,v,mul(v,1.3),4,cu*1.2+u*3+.6,.3,1,sd+.004)}}
+ skyM.sync();aurM.sync()}
 hang(new THREE.Mesh(new THREE.SphereGeometry(6000,48,24),plainMat(COMMON,
  `out vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);}`,
  `in vec3 vD;void main(){vec3 d=normalize(vD);d.y*=uMirror;vec3 c;
   if(uUnder>.5){vec3 f=uWaterC*2.6+vec3(.003,.006,.006);float ray=textureLod(tNoise,vec2(atan(d.x,d.z)*.6+uTime*.004,.3),0.).r;
-   c=mix(f*.35,f*1.5+vec3(.5,.34,.16)*smoothstep(.45,.8,ray)*smoothstep(.2,.9,d.y)*.35,smoothstep(-.4,.9,d.y));}
+   c=mix(f*.35,f*1.5+vec3(.5,.34,.16)*uTint*smoothstep(.45,.8,ray)*smoothstep(.2,.9,d.y)*.35,smoothstep(-.4,.9,d.y));}
   else c=skyCol(d,uTime);
   float w=smoothstep(0.,.25,uWash*1.25-textureLod(tNoise,d.xz*.3+d.y*.2,0.).g);oCol=vec4(wash(c,w),1.);}`,{depthTest:false,depthWrite:false})),0);
 const skyM=hang(strokeMesh(SKY,strokeMat(COMMON,['SKY'],{blend:true,depthTest:false,minPx:3}),6),1);
@@ -119,7 +168,7 @@ function paintFar(){const R=mkRng(SEEDW*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;
   let da=SUNAZ-g.az;da-=Math.round(da/TAU)*TAU;const sg=da<0?1:-1;
   for(const lv of[.9,.62,.34,.1])for(let i=0;i<n;i++){const f0=(i+R()*.7-.4)/n,f1=f0+rr(1.3,2.1)/n,fm=(f0+f1)/2,h0=hf(f0),h1=hf(f1),hm=hf(fm);if(hm<6)continue;
    const P=(f,y)=>{const az=g.az+(f-.5)*g.wd;return[Math.sin(az)*g.d,SEA-3+y,-Math.cos(az)*g.d]},k=lv>.2?lv:lv*.3,a=P(f0,h0*k),m=P(fm,hm*k+(lv>.2?hm*.04*(R()-.5):0)),b=P(f1,h1*k);
-   const sunny=clamp(.5+sg*(h1-h0)/(g.h*.5),0,1),c=mul(mix3([.16,.15,.27],[.62,.36,.30],sunny*.6),.82+.2*lv),k1=1+(R()-.5)*.12,k2=1+(R()-.5)*.2;
+   const sunny=clamp(.5+sg*(h1-h0)/(g.h*.5),0,1),c=mul(mix3(LIGHT.far[0],LIGHT.far[1],sunny*.6),.82+.2*lv),k1=1+(R()-.5)*.12,k2=1+(R()-.5)*.2;
    const i0=put(FARL,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],hm*.4+g.h*.07,mul(c,k1),mul(c,k2),0,1.6+R()*2,.4,1,R());if(i0>=0)more(FARL,i0,0,0,.8+.1*R(),0)}}
  farM.sync()}
 
@@ -188,14 +237,14 @@ const seaM=hang(new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Mat
  `uniform sampler2D tRefl;in vec3 vW;void main(){vec2 s=gl_FragCoord.xy/uRes;vec3 vd=normalize(vW-cameraPosition);
   float depth=uSea-groundH(vW.xz);vec4 nz=texture(tNoise,vW.xz*.013+vec2(uTime*.003,0.));
   if(uUnder>.5){float g=smoothstep(.42,.72,nz.r*.6+texture(tNoise,vW.xz*.05-vec2(0.,uTime*.008)).g*.4);
-   vec3 c=hazed(mix(uWaterC*4.,vec3(1.2,.8,.42)*(.35+.65*uAir)+uWaterC*3.,g*.55)*(1.-.5*min(uDust,1.)),vW);oCol=vec4(c*.75,.75);return;}
+   vec3 c=hazed(mix(uWaterC*4.,vec3(1.2,.8,.42)*uTint*(.35+.65*uAir)+uWaterC*3.,g*.55)*(1.-.5*min(uDust,1.)),vW);oCol=vec4(c*.75,.75);return;}
   float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.));
   vec3 c=mix(uWaterC*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*.21)*.92;
   /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
   vec4 nf=texture(tNoise,vW.xz*.06+vec2(uTime*.002,0.));
   float lap=.5+.5*sin(uTime*.45+vW.x*.21+vW.z*.17+nz.r*5.),reach=.1+.22*lap+(nz.g-.5)*.3;
   float foam=smoothstep(reach+.2,reach-.05,depth)*smoothstep(.44,.64,nf.r*.65+nf.b*.35);
-  vec3 pale=vec3(.84,.6,.42)*(1.-.5*min(uDust,1.));c=mix(c,pale*(.85+.3*nf.g),foam*.5);a=max(a,foam*.6);
+  vec3 pale=vec3(.84,.6,.42)*uTint*(1.-.5*min(uDust,1.));c=mix(c,pale*(.85+.3*nf.g),foam*.5);a=max(a,foam*.6);
   float ice=depth>0.?iceAt(vW.xz):0.;c=mix(c,pale*(.8+.3*nz.b),ice);a=max(a,ice);
   /* the water's edge follows the height of the ground and runs out softly, so it never shows where two surfaces cut each other */
   a*=smoothstep(0.,.1,depth);
@@ -304,7 +353,7 @@ function plantRegion(r){
  for(let j=0;j<SLOTS;j++){const i=r.k*SLOTS+j,s=slotS[i],o=i*NF;if(!s){SHADE.a[o+23]=0;continue}
   const v=vis(s),x=slotX[i],z=slotZ[i],y=slotY[i];pr=mkRng(i*7919+s.id*31);PB=slotT[i];PN=0;PD=slotD[i];
   const sh=plant(s,v,x,y,z,SEA-.6-y);
-  if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8),P=k=>{const ax=x-SUNH[0]*sh[0]*k,az=z-SUNH[2]*sh[0]*k;return[ax,H(ax,az)+.4,az]},p0=P(.02),pm=P(.5),p2=P(1);
+  if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8),P=k=>{const ax=x-SUNH[0]*sh[0]*SHK*k,az=z-SUNH[2]*sh[0]*SHK*k;return[ax,H(ax,az)+.4,az]},p0=P(.02),pm=P(.5),p2=P(1);
    SHADE.n=i;put(SHADE,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],sh[1],c,mul(c,.85),2,PB+.4,.5,.62,pr());lie(SHADE,i*NF,n);SHADE.a[o+28]=PD;SHADE.n=NS}
   else SHADE.a[o+23]=0}
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
@@ -657,7 +706,7 @@ export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)acto
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
- S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);VC.clear();
+ S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);paintSky();VC.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
@@ -669,7 +718,7 @@ function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainSha
 /* the air and the water take their colour from the state of the world */
 function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
 
- const w=mix3(mix3([.05,.062,.03],[.012,.045,.065],a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
+ const w=mix3(mix3([.05,.062,.03],LIGHT.water,a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
 
 const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -733,7 +782,9 @@ export function rework(cx,cy){const v=new THREE.Vector3(cx/innerWidth*2-1,1-cy/i
  for(let d=2;d<900;d*=1.045){const x=p.x+v.x*d,y=p.y+v.y*d,z=p.z+v.z*d;if(y<Math.max(H(x,z),p.y>SEA?SEA:-1e9)){U.uTouch.value.set(x,y,z,U.uTime.value);U.uTouchR.value=5+d*.22;return}}}
 
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,gov,govFeed,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
+export const debug={U,renderer,scene,camera,reg,gov,govFeed,
+ /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};
