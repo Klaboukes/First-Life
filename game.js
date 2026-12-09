@@ -115,25 +115,28 @@ function auto(dt,time){
  if(!sh||sh.until&&time>sh.until)sh=wander(time);
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
-  const a=subject(sh.id,sh.hx,sh.hz,sh.under,sh.id?70:42);
-  if(a&&a!==sh.who){sh.who=a;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4;
+  const a=subject(sh.id,sh.hx,sh.hz,sh.under,sh.id?70:42,sh.who);
+  if(a&&a!==sh.who){sh.who=a;if(a.flock)a.t0=time;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4;
     sh.rad=a.flock?clamp(10+L*6,16,34):sh.id?clamp(5+L*7.5,9,34):clamp(9+L*6,12,sh.rad);
+    if(swims&&a.spd>1.2){sh.rad=Math.max(sh.rad,Math.min(40,a.spd*11));sh.fov=Math.max(sh.fov,46)}   /* a fast swimmer from further off and a little wider: it then crosses the picture slowly enough to be followed */
     if(sh.id&&swims){
      /* a swimmer: stand on the side where the water is deepest. With room there for the eye it is met under water, in the shallows it is seen from just above */
      let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*sh.rad,-232,232),clamp(a.z+Math.sin(an)*sh.rad,-232,232)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
-     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5;sh.under=room;sh.kind=room?'dive':'close';sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012;if(!room)sh.rad=Math.min(sh.rad,13)}
+     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5;sh.under=room;sh.kind=room?'dive':'close';sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
     if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*.3);
      /* a walker among trees: from above there would be nothing but leaves. Look for a gap to stand in, with nothing but air between the eye and the animal,
         or with the crowns high enough to look in under them, between the trunks. The eye then stays in its gap and only turns */
      if(a.m===4&&!a.rooted){const o=[0],free=(x,z)=>canopy(clamp(x,-232,232),clamp(z,-232,232),o)<-1e8;
       let any=false;for(let i=0;i<=8&&!any;i++){const an=sh.ang+sh.w*sh.dur*i/8;any=!free(a.x+Math.cos(an)*sh.rad,a.z+Math.sin(an)*sh.rad)}
-      if(any)for(let i=0;i<12&&!sh.pin;i++){const an=sh.ang+(i&1?-1:1)*((i+1)>>1)*TAU/12,cx=Math.cos(an),cz=Math.sin(an),px=a.x+cx*sh.rad,pz=a.z+cz*sh.rad;
+      if(any)for(const rr of[sh.rad,sh.rad*1.45,sh.rad*.7])for(let i=0;i<12&&!sh.pin;i++){const an=sh.ang+(i&1?-1:1)*((i+1)>>1)*TAU/12,cx=Math.cos(an),cz=Math.sin(an),px=a.x+cx*rr,pz=a.z+cz*rr;
         if(!free(px,pz)||!free(px+2.5,pz)||!free(px-2.5,pz)||!free(px,pz+2.5)||!free(px,pz-2.5))continue;
-        let room=1e9;for(const f of[.75,.5,.25]){const x=a.x+cx*sh.rad*f,z=a.z+cz*sh.rad*f;if(!free(x,z))room=Math.min(room,o[0]-hAt(W,x,z))}
-        if(room>5.5){sh.pin=[clamp(px,-232,232),clamp(pz,-232,232)];sh.ang=an;sh.w=0;sh.can=-1e9;sh.floor=room<1e8;sh.up=sh.floor?Math.min(3.2,room-2.6):Math.max(3,sh.rad*.3)}}}
+        let room=1e9;for(const f of[.75,.5,.25]){const x=a.x+cx*rr*f,z=a.z+cz*rr*f;if(!free(x,z))room=Math.min(room,o[0]-hAt(W,x,z))}
+        if(room>5.5){sh.pin=[clamp(px,-232,232),clamp(pz,-232,232)];sh.rad=rr;sh.ang=an;sh.w=0;sh.can=-1e9;sh.floor=room<1e8;sh.up=sh.floor?Math.min(3.2,room-2.6):Math.max(3,sh.rad*.3)}}}
      if(!sh.pin)overTrees(sh,sh.id&&a.m===4&&!a.rooted&&canopy(a.x,a.z)<-1e8?1.15:.55)}}}   /* no gap: from above then, and steeply down on one that stands between the crowns */
   else if(!a)sh.who=null}
- if(sh.who){const a=sh.who;sh.x=ease(sh.x,a.x,sh,'vx',2.5,dt,5);sh.y=ease(sh.y,a.y+(a.rooted?0:.2),sh,'vy',2.5,dt,5);sh.z=ease(sh.z,a.z,sh,'vz',2.5,dt,5)}
+ /* the eye is slow on purpose, so on something fast it looks where that will be in a moment, not where it is */
+ if(sh.who){const a=sh.who,fast=a.spd>1.2&&a.m!==4&&!a.rooted,ld=fast?(a.flock?time-a.t0:0)+2.5:0,ax=a.x+(fast?a.hx*a.spd*ld:0),az=a.z+(fast?a.hz*a.spd*ld:0),tf=fast?1.5:2.5,tp=fast?8:5;
+  sh.x=ease(sh.x,ax,sh,'vx',tf,dt,tp);sh.y=ease(sh.y,a.y+(a.rooted?0:.2),sh,'vy',2.5,dt,5);sh.z=ease(sh.z,az,sh,'vz',tf,dt,tp)}
  /* where to stand */
  sh.ang+=sh.w*dt;
  const tx=sh.pin?sh.pin[0]:clamp(sh.x+Math.cos(sh.ang)*sh.rad,-232,232),tz=sh.pin?sh.pin[1]:clamp(sh.z+Math.sin(sh.ang)*sh.rad,-232,232),dist=Math.hypot(tx-cam.x,tz-cam.z),gc=hAt(W,cam.x,cam.z),below=cam.y<sea;

@@ -319,13 +319,18 @@ export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),c
  if(out)out[0]=base;return top}
 /* With id: one of that lineage near (x,z), an animal in view or else a rooted plant. Without: the most watchable animal
    there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
-export function subject(id,x,z,water,rad=45){let best=null,bs=-1e9;
+export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;
  for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
-  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad);if(sc<=bs)continue;
-  if(a.m===4&&canopy(a.x,a.z)>-1e8)sc*=.3;   /* one that walks in the open can be seen; one under the trees is leaves from above */
+  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
+  /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
+  if(a.m===4){let open=0;for(let i=0;i<6;i++)if(canopy(a.x+Math.cos(i*TAU/6)*13,a.z+Math.sin(i*TAU/6)*13)<-1e8)open++;sc*=(canopy(a.x,a.z)>-1e8?.3:1)*(.45+.55*open/6)}
   if(sc>bs){bs=sc;best=a}}
- /* a fast one cannot be followed without swinging the camera about: give the middle of its school instead */
- if(best&&best.spd>1.2){let sx=0,sy=0,sz=0,n=0;for(const a of actors)if(a.s===best.s&&!a.dying&&Math.hypot(a.x-best.x,a.z-best.z)<28){sx+=a.x;sy+=a.y;sz+=a.z;n++}return{x:sx/n,y:sy/n,z:sz/n,L:best.L,m:best.m,flock:true}}
+ /* a fast one cannot be followed closely without swinging the camera about. A school keeps together round one point, and its
+    middle is steady where one fish is not; it stays with the school it has. A fast loner is returned as it is: the eye stands further back */
+ if(best&&best.school&&best.spd>1.2){const T=new Map();
+  for(const a of actors)if(a.s===best.s&&a.school&&!a.dying&&Math.hypot(a.x-x,a.z-z)<rad+25){let t=T.get(a.key);if(!t)T.set(a.key,t={n:0,x:0,y:0,z:0,vx:0,vz:0,key:a.key});t.n++;t.x+=a.x;t.y+=a.y;t.z+=a.z;t.vx+=a.hx*a.spd;t.vz+=a.hz*a.spd}
+  let pick=prev&&prev.flock?T.get(prev.key):null;if(!pick||pick.n<2){let bn=-1;for(const t of T.values()){const sc=t.n*(1.3-Math.hypot(t.x/t.n-x,t.z/t.n-z)/(rad+25));if(sc>bn){bn=sc;pick=t}}}
+  if(pick)return{x:pick.x/pick.n,y:pick.y/pick.n,z:pick.z/pick.n,L:best.L,m:best.m,spd:best.spd,hx:pick.vx/pick.n/best.spd,hz:pick.vz/pick.n/best.spd,flock:true,key:pick.key,n:pick.n}}   /* hx, hz: the way the school is heading, shorter than one where its fish disagree */
  if(best||!id)return best;
  for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);if(d<rad*2&&-d>bs){bs=-d;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}
  return best}
