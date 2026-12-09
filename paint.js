@@ -423,7 +423,8 @@ function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(
 function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
-  L:v.L*(.8+.4*Math.random()),hi:s.kind==='bloom'||s.kind==='alga',lo:s.kind==='chemo',spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0};
+  L:v.L*(.8+.4*Math.random()),hi:s.kind==='bloom'||s.kind==='alga',lo:s.kind==='chemo',spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0};
+ a.camp=v.kind==='thinker'&&(a.sd*97|0)%4===0;
  a.dr=.3+.3*a.L;if(a.m<3)a.nd=Math.max(1.3,2*a.dr+.3);
  if(!findSpot(a,T3))return null;
  a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];a.g=H(a.x,a.z);const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
@@ -452,7 +453,8 @@ function stepActor(a,dt,now){
     a.tx=left?lx:rx;a.tz=left?lz:rz;a.ty=a.y;a.tt=1.5+Math.random()*2}
    else a.tt=-1}}
  a.x=nx;a.z=nz;a.g=g;
- if(a.m===4){a.y=g;if(g<SEA-.2)a.tt=-1}else if(a.m===3){a.y=g+.15;if(g>SEA-.6)a.tt=-1}
+ /* a walker in the water, or a crawler out of it, looks for another place: now and then, not anew with every frame */
+ if(a.m===4){a.y=g;if(g<SEA-.2&&now>a.av){a.av=now+1.5;a.tt=-1}}else if(a.m===3){a.y=g+.15;if(g>SEA-.6&&now>a.av){a.av=now+1.5;a.tt=-1}}
  else if(a.m<3){
   /* held between the bed and the surface it levels out, and where the water has gone from under it (the sea fell, the land rose) it fades */
   const lo=g+a.dr,hi=SEA-a.dr;let held=false;if(a.y<lo){a.y=lo;held=a.hy<0}if(a.y>hi){a.y=hi;held=a.hy>0}
@@ -460,6 +462,19 @@ function stepActor(a,dt,now){
  else if(a.y<Math.max(g,SEA)+2)a.y=Math.max(g,SEA)+2;
  a.ph+=dt*a.freq*(d<1.5?.3:1);
  if(a.dying)a.sc-=dt*.5;else if(a.sc<1)a.sc=Math.min(1,a.sc+dt*.35)}
+/* A camp fire has a place of its own. One thinker in four lights one where it stands in the dark; it burns there for a minute
+   or so while the thinker goes about, dies down, and after a while the thinker lights another. It grows and dies slowly (a.cl),
+   goes with its thinker when that fades, and is drawn whether or not the thinker is in the picture: three licks of flame and
+   a little warm light. */
+function campFire(a,dt,time){
+ if(a.cb){if(time>a.ct||a.dying||H(a.cx,a.cz)<SEA+.1){a.cb=false;a.ct=time+6+Math.random()*8}}
+ else if(a.cl<=0&&time>a.ct&&!a.dying&&a.sc>.6&&a.g>SEA+.25){const dk=1-shadeAt(a.x,a.z);
+  if(dk>.5){a.cx=a.x;a.cy=a.g;a.cz=a.z;a.ck=dk;a.cb=true;a.ct=time+35+Math.random()*50}else a.ct=time+2}
+ a.cl=a.cb?Math.min(1,a.cl+dt*.5):Math.max(0,a.cl-dt*.4);if(a.cl<=0)return;
+ const lv=a.cl*clamp(a.sc,0,1)*(1-smooth(210,265,Math.hypot(a.cx-cam.x,a.cy-cam.y,a.cz-cam.z)));if(lv<.004)return;
+ glow(a.cx,a.cy+.4,a.cz,2.4+.2*Math.sin(time*9+a.sd*40),FIRE1,a.ck*.22*lv);
+ for(let j=0;j<3;j++){const ph=time*(7+j*1.7)+a.sd*40+j*2,hh=(.5+.2*Math.sin(ph)+(j===1?.25:0))*(.3+.7*lv),ox=(j-1)*.17,le=.14*Math.sin(ph*.7);
+  put(MOVING,a.cx+cR[0]*ox,a.cy,a.cz+cR[2]*ox,a.cx+cR[0]*(ox+le*.4),a.cy+hh*.5,a.cz+cR[2]*(ox+le*.4),a.cx+cR[0]*(ox+le),a.cy+hh,a.cz+cR[2]*(ox+le),.34,FIRE1,FIRE2,1,0,.1,a.ck*lv,a.sd+j*.2)}}
 /* local drawing frame for one creature: forward f, right r, up u, scale L. One call is one mark of the brush:
    a dab where the two ends meet, a flick where one end is fine, otherwise a leaf-shaped stroke. */
 let px=0,py=0,pz=0,fx_=1,fy_=0,fz_=0,rx_=0,rz_=1,ux_=0,uy_=1,uz_=0,LL=1,SD=0,SN=0,AB=0;const AL=[1,1,1],C1=[0,0,0],C2=[0,0,0];
@@ -739,6 +754,7 @@ export function render(time,dt){
  MOVING.n=0;GLOW.n=0;drawMotes(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  for(let i=actors.length-1;i>=0;i--){const a=actors[i];stepActor(a,dt,time);if(a.sc<=0&&a.dying){actors[i]=actors[actors.length-1];actors.pop();continue}
+  if(a.camp)campFire(a,dt,time);
   const dx=a.x-cam.x,dy=a.y-cam.y,dz=a.z-cam.z,d2=dx*dx+dy*dy+dz*dz;if(d2>270*270)continue;
   /* an animal outside the picture lives on but is not drawn: most of them are behind the eye or off to the side */
   if(dx*cF[0]+dy*cF[1]+dz*cF[2]<Math.sqrt(d2)*cosView-a.L*2.5-4){
@@ -747,10 +763,7 @@ export function render(time,dt){
   if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);continue}
   drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));
   if(a.v.kind==='chemo')glow(a.x,a.y,a.z,.9,a.v.c1,.4);
-  else if(a.v.kind==='thinker'&&(a.sd*97|0)%4===0){const dk=1-shadeAt(a.tx,a.tz);if(dk>.5){/* a camp fire: three licks of flame and a little warm light */
-    glow(a.tx,a.ty+.4,a.tz,2.4+.2*Math.sin(time*9+a.sd*40),FIRE1,dk*.22);
-    for(let j=0;j<3;j++){const ph=time*(7+j*1.7)+a.sd*40+j*2,hh=.5+.2*Math.sin(ph)+(j===1?.25:0),ox=(j-1)*.17,le=.14*Math.sin(ph*.7);
-     put(MOVING,a.tx+cR[0]*ox,a.ty,a.tz+cR[2]*ox,a.tx+cR[0]*(ox+le*.4),a.ty+hh*.5,a.tz+cR[2]*(ox+le*.4),a.tx+cR[0]*(ox+le),a.ty+hh,a.tz+cR[2]*(ox+le),.34,FIRE1,FIRE2,1,0,.1,dk,a.sd+j*.2)}}}}
+}
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
  {const t0=performance.now();let best=null,bd=1e9,n2=0,far2=null,fd=0;
