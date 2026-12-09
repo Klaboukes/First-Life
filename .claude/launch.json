@@ -4,7 +4,7 @@
     {
       "name": "first-life",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["tools/serve.py", "8765"],
+      "runtimeArgs": ["tools/serve.py"],
       "port": 8765
     }
   ]
