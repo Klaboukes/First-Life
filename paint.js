@@ -22,7 +22,7 @@ function fbm(x,y,o){let a=.5,s=0,n=0;for(let k=0;k<o;k++){s+=a*vn(x,y);n+=a;x=x*
 const hr=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 
 export const cv=document.getElementById('gl');
-export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0};
+export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52};
 export const cR=[1,0,0],cU=[0,1,0],cF=[0,0,-1];
 export function camBasis(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  cF[0]=sy*cp;cF[1]=sp;cF[2]=-cy*cp;cR[0]=cy;cR[1]=0;cR[2]=sy;cU[0]=cR[1]*cF[2]-cR[2]*cF[1];cU[1]=cR[2]*cF[0]-cR[0]*cF[2];cU[2]=cR[0]*cF[1]-cR[1]*cF[0]}
@@ -32,7 +32,7 @@ let S=null,SEA=0,T0=0,NOW=0;
    THE MOTIF
    ===================================================================== */
 /* The light never changes: a low sun, a cool sky above, warm light thrown back by the ground. */
-const SUN=norm([.5,.3,-.81]),SUNH=norm([SUN[0],0,SUN[2]]),SUNAZ=Math.atan2(SUN[0],-SUN[2]);
+const SUN=norm([.5,.3,-.81]),SUNH=norm([SUN[0],0,SUN[2]]);export const SUNAZ=Math.atan2(SUN[0],-SUN[2]);
 const SUNC=[1.45,.74,.3],AMB=[.2,.21,.37],BNC=[.06,.038,.026];
 const shade=new Float32Array(HN*HN);
 function sunVis(x,y,z){let v=1;const W=S.W;
@@ -211,7 +211,7 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 /* =====================================================================
    LIFE
    ===================================================================== */
-const WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
+const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 const SESSILE=new Set(['weed','kelp','moss','fern','treefern','tree','flower','sponge','coral','ventgarden']);
 const MOVE={chemo:[0,.3,.2,0],bloom:[0,.3,.2,0],microbe:[0,.5,.24,0],alga:[0,.3,.36,0],protist:[0,.6,.42,0],jelly:[1,.45,.6,2.4],worm:[3,.5,.8,2],shellback:[3,.6,.7,2.4],squid:[2,2.4,.9,3.4],
  fish:[2,2.2,.6,5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
@@ -225,12 +225,12 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
    Each region has fixed places; a place holds whichever species its random number falls on. A plant is a
    handful of gestures, always the same ones for the same place and species, so a region can be rebuilt
    at any time without anything jumping. */
-const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotS=new Array(NS).fill(null);
+const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null);
 const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
-const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(64),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
+const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
-function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0}
+function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);slotA[i]=hr(i,3);slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
 let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
 const q=(a,b)=>a+(b-a)*pr(),vary=(c,a)=>{const k=1+(pr()-.5)*a,h=(pr()-.5)*a*.6;return[c[0]*k*(1+h),c[1]*k,c[2]*k*(1-h)]};
@@ -293,7 +293,7 @@ function plant(s,v,x,y,z,top){const g=s.v,sz=s.size;
    PS(mid,add(mad(mid,d,h*.3),[0,h*.12,0]),e,.32,col,vary(col,.3),1,.35,0,0,.3,0);
    PS(e,add(mad(e,d,h*.08),[0,h*.2,0]),add(mad(e,d,h*.15),[0,h*.4,0]),.24,vary(col,.2),mul(col,1.25),1,.4,0,0,.3,0);
    const tp=add(mad(e,d,h*.35),[0,h*.2,0]),ac=lit(v.aA,[0,1,0],sv,tp[1],1.15);PS(e,add(mad(e,d,h*.2),[0,h*.06,0]),tp,.22,ac,mul(ac,1.3),1,.4,0,0,.4,0)}break}
- case'ventgarden':{for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=lit(WHITE,[0,.7,.7],1,y+h*.5,.8),tip=[bx+lean,y+h,bz+lean*.5];
+ case'ventgarden':{for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=mad(lit(WHITE,[0,.7,.7],1,y+h*.5,.8),VENTL,1.6),tip=[bx+lean,y+h,bz+lean*.5];
    PS([bx,y-.1,bz],[bx+lean*.3,y+h*.5,bz],tip,.2,wh,mul(wh,1.25),1,.3,0,.08,.2,0);
    const c=mul(v.c2,.9);PS(add(tip,[0,-.12,0]),add(tip,[.03,.1,0]),add(tip,[0,.34,0]),.26,c,mul(c,1.4),3,.2,.08,.12,0,1)}break}
  }
@@ -309,10 +309,43 @@ function plantRegion(r){
   else SHADE.a[o+23]=0}
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
 let shadeDirty=false;
+/* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
+const tall=s=>s.kind==='tree'?(4+s.size*12)*1.25:s.kind==='treefern'?(2+s.size*5)*1.15+1:s.kind==='kelp'?4+s.size*14:1.5;
+/* the top of the trees round a point, or far below if there are none: an eye inside a crown sees only a wall of leaves.
+   With out, out[0] is also set to the height at which the lowest crown there begins (far above if there are no trees). */
+export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),cj=clamp(Math.floor((z+WS/2)/RS),0,RG-1);let top=-1e9,base=1e9;
+ for(let j=Math.max(0,cj-1);j<=Math.min(RG-1,cj+1);j++)for(let i=Math.max(0,ci-1);i<=Math.min(RG-1,ci+1);i++){const b=(j*RG+i)*SLOTS;
+  for(let q=b;q<b+SLOTS;q++){const h=slotH[q];if(h<3.5||!slotS[q]||slotY[q]<SEA)continue;const d=Math.hypot(slotX[q]-x,slotZ[q]-z),r=2+h*.5;if(d<r){top=Math.max(top,slotY[q]+h*Math.min(1.05,2.1*(1-d/r)));base=Math.min(base,slotY[q]+h*.36)}}}
+ if(out)out[0]=base;return top}
+/* With id: one of that lineage near (x,z), an animal in view or else a rooted plant. Without: the most watchable animal
+   there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
+export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;
+ for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
+  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
+  /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
+  if(a.m===4){let open=0;for(let i=0;i<6;i++)if(canopy(a.x+Math.cos(i*TAU/6)*13,a.z+Math.sin(i*TAU/6)*13)<-1e8)open++;sc*=(canopy(a.x,a.z)>-1e8?.3:1)*(.45+.55*open/6)}
+  if(sc>bs){bs=sc;best=a}}
+ /* a fast one cannot be followed closely without swinging the camera about. A school keeps together round one point, and its
+    middle is steady where one fish is not; it stays with the school it has. A fast loner is returned as it is: the eye stands further back */
+ if(best&&best.school&&best.spd>1.2){const T=new Map();
+  for(const a of actors)if(a.s===best.s&&a.school&&!a.dying&&Math.hypot(a.x-x,a.z-z)<rad+25){let t=T.get(a.key);if(!t)T.set(a.key,t={n:0,x:0,y:0,z:0,vx:0,vz:0,key:a.key});t.n++;t.x+=a.x;t.y+=a.y;t.z+=a.z;t.vx+=a.hx*a.spd;t.vz+=a.hz*a.spd}
+  let pick=prev&&prev.flock?T.get(prev.key):null;if(!pick||pick.n<2){let bn=-1;for(const t of T.values()){const sc=t.n*(1.3-Math.hypot(t.x/t.n-x,t.z/t.n-z)/(rad+25));if(sc>bn){bn=sc;pick=t}}}
+  if(pick)return{x:pick.x/pick.n,y:pick.y/pick.n,z:pick.z/pick.n,L:best.L,m:best.m,spd:best.spd,hx:pick.vx/pick.n/best.spd,hz:pick.vz/pick.n/best.spd,flock:true,key:pick.key,n:pick.n}}   /* hx, hz: the way the school is heading, shorter than one where its fish disagree */
+ if(best||!id)return best;
+ for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);if(d<rad*2&&-d>bs){bs=-d;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}
+ return best}
 /* the chimneys of the deep vents */
 function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
- for(const v of S.W.vents){const y=H(v.x,v.z);pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){const dx=q(-1.8,1.8),dz=q(-1.8,1.8),h=2+pr()*4.5,c=lit([.2,.16,.15],[SUNH[0]*.4,.6,SUNH[2]*.4],1,y+h*.5,q(.7,1.2));
-  PS([v.x+dx,y-2.5,v.z+dz],[v.x+dx*.85+q(-.2,.2),y+h*.3,v.z+dz*.85],[v.x+dx*.7,y+h-1.5,v.z+dz*.7],q(1.3,2.1),c,vary(c,.4),0,.35,0,0,0,0)}}
+ /* a chimney is built up, not cut out: narrow strokes standing round an axis and closing toward the top, ledges of rust and sulphur
+    across them, a warm rim at the mouth. No sun comes down here; the side turned to the vent takes its glow */
+ for(const v of S.W.vents){pr=mkRng((v.x*31+v.z*17)|0);for(let i=0;i<5;i++){
+  const dx=i?q(-2.1,2.1):q(-.4,.4),dz=i?q(-2.1,2.1):q(-.4,.4),bx=v.x+dx,bz=v.z+dz,y=H(bx,bz),h=i?1.6+pr()*3.2:4.2+pr()*2.6,w=(i?.7:1)*q(.9,1.25),lx=q(-.25,.25)-dx*.08,lz=q(-.25,.25)-dz*.08,dl=Math.hypot(dx,dz)+.01;
+  for(let j=0;j<4;j++){const a=j*TAU/4+q(-.5,.5),ca=Math.cos(a),sa=Math.sin(a),ox=ca*w*.3,oz=sa*w*.3,warm=i?.3+.9*Math.max(0,-(ca*dx+sa*dz)/dl):.75,
+    c=mad(lit(VROCK,[ca*.5,.5,sa*.5],1,y+h*.5,q(.65,1.15)),VENTL,warm);
+   PS([bx+ox,y-1.2,bz+oz],[bx+ox*.9+lx*.5+q(-.12,.12),y+h*.5,bz+oz*.9+lz*.5],[bx+ox*.35+lx,y+h*q(.86,1),bz+oz*.35+lz],w*q(.42,.6),c,vary(c,.45),0,q(.3,.5),0,0,0,0)}
+  for(let j=h>3.5?3:2;j>0;j--){const t=q(.2,.85),yy=y+h*t,ww=w*(1-.55*t)*.5,a=pr()*TAU,ex=Math.cos(a)*ww,ez=Math.sin(a)*ww,cx=bx+lx*t,cz=bz+lz*t,c=mad(lit(pr()<.5?VRUST:VSULPH,[0,.8,0],1,yy,q(.7,1.1)),VENTL,.8);
+   PS([cx-ex,yy,cz-ez],[cx,yy+q(.03,.1),cz],[cx+ex,yy+q(-.05,.05),cz+ez],q(.2,.34),c,vary(c,.4),3,.3,0,0,0,0)}
+  const yy=y+h*.97,c=mad(lit(VRUST,[0,1,0],1,yy),VENTL,2.6),r=w*.22;PS([bx+lx-r,yy,bz+lz],[bx+lx,yy+.08,bz+lz],[bx+lx+r,yy,bz+lz],.26,c,vary(c,.3),3,.2,0,0,0,i?.25:.5)}}
  fixedM.sync()}
 
 /* ---------- things that move: gathered again every frame ---------- */
@@ -438,7 +471,7 @@ function drawMotes(dt,time){
   else{m.x+=Math.sin(m.ph*.5+m.sd)*dt*.3;m.z+=Math.cos(m.ph*.4+m.sd*2)*dt*.3}
   if(m.life<0){moteSpot(m);m.life=18+Math.random()*24}
   const dx=m.x-cam.x,dz=m.z-cam.z,d2=dx*dx+dz*dz;if(d2>240*240)continue;
-  const org=S.org[m.k],act=ch>=3&&hr(m.sd,2)<org*.9,c=act?ACCENT:ATOMS[m.ci],b=(.3+.7*org)*Math.min(1,m.life*.5,(42-m.life)*.5+1);
+  const org=S.org[m.k],act=ch>=3&&hr(m.sd,2)<org*.9,c=act?ACCENT:ATOMS[m.ci],dy=m.y-cam.y,b=(.3+.7*org)*Math.min(1,m.life*.5,(42-m.life)*.5+1)*clamp((d2+dy*dy-16)/600,.12,1);   /* dimmer right before the eye */
   glow(m.x,m.y,m.z,act?1.7:1.1,c,b*(act?.75:.5));
   if(d2>70*70)continue;
   const r=.11,qq=m.ph,sd=m.sd*.01;
@@ -446,7 +479,8 @@ function drawMotes(dt,time){
   if(ch>=4&&hr(m.sd,4)<.35){let ox=m.x-.4,oy=m.y;for(let j=0;j<5;j++){const nx=m.x-.4+j*.2,ny=m.y+Math.sin(qq*2+j)*.07;atom(nx,ny,m.z,r*.8,ATOMS[(m.ci+j)&3],sd+j*.13);if(j)bond(ox,oy,m.z,nx,ny,m.z,sd+.5);ox=nx;oy=ny}}
   else if(ch>=1){const k2=2+(hr(m.sd,5)*3|0);let ox=0,oy=0;for(let j=0;j<k2;j++){const an=qq+j*TAU/k2,nx=m.x+Math.cos(an)*.2,ny=m.y+Math.sin(an)*.2;atom(nx,ny,m.z,r,ATOMS[(m.ci+j)&3],sd+j*.13);if(j)bond(ox,oy,m.z,nx,ny,m.z,sd+.5);ox=nx;oy=ny}}
   else atom(m.x,m.y,m.z,r,c,sd)}
- for(const v of W.vents){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz>300*300)continue;const y=H(v.x,v.z);glow(v.x,y+1.5,v.z,11*S.ventBoost,WARM,.42+.08*Math.sin(time*.9+v.x));
+ for(const v of W.vents){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz>300*300)continue;const y=H(v.x,v.z),dy=y-cam.y;glow(v.x,y+1.5,v.z,11*S.ventBoost,WARM,(.42+.08*Math.sin(time*.9+v.x))*clamp(Math.sqrt(dx*dx+dy*dy+dz*dz)/34,.3,1));   /* from inside it, the glow would be all there is to see */
+ 
   if(Math.random()<dt*3)part(v.x+(Math.random()-.5)*2,y+1,v.z+(Math.random()-.5)*2,(Math.random()-.5)*.5,1.2+Math.random()*1.6,(Math.random()-.5)*.5,5+Math.random()*4,1.3,WARM,0,0,.5)}}
 
 /* =====================================================================
@@ -473,31 +507,38 @@ let fxClock=0;
 function decayFx(dt){fxClock+=dt;if(fxClock<.5)return;fxClock=0;if(!fxLive)return;let any=false;const slow=Math.random()<.25;
  for(let o=0;o<fxData.length;o+=4){if(fxData[o+1]>0){fxData[o+1]=Math.max(0,fxData[o+1]-2);any=true}if(slow&&fxData[o]>0){fxData[o]--;any=true}else if(fxData[o]>0)any=true}
  fxLive=any;fxDirty=true}
-const fxs=[];let flash=0,shake=0,stormVis=0,stormT=0,holdTerrain=0;
-export function startFx(e){
- if(e.t==='meteor'){fxs.push({t:'meteor',x:e.x,z:e.z,m:e.m,rad:e.rad,age:0,hit:false});holdTerrain++}
- else if(e.t==='volcano'){const v=S.W.volc[e.vi];fxs.push({t:'volcano',x:v.x,z:v.z,R:v.R,m:e.m,age:0,dur:9+16*e.m});stampFx(v.x,v.z,v.R*(.45+.6*e.m),.85,1);shake=Math.max(shake,.25+.6*e.m)}
- else if(e.t==='solar'){if(stormT<=0&&stormVis<.05)U.uStormT.value=NOW;stormT=25+45*e.m;flash=Math.max(flash,.12+.2*e.m)}
- else if(e.t==='life'){const x=rcx(e.k),z=rcz(e.k),y=Math.min(H(x,z)+3,SEA-1);for(let i=0;i<70;i++){const a=Math.random()*TAU,b=Math.random()*3;part(x,y,z,Math.cos(a)*b,(Math.random()-.3)*2,Math.sin(a)*b,4+Math.random()*5,1.6,ACCENT,0,0,.9)}}}
+/* This is a picture to have on beside your work, so an event must not startle: the light of an impact swells and
+   fades (flash follows flashT), the ground rumbles slowly instead of rattling, and both are weaker from far away. */
+const fxs=[];let flash=0,flashT=0,shake=0,stormVis=0,stormT=0,holdTerrain=0;
+const near=(x,z)=>Math.exp(-Math.hypot(x-cam.x,z-cam.z)/300);
+/* delay: seconds to wait before it shows, so the camera can turn that way first. The ground keeps its old shape until then. */
+export function startFx(e,delay=0){
+ if(e.t==='meteor'){fxs.push({t:'meteor',x:e.x,z:e.z,m:e.m,rad:e.rad,age:-delay,hit:false});holdTerrain++}
+ else if(e.t==='volcano'){const v=S.W.volc[e.vi];fxs.push({t:'volcano',x:v.x,z:v.z,R:v.R,m:e.m,age:-delay,dur:9+16*e.m,on:false});holdTerrain++}
+ else if(e.t==='solar'){if(stormT<=0&&stormVis<.05)U.uStormT.value=NOW;stormT=25+45*e.m;flashT=Math.max(flashT,.05+.07*e.m)}
+ else if(e.t==='life')fxs.push({t:'life',k:e.k,age:-delay})}
 function stepFx(dt,time){
- const ring=U.uRing.value;flash*=Math.exp(-dt*2.2);shake*=Math.exp(-dt*1.6);ring.z+=75*dt;ring.w*=Math.exp(-dt*.8);
+ const ring=U.uRing.value;flash+=(flashT-flash)*(1-Math.exp(-dt*4));flashT*=Math.exp(-dt*.9);shake*=Math.exp(-dt*1.2);ring.z+=75*dt;ring.w*=Math.exp(-dt*.8);
  if(stormT>0){stormT-=dt;stormVis=Math.min(1,stormVis+dt*.5)}else stormVis=Math.max(0,stormVis-dt*.12);
  const W=S.W;
- for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.age+=dt;
-  if(f.t==='meteor'){const T=1.7,y0=Math.max(H(f.x,f.z),SEA);
+ for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.age+=dt;if(f.age<0)continue;
+  if(f.t==='life'){const x=rcx(f.k),z=rcz(f.k),y=Math.min(H(x,z)+3,SEA-1);fxs.splice(i,1);
+   for(let j=0;j<70;j++){const a=Math.random()*TAU,b=Math.random()*1.7;part(x,y,z,Math.cos(a)*b,(Math.random()-.3)*1.3,Math.sin(a)*b,5+Math.random()*6,1.1,ACCENT,0,0,.9)}}
+  else if(f.t==='meteor'){const T=1.7,y0=Math.max(H(f.x,f.z),SEA);
    if(!f.hit){const qq=1-f.age/T,x=f.x-150*qq,y=y0+210*qq,z=f.z-80*qq,s=5+18*f.m;glow(x,y,z,s*2.4,[1,.9,.7],1);glow(x,y,z,s,WHITE,1);
     for(let j=0;j<4;j++)part(x+(Math.random()-.5)*s*.3,y+(Math.random()-.5)*s*.3,z,(Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4,1+Math.random()*1.4,s*(.5+Math.random()*.5),[1,.6,.25],0,0,.8);
-    if(f.age>=T){f.hit=true;holdTerrain--;flash=Math.max(flash,.45+.55*f.m);shake=Math.max(shake,.4+1.5*f.m);ring.set(f.x,f.z,f.rad,.5+.8*f.m);
+    if(f.age>=T){f.hit=true;holdTerrain--;const nr=near(f.x,f.z);flashT=Math.max(flashT,(.1+.14*f.m)*nr);shake=Math.max(shake,(.08+.2*f.m)*nr);ring.set(f.x,f.z,f.rad,.5+.8*f.m);
      stampFx(f.x,f.z,f.rad*2.2,.95,0);stampFx(f.x,f.z,f.rad*1.2,1,.9);const wet=H(f.x,f.z)<SEA-1,n=50+110*f.m,v0=9+22*f.m;
      for(let j=0;j<n;j++){const a=Math.random()*TAU,b=Math.random(),u=v0*(.4+.6*Math.random());part(f.x+Math.cos(a)*f.rad*b*.6,y0+1,f.z+Math.sin(a)*f.rad*b*.6,Math.cos(a)*u*.55,u,Math.sin(a)*u*.55,2+Math.random()*3,1.2+Math.random()*2.5,wet&&j&1?[.8,.9,1]:[1,.55,.2],0,11,1)}
      for(let j=0;j<24+50*f.m;j++){const a=Math.random()*TAU,b=Math.random()*f.rad;part(f.x+Math.cos(a)*b,y0+1+Math.random()*4,f.z+Math.sin(a)*b,Math.cos(a)*2,2.5+Math.random()*(5+9*f.m),Math.sin(a)*2,6+Math.random()*9,2+Math.random()*(2+5*f.m),wet?[.82,.86,.9]:ASH,1,0)}}}
    else if(f.age>T+1)fxs.splice(i,1)}
   else if(f.t==='volcano'){const y=H(f.x,f.z)+2;
+   if(!f.on){f.on=true;holdTerrain--;stampFx(f.x,f.z,f.R*(.45+.6*f.m),.85,1);shake=Math.max(shake,(.05+.1*f.m)*near(f.x,f.z))}
    if(f.age>f.dur){fxs.splice(i,1);continue}
    const k=Math.min(1,(f.dur-f.age)/3);glow(f.x,y+2,f.z,(16+30*f.m)*k,[1,.45,.1],.8);
    let n=(14+70*f.m)*dt*k;while(n>Math.random()){n--;const a=Math.random()*TAU,u=6+Math.random()*(8+22*f.m);part(f.x,y,f.z,Math.cos(a)*u*.32,u,Math.sin(a)*u*.32,2+Math.random()*3,.9+Math.random()*1.8,[1,.5+Math.random()*.3,.15],0,10,1)}
    n=(5+14*f.m)*dt*k;while(n>Math.random()){n--;part(f.x+(Math.random()-.5)*6,y+2,f.z+(Math.random()-.5)*6,2+Math.random()*3,4+Math.random()*(4+8*f.m),(Math.random()-.5)*3,9+Math.random()*10,3+Math.random()*(3+6*f.m),ASH,1,0)}
-   if(f.m>.4)shake=Math.max(shake,.12*f.m*k)}}
+   if(f.m>.4)shake=Math.max(shake,.035*f.m*k*near(f.x,f.z))}}
  for(const v of W.volc){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz<330*330&&Math.random()<dt*.7)part(v.x+(Math.random()-.5)*3,H(v.x,v.z)+1,v.z+(Math.random()-.5)*3,1+Math.random(),1.6+Math.random()*1.5,(Math.random()-.5),14+Math.random()*8,2.2+Math.random()*2,[.5,.48,.5],1,0)}}
 
 /* ---------- keep the painting in step with the simulation: about once a second ---------- */
@@ -520,7 +561,7 @@ export function sync(time){
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
-   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
+   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
  /* moving things, only near the eye */
  want.clear();have.clear();
@@ -536,16 +577,19 @@ export function sync(time){
 /* the picture is painted into a buffer, the mirror image into a smaller one, and the last pass puts it on canvas */
 const rtOpt={type:THREE.HalfFloatType,samples:4,depthBuffer:true,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true};
 const picture=new THREE.WebGLRenderTarget(4,4,rtOpt),mirror=new THREE.WebGLRenderTarget(4,4,rtOpt);U.tRefl.value=mirror.texture;
-const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime},depthTest:false,depthWrite:false,
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),uVeil={value:0};
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,uVeil,uWaterC:U.uWaterC},depthTest:false,depthWrite:false,
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime;
+ fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uVeil;uniform vec3 uWaterC;
  void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes;
   if(uUnder>.5)uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014;
   vec3 c=textureLod(tPic,uv,0.).rgb;
   /* light spreads a little in the varnish: the brightest paint glows into what is next to it */
   vec3 g=(textureLod(tPic,uv,3.).rgb+textureLod(tPic,uv,4.).rgb+textureLod(tPic,uv,5.).rgb+textureLod(tPic,uv,6.5).rgb)*.25;
-  c+=max(g-.42,0.)*uGlow;c*=uExpo;c+=uFlash*vec3(1.6,1.4,1.1);
+  c+=max(g-.42,0.)*uGlow;
+  /* going through the surface, the water washes over the eye: the two views never cut from one to the other */
+  c=mix(c,(uWaterC*3.4+vec3(.004,.008,.008))*(.6+.8*g),uVeil);
+  c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
   c=mix(c/m*tm,vec3(tm),smoothstep(1.2,5.,m)*.55);
@@ -556,10 +600,35 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`})));
 
 let detail=1;const size=new THREE.Vector2();
-export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)));renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
+/* THE GOVERNOR. On a graphics card that cannot keep up the picture is made smaller by itself, a step at a time (gov.q is the
+   scale of its width and height), and the distance at which plants go over to coarse strokes shrinks with it. A change of
+   size is seen, so there must be few of them:
+   - the measure is the time from frame to frame, which is what the eye gets: 30% over what a frame may take, for three
+     seconds, is too slow. (The card's own time for a frame says less than it seems to: one that idles between frames clocks
+     down and then reports 25 to 50 ms for a frame it draws in 10 when pressed.)
+   - a step down has to buy something. If the frames come no sooner for it, the size was not the trouble (a throttled tab, a
+     busy processor, a card held up by the number of strokes): the step is taken back and the governor rests for 15 minutes, then 30...
+   - it grows back only after half a minute of keeping pace, and where the browser can time the card (a timer query, one frame
+     in six) only if that says there is room. A step up that proved too much is not tried again for five minutes, then ten...
+   From the console: FL.paint.gov shows the state, gov.auto=false switches it off. */
+const QS=[1,.85,.72,.61,.52],gov={auto:true,timer:false,level:0,q:1,iv:0,gpu:0,budget:16.7,slow:0,easy:0,judge:false,before:0,since:-1e9,tried:-1e9,ban:-1e9,wait:1,off:-1e9,rest:1,last:0,changes:0};
+function govSet(l,time){gov.slow=gov.easy=0;gov.iv=0;gov.since=time;gov.level=l;gov.q=QS[l];gov.changes++;resize()}
+function govFeed(ms,time){const dt=clamp(time-gov.last,0,1);gov.last=time;
+ if(!gov.auto||time-T0<15||time<gov.off)return;   /* not while a world is being laid in */
+ gov.iv=gov.iv?gov.iv+(ms-gov.iv)*.1:ms;if(time-gov.since<4)return;   /* nor before a change has settled */
+ if(gov.judge){gov.judge=false;if(gov.iv>gov.before*.93){gov.off=time+900*gov.rest;gov.rest=Math.min(8,gov.rest*2);govSet(gov.level-1,time);return}}
+ const slow=gov.iv>gov.budget*1.3,easy=gov.iv<gov.budget*1.12;
+ gov.slow=slow?gov.slow+dt:Math.max(0,gov.slow-dt*2);gov.easy=easy?gov.easy+dt:0;
+ if(gov.slow>3&&gov.level<QS.length-1){if(time-gov.tried<25){gov.ban=time+gov.wait*300;gov.wait=Math.min(8,gov.wait*2)}gov.before=gov.iv;govSet(gov.level+1,time);gov.judge=true}
+ else if(gov.easy>30&&gov.level>0&&time>gov.ban&&(!gov.timer||gov.gpu&&gov.gpu<gov.budget*.55)){gov.tried=time;govSet(gov.level-1,time)}}
+let gext=null,gq=null,gopen=false,gwait=false,gn=0;
+/* game.js tells how long the last frame took from start to start, how many frames a second are wanted when the owner looks
+   (0 for all of them), and whether that is the rate now: while the frames are held back the time between them says nothing */
+export function pace(ms,lim,steady){gov.budget=1000/(lim||60);if(!steady||ms>250||document.visibilityState!=='visible')return;govFeed(ms,NOW)}
+export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)))*gov.q;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 /* Light draws fewer pixels, leaves out the finest ground strokes and keeps fewer animals in view */
-export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)actors.length=MAXA;resize()}
+export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
@@ -568,27 +637,36 @@ export function setWorld(world,time){
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
- actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
+ actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;U.uTouch.value.w=-1e4;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
 function terrainChanged(time){uploadHeights();bakeShade();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
 /* the air and the water take their colour from the state of the world */
-function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;d.value+=(Math.min(1.3,S.dust)-d.value)*k;
+function air(k){const o2k=smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
+
  const w=mix3(mix3([.05,.062,.03],[.012,.045,.065],a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
 
+const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function seen(r,mir){sph.center.set(r.cx,mir?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
 export function render(time,dt){
  NOW=time;if(S.terrainDirty&&!holdTerrain){terrainChanged(time);S.terrainDirty=false}
  if(Math.abs(S.sea-SEA)>.02){SEA=S.sea;U.uSea.value=SEA}
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
- const sk=shake*(reduced?0:1),ex=cam.x+(Math.random()-.5)*sk,ey=cam.y+(Math.random()-.5)*sk,ez=cam.z+(Math.random()-.5)*sk;
+ const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
+ if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
+ uVeil.value=.92*(1-smooth(.35,1.6,Math.abs(ey-SEA)));
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
  MOVING.n=0;GLOW.n=0;drawMotes(dt,time);
+ const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  for(let i=actors.length-1;i>=0;i--){const a=actors[i];stepActor(a,dt,time);if(a.sc<=0&&a.dying){actors[i]=actors[actors.length-1];actors.pop();continue}
   const dx=a.x-cam.x,dy=a.y-cam.y,dz=a.z-cam.z,d2=dx*dx+dy*dy+dz*dz;if(d2>270*270)continue;
+  /* an animal outside the picture lives on but is not drawn: most of them are behind the eye or off to the side */
+  if(dx*cF[0]+dy*cF[1]+dz*cF[2]<Math.sqrt(d2)*cosView-a.L*2.5-4){
+   /* one above the water may still show as a reflection in it */
+   const my=2*SEA-a.y-cam.y;if(a.y<SEA||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.sqrt(dx*dx+my*my+dz*dz)*cosView-a.L*2.5-4)continue}
   if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);continue}
   drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));
   if(a.v.kind==='chemo')glow(a.x,a.y,a.z,.9,a.v.c1,.4);
@@ -607,22 +685,30 @@ export function render(time,dt){
   if(n2>26&&far2&&far2.d>110){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}
   if(shadeDirty){shadeM.sync();shadeDirty=false}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
+ /* the card's own time for a frame, when the browser can give it: one query at a time, answered a few frames later */
+ const gl=renderer.getContext();if(gext===null){gext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;gov.timer=!!gext;if(gext)gq=gl.createQuery()}
+ if(gext){if(gwait&&gl.getQueryParameter(gq,gl.QUERY_RESULT_AVAILABLE)){gwait=false;const ms=gl.getQueryParameter(gq,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(gext.GPU_DISJOINT_EXT))gov.gpu=gov.gpu?gov.gpu+(ms-gov.gpu)*.2:ms}
+  if(!gwait&&gn++%6===0){gl.beginQuery(gext.TIME_ELAPSED_EXT,gq);gopen=true}}
  skyM.visible=farM.visible=waterM.visible=!under;aurM.visible=!under&&stormVis>.01;
  /* the mirror image: the same world upside down, seen with the same eye. Not needed from under water. */
  if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);
-  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1)r.l1.M.visible=v&&r.l1.ok&&r.d<110;if(r.l2)r.l2.M.visible=false;if(r.pl)r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0}
-  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true}
+  for(const m of coarseInMirror)m.coarse(1);
+  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.pl){r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0;r.pl.M.coarse(2)}}
+  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;for(const m of coarseInMirror)m.coarse(0)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
- for(const r of reg){const v=seen(r,false);if(r.l1)r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl)r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330)}
+ /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
+ for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1*gov.q?0:r.d*zf<LOD2*gov.q?1:2)}}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
- renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
+ renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+ if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
 /* touch the picture and the painter works that place over again */
 export function rework(cx,cy){const v=new THREE.Vector3(cx/innerWidth*2-1,1-cy/innerHeight*2,.5).unproject(camera).sub(camera.position).normalize(),p=camera.position;
  for(let d=2;d<900;d*=1.045){const x=p.x+v.x*d,y=p.y+v.y*d,z=p.z+v.z*d;if(y<Math.max(H(x,z),p.y>SEA?SEA:-1e9)){U.uTouch.value.set(x,y,z,U.uTime.value);U.uTouchR.value=5+d*.22;return}}}
 
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
+export const debug={U,renderer,scene,camera,reg,gov,govFeed,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};

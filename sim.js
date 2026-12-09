@@ -92,7 +92,8 @@ function genWorld(P){
  return W}
 
 /* ---------- sim state ---------- */
-function say(S,c,s){S.log.push({t:S.tick,c,s});if(S.log.length>260)S.log.splice(0,S.log.length-260);S.news++}
+/* k and id say where it happened and to which lineage, so the camera can go and look */
+function say(S,c,s,k,id){const l={t:S.tick,c,s};if(k!==undefined){l.k=k;l.id=id|0}S.log.push(l);if(S.log.length>260)S.log.splice(0,S.log.length-260);S.news++}
 function dirName(k){const x=rcx(k)/(WS/2),z=rcz(k)/(WS/2),ns=z<-.3?'north':z>.3?'south':'',ew=x<-.3?'west':x>.3?'east':'';return ns&&ew?ns+'-'+ew+'ern':ns||ew?(ns||ew)+'ern':'central'}
 function placeName(S,k){const e=S.e[k];
  return'the '+dirName(k)+' '+(e<-18?'deep':e<-2.5?'shallows':e<2.5?'shore':e<16?'lowlands':'highlands')}
@@ -164,8 +165,8 @@ function kill(S,s){const i=S.sp.indexOf(s);if(i>=0)S.sp.splice(i,1);if(!s.est)re
  s.died=S.tick;S.dead.push({id:s.id,parent:s.parent,born:s.born,died:S.tick,hue:s.hue,name:s.name,kind:s.kind,peak:Math.round(s.peak)});S.extinct++;
  if(s.peak>150&&S.tick-S.lastGone>12){S.lastGone=S.tick;say(S,'gone',`${s.name}, once common among the ${KN[s.kind]}, is gone.`)}}
 function establish(S,s){s.est=true;let told=false;let k=0,b=0;for(let i=0;i<NR;i++)if(s.pop[i]>b){b=s.pop[i];k=i}
- if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k)));told=true}
- if(!S.kinds[s.kind]){S.kinds[s.kind]=S.tick;if(!told&&s.kind!=='chemo')say(S,'kind',`The first ${KN[s.kind]} appear in ${placeName(S,k)}: ${s.name}.`)}}
+ if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k)),k,s.id);told=true}
+ if(!S.kinds[s.kind]){S.kinds[s.kind]=S.tick;if(!told&&s.kind!=='chemo')say(S,'kind',`The first ${KN[s.kind]} appear in ${placeName(S,k)}: ${s.name}.`,k,s.id)}}
 
 /* ---------- innovations: prerequisites, base chance and the part of the run where they usually arrive ---------- */
 const INN=[
@@ -384,12 +385,12 @@ function saveSim(S){
   dead:S.dead,log:S.log,pending:S.pending}}
 function loadSim(o){
  const S=newSim(o.P);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
- S.tick=o.tick;S.R.o.a=o.rng;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.era=o.era;
+ S.tick=o.tick;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.era=o.era;
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge]=o.g;
  S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
  for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
- updateEnv(S);S.terrainDirty=true;return S}
+ updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
 export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,ERAS,CHEM,hsl,KN,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive};

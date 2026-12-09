@@ -264,12 +264,14 @@ void main(){
 }`;
 
 /* a mesh for a layer of strokes, each a ribbon of seg pieces. Call sync() after the layer's numbers changed;
-   sync(from,count) when only some strokes did. */
-export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometry(),pos=[],idx=[];
+   sync(from,count) when only some strokes did. Triangles are what a frame costs, so a mesh can also be drawn
+   coarser: coarse(1) uses half the pieces, coarse(2) a quarter, for strokes that are far off or only mirrored. */
+export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometry(),pos=[],idx=[],lod=[];
  for(let i=0;i<=seg;i++)pos.push(i/seg,-1,0,i/seg,1,0);
- for(let i=0;i<seg;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
- g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
- const m=new THREE.Mesh(g,mat);m.frustumCulled=false;
+ for(let st=1;st<=4&&seg%st===0;st*=2){lod.push([idx.length,seg/st*6]);for(let i=0;i<seg;i+=st){const a=i*2,b=a+st*2;idx.push(a,a+1,b,a+1,b+1,b)}}
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.setDrawRange(0,lod[0][1]);
+ const m=new THREE.Mesh(g,mat);m.frustumCulled=false;let cur=0;
+ m.coarse=n=>{n=Math.min(n,lod.length-1);if(n!==cur){cur=n;g.setDrawRange(lod[n][0],lod[n][1])}};
  const bind=()=>{const ib=new THREE.InstancedInterleavedBuffer(L.a,NF,1);ib.setUsage(THREE.DynamicDrawUsage);for(let k=0;k<8;k++)g.setAttribute('a'+k,new THREE.InterleavedBufferAttribute(ib,4,k*4));m.userData.ib=ib;m.userData.arr=L.a};
  bind();g.instanceCount=L.n;
  m.sync=(from=0,count=L.n)=>{if(m.userData.arr!==L.a){g.dispose();bind()}else if(count>0){const ib=m.userData.ib;ib.addUpdateRange(from*NF,count*NF);ib.needsUpdate=true}g.instanceCount=L.n};
