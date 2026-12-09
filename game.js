@@ -207,7 +207,7 @@ function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*
 /* ---------- worlds ---------- */
 function worldChanged(){setWorld(S,clock);lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.lastEv=-99}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
-function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===1?o:null}catch(e){return null}}
+function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&(o.sim.v===1||o.sim.v===2)?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause'}
 function begin(){S=newSim(Object.assign({},P));worldChanged();enter();tickAcc=0;setPaused(false);save()}
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
