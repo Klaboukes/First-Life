@@ -6,7 +6,7 @@ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
 let P={seed:10000+Math.floor(Math.random()*90000),warm:.5,ocean:.5,geo:.5,tide:.5,nature:true,dur:480};
 let S=null,mode='setup',paused=false,speed=1,tickAcc=0,clock=300+Math.random()*90,lastT=performance.now(),lastSync=-9,lastHud=0,lastSave=0,frameNo=0;
-const rate=()=>TOTAL/(P.dur*60);
+const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second; above 12 the world runs fast: the 15-minute story, or a longer one hurried along */
 
 /* ---------- camera ----------
    Left alone, the camera works like a patient film crew. It holds one shot at a time: a place, a distance, a height
@@ -110,8 +110,12 @@ function watch(e,time){
  visit({t:'witness',x:p.x,z:p.z,dur:delay+(e.t==='volcano'?24+16*e.m:30)},true);return delay}
 function auto(dt,time){
  const W=S.W,sea=S.sea,q=drift.queue;let sh=drift.shot;
- while(q.length&&time-q[0].at>100)q.shift();
- if(q.length&&(!sh||!sh.hold||sh.until&&time>sh.until-sh.dur+sh.hold)){const v=q.shift();if(startVisit(v,time))sh=drift.shot}
+ /* in a fast story there is more news than the eye can calmly go and see: it then stays longer where it is, lets old news go sooner,
+    and of the places waiting takes the nearest, not the oldest */
+ const fast=hurried();while(q.length&&time-q[0].at>(fast?70:100))q.shift();
+ if(q.length&&(!sh||!sh.hold||sh.until&&time>sh.until-sh.dur+sh.hold+(fast?9:0))){let i=0;
+  if(fast&&q[0].k!==undefined){let bd=1e9;for(let j=0;j<q.length;j++){if(q[j].k===undefined)continue;const d=Math.hypot(rcx(q[j].k)-cam.x,rcz(q[j].k)-cam.z);if(d<bd){bd=d;i=j}}}
+  const v=q.splice(i,1)[0];if(startVisit(v,time))sh=drift.shot}
  if(!sh||sh.until&&time>sh.until)sh=wander(time);
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
@@ -250,7 +254,10 @@ function showNews(text,sec){const n=$('news'),put=()=>{n.textContent=text;n.clas
  if(n.classList.contains('on')&&n.textContent!==text){n.classList.remove('on');newsS=setTimeout(put,850)}else put()}
 /* news with a place to it becomes a visit for the camera; quiet: the world is catching up, there is no time to go and look */
 function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,6);seenNews=S.news;if(quiet||n<=0||mode!=='run'||!drifting())return;
- for(const l of S.log.slice(-n)){if(l.k!==undefined&&(l.c==='mile'||l.c==='kind'))visit({t:l.c,k:l.k,id:l.id,text:l.s});else if(l.c==='air')visit({t:'vista',text:l.s})}}
+ /* where the world runs fast (the 15-minute story, or a longer one hurried along) the milestones alone come every half minute:
+    a visit to every new kind of life on top of that would keep the eye travelling all the time. The field notes still tell of them */
+ const fast=hurried();
+ for(const l of S.log.slice(-n)){if(l.k!==undefined&&(l.c==='mile'||(l.c==='kind'&&!fast)))visit({t:l.c,k:l.k,id:l.id,text:l.s});else if(l.c==='air')visit({t:'vista',text:l.s})}}
 function updateHud(now){
  $('clock').textContent=yearsText(S.tick);
  const key=S.era*10+(S.alive||S.era>0?9:S.chem);
