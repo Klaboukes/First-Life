@@ -198,13 +198,15 @@ function steer(dt,time){
  cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
  const g=hAt(S.W,cam.x,cam.z)+1.3;if(cam.y<g){cam.y=g;if(cam.vy<0)cam.vy=0}if(cam.y>190)cam.y=190;
  if(Math.abs(cam.y-S.sea)<.35)cam.y=S.sea+((Math.abs(want)>.3?want<0:cam.y<S.sea)?-.35:.35)}
-function touchCam(){drift.manual=clock;$('help').classList.add('off')}
+function touchCam(){drift.manual=clock}
 const ptrs=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY,0]);cv.classList.add('drag');pinch=0});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;p[2]+=Math.hypot(dx,dy);if(p[2]<5&&ptrs.size<2)return;touchCam();
  if(ptrs.size>=2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch){const m=(d-pinch)*.25;cam.x+=cF[0]*m;cam.y+=cF[1]*m;cam.z+=cF[2]*m}pinch=d}
  else{cam.yaw-=dx*.004;cam.pitch+=dy*.004}});
-const ptrUp=e=>{ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)cv.classList.remove('drag')};
+const ptrUp=e=>{const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)cv.classList.remove('drag');
+ /* no mouse to move: a tap on the picture that was not a drag brings the frame, a second one sends it away */
+ if(p&&p[2]<5&&e.type==='pointerup'&&e.pointerType!=='mouse'){if(document.body.classList.contains('awake'))rest(true);else wake(6000)}};
 cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();const m=-e.deltaY*.06;cam.vx+=cF[0]*m;cam.vy+=cF[1]*m;cam.vz+=cF[2]*m},{passive:false});
 function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*t,z=cam.z+cF[2]*t;if(Math.abs(x)>232||Math.abs(z)>232)break;if(y<Math.max(hAt(S.W,x,z),cam.y>S.sea?S.sea:-1e9))return[x,z]}return null}
@@ -214,16 +216,16 @@ const fresh=()=>newSim(Object.assign({},P,{light:LIGHT}));
 function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.lastEv=-99}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&(o.sim.v===1||o.sim.v===2)?o:null}catch(e){return null}}
-function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause'}
+function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
  tickAcc=(o.acc||0)+(o.paused?0:Math.min(TOTAL,Math.max(0,(Date.now()-o.wall)/1000)*rate()))}
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
- setTimeout(()=>$('help').classList.add('off'),16000)}
+ document.body.classList.add('run');lastHud=0;wake(5000)}
 function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
-function toSetup(){save();showP();mode='setup';$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();preview()}
-function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue world No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
+function toSetup(){save();showP();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
+function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing */
 function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{if(mode!=='setup')return;const sh=drift.shot,keep=sh&&sh.kind!=='sky'?[sh.hx,sh.hz,{rad:Math.max(45,sh.rad),up:Math.max(14,sh.up)}]:null;S=fresh();worldChanged();drift.keep=keep;drift.manual=-99},90)}
@@ -254,10 +256,15 @@ $('evMeteor').addEventListener('click',()=>trigger('meteor'));$('evVolcano').add
 
 /* ---------- interface ---------- */
 function yearsText(t){const y=t/TOTAL*GYR*1e9;return y<5e5?'Year zero':y<1e9?Math.round(y/1e6)+' million years':(y/1e9).toFixed(2)+' billion years'}
-let shownEra=-2,shownNews=-1,seenNews=0,logN=-1,markN=-1,newsT=0,newsS=0,tab='life',treeT=0;
-/* a line of news under the legend; one that is replaced fades out first */
-function showNews(text,sec){const n=$('news'),put=()=>{n.textContent=text;n.classList.add('on');newsT=performance.now()+sec*1000};clearTimeout(newsS);
- if(n.classList.contains('on')&&n.textContent!==text){n.classList.remove('on');newsS=setTimeout(put,850)}else put()}
+let shownEra=-2,shownNews=-1,seenNews=0,logN=-1,markN=-1,newsT=0,newsS=0,newsW='',newsOff=0,eraT=0,tab='life',treeT=0;
+const ERA_SEC=16,AWAY='The world moved on while you were away…';
+/* a line of news under the legend, for sec seconds. The text only changes while the line cannot be seen: one that is
+   replaced fades out first, and so does one that was on its way out already. newsW is the line that waits for that */
+function showNews(text,sec){const n=$('news'),now=performance.now(),on=n.classList.contains('on');
+ if(newsW===text)return;if(on&&!newsW&&n.textContent===text){newsT=now+sec*1000;return}
+ const put=()=>{newsW='';n.textContent=text;n.classList.add('on');newsT=performance.now()+sec*1000};
+ clearTimeout(newsS);if(on){n.classList.remove('on');newsOff=now}newsT=0;
+ const wait=newsOff+850-now;if(wait>0){newsW=text;newsS=setTimeout(put,wait)}else put()}
 /* news with a place to it becomes a visit for the camera; quiet: the world is catching up, there is no time to go and look */
 function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,6);seenNews=S.news;if(quiet||n<=0||mode!=='run'||!drifting())return;
  /* where the world runs fast (the 15-minute story, or a longer one hurried along) the milestones alone come every half minute:
@@ -266,12 +273,17 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,6);seenNe
  for(const l of S.log.slice(-n)){if(l.k!==undefined&&(l.c==='mile'||(l.c==='kind'&&!fast)))visit({t:l.c,k:l.k,id:l.id,text:l.s});else if(l.c==='air')visit({t:'vista',text:l.s})}}
 function updateHud(now){
  $('clock').textContent=yearsText(S.tick);
- const key=S.era*10+(S.alive||S.era>0?9:S.chem);
- if(key!==shownEra){const first=shownEra<0;shownEra=key;const L=$('legend'),put=()=>{$('num').textContent=S.era+1;const pre=S.era===0||!S.alive&&S.era<1;
-   $('name').textContent=S.era===0?CHEMN[Math.min(5,S.chem)]:ERAS[S.era][0];$('cap').textContent=S.era===0?CHEM[Math.min(5,S.chem)]:ERAS[S.era][1];L.classList.remove('swap')};
-  if(first)put();else{L.classList.add('swap');setTimeout(put,520)}}
- if(S.news!==shownNews){const first=shownNews<0;shownNews=S.news;const l=S.log[S.log.length-1];if(l&&!first&&l.c!=='era')showNews(l.s,15)}
- if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0}
+ /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
+    and go again; they are also there while the frame shows (CSS) and for as long as the world is paused */
+ const key=S.era*10+(S.alive||S.era>0?9:S.chem),L=$('legend');
+ if(key!==shownEra){const first=shownEra<0;shownEra=key;const put=()=>{$('num').textContent=S.era+1;
+   $('name').textContent=S.era===0?CHEMN[Math.min(5,S.chem)]:ERAS[S.era][0];$('cap').textContent=S.era===0?CHEM[Math.min(5,S.chem)]:ERAS[S.era][1];L.classList.remove('swap');eraT=performance.now()+ERA_SEC*1000;lastHud=0};
+  if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
+ L.classList.toggle('show',paused||now<eraT);
+ /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
+ if(!paused&&tickAcc>=300){shownNews=S.news;showNews(AWAY,1.5)}
+ else if(S.news!==shownNews){const first=shownNews<0;shownNews=S.news;const l=S.log[S.log.length-1];if(l&&!first&&l.c!=='era')showNews(l.s,15)}
+ if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0;newsOff=now}
  const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
  $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'Beyond the story';
  if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" title="${l.s.replace(/"/g,'&quot;')}"></b>`;$('marks').innerHTML=h}
@@ -292,6 +304,22 @@ function toggleDrift(){drift.on=!drift.on;drift.manual=-99;$('btnDrift').setAttr
 $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('aria-pressed',drift.on);
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
 $('speed').addEventListener('change',e=>{speed=+e.target.value});
+/* ---------- the frame ----------
+   The picture is the whole of it. Title, buttons and timeline (.frame in game.html) are there while the hand is at the mouse
+   and go a few seconds after it rests, and the pointer goes with them. Looking round and flying (a drag, the keys) do not
+   bring them. What holds them a little longer: the pointer lying on them, the keyboard being in them, the More menu open. */
+let awakeT=0,wokeT=0,lastPT='mouse',kbd=false,seenX=-1,seenY=-1;
+function showMenu(v){$('menu').hidden=!v;$('btnMore').setAttribute('aria-expanded',v)}
+function wake(ms=3200){if(mode!=='run')return;wokeT=performance.now();document.body.classList.add('awake');clearTimeout(awakeT);awakeT=setTimeout(rest,ms)}
+function rest(now){clearTimeout(awakeT);
+ if(now!==true){const idle=performance.now()-wokeT,H=$('hud');
+  if(lastPT==='mouse'&&idle<12000&&H.querySelector('.controls:hover,.menu:hover,.timeline:hover')||(kbd&&H.contains(document.activeElement)||!$('menu').hidden)&&idle<20000){awakeT=setTimeout(rest,1000);return}}
+ showMenu(false);document.body.classList.remove('awake')}
+/* some browsers send a move when the page changes under a pointer that lies still: only a move to another place counts */
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first)wake()});
+window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
+$('hud').addEventListener('focusin',()=>{if(kbd)wake()});$('hud').addEventListener('change',()=>wake());
+$('btnMore').addEventListener('click',()=>{showMenu($('menu').hidden);wake()});
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
 /* fps: 30 frames a second, which is the standard: this is a slow picture to have open through a working day, and it must not
    weigh on the machine. 0 is every frame the screen gives; -1 goes by itself: every frame while the window has the focus, 30 a
@@ -302,6 +330,8 @@ try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].inc
 $('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()});
 $('rate').addEventListener('change',e=>{fps=+e.target.value;fpsChosen=true;keepPrefs()});
 window.addEventListener('keydown',e=>{
+ if(e.key==='Tab')kbd=true;if(kbd&&$('hud').contains(e.target))wake();
+ if(e.key==='Escape'&&mode==='run'){if(!$('menu').hidden){showMenu(false);$('btnMore').focus()}else if(!$('side').hidden)toggleNotes();return}
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
  if(mode!=='run')return;
@@ -309,7 +339,7 @@ window.addEventListener('keydown',e=>{
  else if(k==='n')toggleNotes();else if(k==='f')toggleDrift();else if(k==='h')document.body.classList.toggle('bare')});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
-window.addEventListener('resize',resize);
+window.addEventListener('resize',()=>{resize();fitSetup()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('pagehide',save);
 
@@ -351,14 +381,19 @@ function frame(now){
 
   happen(big)}
  else if(S.fx.length){for(const e of S.fx)startFx(e);S.fx.length=0}
- $('catch').hidden=mode!=='run'||paused||tickAcc<300;
  steer(dt,clock);
  if(clock-lastSync>1.1){sync(clock);lastSync=clock}
  frameNo++;render(clock,dt);
  if(mode==='run'){if(now-lastHud>300){lastHud=now;updateHud(now)}if(now-lastSave>20000){lastSave=now;save()}}}
 
-$('pSeed').value=P.seed;forecast();resize();showSave();
-S=fresh();worldChanged();camBasis();
+$('pSeed').value=P.seed;forecast();resize();
+/* a world that is under way is simply there again, as it would be had the page stayed open. The setup screen is for the
+   first visit and for New world (game.html keeps it hidden while this module loads if there is a save) */
+{const o=readSave();let back=false;if(o)try{resume(o);back=true}catch(e){}
+ if(!back){showP();$('setup').hidden=false;showSave();S=fresh();worldChanged()}}
+/* the setup screen is fitted to the window (fitSetup in game.html): again now that its texts are in, and when the fonts are */
+fitSetup();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSetup);
+camBasis();
 /* From the console: FL.S the world, FL.tick(n), FL.warp(sec,tps) (tps: let the world run meanwhile, ticks a second), FL.look(x,y,z,tx,ty,tz),
    FL.shoot(kind,x,z) a shot for the drifting camera, FL.visit({t:'user',id},true) go and see a lineage, FL.bench(n) milliseconds a frame,
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
