@@ -105,14 +105,26 @@ const veg=new Float32Array(NR*4),VG=[0,0,0,0];
 function vegAt(x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/RS-.5,0,RG-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=(j*RG+i)*4,b=a+4,c=a+RG*4,d=c+4;
  const wa=(1-u)*(1-v)*veg[a+3],wb=u*(1-v)*veg[b+3],wc=(1-u)*v*veg[c+3],wd=u*v*veg[d+3],t=wa+wb+wc+wd;VG[3]=t;if(t<1e-4)return;
  for(let q=0;q<3;q++)VG[q]=(veg[a+q]*wa+veg[b+q]*wb+veg[c+q]*wc+veg[d+q]*wd)/t}
+/* A volcano's top has colours of its own, so that it reads as a crater from any side, also where the cone is low: dark ash round the top that
+   runs down the flanks in tongues (CN[0]), a pale ring with sulphur on it at the rim (CN[1]), a black floor with rust in it (CN[2]).
+   The tongues come from noise on the direction from the top, so they have no seam, and from the volcano's own place, so each cone has its own */
+const CN=[0,0,0,0];
+function coneAt(x,z,n3){CN[0]=CN[1]=CN[2]=0;for(const v of S.W.volc){const dx=x-v.x,dz=z-v.z,d=Math.hypot(dx,dz);if(d>v.R*.62)continue;
+  const rc=(S.W.ver>=3?.1:.15)*v.R,ux=dx/(d+.01),uz=dz/(d+.01),t1=vn(ux*2.3+v.x*.37+40,uz*2.3+v.z*.37),t2=vn(ux*7+v.z*.21,uz*7+v.x*.21+11);
+  const reach=rc*(2.1+3.6*t1*t1+.9*t2),cap=1-smooth(reach*.62,reach,d+(n3-.5)*1.6),g=(d-rc*1.1)/(rc*.55);
+  if(cap>CN[0]){CN[0]=cap;CN[3]=t2}CN[1]=Math.max(CN[1],Math.exp(-g*g));CN[2]=Math.max(CN[2],1-smooth(.5*rc,.95*rc,d))}}
 function groundAlb(x,z,h,ny){const e=h-SEA,sl=1-ny,X=x+NOX,Z=z+NOZ,n1=fbm(X*.11,Z*.11,3),n2=vn(X*.035+3,Z*.035),n3=vn(X*.9,Z*.9),n4=fbm(X*.33+9,Z*.33,2);
  const rock=mix3(PAL.rockA,PAL.rockB,smooth(.3,.7,n2+(n1-.5)*.6));let c=mix3(rock,[rock[0]*1.2+.04,rock[1]*1.2+.04,rock[2]*1.2+.04],smooth(14,42,e+n1*10));
  c=e>0?mix3(PAL.sand,c,smooth(.6,4.5,e+(n1-.5)*4)):mix3(mul(PAL.sand,.88),PAL.bed,smooth(0,16,-e+(n1-.5)*6));
  c=mix3(c,mul(rock,.55),smooth(.2,.48,sl+(n3-.5)*.12));
  {const band=vn(h*.3+n1*3+NOX,n2*4),k=1+(band-.5)*.5*smooth(.1,.3,sl);c=[c[0]*k*(1+(n2-.5)*.24),c[1]*k,c[2]*k*(1-(n2-.5)*.3)]}   /* strata on the slopes, a warm and a cool side to the land */
- vegAt(x,z);const m=smooth(.02,.3,VG[3]*1.3-n4*.75+(n3-.5)*.2)*(1-smooth(.45,.75,sl));
+ coneAt(x,z,n3);const cap=CN[0];
+ if(cap>0){const k=.75+.5*CN[3];c=mix3(c,[(rock[0]*.22+.03)*k,(rock[1]*.2+.026)*k,(rock[2]*.23+.036)*k],cap*.94);
+  if(CN[1]>.02)c=mix3(c,mix3([.56,.5,.44],[.76,.64,.3],smooth(.42,.62,n4)),CN[1]*(.7+.3*n3));
+  if(CN[2]>0)c=mix3(c,mix3([.045,.04,.045],[.24,.085,.05],smooth(.5,.72,n4)),CN[2])}
+ vegAt(x,z);const m=smooth(.02,.3,VG[3]*1.3-n4*.75+(n3-.5)*.2)*(1-smooth(.45,.75,sl))*(1-cap);
  if(m>0){const k=(.62+.5*n1)*(.85+.3*n3);c=mix3(c,[VG[0]*k,VG[1]*k,VG[2]*k],m*.85)}
- if(e>0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(n1-.5)*5))*(1-smooth(.5,.8,sl));if(sn>0)c=mix3(c,[.93,.90,.97],sn)
+ if(e>0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(n1-.5)*5))*(1-smooth(.5,.8,sl))*(1-cap);if(sn>0)c=mix3(c,[.93,.90,.97],sn)
   const wet=1-smooth(.05,.9,e);if(wet>0)c=mix3(c,[c[0]*.55,c[1]*.57,c[2]*.64],wet)}
  return c}
 function groundPaint(x,z,k){const h=H(x,z),n=nrm(x,z);return lit(groundAlb(x,z,h,n[1]),n,shadeAt(x,z),h,k)}
