@@ -600,10 +600,35 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`})));
 
 let detail=1;const size=new THREE.Vector2();
-export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)));renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
+/* THE GOVERNOR. On a graphics card that cannot keep up the picture is made smaller by itself, a step at a time (gov.q is the
+   scale of its width and height), and the distance at which plants go over to coarse strokes shrinks with it. A change of
+   size is seen, so there must be few of them:
+   - the measure is the time from frame to frame, which is what the eye gets: 30% over what a frame may take, for three
+     seconds, is too slow. (The card's own time for a frame says less than it seems to: one that idles between frames clocks
+     down and then reports 25 to 50 ms for a frame it draws in 10 when pressed.)
+   - a step down has to buy something. If the frames come no sooner for it, the size was not the trouble (a throttled tab, a
+     busy processor, a card held up by the number of strokes): the step is taken back and the governor rests for 15 minutes, then 30...
+   - it grows back only after half a minute of keeping pace, and where the browser can time the card (a timer query, one frame
+     in six) only if that says there is room. A step up that proved too much is not tried again for five minutes, then ten...
+   From the console: FL.paint.gov shows the state, gov.auto=false switches it off. */
+const QS=[1,.85,.72,.61,.52],gov={auto:true,timer:false,level:0,q:1,iv:0,gpu:0,budget:16.7,slow:0,easy:0,judge:false,before:0,since:-1e9,tried:-1e9,ban:-1e9,wait:1,off:-1e9,rest:1,last:0,changes:0};
+function govSet(l,time){gov.slow=gov.easy=0;gov.iv=0;gov.since=time;gov.level=l;gov.q=QS[l];gov.changes++;resize()}
+function govFeed(ms,time){const dt=clamp(time-gov.last,0,1);gov.last=time;
+ if(!gov.auto||time-T0<15||time<gov.off)return;   /* not while a world is being laid in */
+ gov.iv=gov.iv?gov.iv+(ms-gov.iv)*.1:ms;if(time-gov.since<4)return;   /* nor before a change has settled */
+ if(gov.judge){gov.judge=false;if(gov.iv>gov.before*.93){gov.off=time+900*gov.rest;gov.rest=Math.min(8,gov.rest*2);govSet(gov.level-1,time);return}}
+ const slow=gov.iv>gov.budget*1.3,easy=gov.iv<gov.budget*1.12;
+ gov.slow=slow?gov.slow+dt:Math.max(0,gov.slow-dt*2);gov.easy=easy?gov.easy+dt:0;
+ if(gov.slow>3&&gov.level<QS.length-1){if(time-gov.tried<25){gov.ban=time+gov.wait*300;gov.wait=Math.min(8,gov.wait*2)}gov.before=gov.iv;govSet(gov.level+1,time);gov.judge=true}
+ else if(gov.easy>30&&gov.level>0&&time>gov.ban&&(!gov.timer||gov.gpu&&gov.gpu<gov.budget*.55)){gov.tried=time;govSet(gov.level-1,time)}}
+let gext=null,gq=null,gopen=false,gwait=false,gn=0;
+/* game.js tells how long the last frame took from start to start, how many frames a second are wanted when the owner looks
+   (0 for all of them), and whether that is the rate now: while the frames are held back the time between them says nothing */
+export function pace(ms,lim,steady){gov.budget=1000/(lim||60);if(!steady||ms>250||document.visibilityState!=='visible')return;govFeed(ms,NOW)}
+export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)))*gov.q;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 /* Light draws fewer pixels, leaves out the finest ground strokes and keeps fewer animals in view */
-export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)actors.length=MAXA;resize()}
+export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
@@ -660,6 +685,10 @@ export function render(time,dt){
   if(n2>26&&far2&&far2.d>110){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}
   if(shadeDirty){shadeM.sync();shadeDirty=false}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
+ /* the card's own time for a frame, when the browser can give it: one query at a time, answered a few frames later */
+ const gl=renderer.getContext();if(gext===null){gext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;gov.timer=!!gext;if(gext)gq=gl.createQuery()}
+ if(gext){if(gwait&&gl.getQueryParameter(gq,gl.QUERY_RESULT_AVAILABLE)){gwait=false;const ms=gl.getQueryParameter(gq,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(gext.GPU_DISJOINT_EXT))gov.gpu=gov.gpu?gov.gpu+(ms-gov.gpu)*.2:ms}
+  if(!gwait&&gn++%6===0){gl.beginQuery(gext.TIME_ELAPSED_EXT,gq);gopen=true}}
  skyM.visible=farM.visible=waterM.visible=!under;aurM.visible=!under&&stormVis>.01;
  /* the mirror image: the same world upside down, seen with the same eye. Not needed from under water. */
  if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);
@@ -669,16 +698,17 @@ export function render(time,dt){
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
  const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
- for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1?0:r.d*zf<LOD2?1:2)}}
+ for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1*gov.q?0:r.d*zf<LOD2*gov.q?1:2)}}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
- renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
+ renderer.setRenderTarget(null);renderer.render(postScene,postCam);
+ if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
 /* touch the picture and the painter works that place over again */
 export function rework(cx,cy){const v=new THREE.Vector3(cx/innerWidth*2-1,1-cy/innerHeight*2,.5).unproject(camera).sub(camera.position).normalize(),p=camera.position;
  for(let d=2;d<900;d*=1.045){const x=p.x+v.x*d,y=p.y+v.y*d,z=p.z+v.z*d;if(y<Math.max(H(x,z),p.y>SEA?SEA:-1e9)){U.uTouch.value.set(x,y,z,U.uTime.value);U.uTouchR.value=5+d*.22;return}}}
 
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
+export const debug={U,renderer,scene,camera,reg,gov,govFeed,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};

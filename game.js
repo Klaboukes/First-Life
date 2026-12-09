@@ -1,6 +1,6 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
 import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,ERAS,CHEM,KN,placeName,I,simTick,smooth,HN,WS} from './sim.js';
-import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,rework,actors,debug,SUNAZ,canopy,subject} from './paint.js';
+import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,rework,actors,debug,SUNAZ,canopy,subject,pace} from './paint.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
@@ -337,6 +337,7 @@ function frame(now){
  /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
  const lim=fpsNow();if(lim&&now-lastDraw<1000/lim-4)return;lastDraw=now;
  const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
+ {const want=fps===30?30:0;pace(real*1000,want,lim===want)}
  if(mode==='run'&&!paused){
   tickAcc=Math.min(tickAcc+real*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
   while(tickAcc>=1&&performance.now()-t0<budget){simTick(S);tickAcc--}
