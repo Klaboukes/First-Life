@@ -174,7 +174,10 @@ function auto(dt,time){
  if(sh.kind==='sky'){ty=sh.yaw;tp=.2}else if(d>2){ty=Math.atan2(dx,-dz)-(mode==='setup'?.2:.035);tp=clamp(Math.atan2(dy,d)-.03,-1.25,.9);
   if(sh.under&&!below)tp=Math.max(tp,-.5)}   /* on the way to something under water there is nothing to see straight down: look ahead at the sea, and the eye goes under looking almost level */
  cam.yaw=ease(cam.yaw,cam.yaw+wrap(ty-cam.yaw),drift,'wy',2.6,dt,tw);/* looking far too high or too low means the subject is out of the picture: tilt a little quicker then */
- cam.pitch=ease(cam.pitch,tp,drift,'wp',2.6,dt,tw*(.7+1.1*smooth(.25,.7,Math.abs(tp-cam.pitch))));
+ /* ...but pan and tilt together stay under 18 degrees a second (.29 rad/s here, the rest is room for the spring): the tilt gets what the pan leaves.
+    Without this an event that began while the eye looked far up swung it round at 23 */
+ const pan=drift.wy*Math.cos(cam.pitch);
+ cam.pitch=ease(cam.pitch,tp,drift,'wp',2.6,dt,Math.min(tw*(.7+1.1*smooth(.25,.7,Math.abs(tp-cam.pitch))),Math.sqrt(Math.max(.01,.0841-pan*pan))));
  cam.fov=ease(cam.fov,sh.until?sh.fov:FOV,drift,'wf',3,dt,4);
  return hh-sea}
 function steer(dt,time){
