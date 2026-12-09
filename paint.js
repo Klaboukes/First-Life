@@ -371,7 +371,7 @@ export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),c
  if(out)out[0]=base;return top}
 /* With id: one of that lineage near (x,z), an animal in view or else a rooted plant. Without: the most watchable animal
    there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
-export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;
+export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STAR=id;
  for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
   let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
   /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
@@ -386,6 +386,23 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;
  if(best||!id)return best;
  for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);if(d<rad*2&&-d>bs){bs=-d;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}
  return best}
+/* How many animals of a lineage a region shows next to the eye: more where more live, and of swimmers as many as the region
+   has water for (its full number where half of it is deep enough). A lineage too thin to show anywhere, as every new one is,
+   is still seen where it is densest: the first of a kind are few, but they are there to be found. */
+const thinK=new Map();
+function showN(s,v,k){const p=s.pop[k],m=v.mv[0],room=m<=3?Math.min(1,2*wetRoom(k,v.nd)):1;
+ if(p>=.6)return Math.min(m<2?5:6,Math.ceil(.55*Math.sqrt(p)))*room;
+ if(m<1||!s.est||s.pop[s.kmax|0]>=.6)return 0;
+ /* it keeps to the region it was first shown in while any of it lives there: where a thin lineage is densest changes from tick to tick */
+ let t=thinK.get(s.id);if(t===undefined||!(s.pop[t]>.05)){t=s.kmax|0;thinK.set(s.id,t)}
+ return k===t&&p>.05&&room>=.5?2:0}
+/* The region in which a lineage can best be seen, or -1 while it cannot be seen anywhere: for an animal the region that
+   shows most of it (showN), for a rooted kind the region where most of it stands. Of regions that are as good, one near (x,z). */
+export function whereToSee(s,x,z){const v=vis(s),cnt=new Float32Array(NR);
+ if(v.sess){for(let i=0;i<NS;i++)if(slotS[i]===s&&!(slotD[i]>0))cnt[i/SLOTS|0]++}
+ else if(v.mv)for(let k=0;k<NR;k++){cnt[k]=showN(s,v,k);if(v.mv[0]===4&&cnt[k]>0){let dry=0;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]>SEA+.25)dry++;cnt[k]*=Math.min(1,.15+2*dry/RGN)}}   /* a walker is best seen where its region is land, not a tidal flat it wades through */
+ let bk=-1,bs=0;for(let k=0;k<NR;k++){if(cnt[k]<.5)continue;const d=Math.hypot(rcx(k)-x,rcz(k)-z),sc=(Math.min(cnt[k],4)+s.pop[k]*.002)*(d<150?1:Math.max(.45,1-(d-150)/400));if(sc>bs){bs=sc;bk=k}}
+ return bk}
 /* the chimneys of the deep vents */
 function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
  /* a chimney is built up, not cut out: narrow strokes standing round an axis and closing toward the top, ledges of rust and sulphur
@@ -403,7 +420,7 @@ function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
 /* ---------- things that move: gathered again every frame ---------- */
 const MOVING=layer(16000),GLOW=layer(7000);
 const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
-export const actors=[];let MAXA=1300;const T3=[0,0,0],groups=new Map();
+export const actors=[];let MAXA=1300,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
 /* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
    the bed and from the surface. One that is on its way (from) only takes a place it can reach in such water in a straight
@@ -658,10 +675,10 @@ export function sync(time){
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  want.clear();have.clear();
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z),lod=d<120?1:d<200?.5:d<260?.25:0;if(!lod)continue;
-  for(const s of sp){const p=s.pop[k];if(p<.6)continue;const v=vis(s);if(v.sess)continue;const n=Math.round(Math.min(v.mv[0]<2?5:6,Math.ceil(.55*Math.sqrt(p)))*lod*(v.mv[0]<=3?Math.min(1,2*wetRoom(k,v.nd)):1));if(n>0)want.set(s.id*NR+k,n)}}
+  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;const n=Math.round(showN(s,v,k)*lod);if(n>0)want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
- if(actors.length<MAXA)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<MAXA;i++)if(!spawn(s,k,key,time))break}
- if(groups.size>600)groups.clear()}
+ if(actors.length<MAXA||STAR)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR,cap=MAXA+(id===STAR?12:0);if(actors.length>=cap)continue;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<cap;i++)if(!spawn(s,k,key,time))break}
+ if(groups.size>600)groups.clear();if(thinK.size>300)thinK.clear()}
 
 /* =====================================================================
    THE EASEL
@@ -724,7 +741,7 @@ export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)acto
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
- S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);paintSky();VC.clear();
+ S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);paintSky();VC.clear();thinK.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
