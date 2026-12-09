@@ -124,7 +124,7 @@ function targetT(S){return 2+24*S.P.warm+9.8*Math.log(1+1.5*(S.co2+S.co2P))-13*M
 function newSim(P,old){
  const W=genWorld(P,old),S={P,W,R:mkRng(P.seed*9973+71),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,iceAge:0,
-  sp:[],dead:[],nextId:1,innFirst:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,orgMax:0,orgK:0,
+  sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,orgMax:0,orgK:0,
   stats:{photoSea:0,photoLand:0,landAnimal:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
  for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','o2r','Kc','Kp','prod','mProd','cons','tmp'])S[n]=new Float32Array(NR);
  S.ice=new Uint8Array(NR);S.Kq=new Float32Array(NR*NB);S.mG=new Float32Array(NR*NB);S.bt=new Float32Array(NR*24);
@@ -185,10 +185,10 @@ function nameFor(S,par,fresh){const R=S.R,pick=a=>a[R()*a.length|0];let g=par&&!
  return g+' '+pick(EPI)}
 function scalePop(s,f){const p=s.pop;for(let k=0;k<NR;k++)if(p[k]>0)p[k]*=f}
 function kill(S,s){const i=S.sp.indexOf(s);if(i>=0)S.sp.splice(i,1);if(!s.est)return;
- s.died=S.tick;S.dead.push({id:s.id,parent:s.parent,born:s.born,died:S.tick,hue:s.hue,name:s.name,kind:s.kind,peak:Math.round(s.peak)});S.extinct++;
+ s.died=S.tick;const d={id:s.id,parent:s.parent,born:s.born,died:S.tick,hue:s.hue,name:s.name,kind:s.kind,peak:Math.round(s.peak)};if(s.gain)d.gain=s.gain;S.dead.push(d);S.extinct++;
  if(s.peak>150&&S.tick-S.lastGone>12){S.lastGone=S.tick;say(S,'gone',`${s.name}, once common among the ${KN[s.kind]}, is gone.`)}}
 function establish(S,s){s.est=true;let told=false;let k=0,b=0;for(let i=0;i<NR;i++)if(s.pop[i]>b){b=s.pop[i];k=i}
- if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k)),k,s.id);told=true}
+ if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;S.innBy[s.gain]=s.id;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k)),k,s.id);told=true}
  if(!S.kinds[s.kind]){S.kinds[s.kind]=S.tick;if(!told&&s.kind!=='chemo')say(S,'kind',`The first ${KN[s.kind]} appear in ${placeName(S,k)}: ${s.name}.`,k,s.id)}}
 
 /* ---------- innovations: prerequisites, base chance and the part of the run where they usually arrive ---------- */
@@ -403,14 +403,14 @@ function saveSim(S){
  const arr=a=>Array.from(a,r3),sparse=a=>{const o=[];for(let k=0;k<NR;k++)if(a[k]>0)o.push(k,r3(a[k]));return o};
  return{v:S.W.old?1:2,P:S.P,tick:S.tick,rng:S.R.o.a,alive:S.alive,lifeT:S.lifeT,chem:S.chem,origin:S.origin,era:S.era,
   g:[S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge],
-  org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,nextId:S.nextId,innFirst:S.innFirst,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
+  org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,nextId:S.nextId,innFirst:S.innFirst,innBy:S.innBy,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
   sp:S.sp.map(s=>({id:s.id,parent:s.parent,born:s.born,est:s.est,gain:s.gain,guild:s.guild,inn:s.inn,size:r3(s.size),topt:r3(s.topt),ttol:r3(s.ttol),hab:r3(s.hab),htol:r3(s.htol),r0:r3(s.r0),mut:r3(s.mut),hue:r3(s.hue),hue2:r3(s.hue2),v:s.v.map(r3),peak:r3(s.peak),name:s.name,pop:sparse(s.pop)})),
   dead:S.dead,log:S.log,pending:S.pending}}
 function loadSim(o){
  const S=newSim(o.P,!(o.v>=2));for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
  S.tick=o.tick;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.era=o.era;
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge]=o.g;
- S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
+ S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy||{};S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
  for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */

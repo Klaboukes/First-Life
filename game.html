@@ -99,8 +99,23 @@ body.awake .era{transition-duration:.3s}
 .log time{display:block;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
 .log .era{color:var(--accent)}
 .log .event{color:#ffb39c}
-#treeC{display:block;width:100%;height:100%}
-#pTree{padding:8px;overflow:hidden}
+#pTree{display:flex;flex-direction:column;gap:6px;padding:8px;overflow:hidden;background:rgba(2,7,11,.42)}
+.twrap{position:relative;flex:1;min-height:0}
+#treeC{position:absolute;inset:0;display:block;width:100%;height:100%}
+#treeC.go{cursor:pointer}
+.tnote{position:absolute;left:0;top:0;z-index:1;width:max-content;max-width:min(17rem,calc(100% - 4px));padding:8px 11px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(3,11,16,.94);font-size:12px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .14s}
+.tnote.on{opacity:1}
+.tnote b{display:block;font:italic 500 18px/1.15 var(--display)}
+.tnote b.ev{font:600 13px/1.3 var(--ui);color:#ffb39c}
+.tnote span{display:block;color:var(--muted)}
+.tnote i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+.tnote p{margin:5px 0 0}
+.tnote em{display:block;margin-top:5px;font-style:normal;color:var(--accent)}
+.fams{display:flex;flex-wrap:wrap;gap:2px 4px}
+.fam{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:none;color:var(--muted);font-size:11.5px;cursor:pointer}
+.fam:hover{color:var(--text);background:rgba(236,242,239,.07)}
+.fam[aria-pressed="true"]{color:var(--text);border-color:var(--line)}
+.fam i{width:14px;height:4px;border-radius:2px}
 
 .setup{position:fixed;inset:0;display:flex;align-items:stretch;background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.74) 24rem,rgba(1,6,9,0) 44rem);overflow:auto}
 .card{width:min(27rem,100%);padding:34px 28px 28px;margin:auto 0}
@@ -242,7 +257,10 @@ body.awake .era{transition-duration:.3s}
       <div id="spList"></div>
     </div>
     <div class="pane" id="pLog" hidden><ul class="log" id="logList"></ul></div>
-    <div class="pane" id="pTree" hidden><canvas id="treeC" role="img" aria-label="Tree of life: every lineage from its origin to its extinction or the present"></canvas></div>
+    <div class="pane" id="pTree" hidden>
+      <div class="twrap"><canvas id="treeC" role="img" aria-label="Tree of life: every lineage from its origin to its extinction or the present, coloured by family. The Life tab lists the living ones by name."></canvas><div class="tnote" id="tnote"></div></div>
+      <div class="fams" id="fams" role="group" aria-label="Families of life. Choose one to show it alone in the tree."></div>
+    </div>
   </aside>
 
 </div>

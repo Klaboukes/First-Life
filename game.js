@@ -343,28 +343,134 @@ window.addEventListener('resize',()=>{resize();fitSetup()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('pagehide',save);
 
-/* ---------- tree of life: time runs left to right, one line per lineage ---------- */
-function drawTree(){
- const c=$('treeC'),w=c.clientWidth,h=c.clientHeight;if(w<20||h<20)return;const d=Math.min(2,window.devicePixelRatio||1);c.width=w*d;c.height=h*d;
- const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
- const all=new Map(),now=Math.max(1,S.tick);
- for(const s of S.dead)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:s.died,hue:s.hue,name:s.name,kids:[]});
- for(const s of S.sp)if(s.est)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,hue:s.hue,name:s.name,kids:[]});
- if(!all.size){g.fillStyle='#a9bab7';g.font='13px "Hanken Grotesk",sans-serif';g.fillText('The tree starts with the first cell.',10,24);return}
+/* ---------- tree of life: time runs left to right, one line per lineage ----------
+   What a line is, is told four ways. Its colour is its family (FAM): nine colours that differ in lightness as well as in
+   hue, so that they stay apart for colour-blind eyes too (measured over all pairs; a new one has to be measured again).
+   The living lineages with the largest numbers have their names at the right. A dot with a word marks the branch on which
+   something came into the world for the first time (MILE), a small wedge at the top an event. And the pointer on a line
+   gives a note about it and lights up its descent from the first cell; a click on a living one sends the eye there.
+   buildTree lays the tree out (every 1.5 seconds while it shows), paintTree draws it (also when the pointer moves on). */
+const FAM=[['Vent life','#a19577','chemo ventgarden'],['Hunting cells','#8975c3','microbe protist'],['Algae and seaweeds','#098281','bloom alga weed kelp'],['Land plants','#7ecb4c','moss fern treefern tree flower'],
+ ['Simple animals','#f29bb7','sponge coral jelly worm'],['Sea animals','#1bb2fb','shellback squid fish whale'],['Land animals','#ec6108','slug bug reptile beast'],
+ ['Flyers','#f9e847','winged bird'],['Thinkers','#fcf3e9','thinker']],FAMOF={};
+FAM.forEach((f,i)=>{for(const k of f[2].split(' '))FAMOF[k]=i});
+const MILE={photo:'Light as food',graze:'Eating others',aero:'Breathing oxygen',nuc:'Complex cells',hunt:'Hunting',multi:'Bodies',motile:'Muscle',shell:'Shells',sense:'Eyes',skel:'A spine',
+ land:'Life on land',vasc:'Stems',limbs:'Legs',seed:'Seeds',flight:'Flight',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
+/* a world saved before the lineage of a milestone was kept (S.innBy) has it in the chronicle, as long as that reaches back.
+   After that it is a guess: the oldest lineage alive then of a kind that cannot be without the step. Five steps show in no kind */
+const MKIND=(()=>{const lp='moss fern treefern tree flower',a1='sponge coral',a2='jelly worm shellback squid fish whale slug bug winged reptile beast bird thinker',pl='alga weed kelp '+lp;
+ return{photo:'bloom '+pl,graze:'microbe protist '+a1+' '+a2,nuc:'protist ventgarden '+pl+' '+a1+' '+a2,multi:'ventgarden weed kelp '+lp+' '+a1+' '+a2,motile:a2,skel:'fish whale reptile beast bird thinker',
+  land:lp+' slug bug winged reptile beast bird thinker',vasc:'fern treefern tree flower',limbs:'bug winged reptile beast bird thinker whale',seed:'tree flower',flight:'winged bird',warm:'beast whale thinker',mind:'thinker'}})();
+const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
+const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
+const TFONT='"Hanken Grotesk",system-ui,sans-serif';
+let TR=null,trHov=0,trEv=-1,trFam=-1,trPin=-1,trFams='';
+function buildTree(){
+ const c=$('treeC'),w=c.clientWidth,h=c.clientHeight;TR=null;if(w<20||h<20)return;
+ const all=new Map(),now=Math.max(1,S.tick),top=38,T={w,h,now,top,rows:[],all,miles:[],evs:[],dy:8,lab:0};TR=T;
+ for(const s of S.dead)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:s.died,fam:FAMOF[s.kind]||0,kind:s.kind,name:s.name,gain:s.gain||'',kids:[]});
+ for(const s of S.sp)if(s.est)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,fam:FAMOF[s.kind]||0,kind:s.kind,name:s.name,gain:s.gain||'',tot:s.tot,kmax:s.kmax|0,kids:[]});
+ if(!all.size)return;
  const link=()=>{const roots=[];for(const n of all.values())n.kids=[];for(const n of all.values()){const p=all.get(n.par);if(p)p.kids.push(n);else roots.push(n)}return roots};
- const top=18,maxRows=Math.floor((h-top-8)/3);let roots=link(),thr=40;
- while(all.size>maxRows&&thr<now*2){for(const n of[...all.values()])if(!n.kids.length&&n.d>=0&&n.d-n.b<thr)all.delete(n.id);
-  for(const n of all.values()){let p=n.par,guard=0;while(p&&!all.has(p)&&guard++<50){const q=S.dead.find(x=>x.id===p);p=q?q.parent:0}n.par=p}roots=link();thr*=1.6}
- const rows=[];const walk=n=>{n.kids.sort((a,b)=>a.b-b.b);const half=n.kids.length>>1;for(let i=0;i<half;i++)walk(n.kids[i]);n.row=rows.length;rows.push(n);for(let i=half;i<n.kids.length;i++)walk(n.kids[i])};
+ let roots=link();
+ /* the firsts, and the lineage each of them came with */
+ const first=roots.reduce((a,n)=>!a||n.b<a.b?n:a,null);T.miles.push({t:first.b,id:first.id,text:'First cell'});
+ const by=S.innBy||{};
+ for(const g in S.innFirst){if(!MILE[g])continue;const t=S.innFirst[g];let id=by[g]||0;
+  if(!id){const m=S.log.filter(l=>l.c==='mile'&&l.t===t);if(m.length===1)id=m[0].id}
+  if(!id&&MKIND[g]){const ks=MKIND[g].split(' ');let o=null;for(const n of all.values())if(n.b<=t&&(n.d<0||n.d>=t)&&ks.includes(n.kind)&&(!o||n.b<o.b))o=n;if(o)id=o.id}
+  if(all.has(id))T.miles.push({t,id,text:MILE[g],g})}
+ T.miles.sort((a,b)=>a.t-b.t);
+ /* no more rows than can be told apart. A lineage that died is followed on its row by its last-born heir, so a row is a line
+    of descent and there are as many rows as there are ends. If that is still too many, short-lived twigs that left no heirs
+    go, the shortest first; a lineage with a first to its name stays */
+ const keep=new Set(T.miles.map(m=>m.id)),maxRows=Math.max(10,Math.floor((h-top-6)/7)),ends=()=>{let c=0;for(const n of all.values())if(n.d<0||!n.kids.length)c++;return c};let thr=40;
+ while(ends()>maxRows&&thr<now*2){for(const n of[...all.values()])if(!n.kids.length&&n.d>=0&&n.d-n.b<thr&&!keep.has(n.id))all.delete(n.id);roots=link();thr*=1.6}
+ const rows=T.rows,byRow=T.byRow=[];
+ const walk=n=>{const chain=[n],sides=[];for(let c=n;c.d>=0&&c.kids.length;){let hr=c.kids[0];for(const k of c.kids)if(k.b>hr.b)hr=k;c.heir=hr;chain.push(hr);c=hr}
+  for(const c of chain)for(const k of c.kids)if(k!==c.heir)sides.push(k);sides.sort((a,b)=>a.b-b.b);const half=sides.length>>1;
+  for(let i=0;i<half;i++)walk(sides[i]);for(const c of chain){c.row=byRow.length;rows.push(c)}byRow.push(chain);for(let i=half;i<sides.length;i++)walk(sides[i])};
  roots.sort((a,b)=>a.b-b.b).forEach(walk);
- const dy=Math.min(16,(h-top-8)/rows.length),lab=dy>=10?118:0,x=t=>8+t/now*(w-16-lab),y=r=>top+(r+.5)*dy;
- g.font='11px "Hanken Grotesk",sans-serif';g.fillStyle='#a9bab7';g.strokeStyle='rgba(236,242,239,.12)';g.lineWidth=1;
- const step=now/TOTAL*GYR>2?1:.5;for(let q=0;q<=now/TOTAL*GYR;q+=step){const xx=x(q/GYR*TOTAL);g.beginPath();g.moveTo(xx,top-4);g.lineTo(xx,h);g.stroke();g.fillText(q?q+' bn':'0',xx+3,11)}
- g.strokeStyle='rgba(255,138,106,.5)';for(const l of S.log)if(l.c==='event'){const xx=x(l.t);g.beginPath();g.moveTo(xx,top-4);g.lineTo(xx,h);g.stroke()}
- for(const n of rows){const p=all.get(n.par),col=`hsl(${Math.round(((n.hue%360)+360)%360)} 70% ${n.d<0?66:52}%)`;
-  if(p){g.strokeStyle='rgba(236,242,239,.22)';g.lineWidth=1;g.beginPath();g.moveTo(x(n.b),y(p.row));g.lineTo(x(n.b),y(n.row));g.stroke()}
-  g.globalAlpha=n.d<0?1:.55;g.strokeStyle=col;g.lineWidth=n.d<0?Math.min(2.2,Math.max(1.2,dy*.3)):1;g.beginPath();g.moveTo(x(n.b),y(n.row));g.lineTo(x(n.d<0?now:n.d),y(n.row));g.stroke();g.globalAlpha=1;
-  if(lab&&n.d<0){g.fillStyle=col;g.fillText(n.name,x(now)+6,y(n.row)+3.5)}}}
+ T.dy=Math.min(16,(h-top-6)/byRow.length);T.off=Math.min(2.8,T.dy*.36);T.lab=w>=420?Math.min(132,Math.round(w*.24)):0;
+ T.x=t=>8+t/now*(w-16-T.lab);T.y=r=>top+(r+.5)*T.dy;
+ /* names at the right for the living, the most numerous first, as far as there is room for them */
+ const put=[];for(const n of rows.filter(n=>n.d<0).sort((a,b)=>b.tot-a.tot)){const yy=T.y(n.row);if(put.every(q=>Math.abs(q-yy)>=11.5)){put.push(yy);n.lbl=1}}
+ for(const l of S.log)if(l.c==='event')T.evs.push({t:l.t,name:evName(l.s),text:l.s});
+ const fs=[...new Set(rows.map(n=>n.fam))].sort((a,b)=>a-b),key=fs.join();
+ if(key!==trFams){trFams=key;if(!fs.includes(trPin))trPin=trFam=-1;
+  $('fams').innerHTML=fs.map(i=>`<button type="button" class="fam" data-f="${i}" aria-pressed="${trPin===i}"><i style="background:${FAM[i][1]}"></i>${FAM[i][0]}</button>`).join('')}}
+function paintTree(){
+ const c=$('treeC'),T=TR;if(!T)return;const{w,h,now,rows,all,top,dy}=T,d=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineJoin='round';
+ const INK='#ecf2ef',line=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+ if(!rows.length){g.fillStyle='#a9bab7';g.font='13px '+TFONT;g.fillText('The tree starts with the first cell.',10,24);return}
+ const x=T.x,y=T.y;
+ /* the years */
+ g.font='11px '+TFONT;g.fillStyle='#a9bab7';g.strokeStyle='rgba(236,242,239,.1)';g.lineWidth=1;
+ const span=now/TOTAL*GYR,step=span>2?1:span>.8?.5:span>.3?.2:span>.12?.1:.05;
+ for(let i=0;i*step<=span;i++){const q=i*step,xx=x(q/GYR*TOTAL);line(xx,top-4,xx,h);g.fillText(q?(step<.1?q.toFixed(2):+q.toFixed(1))+' bn':'0',xx+3,11)}
+ /* the events: a line down the tree, a wedge at its head and its name where there is room */
+ let right=-9;T.evs.forEach((e,i)=>{const xx=x(e.t),on=trEv===i;g.strokeStyle=`rgba(255,138,106,${on?.85:.26})`;line(xx,top-4,xx,h);
+  g.fillStyle=on?'#ffd9cc':'#ffb39c';g.beginPath();g.moveTo(xx-3.5,top-10);g.lineTo(xx+3.5,top-10);g.lineTo(xx,top-4);g.fill();
+  const tw=g.measureText(e.name).width,tx=clamp(xx-tw/2,2,w-tw-2);e.tx=tx;e.shown=tx>right+8;if(e.shown){right=tx+tw;if(!on)g.fillText(e.name,tx,26)}});
+ if(trEv>=0&&T.evs[trEv]){const e=T.evs[trEv];g.strokeStyle='rgba(2,7,11,.9)';g.lineWidth=4;g.strokeText(e.name,e.tx,26);g.fillStyle='#ffd9cc';g.fillText(e.name,e.tx,26);g.lineWidth=1}
+ /* the lineages. With the pointer on one, its descent is lit: its own line, and of each ancestor the stretch up to the branch */
+ const hov=all.get(trHov),seg=new Map();if(hov){seg.set(hov.id,Infinity);for(let n=hov,p;(p=all.get(n.par));n=p)seg.set(p.id,n.b)}
+ const hy=hov&&hov.d<0?y(hov.row):-99;
+ /* of a lineage with an heir on its row the line runs to the heir's birth; the rest of its life is a thin line just under the heir's */
+ const part=(xa,xb,yy,lw,xs,a1,a0)=>{if(xb<=xa)return;const xm=clamp(xs,xa,xb);g.lineWidth=lw;if(xm>xa){g.globalAlpha=a1;line(xa,yy,xm,yy)}if(xb>xm){g.globalAlpha=a0;line(xm,yy,xb,yy)}};
+ for(const n of rows){const p=all.get(n.par),col=FAM[n.fam][1],live=n.d<0,x0=x(n.b),x1=x(live?now:n.d),xm=n.heir?x(n.heir.b):x1,yy=y(n.row),s=seg.get(n.id),on=s!==undefined;
+  const lit=hov?on:trFam<0||trFam===n.fam,lw=live?clamp(dy*.34,1.4,2.6):clamp(dy*.24,1.1,1.8);
+  if(p&&p.heir!==n){g.strokeStyle=INK;g.globalAlpha=hov?(on?.85:.07):lit?.3:.07;g.lineWidth=hov&&on?1.5:1;line(x0,y(p.row)+(p.heir&&n.b>p.heir.b?T.off:0),x0,yy)}
+  g.strokeStyle=col;
+  if(hov){const xs=on?(s===Infinity?1e9:x(s)):-1e9;part(x0,xm,yy,lw+(on?.8:0),xs,1,.14);part(xm,x1,yy+T.off,1,xs,.9,.1)}
+  else{part(x0,xm,yy,lw,1e9,lit?(live?1:.66):.14,0);part(xm,x1,yy+T.off,1,1e9,lit?.42:.1,0)}
+  if(T.lab&&live&&(n===hov||(n.lbl&&Math.abs(yy-hy)>=11.5))){g.globalAlpha=lit?(n===hov?1:.86):.25;g.fillStyle=INK;g.fillText(n.name,x1+7,yy+3.5)}}
+ g.globalAlpha=1;
+ /* the firsts: a dot on the branch, and the word beside it where it is in nobody's way */
+ g.font='600 10.5px '+TFONT;const ms=T.miles.filter(m=>{const n=all.get(m.id);return n&&n.row!==undefined}),boxes=ms.map((m,i)=>[x(m.t)-5,y(all.get(m.id).row)+5,10,i]);
+ ms.forEach((m,i)=>{const n=all.get(m.id),mx=x(m.t),my=y(n.row),s=seg.get(n.id),lit=hov?s!==undefined&&m.t<=s:trFam<0||trFam===n.fam,tw=g.measureText(m.text).width;
+  let at=null;for(const[tx,ty]of[[mx+7,my-5],[mx-7-tw,my-5],[mx+7,my+12],[mx-7-tw,my+12]]){
+   if(tx<2||tx+tw>w-T.lab-2||ty-9<top-2||ty+2>h)continue;if(boxes.some(b=>b[3]!==i&&tx<b[0]+b[2]+4&&tx+tw+4>b[0]&&ty-10<b[1]+2&&ty+2>b[1]-10))continue;at=[tx,ty,tw,-1];break}
+  if(at)boxes.push(at);
+  g.globalAlpha=lit?1:.22;g.fillStyle='#02070b';g.beginPath();g.arc(mx,my,4.2,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(mx,my,2.7,0,TAU);g.fill();
+  if(at){g.strokeStyle='rgba(2,7,11,.88)';g.lineWidth=3.5;g.strokeText(m.text,at[0],at[1]);g.fillStyle=INK;g.fillText(m.text,at[0],at[1])}});
+ g.globalAlpha=1}
+function drawTree(){buildTree();if(TR&&trHov&&!TR.all.has(trHov)){trHov=0;treeNote(null)}paintTree()}
+/* what lies under the pointer: an event at the head of the tree, a lineage in it */
+function treeHit(mx,my){const T=TR;if(!T||!T.rows.length)return null;
+ if(my<T.top){let b=-1,bd=8;T.evs.forEach((e,i)=>{const dd=Math.abs(T.x(e.t)-mx);if(dd<bd){bd=dd;b=i}});return b>=0?{ev:b}:null}
+ const r=Math.floor((my-T.top)/T.dy);let best=null,bd=Math.max(5,T.dy*.5+1);
+ for(let i=r-2;i<=r+2;i++){const ch=T.byRow[i];if(!ch)continue;const yy=T.y(i),dd=Math.abs(yy-my);if(dd>=bd)continue;let hit=null;
+  for(const n of ch){const xe=n.d<0?T.w:T.x(n.d)+5,xm=n.heir?T.x(n.heir.b):xe;if(n.heir&&mx>=xm&&mx<=xe&&my>yy+1){hit=n;break}if(mx>=T.x(n.b)-(n===ch[0]?5:0)&&mx<xm)hit=n}
+  if(hit){bd=dd;best=hit}}
+ return best?{n:best}:null}
+function treeNote(hit,mx,my){const o=$('tnote');if(!hit||!TR){o.classList.remove('on');return}
+ let html;
+ if(hit.ev!==undefined){const e=TR.evs[hit.ev];html=`<b class="ev">${e.name}</b><span>At ${ageText(e.t)} years</span><p>${e.text}</p>`}
+ else{const n=hit.n,f=FAM[n.fam],live=n.d<0,firstOf=TR.miles.some(m=>m.id===n.id&&m.g&&m.g===n.gain);
+  html=`<b>${n.name}</b><span><i style="background:${f[1]}"></i>${f[0]} · ${KN[n.kind]}</span>`+
+   `<span>${live?`Arose at ${ageText(n.b)} years and lives on`:`Lived from ${ageText(n.b)} to ${ageText(n.d)} years`}</span>`+
+   (n.gain&&MILE[n.gain]?`<span>New with it: ${MILE[n.gain].toLowerCase()}${firstOf?', a first for this world':''}</span>`:'')+
+   (TR.miles[0]&&TR.miles[0].id===n.id?'<span>The first cell of this world</span>':'')+
+   (live?`<span>Most at home in ${placeName(S,n.kmax)}</span><em>${lastPT==='mouse'?'Click':'Tap again'} to go and look</em>`:'')}
+ o.innerHTML=html;o.classList.add('on');const ow=o.offsetWidth,oh=o.offsetHeight;
+ o.style.left=clamp(mx+14,2,Math.max(2,TR.w-ow-2))+'px';o.style.top=(my+18+oh>TR.h?Math.max(2,my-oh-10):my+18)+'px'}
+{const c=$('treeC'),F=$('fams');
+ const point=e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,hit=treeHit(mx,my),id=hit&&hit.n?hit.n.id:0,ev=hit&&hit.ev!==undefined?hit.ev:-1;
+  c.classList.toggle('go',!!(hit&&hit.n&&hit.n.d<0));if(id!==trHov||ev!==trEv){trHov=id;trEv=ev;paintTree()}treeNote(hit,mx,my);return hit};
+ const clear=()=>{c.classList.remove('go');if(trHov||trEv>=0){trHov=0;trEv=-1;paintTree()}treeNote(null)};
+ c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')point(e)});
+ c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')clear()});
+ /* the mouse is on the line already when it clicks; a finger first asks what the line is and goes there with a second tap */
+ c.addEventListener('click',e=>{const was=trHov,hit=point(e);if(!hit||!hit.n||hit.n.d>=0||(lastPT!=='mouse'&&was!==hit.n.id))return;
+  const s=S.sp.find(q=>q.id===hit.n.id);if(!s)return;drift.on=true;$('btnDrift').setAttribute('aria-pressed','true');visit({t:'user',k:s.kmax|0,id:s.id},true)});
+ /* the key: pointing at a family (or the keyboard on it) shows that family alone, a click holds it */
+ const fam=v=>{if(v!==trFam){trFam=v;paintTree()}},of=e=>{const b=e.target.closest('.fam');return b?+b.dataset.f:-1};
+ F.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){const i=of(e);if(i>=0)fam(i)}});F.addEventListener('pointerleave',()=>fam(trPin));
+ F.addEventListener('focusin',e=>{const i=of(e);if(i>=0&&kbd)fam(i)});F.addEventListener('focusout',()=>fam(trPin));
+ F.addEventListener('click',e=>{const i=of(e);if(i<0)return;trPin=trPin===i?-1:i;for(const b of F.children)b.setAttribute('aria-pressed',+b.dataset.f===trPin);fam(trPin)})}
 
 /* ---------- main loop ---------- */
 /* what the last ticks brought: news for the camera, events for the painter. big: the world is catching up on a long absence */
@@ -398,7 +504,7 @@ camBasis();
    FL.shoot(kind,x,z) a shot for the drifting camera, FL.visit({t:'user',id},true) go and see a lineage, FL.bench(n) milliseconds a frame,
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
    the camera drift meanwhile), FL.counts() the strokes. */
-window.FL={get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
+window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
  bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
