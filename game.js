@@ -287,13 +287,14 @@ $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
 $('speed').addEventListener('change',e=>{speed=+e.target.value});
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
-/* fps: 0 every frame the screen gives, 30 half of them, -1 by itself: every frame while the window has the focus, 30 a second
-   while the owner works in another one and sees this in the corner of an eye */
-const PREFS='firstlife.prefs.v1';let fps=-1,lastDraw=0;const fpsNow=()=>fps<0?(document.hasFocus()?0:30):fps;
-function keepPrefs(){try{localStorage.setItem(PREFS,JSON.stringify({detail:+$('detail').value,rate:fps}))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].includes(o.detail)&&o.detail!==1){$('detail').value=String(o.detail);setDetail(o.detail)}const r=o.rate!==undefined?o.rate:o.fps===30?30:-1;if([-1,0,30].includes(r)){fps=r;$('rate').value=String(r)}   /* o.fps: how it was kept before there was Auto; only a chosen 30 is taken over */}}catch(e){}
+/* fps: 30 frames a second, which is the standard: this is a slow picture to have open through a working day, and it must not
+   weigh on the machine. 0 is every frame the screen gives; -1 goes by itself: every frame while the window has the focus, 30 a
+   second while the owner works in another one. Only a rate that was chosen is kept, so the standard can still change */
+const PREFS='firstlife.prefs.v1';let fps=30,fpsChosen=false,lastDraw=0;const fpsNow=()=>fps<0?(document.hasFocus()?0:30):fps;
+function keepPrefs(){try{const o={detail:+$('detail').value};if(fpsChosen)o.rate=fps;localStorage.setItem(PREFS,JSON.stringify(o))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].includes(o.detail)&&o.detail!==1){$('detail').value=String(o.detail);setDetail(o.detail)}if([-1,0,30].includes(o.rate)){fps=o.rate;fpsChosen=true;$('rate').value=String(fps)}}}catch(e){}
 $('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()});
-$('rate').addEventListener('change',e=>{fps=+e.target.value;keepPrefs()});
+$('rate').addEventListener('change',e=>{fps=+e.target.value;fpsChosen=true;keepPrefs()});
 window.addEventListener('keydown',e=>{
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}

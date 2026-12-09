@@ -148,10 +148,10 @@ body.bare .shade,body.bare #hud{opacity:0;pointer-events:none}
           <option value="1" selected>Fine</option>
           <option value="2">Finest</option>
         </select>
-        <select id="rate" aria-label="Frame rate" title="Frame rate. Auto: smooth while you are here, 30 a second while you work in another window. 30 a second halves the work for the graphics card">
-          <option value="-1" selected>Auto</option>
+        <select id="rate" aria-label="Frame rate" title="Frame rate. 30 a second is easy on the machine and enough for a slow picture. Auto: every frame while you are here, 30 a second while you work in another window. Smooth: every frame, always">
+          <option value="30" selected>30 fps</option>
+          <option value="-1">Auto</option>
           <option value="0">Smooth</option>
-          <option value="30">30 fps</option>
         </select>
         <button id="play" type="button" title="Pause or play (Space)">Pause</button>
         <button id="btnNew" type="button" title="Shape a new planet">New world</button>
