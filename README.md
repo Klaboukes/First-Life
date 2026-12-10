@@ -8,7 +8,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 
 ## How to play
 
-1. Set the starting conditions: sun, water, inner heat and tides.
+1. Set the starting conditions: sun, water, inner heat and tides. Or press Shuffle: it rolls a whole planet, which may be an ocean world or a hot one of broad continents, and the sliders show what it rolled.
 2. Choose how long the story should take: 15 minutes, 1 hour, 4 hours or 8 hours.
 3. Press Begin and look around.
 
@@ -26,7 +26,9 @@ You shape a young planet, then let it run while you get on with your day. Over t
 
 A meteor lands where you are looking. Every event draws a random strength, so the same button can be a local nuisance or a mass extinction, and which lineages suffer depends on their size, habitat, shells and the ozone layer.
 
-A story has an end. Its last hour is calm: nature sends only small events. When the time is up the camera goes to a last panorama and one caption says how far this world came; after that the world stands still, while the picture goes on moving, and it opens like that the next time.
+A story has an end. Its last hour is calm: nature sends only small events. When the time is up the camera goes to a last panorama and one caption says how far this world came; after that the world stands still, while the picture goes on moving.
+
+A world whose story is told makes way for a new one: open the page again and a new planet is being painted, with a new number, rolled as Shuffle rolls it, its story as long as the last. A page that stays open overnight does the same when you first move the mouse the next day. The world that was told is kept: "Yesterday's world" in the More menu shows it once more, as it was left, and "Back to today" returns.
 
 The world goes on while its tab is behind your other work. Close the page, or let the computer sleep, and it waits for you: it is saved in your browser and opens where you left it.
 

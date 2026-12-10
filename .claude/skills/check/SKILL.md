@@ -27,6 +27,7 @@ Where a goal or an earlier number exists (`ROADMAP.md`, "The numbers to beat"; s
 - `sum`, `params`: every world reaches life, land plants and land animals.
 - `order 24`: lists nothing the wrong way round.
 - `div 24`: no one road much the likeliest, no kind that never shows, worlds that differ.
+- `rolled`: a hundred planets as Shuffle rolls them, sliders and all (a quarter of an hour, in the background): every one gets life and plants on land. It lists the ones that do not, with their sliders.
 
 It cuts `sim.js` at its last `export` line, so that line stays the last. For "the same worlds": run two or three numbers with different sliders some 9000 ticks on the old and the new `sim.js` and compare a hash of `W.h` and of `saveSim(S)`.
 
@@ -36,7 +37,7 @@ It cuts `sim.js` at its last `export` line, so that line stays the last. For "th
 
 1. A new world: number in, Begin, `FL.tick(12500)`, `FL.S.fx.length = 0`, `FL.warp(6)`. A young world (500 ticks) and a late one (17500), with a number nobody tuned on.
 2. An event: `FL.trigger('volcano')`, `FL.warp(5)`.
-3. Reload: the same number and tick are there again.
+3. Reload: the same number and tick are there again. (A world whose close was told does not come back: a reload then begins a new world and keeps the old one as yesterday's.)
 4. Field notes (N), the tree, the More menu.
 
 ## Picture
@@ -81,6 +82,7 @@ The setup screen does not scroll at 1366×640, 1024×480, 640×280 and 375×660.
 | `FL.event('meteor', m)`, `FL.trigger('meteor')` | an event as nature sends it, which the camera turns to first; one from the buttons |
 | `FL.cam`, `FL.drift`, `FL.clock`, `FL.tree` | the eye, the drifting camera, the clock, the tree of life as laid out |
 | `FL.ended`, `FL.endView()`, `FL.finale()` | whether the story is over (the world stands still from tick 20000, so `FL.tick` does nothing more); the closing panorama; go there again, which returns the closing sentence |
+| `FL.morn` | the new world in the morning, for trying it with made-up times: `.end` the wall time the close was told (set it back a day), `.hand` the last sign of somebody (set it back two hours), `.person()` a sign now; `.toPast()`, `.toToday()`, `.guest` for yesterday's world |
 | `FL.bench(n)`, `FL.probe(n, x, y, w, h, move)`, `FL.counts()` | milliseconds a frame; flicker of a patch (x, y as fractions from the lower left, w, h in pixels); strokes |
 | `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor |
 

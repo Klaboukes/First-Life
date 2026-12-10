@@ -1,11 +1,15 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over,roll} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
 import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SAVE='firstlife.game.v1';
-let P={seed:10000+Math.floor(Math.random()*90000),warm:.5,ocean:.5,geo:.5,tide:.5,nature:true,dur:480};
+const SAVE='firstlife.game.v1',PAST='firstlife.past.v1';   /* the world of today, and the worlds whose stories are told (the newest whole, to look at again) */
+/* A new number, and the planet that number rolls for itself (roll in sim.js): sun, water, inner heat and moon. Whether nature sends its own
+   events and how long the story takes are the viewer's and stay as they were (old). A first visit is rolled too */
+const newNo=()=>10000+Math.floor(Math.random()*90000);
+const rolled=(seed,old)=>Object.assign({seed,nature:old?old.nature!==false:true,dur:old?old.dur:480},roll(seed));
+let P=rolled(newNo());
 let S=null,mode='setup',paused=false,speed=1,tickAcc=0,clock=300+Math.random()*90,lastT=performance.now(),lastSync=-9,lastHud=0,lastSave=0,frameNo=0;
 const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second; above 12 the world runs fast: the 15-minute story, or a longer one hurried along */
 
@@ -57,6 +61,11 @@ function shoot(kind,x,z,time,o={}){
   overTrees(sh)}
  owe(drift.shot,time);drift.shot=sh;drift.recent.push([sh.hx,sh.hz]);if(drift.recent.length>5)drift.recent.shift();
  return sh}
+/* A cut: the eye stands at a shot's place and looks at its subject at once, instead of gliding there. Only for the moment a whole new picture
+   begins anyway: another world, on a bare canvas (Shuffle on the setup screen) */
+function cut(sh){const W=S.W,tx=clamp(sh.x+Math.cos(sh.ang)*sh.rad,-232,232),tz=clamp(sh.z+Math.sin(sh.ang)*sh.rad,-232,232),lo=Math.max(hAt(W,tx,tz),S.sea)+sh.up;
+ cam.x=tx;cam.z=tz;cam.y=Math.max(sightH(sh,tx,tz,lo),sh.can+3);cam.vx=cam.vy=cam.vz=0;drift.wy=drift.wp=drift.wf=0;
+ const dx=sh.x-tx,dz=sh.z-tz;cam.yaw=Math.atan2(dx,-dz)-(mode==='setup'?.2:.035);cam.pitch=clamp(Math.atan2(sh.y-cam.y,Math.hypot(dx,dz))-.03,-1.25,.9);cam.fov=sh.fov}
 /* the eye passes over the trees on its way round, and stands far enough back that it does not look straight down on them */
 function overTrees(sh,steep=.55){for(let n=0;n<2;n++){let c=-1e9;for(let i=0;i<=8;i++){const a=sh.ang+sh.w*sh.dur*i/8;c=Math.max(c,canopy(clamp(sh.x+Math.cos(a)*sh.rad,-232,232),clamp(sh.z+Math.sin(a)*sh.rad,-232,232)))}
   sh.can=c;if(c+3-sh.y>sh.rad*steep)sh.rad=(c+3-sh.y)/steep;else break}}
@@ -312,36 +321,88 @@ function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165-45*sm
  return best}
 function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,seen:0,told:false};tickAcc=0;document.body.classList.add('told');if(paused)setPaused(false);
  drift.queue.length=0;if(drift.on)visit(endV);lastHud=0;save()}
-function tellEnd(){if(!endV||endV.told)return;endV.told=true;caps.now(2,clock);lastHud=0}
+function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){endAt=Date.now();save()}caps.now(2,clock);lastHud=0}
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
 function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
-function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
+/* A save is the world and how it was left. end: the wall time at which the close of its story was told (0 until then), text: the closing sentence.
+   A world whose story was told is not opened again as today's world: it makes way for a new one (the morning, below) */
+let endAt=0;
+const snap=()=>({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed,end:endAt,text:endAt&&endV?endV.text:''});
+function save(){if(mode!=='run'||guest)return;let o;try{o=JSON.stringify(snap());localStorage.setItem(SAVE,o)}catch(e){
+  try{localStorage.removeItem(PAST);localStorage.setItem(SAVE,o)}catch(e){}}}   /* no room for both: today's world goes before yesterday's */
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
-function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
+/* a new world takes the place of the saved one. If that one's story was told it is kept as yesterday's world (keepPast, after the new world's
+   small save has made room); one that was under way is gone, as the menu says. Returns whether a world was kept */
+function begin(){const o=readSave();S=fresh();worldChanged();enter();tickAcc=0;endAt=0;setPaused(false);save();return!!(o&&o.end&&keepPast(o))}
 /* a saved world opens at the tick it was saved at, however long ago that was: it waits while the page is closed (acc is what the world still owed when it was saved) */
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused&&!over(S));
- tickAcc=o.acc||0}
+ tickAcc=o.acc||0;endAt=o.end||0}
+
+/* ---------- the morning ----------
+   A story that is told makes way. Opening the page on one starts a new world by itself (renew): a new number, the planet that number rolls,
+   the story as long as the last. A page that was left open on one does the same at the first sign of somebody on a later day (person,
+   morning): a move of the mouse, a key, a touch. Never under somebody's eyes: it takes a new day (which turns at four in the morning, so
+   that a late evening is one day) and an hour in which nobody touched the page, and the picture goes dark between the two worlds (curtain).
+
+   The world that was told is kept whole under PAST, as a list with one entry: its number, its settings, the tick and the moment it was told,
+   its closing sentence, and its save (sim). The list is there to grow into an album: older entries can stay without their sim. The More
+   menu has "Yesterday's world" to look at it (toPast). It is looked at, not gone on with: it stands still as every told world does, nothing
+   of it is saved (guest holds today's world as it was left, and save does nothing meanwhile), and today's world gets the time that passed
+   when one goes back (toToday, owed), as it does for a tab behind other work. A page that is closed while it shows opens on today's world. */
+const HOUR=3600e3,dayOf=t=>{const d=new Date(t-4*HOUR);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()};
+let guest=null,owed=0,hand=Date.now(),swapping=false;
+function keepPast(o){const e={seed:o.sim.P.seed,P:o.sim.P,tick:o.sim.tick,end:o.end,text:o.text||'',sim:o.sim};let s;
+ try{s=JSON.stringify({list:[e]});localStorage.setItem(PAST,s);return true}catch(x){try{localStorage.removeItem(PAST);localStorage.setItem(PAST,s);return true}catch(x){return false}}}
+function readPast(){try{const o=JSON.parse(localStorage.getItem(PAST)||'null'),e=o&&o.list&&o.list[0];return e&&e.sim&&e.sim.v===SAVEV?e:null}catch(x){return null}}
+/* one world goes and another comes: the picture goes dark, the worlds change places behind it (swap), and it comes up again while the first strokes are laid */
+function curtain(swap){if(swapping)return;swapping=true;const c=$('curtain');c.classList.add('on');
+ setTimeout(()=>{try{swap()}finally{setTimeout(()=>{c.classList.remove('on');swapping=false},600)}},reduced?60:950)}
+function renew(old){P=rolled(newNo(),old);speed=1;$('speed').value='1';const kept=begin();caps.now(2,clock);
+ showNews(`A new world, No. ${P.seed}.`+(kept?" Yesterday's world is kept under More.":''),20)}
+function morning(){curtain(()=>{const old=guest?guest.sim.P:S.P;if(guest){guest=null;guestUi()}else save();renew(old);if(drift.on)cut(pano(clock))})}
+/* a sign of somebody at the page. True when it began a new world: the frame then waits for that one */
+function person(){const n=Date.now(),idle=n-hand,e=guest?guest.end:endAt;hand=n;
+ if(mode!=='run'||swapping||!e||idle<HOUR||dayOf(n)===dayOf(e))return false;morning();return true}
+function guestUi(){const g=!!guest,b=$('btnPast');document.body.classList.toggle('guest',g);$('what').textContent=g?"Yesterday's world,":'World';$('btnBack').hidden=!g;
+ if(g){b.hidden=false;b.textContent="Back to today's world";b.title=''}else{const e=readPast();b.hidden=!e;if(e){b.textContent="Yesterday's world";b.title=`World No. ${e.seed}, as its story left it`}}}
+function toPast(){const e=readPast();if(!e||guest||mode!=='run'||swapping)return;showMenu(false);
+ curtain(()=>{save();const t=snap();try{guest=t;owed=0;resume({sim:e.sim,end:e.end||1,text:e.text});if(drift.on&&over(S)){const b=endView();cut(shoot('pano',b.x,b.z,clock,{ang:b.ang,rad:b.rad,up:b.up,y:b.y+b.rad*.06}))}}
+  catch(x){guest=null;resume(t)}guestUi()})}
+function toToday(){if(!guest||swapping)return;showMenu(false);
+ curtain(()=>{const o=guest;guest=null;resume(o);if(!paused)tickAcc=Math.min(tickAcc+owed*rate()*speed,TOTAL);guestUi();if(drift.on)cut(pano(clock))})}
+$('btnPast').addEventListener('click',()=>guest?toToday():toPast());$('btnBack').addEventListener('click',toToday);
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
  document.body.classList.add('run');lastHud=0;wake(5000)}
 function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
-function toSetup(){save();showP();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
+function toSetup(){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();showP();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
 function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
-/* the world on the setup screen changes under the camera, which stays with the place it was showing */
-function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{if(mode!=='setup')return;const sh=drift.shot,keep=sh&&sh.kind!=='sky'?[sh.hx,sh.hz,{rad:Math.max(45,sh.rad),up:Math.max(14,sh.up)}]:null;S=fresh();worldChanged();drift.keep=keep;drift.manual=-99},90)}
-function forecast(){
- const a=P.warm<.25?'A cold':P.warm>.75?'A hot':'A mild',b=P.ocean<.25?'world of broad continents and enclosed seas':P.ocean>.75?'ocean world dotted with islands':'world of seas and continents';
- const c=P.geo>.7?'restless with volcanoes and deep vents':P.geo<.3?'with a quiet crust and few vents':'with a few volcanoes and vents',d=P.tide>.7?'Strong tides wash wide shores.':P.tide<.3?'The shores barely move.':'Gentle tides work the shores.';
- $('fore').textContent=`${a} ${b}, ${c}. ${d}`}
+/* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
+   number is another planet (planet): that one is shown at once in a panorama of its own, so that one sees what was rolled */
+function preview(planet){clearTimeout(pvT);pvT=setTimeout(()=>{if(mode!=='setup')return;const sh=drift.shot,keep=sh&&sh.kind!=='sky'?[sh.hx,sh.hz,{rad:Math.max(45,sh.rad),up:Math.max(14,sh.up)}]:null;S=fresh();worldChanged();
+  if(planet&&drift.on)cut(pano(clock));else drift.keep=keep;drift.manual=-99},90)}
+/* The forecast says the planet in four parts, as grade has them: sun and water in five steps, inner heat and moon in three. The longest it
+   can get is the one fitSetup measures with (index.html): change the words here and that one has to follow */
+const grade=p=>[Math.min(4,p.warm*5|0),Math.min(4,p.ocean*5|0),p.geo<.35?0:p.geo>.65?2:1,p.tide<.35?0:p.tide>.65?2:1];
+const FORE=[['A cold','A cool','A mild','A warm','A hot'],['world of broad continents and enclosed seas','world of wide lands and winding seas','world of seas and continents','world of wide seas and long coasts','ocean world dotted with islands'],
+ ['with a quiet crust and few vents','with a few volcanoes and vents','restless with volcanoes and deep vents'],['The shores barely move.','Gentle tides work the shores.','Strong tides wash wide shores.']];
+function forecast(){const g=grade(P),w=FORE.map((f,i)=>f[g[i]]);$('fore').textContent=`${w[0]} ${w[1]}, ${w[2]}. ${w[3]}`}
+/* Shuffle rolls the whole planet: a new number, and sun, water, inner heat and moon with it; the sliders move along and can still be put where
+   one wants. A number is taken whose forecast none of the last nine had, and that differs from the last in two of its four parts at least
+   (where forty tries find one), so that every press gives another planet to look at */
+const fores=[grade(P).join('')];
+function shuffle(){let p,g;for(let i=0;i<40;i++){p=rolled(newNo(),P);g=grade(p).join('');const last=fores[fores.length-1];let d=0;for(let j=0;j<4;j++)if(g[j]!==last[j])d++;
+  if(!fores.includes(g)&&(d>1||i>25))break}
+ fores.push(g);if(fores.length>9)fores.shift();P=p;showP();preview(true)}
 for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).addEventListener('input',e=>{P[key]=e.target.value/100;forecast();preview()});
 $('pNature').addEventListener('change',e=>{P.nature=e.target.checked});
 document.querySelectorAll('input[name=dur]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)P.dur=+r.value}));
-$('pSeed').addEventListener('change',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);P.seed=clamp(isNaN(v)?P.seed:v,1,99999);e.target.value=P.seed;preview()});
-$('shuffle').addEventListener('click',()=>{P.seed=10000+Math.floor(Math.random()*90000);$('pSeed').value=P.seed;preview()});
+$('pSeed').addEventListener('change',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);P.seed=clamp(isNaN(v)?P.seed:v,1,99999);e.target.value=P.seed;preview(true)});
+$('shuffle').addEventListener('click',shuffle);
 $('begin').addEventListener('click',begin);
 $('cont').addEventListener('click',()=>{const o=readSave();if(o)resume(o)});
 $('btnNew').addEventListener('click',toSetup);
@@ -432,15 +493,15 @@ $('speed').addEventListener('change',e=>{speed=+e.target.value});
    and go a few seconds after it rests, and the pointer goes with them. Looking round and flying (a drag, the keys) do not
    bring them. What holds them a little longer: the pointer lying on them, the keyboard being in them, the More menu open. */
 let awakeT=0,wokeT=0,lastPT='mouse',kbd=false,seenX=-1,seenY=-1;
-function showMenu(v){$('menu').hidden=!v;$('btnMore').setAttribute('aria-expanded',v)}
+function showMenu(v){if(v)guestUi();$('menu').hidden=!v;$('btnMore').setAttribute('aria-expanded',v)}
 function wake(ms=3200){if(mode!=='run')return;wokeT=performance.now();document.body.classList.add('awake');clearTimeout(awakeT);awakeT=setTimeout(rest,ms)}
 function rest(now){clearTimeout(awakeT);
  if(now!==true){const idle=performance.now()-wokeT,H=$('hud');
   if(lastPT==='mouse'&&idle<12000&&H.querySelector('.controls:hover,.menu:hover,.timeline:hover')||(kbd&&H.contains(document.activeElement)||!$('menu').hidden)&&idle<20000){awakeT=setTimeout(rest,1000);return}}
  showMenu(false);document.body.classList.remove('awake')}
 /* some browsers send a move when the page changes under a pointer that lies still: only a move to another place counts */
-window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first)wake()});
-window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first&&!person())wake()});
+window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(person())return;if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
 $('hud').addEventListener('focusin',()=>{if(kbd)wake()});$('hud').addEventListener('change',()=>wake());
 $('btnMore').addEventListener('click',()=>{showMenu($('menu').hidden);wake()});
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
@@ -453,7 +514,7 @@ try{const o=JSON.parse(localStorage.getItem(PREFS)||'null');if(o){if([0,1,2].inc
 $('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()});
 $('rate').addEventListener('change',e=>{fps=+e.target.value;fpsChosen=true;keepPrefs()});
 window.addEventListener('keydown',e=>{
- if(e.key==='Tab')kbd=true;if(kbd&&$('hud').contains(e.target))wake();
+ if(person())return;if(e.key==='Tab')kbd=true;if(kbd&&$('hud').contains(e.target))wake();
  if(e.key==='Escape'&&mode==='run'){if(!$('menu').hidden){showMenu(false);$('btnMore').focus()}else if(!$('side').hidden)toggleNotes();return}
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
@@ -606,7 +667,7 @@ function frame(now){
  const lim=fpsNow();if(lim&&now-lastDraw<1000/lim-4)return;lastDraw=now;
  const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
  {const want=fps===30?30:0;pace(real*1000,want,lim===want)}
- const run=lived(real);
+ const run=lived(real);if(guest)owed+=run;
  if(mode==='run'&&!paused){
   tickAcc=endV?0:Math.min(tickAcc+run*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
   while(tickAcc>=1&&performance.now()-t0<budget){simTick(S);tickAcc--}
@@ -621,7 +682,7 @@ function frame(now){
 $('pSeed').value=P.seed;forecast();resize();
 /* a world that is under way is simply there again, where it was left: it has waited. The setup screen is for the
    first visit and for New world (index.html keeps it hidden while this module loads if there is a save) */
-{const o=readSave();let back=false;if(o)try{resume(o);back=true}catch(e){}
+{const o=readSave();let back=false;if(o)try{if(o.end)renew(o.sim.P);else resume(o);back=true}catch(e){}   /* a story that was told makes way for a new world (the morning) */
  if(!back){showP();$('setup').hidden=false;showSave();S=fresh();worldChanged()}}
 /* the setup screen is fitted to the window (fitSetup in index.html): again now that its texts are in, and when the fonts are */
 fitSetup();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSetup);
@@ -634,7 +695,9 @@ camBasis();
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
- bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},
+ /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
+ morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);

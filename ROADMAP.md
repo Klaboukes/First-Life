@@ -119,6 +119,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - An unfinished story goes on where it was, as it does now.
 - The finished world is kept as a second save, and the More menu has "Yesterday's world" to look at it again.
 
+As built: "finished" is a story whose close was told, so a page closed in the seconds between the end and its caption still shows the close first. "A later day" is a day that has turned (at four in the morning) since the close was told, and an hour without anybody touching the page. The picture goes dark between two worlds. Yesterday's world is looked at, not continued: nothing of it is saved, "Back to today" returns, and today's world gets the time that passed meanwhile.
+
 **Done when:** all four have been tried with made-up saves, and a browser that blocks storage still gets the setup screen.
 
 ### 5. The game on the front page
@@ -168,7 +170,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Why:** Shuffle only changes the number. Whoever presses Begin gets a mild world with half its surface sea, every time.
 
-**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants.
+**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants. (As built: the planet is rolled from the number, `roll` in `sim.js`, so a number that Shuffle gave is the same planet for everybody; a number typed in leaves the sliders alone. The forecast got finer, five steps for sun and water, or ten presses would often have said the same. The preview of a new number is a panorama of that planet, shown at once; before, the eye stayed over one spot of sea whatever was rolled.)
 
 **Done when:** ten presses give ten clearly different forecasts and previews; a hundred rolled planets run headless all reach life and land.
 
