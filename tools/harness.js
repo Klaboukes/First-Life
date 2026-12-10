@@ -3,6 +3,7 @@
 
    Reads the simulation (sim.js, everything before its export line), runs
    it under Node without a browser, and prints what happened. A full 20000-tick story takes about 4 seconds.
+   story.js is read after it (without its import line and its export line): what the game puts on the picture.
 
    Usage, from the repo root:
      node tools/harness.js sum                    12 seeds at default settings
@@ -13,7 +14,7 @@
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
      node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
      node tools/harness.js web [n]                who hunts whom in n worlds (12), what died of it, how unlike the living are
-     node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life shows, captions an hour, mass dyings, news after the end
+     node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life shows, captions an hour (the rule in story.js), mass dyings, news after the end
      node tools/harness.js alike [n]              how much n worlds (12) have in common: kinds they share, kinds that nearly all have
      node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
 
@@ -32,6 +33,14 @@ if (end < 0) {
   throw new Error('Could not find the export line that ends sim.js.');
 }
 const sim = src.slice(0, end);
+
+/* story.js: its one import line names what sim.js has in this scope already, and its export line is its last */
+const told = fs.readFileSync(path.join(__dirname, '..', 'story.js'), 'utf8');
+const toldEnd = told.lastIndexOf('\nexport');
+if (toldEnd < 0 || (told.match(/^import /gm) || []).length !== 1) {
+  throw new Error('story.js should have one import line and end with its export line.');
+}
+const story = told.slice(0, toldEnd).replace(/^import .*$/m, '');
 
 /* The tests run in the same scope as the simulation, so they see newSim,
    simTick and the rest directly. */
@@ -166,33 +175,39 @@ if (MODE === 'sum') {
   console.log('wrong way round:', JSON.stringify(bad));
 } else if (MODE === 'day') {
   /* A world as somebody sees it who has it open through a working day: TOTAL ticks are eight hours. "Seen" is a lineage with a body
-     that the painter would show. A caption is a line of news that game.js puts on the picture (updateHud): all but the chapters' own. */
-  const n = +ARG1 || 10, HOUR = TOTAL / 8, h = t => t === null ? ' -- ' : (t / HOUR).toFixed(2), all = { first: [], five: [], twenty: [], caps: [], gone: [], late: [] };
+     that the painter would show. A caption is text that game.js puts on the picture: a line of news that the rule in story.js lets
+     through (capWorth, capGate, the same two the game asks), or the legend of a new chapter or stage (the lines of class era).
+     The game shows a first's line when the camera has found its subject, later than here or not at all; here it is offered
+     at its own tick. The chronicle is every line that was said, on the picture or not. */
+  const n = +ARG1 || 10, HOUR = TOTAL / 8, SEC = 8 * 3600 / TOTAL, h = t => t === null ? ' -- ' : (t / HOUR).toFixed(2), all = { first: [], five: [], twenty: [], caps: [], legs: [], said: [], gone: [], late: [], peak: [], over: [] };
   for (let i = 0; i < n; i++) {
-    const seed = 3000 + i * 6151 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS)), caps = Array(8).fill(0), seen = [], by = {}, dying = [];
-    let news = S.news, first = null, five = null, twenty = null, gone = 0, fresh = 0;
+    const seed = 3000 + i * 6151 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS)), caps = Array(8).fill(0), legs = Array(8).fill(0), seen = [], by = {}, said = {}, dying = [], gate = capGate();
+    let news = S.news, first = null, five = null, twenty = null, fresh = 0;
+    const hr = () => Math.min(7, (S.tick - 1) / HOUR | 0), show = l => { caps[hr()]++; by[l.c] = (by[l.c] || 0) + 1; };
     for (let j = 0; j < TOTAL * 1.25; j++) {
       simTick(S);
       const d = S.news - news; news = S.news;
       if (d > 0) for (const l of S.log.slice(-Math.min(d, S.log.length))) {
         if (S.tick > TOTAL) { if (l.c === 'mile' || l.c === 'kind') fresh++; continue; }
-        if (l.c === 'era') continue;
-        caps[Math.min(7, (S.tick - 1) / HOUR | 0)]++; by[l.c] = (by[l.c] || 0) + 1;
+        said[l.c] = (said[l.c] || 0) + 1;
         if (l.c === 'after' && /mass extinction/.test(l.s)) dying.push(S.tick);
+        if (l.c === 'era') { legs[hr()]++; continue; }
+        if (gate.ask(capWorth(S, l), S.tick * SEC, l)) show(l);
       }
+      if (S.tick <= TOTAL) { const l = gate.take(S.tick * SEC); if (l) show(l); }
       if (S.tick <= TOTAL && S.tick % 10 === 0) {
         let v = 0; for (const s of S.sp) if (s.est && !speck(s) && s.tot > 5) v++;
         if (v > 0 && first === null) first = S.tick; if (v >= 5 && five === null) five = S.tick; if (v >= 20 && twenty === null) twenty = S.tick;
         if (S.tick % HOUR === 0) seen.push(v);
       }
     }
-    const sum = caps.reduce((a, b) => a + b, 0);
-    all.first.push(first); all.five.push(five); all.twenty.push(twenty); all.caps.push(sum); all.gone.push(by.gone || 0); all.late.push(dying.some(t => t > TOTAL * .875) ? 1 : 0);
-    console.log('seed', seed, '| first seen', h(first) + 'h, five', h(five) + 'h, twenty', h(twenty) + 'h | seen by hour', seen.join(' '), '| captions by hour', caps.join(' '), JSON.stringify(by).replace(/"/g, ''), '| mass dyings', dying.map(h).join(' ') || 'none', '| chapters', S.chap.map(c => c.k + '@' + (c.t / HOUR).toFixed(1)).join(' '), '| firsts in the two hours after the end', fresh);
+    const sum = a => a.reduce((x, y) => x + y, 0), both = caps.map((c, q) => c + legs[q]);
+    all.first.push(first); all.five.push(five); all.twenty.push(twenty); all.caps.push(sum(caps)); all.legs.push(sum(legs)); all.said.push(sum(Object.values(said))); all.gone.push((by.gone || 0) + (by.hunted || 0)); all.late.push(dying.some(t => t > TOTAL * .875) ? 1 : 0); all.peak.push(Math.max(...both)); all.over.push(both.filter(c => c > 8).length);
+    console.log('seed', seed, '| first seen', h(first) + 'h, five', h(five) + 'h, twenty', h(twenty) + 'h | seen by hour', seen.join(' '), '| captions by hour', both.join(' '), 'news', JSON.stringify(by).replace(/"/g, ''), 'chapters and stages', sum(legs), '| the chronicle', JSON.stringify(said).replace(/"/g, ''), '| mass dyings', dying.map(h).join(' ') || 'none', '| chapters', S.chap.map(c => c.k + '@' + (c.t / HOUR).toFixed(1)).join(' '), '| firsts in the two hours after the end', fresh);
   }
   const mid = a => { const v = a.filter(x => x !== null).sort((x, y) => x - y); return v.length ? h(v[0]) + ' / ' + h(v[v.length >> 1]) + ' / ' + h(v[v.length - 1]) : 'never'; }, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   console.log('hours until something can be seen, earliest / middle / latest:', mid(all.first), '| five lineages', mid(all.five), '| twenty', mid(all.twenty));
-  console.log('captions an hour:', (mean(all.caps) / 8).toFixed(1), '| of them lineages that are gone:', Math.round(100 * mean(all.gone) / mean(all.caps)) + '%', '| worlds with a mass dying in the last hour:', all.late.reduce((a, b) => a + b, 0), 'of', n);
+  console.log('captions an hour:', ((mean(all.caps) + mean(all.legs)) / 8).toFixed(1), '(lines of news', (mean(all.caps) / 8).toFixed(1) + ', chapters and stages', (mean(all.legs) / 8).toFixed(1) + '), the busiest hour of any world', Math.max(...all.peak) + ', hours with more than 8:', all.over.reduce((a, b) => a + b, 0), 'of', n * 8, '| of them lineages that are gone:', Math.round(100 * mean(all.gone) / Math.max(1, mean(all.caps) + mean(all.legs))) + '%', '| lines an hour in the chronicle:', (mean(all.said) / 8).toFixed(1), '| worlds with a mass dying in the last hour:', all.late.reduce((a, b) => a + b, 0), 'of', n);
 } else if (MODE === 'alike') {
   /* Do two worlds hold the same things? For each pair the share of their kinds that both have, at 70% of the story and at its end. */
   const n = +ARG1 || 12, at = [TOTAL * .7, TOTAL], W = [];
@@ -212,4 +227,4 @@ if (MODE === 'sum') {
 }
 `;
 
-new Function('"use strict";' + sim + tests)();
+new Function('"use strict";' + sim + story + tests)();

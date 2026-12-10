@@ -26,11 +26,11 @@ You shape a young planet, then let it run while you get on with your day. Over t
 
 A meteor lands where you are looking. Every event draws a random strength, so the same button can be a local nuisance or a mass extinction, and which lineages suffer depends on their size, habitat, shells and the ozone layer.
 
-The world keeps evolving while the tab is in the background and is saved in your browser, so you can close the page and continue later.
+The world goes on while its tab is behind your other work. Close the page, or let the computer sleep, and it waits for you: it is saved in your browser and opens where you left it.
 
 ## What is in this repo
 
-- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
+- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter), [`story.js`](story.js) (which news goes on the picture) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
 - [`ROADMAP.md`](ROADMAP.md): what is to come.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
 - [`vendor/`](vendor/): three.js, see [`vendor/README.md`](vendor/README.md).

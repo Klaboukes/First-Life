@@ -173,10 +173,10 @@ function genWorld(P){
  return W}
 
 /* ---------- sim state ---------- */
-/* k and id say where it happened and to which lineage, so the camera can go and look */
+/* k and id say where it happened and to which lineage, so the camera can go and look. It returns the line: a meteor's and an eruption's is given its magnitude m (story.js) */
 function say(S,c,s,k,id,q){const l={t:S.tick,c,s};if(k!==undefined){l.k=k;l.id=id|0;if(q)l.q=q}S.log.push(l);
  /* the log is kept short, and what goes first is the passing news: the milestones mark the timeline */
- if(S.log.length>260){const i=S.log.findIndex(o=>o.c==='gone'||o.c==='hunt'||o.c==='hunted'||o.c==='after');S.log.splice(i>=0&&i<200?i:0,1)}S.news++}
+ if(S.log.length>260){const i=S.log.findIndex(o=>o.c==='gone'||o.c==='hunt'||o.c==='hunted'||o.c==='after');S.log.splice(i>=0&&i<200?i:0,1)}S.news++;return l}
 function dirName(k){const x=rcx(k)/(WS/2),z=rcz(k)/(WS/2),ns=z<-.3?'north':z>.3?'south':'',ew=x<-.3?'west':x>.3?'east':'';return ns&&ew?ns+'-'+ew+'ern':ns||ew?(ns||ew)+'ern':'central'}
 function placeName(S,k){const e=S.e[k];
  return'the '+dirName(k)+' '+(e<-18?'deep':e<-2.5?'shallows':e<2.5?'shore':e<16?'lowlands':'highlands')}
@@ -610,7 +610,7 @@ function evMeteor(S,x,z,m,user){
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-x,rcz(k)-z),f=clamp(1.2-d/Rb,0,1);if(f>0){S.orgB[k]+=.5*m*f+.05;S.nutB[k]+=1.2*m*f}
   else if(wet&&Math.abs(S.e[k])<5)for(const s of S.sp)s.pop[k]*=1-.5*m}
  for(const s of S.sp){const ex=s.hab>0||(s.inn&I.FLIGHT)?1:lerp(.85,.2,clamp(-s.hab*1.2,0,1));scalePop(s,Math.exp(-30*G*(.12+.9*s.size)*ex*(.4+1.2*R())))}
- say(S,'event',(m>.7?'A mountain of rock and ice':m>.35?'A large meteor':'A meteor')+' strikes '+placeName(S,k0)+'.'+(m>.6?' Dust veils the sun and the world cools.':m>.3?' Dust dims the sky for a while.':wet?' The sea closes over it.':' The crater glows, then cools.')+(S.alive?'':' It brings water, carbon and heat.'));
+ say(S,'event',(m>.7?'A mountain of rock and ice':m>.35?'A large meteor':'A meteor')+' strikes '+placeName(S,k0)+'.'+(m>.6?' Dust veils the sun and the world cools.':m>.3?' Dust dims the sky for a while.':wet?' The sea closes over it.':' The crater glows, then cools.')+(S.alive?'':' It brings water, carbon and heat.')).m=r3(m);
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+140,ext:S.extinct,n:n0});
  S.fx.push({t:'meteor',x,z,m,rad});updateEnv(S)}
 function evVolcano(S,vi,m,user){
@@ -622,7 +622,7 @@ function evVolcano(S,vi,m,user){
  S.dust=Math.min(1.3,S.dust+.22*m+(cat?.45:0));S.co2P+=.7*m;S.acid=Math.min(1,S.acid+.15*m+.7*m*m);S.ventBoost+=.8*m;S.h2+=.03*m;
  for(const s of S.sp)scalePop(s,Math.exp(-(cat?18*(m-.6):1.5*m)*((s.inn&I.SHELL)?1.6:.8)*(s.hab<=0?1:.55)*(.4+.8*s.size)*(.4+1.2*R())));
  const nm='The '+dirName(k0)+' volcano';
- say(S,'event',cat?`The crust splits. ${nm} pours out lava and ash for an age. The seas turn sour and the air grows thick.`:m>.4?`${nm} erupts. Ash falls far and wide and the seas grow more acid.`:`${nm} rumbles and builds new rock.`);
+ say(S,'event',cat?`The crust splits. ${nm} pours out lava and ash for an age. The seas turn sour and the air grows thick.`:m>.4?`${nm} erupts. Ash falls far and wide and the seas grow more acid.`:`${nm} rumbles and builds new rock.`).m=r3(m);
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+160,ext:S.extinct,n:n0});
  S.fx.push({t:'volcano',vi,m});updateEnv(S)}
 function evSolar(S,m,user){
