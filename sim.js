@@ -58,7 +58,9 @@ const CHAP={
  ashore:['Out of the water','There is food and shade on land now, and animals come ashore to find it.'],
  vasc:['The first forests','Tall growth shades the ground and changes the wind, the rain and the soil.'],
  limbs:['Walkers','Legs carry life away from the shore and across the land.'],
+ seed:['Seeds','Plants wrap their young for the journey and send them out on the wind or with the animals. The land takes on new colours.'],
  flight:['Into the air','Life lets go of the ground and the water. From now on the sky is a place to live.'],
+ warm:['Warm blood','Some animals carry their own summer with them. The cold nights and the high ground are open to them now.'],
  mind:['Minds','A lineage that plans, remembers and makes light in the dark.'],
  dying:['The great dying','Most of what lived is gone. The survivors inherit an emptied world and fill it with new forms.'],
  ice:['The long winter','Ice spreads out from the cold north and the seas draw back.']};
@@ -279,7 +281,7 @@ function kill(S,s){const i=S.sp.indexOf(s);if(i>=0)S.sp.splice(i,1);if(!s.est)re
  if(h&&s.peak>25&&((h.inn&I.MIND)||S.tick-S.lastGone>25)){S.lastGone=S.tick;d.by=h.id;h.prey=0;h.hT=S.tick;
   say(S,'hunted',(h.inn&I.MIND)?`The last ${s.name} is taken. ${h.name} has hunted it out of the world.`:`${s.name} is gone, eaten out of the world by ${h.name}.`);return}
  if(s.peak>150&&S.tick-S.lastGone>40){S.lastGone=S.tick;say(S,'gone',`${s.name}, once common among the ${KIND[s.kind][0]}, is gone.`)}}
-const CHAPOF={photo:s=>'photo'+s.ph,meth:'meth',nuc:'nuc',weed:'weeds',multi:'multi',motile:'motile',crust:'land',land:'ashore',wood:'vasc',limbs:'limbs',flight:'flight',lift:'flight',mind:'mind'};
+const CHAPOF={photo:s=>'photo'+s.ph,meth:'meth',nuc:'nuc',weed:'weeds',multi:'multi',motile:'motile',crust:'land',land:'ashore',wood:'vasc',limbs:'limbs',seed:'seed',flight:'flight',lift:'flight',warm:'warm',mind:'mind'};
 function establish(S,s){s.est=true;let told=false;let k=0,b=0;for(let i=0;i<NR;i++)if(s.pop[i]>b){b=s.pop[i];k=i}
  if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;S.innBy[s.gain]=s.id;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k),s,S),k,s.id);told=true;
   const c=CHAPOF[s.gain];if(c)chapter(S,typeof c==='string'?c:c(s))}
@@ -295,7 +297,7 @@ function establish(S,s){s.est=true;let told=false;let k=0,b=0;for(let i=0;i<NR;i
    The times. They are set for a day of eight hours, in which an hour is .125 of t: light as food and the first plants of
    the sea in the first hour, animals and a crust on land in the second, stems and animals ashore in the third, trees at about three hours, and
    then legs, seeds, the air, warm blood and minds over the second half of the day. A step is unlikely before its time (speciate: the cube of
-   how far along it is, and never less than one chance in 25 of its own).
+   how far along it is, and never less than one chance in 25 of its own), and those that open a late chapter also keep time with each other (beat).
    behind, late and govern all read these times, so a step is moved by changing its t and nothing else. ---------- */
 const INN=[
  {k:'photo',bit:I.PHOTO,p:.03,t:.03,s:.3,w:2,ok:(s,S,r)=>s.guild===0&&!(s.inn&(I.METH|I.ROT))&&S.e[r]<0&&S.light[r]>.1},
@@ -320,14 +322,14 @@ const INN=[
  {k:'rotland',re:1.8,bit:I.LAND,p:.06,t:.22,s:.5,w:2,ok:(s,S,r)=>s.guild===0&&(s.inn&I.ROT)&&(s.inn&I.MULTI)&&breath(s,S)>.07&&S.e[r]>-5&&S.stats.green>40},
  {k:'land',lead:1,re:1.8,bit:I.LAND,p:.07,t:.29,s:.5,w:3,ok:(s,S,r)=>s.guild>=2&&(s.inn&I.MULTI)&&(s.inn&I.MOTILE)&&!(s.inn&(I.FLIGHT|I.GAS))&&breath(s,S)>.07&&S.e[r]>-5&&S.stats.ferns>60},
  {k:'vasc',lead:1,re:.9,bit:I.VASC,p:.07,t:.22,s:.5,w:2,ok:(s,S)=>s.guild<2&&!(s.inn&I.MOTILE)&&!!(s.inn&I.LAND)&&S.stats.green>60},
- {k:'wood',lead:1,re:.9,bit:I.WOOD,p:.06,t:.37,s:.4,w:3,ok:s=>s.guild<2&&!(s.inn&I.MOTILE)&&(s.inn&I.LAND)&&!!(s.inn&I.VASC)},
- {k:'limbs',lead:1,re:1.3,bit:I.LIMBS,p:.12,t:.5,s:.6,w:3,ok:s=>s.guild>=2&&(s.inn&I.LAND)&&!!(s.inn&(I.SKEL|I.SHELL))},
+ {k:'wood',fill:1,lead:1,re:.9,bit:I.WOOD,p:.06,t:.37,s:.4,w:3,ok:s=>s.guild<2&&!(s.inn&I.MOTILE)&&(s.inn&I.LAND)&&!!(s.inn&I.VASC)},
+ {k:'limbs',fill:1,lead:1,re:1.3,bit:I.LIMBS,p:.12,t:.5,s:.6,w:3,ok:s=>s.guild>=2&&(s.inn&I.LAND)&&!!(s.inn&(I.SKEL|I.SHELL))},
  {k:'lift',re:1,bit:I.FLIGHT,p:.022,t:.56,s:1,w:3,ok:(s,S)=>(s.inn&I.GAS)&&breath(s,S)>.06&&(s.guild>=2?S.stats.green>40:S.aff.lift>1.3)},
- {k:'seed',bit:I.SEED,p:.05,t:.6,s:.7,w:2,ok:(s,S)=>s.guild===1&&!!(s.inn&I.VASC)&&S.stats.trees>60},
+ {k:'seed',fill:1,bit:I.SEED,p:.05,t:.6,s:.7,w:2,ok:(s,S)=>s.guild===1&&!!(s.inn&I.VASC)&&S.stats.trees>60},
  {k:'flight',re:1.2,bit:I.FLIGHT,p:.05,t:.68,s:.9,w:3,ok:(s,S)=>s.size<.62&&!(s.inn&I.GAS)&&S.stats.green>40&&((s.inn&I.LIMBS)||s.guild>=2&&(s.inn&I.SKEL)&&!(s.inn&I.LAND)&&s.b[0]===2)},
  {k:'warm',bit:I.WARM,p:.06,t:.78,s:.8,w:2,ok:(s,S)=>s.guild>=2&&(s.inn&I.SKEL)&&(s.inn&(I.LIMBS|I.FLIGHT))&&breath(s,S)>.11},
  {k:'sea',bit:0,p:.012,t:.85,s:.8,w:2,ok:(s,S,r)=>s.guild>=2&&(s.inn&I.LIMBS)&&(s.inn&I.SKEL)&&!(s.inn&(I.FLIGHT|I.MIND))&&S.e[r]<3},
- {k:'mind',bit:I.MIND,p:.016,t:.9,s:.9,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.SENSE)&&(s.inn&I.MOTILE)&&s.size>.3&&bits(s.inn)>=8&&breath(s,S)>.09}];
+ {k:'mind',bit:I.MIND,p:.02,t:.9,s:.9,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.SENSE)&&(s.inn&I.MOTILE)&&s.size>.3&&bits(s.inn)>=8&&breath(s,S)>.09}];
 const STEPW={},WHEN={};for(const n of INN){STEPW[n.k]=n.w;WHEN[n.k]=n.t}
 const bits=x=>{let c=0;while(x){c+=x&1;x>>=1}return c};
 /* is this step already held by a living lineage on the same side of the food web (eaters, light-eaters, what lives on the planet and the dead)? if not, it is treated as a first */
@@ -367,6 +369,15 @@ function govern(S){const fr=S.tick/TOTAL;let want=0;for(const n of INN)want+=cla
 /* The steps that carry the rest (lead): first the plants', then, once there is something to eat, the animals' as far as the first walkers.
    One that is overdue is pressed, up to six times; and so are the steps that lead a light-eater or an eater to its first body */
 const late=(S,d,n)=>n.lead||d.guild&&(n.k==='breath'||n.k==='rebr'||n.k==='nuc')?1+5*clamp((S.tick/TOTAL-n.t)/.05,0,1):1;
+/* The rhythm of the story. A step that would open one of the later chapters (animals ashore, forests, legs, seeds, the air, warm blood, minds) is held back
+   while the last chapter is fresh and pressed the longer none has opened (x, in hours of an 8-hour day), so that the second half of a day brings its chapters
+   one by one and not in a heap and then none. Those that every world takes sooner or later (fill: forests, legs, seeds) wait for a quiet hour and a bit and then come
+   almost at once; the others are only nudged, to twice their chance at most, because no world is promised them. A chapter that is on its way counts as
+   opened: one that waits its turn, or a newcomer with such a step that has yet to establish itself */
+const opens=k=>typeof CHAPOF[k]==='string';
+function beat(S,n){if(n.t<.25||!opens(n.k)||S.chapN[CHAPOF[n.k]]!==undefined)return 1;
+ const due=S.chapQ.length||S.sp.some(s=>!s.est&&opens(s.gain)&&S.chapN[CHAPOF[s.gain]]===undefined),x=due?0:(S.tick-S.chapT)/(TOTAL/8);
+ return n.fill?Math.min(8,Math.pow(x/1.15,4)):Math.min(2,1.2*x*x*x)}
 /* which side of life is behind, and gets more of the tries: 1 the plants, 2 the animals, 0 neither. A side is behind when the time of a step has come (WHEN, from INN) and too little is alive that has taken it */
 function behind(S){const s=S.stats,f=S.tick/TOTAL,T=WHEN;if(f>T.weed&&s.weeds<30||f>T.crust&&s.green<60||f>T.vasc&&s.ferns<60)return 1;return f>T.multi&&s.bodies<30||f>T.motile&&s.movers<30||f>T.land&&s.ashore<30||f>T.limbs&&s.walkers<30?2:0}
 /* Of the forms a gene can take, how likely each is for a newcomer: what the world's dice give it (ws, by value), and the less the more of the living
@@ -448,7 +459,7 @@ function speciate(S){
   for(const inn of INN){
    if(inn.bit&&(d.inn&inn.bit))continue;if(!inn.ok(d,S,kf))continue;
    const first=!heldBy(S,d,inn),tk=inn.k+side(d)+((d.inn&I.LAND)?'l':''),early=clamp(S.tick/(inn.t*TOTAL),.2,2);
-   const pe=first?inn.p*(early<1?Math.max(.04,early*early*early):early*early)*gov*(1+Math.min(9,S.innTry[tk]||0)/4)*A[inn.k]*late(S,d,inn):inn.p*(inn.re||.4)*Math.min(1,early)*Math.sqrt(A[inn.k]);
+   const pe=first?inn.p*(early<1?Math.max(.04,early*early*early):early*early)*gov*(1+Math.min(9,S.innTry[tk]||0)/4)*A[inn.k]*late(S,d,inn)*beat(S,inn):inn.p*(inn.re||.4)*Math.min(1,early)*Math.sqrt(A[inn.k]);
    if(R()<pe){gt+=pe;if(R()*gt<pe)got=[inn,tk]}else if(first&&early>=1)tries.push(tk)}
   if(got){const inn=got[0];S.innTry[got[1]]=0;d.gain=inn.k;d.inn|=inn.bit;fresh=true;kf=apply(S,d,inn.k,kf);if(kf<0){S.nextId--;return}}
   else for(const tk of tries)S.innTry[tk]=(S.innTry[tk]||0)+1}
