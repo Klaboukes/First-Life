@@ -1,6 +1,7 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,STEPW,SAVEV,placeName,I,simTick,smooth,HN,WS} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
+import {kindW,kindAt,weigh,capWorth,capGate} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
@@ -33,7 +34,7 @@ function shoot(kind,x,z,time,o={}){
  x=clamp(x,-225,225);z=clamp(z,-225,225);
  const W=S.W,sea=S.sea,g=hAt(W,x,z),top=Math.max(g,sea),r=Math.random;
  if(kind==='dive'&&g>sea-4.5)kind='close';
- const sh={kind,x,z,y:top+1,hx:x,hz:z,still:false,floor:false,pin:null,rad:60,up:18,h:0,can:-1e9,fov:FOV,dur:70,w:.024,ang:0,under:kind==='dive',id:0,who:null,seek:0,start:time,until:0,hold:0,hurry:false,text:'',vx:0,vy:0,vz:0,yaw:0,fit:true,beat:null,said:false,last:0};
+ const sh={kind,x,z,y:top+1,hx:x,hz:z,still:false,floor:false,pin:null,rad:60,up:18,h:0,can:-1e9,fov:FOV,dur:70,w:.024,ang:0,under:kind==='dive',id:0,who:null,seek:0,start:time,until:0,hold:0,hurry:false,vx:0,vy:0,vz:0,yaw:0,fit:true,beat:null,said:false,last:0};
  if(kind==='dive'){sh.y=g+(sea-g)*.35;sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3);sh.rad=18+r()*14;sh.dur=55+r()*20;sh.w=.02}
  else if(kind==='vista'){sh.y=top;sh.rad=115+r()*55;sh.up=50+r()*40;sh.dur=50+r()*25;sh.w=.012}
  else if(kind==='pano'){sh.y=top;sh.rad=140+r()*45;sh.up=24+r()*18;sh.fov=58;sh.dur=34+r()*14;sh.w=.008}
@@ -55,7 +56,6 @@ function shoot(kind,x,z,time,o={}){
   sh.w=Math.abs(sh.w)*(r()<.25?(r()<.5?1:-1):Math.sign(wrap(SUNSIDE-sh.ang))||1);
   overTrees(sh)}
  owe(drift.shot,time);drift.shot=sh;drift.recent.push([sh.hx,sh.hz]);if(drift.recent.length>5)drift.recent.shift();
- if(sh.text)showNews(sh.text,28);
  return sh}
 /* the eye passes over the trees on its way round, and stands far enough back that it does not look straight down on them */
 function overTrees(sh,steep=.55){for(let n=0;n<2;n++){let c=-1e9;for(let i=0;i<=8;i++){const a=sh.ang+sh.w*sh.dur*i/8;c=Math.max(c,canopy(clamp(sh.x+Math.cos(a)*sh.rad,-232,232),clamp(sh.z+Math.sin(a)*sh.rad,-232,232)))}
@@ -96,9 +96,9 @@ function wander(time){const was=drift.shot;
  return shoot(kind,x,z,time)}
 /* something happened: go and look. Returns false when there is nothing left to see there. */
 function startVisit(v,time){
- if(v.t==='vista'){pano(time,null,{text:v.text,dur:40,hold:16});return 1}
+ if(v.t==='vista'){pano(time,null,{dur:40,hold:16});return 1}
  if(v.t==='sky'){if(cam.y<S.sea)return 0;shoot('sky',cam.x,cam.z,time,{hold:10});return 1}
- if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8,text:v.text||''});return 1}
+ if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8});return 1}
  /* the first cell is a speck; the picture is the place where it happened, and the sparks going out from it */
  if(v.t==='life'){const x=rcx(v.k),z=rcz(v.k);shoot(hAt(S.W,x,z)<S.sea-4.5?'dive':'close',x,z,time,{fov:44,rad:17,up:7,dur:36,hold:22,fit:false,still:true});return 1}
  let s=S.sp.find(q=>q.id===v.id);
@@ -106,7 +106,7 @@ function startVisit(v,time){
  if(v.w&&v.kind&&(!s||whereToSee(s,cam.x,cam.z)<0)){let b=null;for(const q of S.sp)if(q.est&&q.kind===v.kind&&q.born>=v.tick-30&&(!b||q.tot>b.tot)&&whereToSee(q,cam.x,cam.z)>=0)b=q;
   if(b)s=b;else if(!s&&S.sp.some(q=>q.kind===v.kind))return-1}
  if(!s)return 0;
- return cast(s,time,{fov:40,dur:34,hold:20,beat:v.w?v:null,text:v.w?'':v.text||''},v)}
+ return cast(s,time,{fov:40,dur:34,hold:20,beat:v.w?v:null},v)}
 /* a shot of a lineage, where most of it is to be seen. 1: on its way; 0: nothing there; -1: nothing to see of it yet */
 function cast(s,time,o,v){const prey=v&&v.q?S.sp.find(p=>p.id===v.q):null;let k=whereToSee(s,cam.x,cam.z,prey);
  if(k<0){if(!v||v.t!=='user')return-1;k=s.kmax|0;if(!(s.pop[k]>.3))k=v.k}
@@ -128,13 +128,8 @@ function visit(v,now){v.at=clock;if(now){if(v.t==='user')drift.queue=drift.queue
 const SEEN=6;
 /* what became of each beat, for FL.drift.trail: the second, what happened, the beat's weight and its line */
 function trail(what,v,time=clock){const t=drift.trail;t.push([Math.round(time*10)/10,what,v.w||0,(v.text||v.t).slice(0,40)]);if(t.length>80)t.shift()}
-/* What a first weighs comes from the simulation: STEPW for a step, KIND[k][2] for a kind. KIND[k][3] puts some kinds in a group whose
-   very first weighs 3 whoever it is: plants of the sea, plants of the land, animals of the land, life of the air, forests, swimmers. */
-const kindW=k=>KIND[k]?KIND[k][2]:1,kindN=k=>KIND[k]?KIND[k][0]:k;
-function weigh(l,kd){let w=1;
- if(l.c==='mile'){w=2;for(const g in S.innBy)if(S.innBy[g]===l.id&&S.innFirst[g]===l.t)w=STEPW[g]||1}
- if(kd&&S.kinds[kd]===l.t&&KIND[kd]){w=Math.max(w,kindW(kd));const gr=KIND[kd][3];if(gr){let first=true;for(const q in S.kinds)if(q!==kd&&KIND[q]&&KIND[q][3]===gr&&S.kinds[q]<l.t)first=false;if(first)w=3}}
- return w}
+/* What a first weighs (weigh, kindW) is in story.js, with the rule for which lines of news go on the picture. */
+const kindN=k=>KIND[k]?KIND[k][0]:k;
 /* how long a beat is worth going to: seconds, and for as long again as the story has not moved on from it */
 const stale=(v,time,fast)=>{const w=v.w||1;return time-v.at>(w>=3?(fast?200:300):w>=2?(fast?80:150):100)&&!(S.tick-v.tick<=(w>=3?1600:w>=2?600:200))};
 /* the shot is going, for whatever reason, before its beat was seen: the beat is owed again */
@@ -185,9 +180,11 @@ function auto(dt,time){
   for(let j=0;j<q.length;j++){const v=q[j];if(v.next>time)continue;const sc=(v.w||1)*1e4+(time-v.at)*6-(fast&&v.k!==undefined?Math.hypot(rcx(v.k)-cam.x,rcz(v.k)-cam.z):0);if(sc>bs){bs=sc;bi=j}}
   if(bi>=0){const v=q.splice(bi,1)[0],go=startVisit(v,time);if(go>0){sh=drift.shot;trail('go',v,time)}else if(go<0){if(!v.hid){v.hid=1;trail('nothing to see yet',v,time)}v.next=time+12;q.push(v)}else trail('gone',v,time)}}
  if(!sh||sh.until&&time>sh.until)sh=wander(time);
- /* a beat counts as shown once its subject has been in the picture for a while; its line of news comes with the subject */
+ /* a beat counts as shown once its subject has been in the picture for a while. Its line of news comes with the subject, if it is one for
+    the picture (v.cap) and there is room for a caption while the subject is in it (caps, the rule in story.js); otherwise it is left to the field notes */
  if(sh.who)sh.last=time;
- if(sh.beat&&sh.who&&sh.until){sh.beat.seen+=dt;if(!sh.said){sh.said=true;showNews(sh.beat.text,24);trail('shown',sh.beat,time)}}
+ if(sh.beat&&sh.who&&sh.until){const v=sh.beat;v.seen+=dt;if(!sh.said){sh.said=true;trail('shown',v,time)}
+  if(v.cap&&!v.told&&caps.now(v.cap,time)){v.told=true;showNews(v.text,24)}}
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
   const a=subject(sh.id,sh.hx,sh.hz,sh.under,sh.id?70:42,sh.who);
@@ -287,7 +284,7 @@ function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
@@ -330,7 +327,7 @@ $('evMeteor').addEventListener('click',()=>trigger('meteor'));$('evVolcano').add
 
 /* ---------- interface ---------- */
 function yearsText(t){const y=t/TOTAL*GYR*1e9;return y<5e5?'Year zero':y<1e9?Math.round(y/1e6)+' million years':(y/1e9).toFixed(2)+' billion years'}
-let shownEra=-2,shownNews=-1,seenNews=0,logN=-1,markN=-1,newsT=0,newsS=0,newsW='',newsOff=0,eraT=0,tab='life',treeT=0;
+let shownEra=-2,shownNews=-1,seenNews=0,logN=-1,markN=-1,newsT=0,newsS=0,newsW='',newsOff=0,eraT=0,tab='life',treeT=0,caps=capGate();
 const ERA_SEC=16,AWAY='The world moved on while you were away…';
 /* a line of news under the legend, for sec seconds. The text only changes while the line cannot be seen: one that is
    replaced fades out first, and so does one that was on its way out already. newsW is the line that waits for that */
@@ -347,8 +344,8 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
     the eye is shown what the story has not yet moved on from: such a beat is old already, so only the ticks since count (stale) */
  const fast=hurried(),least=quiet||fast?2:1;
  for(const l of S.log.slice(-n)){
-  if(l.k!==undefined&&(l.c==='mile'||l.c==='kind')){const s=S.sp.find(q=>q.id===l.id),kind=s?s.kind:l.c==='kind'&&Object.keys(S.kinds).find(q=>S.kinds[q]===l.t)||'',w=weigh(l,kind);   /* its lineage may be gone already: the kind that was new at that tick */
-   if(w>=least){const v={t:l.c,k:l.k,id:l.id,kind,text:l.s,w,tick:l.t,next:0,tries:0,seen:0};visit(v);if(quiet)v.at-=1e3}}
+  if(l.k!==undefined&&(l.c==='mile'||l.c==='kind')){const kind=kindAt(S,l),w=weigh(S,l,kind);   /* its lineage may be gone already: the kind that was new at that tick */
+   if(w>=least){const v={t:l.c,k:l.k,id:l.id,kind,text:l.s,w,cap:capWorth(S,l),tick:l.t,next:0,tries:0,seen:0};visit(v);if(quiet)v.at-=1e3}}
   /* a lineage finds a new quarry: the eye goes to see the hunt, but not every time (HUNT_GAP seconds at least between two) */
   else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
   else if(l.c==='air'&&!quiet&&drifting())visit({t:'vista',text:l.s,w:2,tick:l.t})}}
@@ -363,7 +360,12 @@ function updateHud(now){
  L.classList.toggle('show',paused||now<eraT);
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
  if(!paused&&tickAcc>=300){shownNews=S.news;showNews(AWAY,1.5)}
- else if(S.news!==shownNews){const first=shownNews<0;shownNews=S.news;const l=S.log[S.log.length-1];if(l&&!first&&l.c!=='era')showNews(l.s,15)}
+ else{
+  /* Every line is in the field notes; few go on the picture, and never two within five minutes (capWorth and the gate caps: the rule is
+     in story.js). A first is told by the camera, when its subject is in the picture (auto), and here only while the eye does not drift */
+  if(S.news!==shownNews){const n=shownNews<0?0:Math.min(S.news-shownNews,S.log.length);shownNews=S.news;
+   for(const l of n?S.log.slice(-n):[]){const w=capWorth(S,l);if(w&&(!drift.on||l.c!=='mile'&&l.c!=='kind')&&caps.ask(w,clock,l.s))showNews(l.s,15)}}
+  const s=caps.take(clock);if(s)showNews(s,15)}
  if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0;newsOff=now}
  const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
  $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'Beyond the story';
@@ -582,7 +584,7 @@ camBasis();
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
- bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);

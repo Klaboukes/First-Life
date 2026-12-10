@@ -30,7 +30,7 @@ The world keeps evolving while the tab is in the background and is saved in your
 
 ## What is in this repo
 
-- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
+- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter), [`story.js`](story.js) (which news goes on the picture) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
 - [`ROADMAP.md`](ROADMAP.md): what is to come.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
 - [`vendor/`](vendor/): three.js, see [`vendor/README.md`](vendor/README.md).
