@@ -476,6 +476,8 @@ function chemStep(S){
  const th=[.07,.18,.3,.55,.78];
  while(S.chem<5&&mx>th[S.chem]){S.chem++;say(S,'era',CHEMN[S.chem]+'. '+CHEM[S.chem])}
  if(mx>.93&&S.R()<.02)firstLife(S,mk)}
+/* what a place has for those that live on chemistry: the vents and the soup (Kc in popStep) */
+const feed=(S,k)=>55*S.vent[k]*S.ventBoost+28*S.org[k]*(S.e[k]<0?1:.3);
 function firstLife(S,k){
  const e=S.e[k],T=S.temp[k],again=S.lifeT>=0;
  S.origin=S.vent[k]>.45?'vent':T<0?'ice':Math.abs(e)<4?'pool':'sea';
@@ -484,6 +486,11 @@ function firstLife(S,k){
  derive(s);calcSuit(S,s);s.name=nameFor(S,null,true);
  let best=k;for(let i=0;i<NR;i++)if(s.suit[i]>s.suit[best]&&Math.hypot(rcx(i)-rcx(k),rcz(i)-rcz(k))<RS*1.6)best=i;
  if(s.suit[best]<=0)for(let i=0;i<NR;i++)if(s.suit[i]>s.suit[best])best=i;
+ /* A beginning needs room to grow. Where the place it found has room for fewer than four (a pool behind a bar, a nook of deep water with
+    nothing next door), the three cells dwindled to half a one that neither died nor spread, and that world stayed empty for its whole story:
+    one world in 130. It begins in the nearest place that has the room then, or in the roomiest there is. Nothing here throws the dice */
+ {const room=i=>NS*s.suit[i]*s.eff*feed(S,i);if(room(best)<4){let near=-1,nd=1e9,most=best;
+   for(let i=0;i<NR;i++){const d=Math.hypot(rcx(i)-rcx(k),rcz(i)-rcz(k));if(room(i)>=4&&d<nd){nd=d;near=i}if(room(i)>room(most))most=i}best=near>=0?near:most}}
  s.pop[best]=3;s.tot=3;S.sp.push(s);S.alive=true;S.lifeT=S.tick;S.chem=5;
  const where={vent:'In the mineral chimneys of a deep vent',ice:'In brine channels under the ice',pool:'In a tidal pool that fills and dries with the moon',sea:'In the sunlit shallows'}[S.origin];
  say(S,'era',(again?'Life, again. ':'First life. ')+where+', a membrane closes around a strand that copies itself. '+s.name+' divides.');
@@ -502,7 +509,7 @@ function popStep(S){
  const Kc=S.Kc,Km=S.Km,Kr=S.Kr,Ka=S.Ka,Kp=S.Kp,prod=S.prod,mP=S.mProd,Kq=S.Kq,mG=S.mG,E=S.e,PB=2*NN*NB,L0=S.L0;
  for(let k=0;k<NR;k++){const b=k*BW,e=E[k];let pr=0,gz=0;for(let i=0;i<PB;i++)pr+=bt[b+i];
   for(let i=0;i<NB;i++){let g=0,h=0;for(let n=0;n<NN;n++){g+=bt[b+PB+n*NB+i];h+=bt[b+PB+(NN+n)*NB+i]}GB[i]=g;HB[i]=h;gz+=g}
-  prod[k]=pr;Kc[k]=55*S.vent[k]*S.ventBoost+28*S.org[k]*(e<0?1:.3);
+  prod[k]=pr;Kc[k]=feed(S,k);
   Km[k]=(e<0?260:30)*S.h2;                                           /* hydrogen in the water, for those that live on it */
   Kp[k]=(e>0?125*S.light[k]:100*S.light[k]*S.nut[k])*(1+S.nutB[k]);
   Ka[k]=(e>0?70:85*S.nut[k])*L0*(1+S.nutB[k]);                        /* the light above the ground and at the top of the sea, for what floats */
