@@ -13,6 +13,8 @@
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
      node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
      node tools/harness.js web [n]                who hunts whom in n worlds (12), what died of it, how unlike the living are
+     node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life shows, captions an hour, mass dyings, news after the end
+     node tools/harness.js alike [n]              how much n worlds (12) have in common: kinds they share, kinds that nearly all have
      node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
 
    [json] overrides starting parameters, each 0..1, for example
@@ -162,8 +164,51 @@ if (MODE === 'sum') {
   }
   for (const r in when) { const v = when[r].filter(x => x !== undefined).sort((a, b) => a - b); console.log(r.padEnd(12), v.length + ' of ' + n, v.length ? 'earliest ' + frac(v[0]) + ' middle ' + frac(v[v.length >> 1]) + ' latest ' + frac(v[v.length - 1]) : ''); }
   console.log('wrong way round:', JSON.stringify(bad));
+} else if (MODE === 'day') {
+  /* A world as somebody sees it who has it open through a working day: TOTAL ticks are eight hours. "Seen" is a lineage with a body
+     that the painter would show. A caption is a line of news that game.js puts on the picture (updateHud): all but the chapters' own. */
+  const n = +ARG1 || 10, HOUR = TOTAL / 8, h = t => t === null ? ' -- ' : (t / HOUR).toFixed(2), all = { first: [], five: [], twenty: [], caps: [], gone: [], late: [] };
+  for (let i = 0; i < n; i++) {
+    const seed = 3000 + i * 6151 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS)), caps = Array(8).fill(0), seen = [], by = {}, dying = [];
+    let news = S.news, first = null, five = null, twenty = null, gone = 0, fresh = 0;
+    for (let j = 0; j < TOTAL * 1.25; j++) {
+      simTick(S);
+      const d = S.news - news; news = S.news;
+      if (d > 0) for (const l of S.log.slice(-Math.min(d, S.log.length))) {
+        if (S.tick > TOTAL) { if (l.c === 'mile' || l.c === 'kind') fresh++; continue; }
+        if (l.c === 'era') continue;
+        caps[Math.min(7, (S.tick - 1) / HOUR | 0)]++; by[l.c] = (by[l.c] || 0) + 1;
+        if (l.c === 'after' && /mass extinction/.test(l.s)) dying.push(S.tick);
+      }
+      if (S.tick <= TOTAL && S.tick % 10 === 0) {
+        let v = 0; for (const s of S.sp) if (s.est && !speck(s) && s.tot > 5) v++;
+        if (v > 0 && first === null) first = S.tick; if (v >= 5 && five === null) five = S.tick; if (v >= 20 && twenty === null) twenty = S.tick;
+        if (S.tick % HOUR === 0) seen.push(v);
+      }
+    }
+    const sum = caps.reduce((a, b) => a + b, 0);
+    all.first.push(first); all.five.push(five); all.twenty.push(twenty); all.caps.push(sum); all.gone.push(by.gone || 0); all.late.push(dying.some(t => t > TOTAL * .875) ? 1 : 0);
+    console.log('seed', seed, '| first seen', h(first) + 'h, five', h(five) + 'h, twenty', h(twenty) + 'h | seen by hour', seen.join(' '), '| captions by hour', caps.join(' '), JSON.stringify(by).replace(/"/g, ''), '| mass dyings', dying.map(h).join(' ') || 'none', '| chapters', S.chap.map(c => c.k + '@' + (c.t / HOUR).toFixed(1)).join(' '), '| firsts in the two hours after the end', fresh);
+  }
+  const mid = a => { const v = a.filter(x => x !== null).sort((x, y) => x - y); return v.length ? h(v[0]) + ' / ' + h(v[v.length >> 1]) + ' / ' + h(v[v.length - 1]) : 'never'; }, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  console.log('hours until something can be seen, earliest / middle / latest:', mid(all.first), '| five lineages', mid(all.five), '| twenty', mid(all.twenty));
+  console.log('captions an hour:', (mean(all.caps) / 8).toFixed(1), '| of them lineages that are gone:', Math.round(100 * mean(all.gone) / mean(all.caps)) + '%', '| worlds with a mass dying in the last hour:', all.late.reduce((a, b) => a + b, 0), 'of', n);
+} else if (MODE === 'alike') {
+  /* Do two worlds hold the same things? For each pair the share of their kinds that both have, at 70% of the story and at its end. */
+  const n = +ARG1 || 12, at = [TOTAL * .7, TOTAL], W = [];
+  for (let i = 0; i < n; i++) {
+    const seed = 1000 + i * 7919 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS)), m = [];
+    for (let j = 0; j < TOTAL; j++) { simTick(S); if (at.includes(S.tick)) m.push(new Set(S.sp.filter(s => s.est && !speck(s) && s.tot > 5).map(s => s.kind))); }
+    W.push(m);
+  }
+  for (const t of [0, 1]) {
+    const pair = [], c = {};
+    for (let i = 0; i < n; i++) { for (const k of W[i][t]) c[k] = (c[k] || 0) + 1; for (let j = i + 1; j < n; j++) { const A = W[i][t], B = W[j][t]; let x = 0; for (const k of A) if (B.has(k)) x++; pair.push(x / (A.size + B.size - x || 1)); } }
+    pair.sort((a, b) => a - b); const com = Object.entries(c).filter(e => e[1] >= n * .83).map(e => e[0]);
+    console.log(t ? 'at the end    ' : 'at 70%        ', 'kinds in each', W.map(w => w[t].size).join(' '), '| in common, least / middle / most', [0, pair.length >> 1, pair.length - 1].map(q => Math.round(100 * pair[q]) + '%').join(' / '), '| kinds that nearly every world has:', com.length, com.join(' '));
+  }
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order, day, alike.');
 }
 `;
 
