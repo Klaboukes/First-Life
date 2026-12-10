@@ -111,7 +111,7 @@ function startVisit(v,time){
  if(!s)return 0;
  return cast(s,time,{fov:40,dur:34,hold:20,beat:v.w?v:null,text:v.w?'':v.text||''},v)}
 /* a shot of a lineage, where most of it is to be seen. 1: on its way; 0: nothing there; -1: nothing to see of it yet */
-function cast(s,time,o,v){let k=whereToSee(s,cam.x,cam.z);
+function cast(s,time,o,v){const prey=v&&v.q?S.sp.find(p=>p.id===v.q):null;let k=whereToSee(s,cam.x,cam.z,prey);
  if(k<0){if(!v||v.t!=='user')return-1;k=s.kmax|0;if(!(s.pop[k]>.3))k=v.k}
  const vv=vis(s),sea=!(s.inn&I.LAND)&&(!vv.mv||vv.mv[0]<4);
  shoot(sea?'dive':'close',rcx(k),rcz(k),time,Object.assign({id:s.id,fit:true},o));
@@ -290,7 +290,7 @@ function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P,{light:LIGHT}));
-function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99}
+function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&[1,2,3].includes(o.sim.v)&&o.sim.lv===LIFE?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
@@ -342,6 +342,7 @@ function showNews(text,sec){const n=$('news'),now=performance.now(),on=n.classLi
  const put=()=>{newsW='';n.textContent=text;n.classList.add('on');newsT=performance.now()+sec*1000};
  clearTimeout(newsS);if(on){n.classList.remove('on');newsOff=now}newsT=0;
  const wait=newsOff+850-now;if(wait>0){newsW=text;newsS=setTimeout(put,wait)}else put()}
+const HUNT_GAP=420;let lastHunt=-999;
 /* news with a place to it becomes a visit for the camera; quiet: the world is catching up, there is no time to go and look */
 function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:6);seenNews=S.news;if(n<=0||mode!=='run')return;
  /* Every first is a beat for the camera, also while the viewer is steering: it waits. Where the world runs fast (the 15-minute story,
@@ -351,6 +352,8 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
  for(const l of S.log.slice(-n)){
   if(l.k!==undefined&&(l.c==='mile'||l.c==='kind')){const s=S.sp.find(q=>q.id===l.id),kind=s?s.kind:l.c==='kind'&&Object.keys(S.kinds).find(q=>S.kinds[q]===l.t)||'',w=weigh(l,kind);   /* its lineage may be gone already: the kind that was new at that tick */
    if(w>=least){const v={t:l.c,k:l.k,id:l.id,kind,text:l.s,w,tick:l.t,next:0,tries:0,seen:0};visit(v);if(quiet)v.at-=1e3}}
+  /* a lineage finds a new quarry: the eye goes to see the hunt, but not every time (HUNT_GAP seconds at least between two) */
+  else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
   else if(l.c==='air'&&!quiet&&drifting())visit({t:'vista',text:l.s,w:2,tick:l.t})}}
 function updateHud(now){
  $('clock').textContent=yearsText(S.tick);
@@ -372,11 +375,13 @@ function updateHud(now){
  if(tab==='life'){
   let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;$('sO').textContent=(g*100).toFixed(g<.1?1:0)+'%';$('sOl').textContent=(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air'}$('sT').textContent=Math.round(S.Tg)+' °C';
   const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1;
-  $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:hsl(${Math.round(((s.hue%360)+360)%360)} 65% 56%)"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
+  $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:hsl(${Math.round(((s.hue%360)+360)%360)} 65% 56%)"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}${preyName(s)}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
  else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
  else if(now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
  drift.on=true;$('btnDrift').setAttribute('aria-pressed','true');visit({t:'user',k:s.kmax|0,id:s.id},true)});
+/* what a lineage hunts, or who keeps it, for the Life list */
+function preyName(s){const id=s.prey||s.kept,q=id&&S.sp.find(o=>o.id===id);return q?(s.prey?' · hunts ':' · kept by ')+q.name:''}
 function setTab(t){tab=t;for(const[k,b,p]of[['life','tLife','pLife'],['log','tLog','pLog'],['tree','tTree','pTree']]){$(b).setAttribute('aria-selected',k===t);$(p).hidden=k!==t}$('side').classList.toggle('wide',t==='tree');logN=-1;treeT=0;lastHud=0}
 $('tLife').addEventListener('click',()=>setTab('life'));$('tLog').addEventListener('click',()=>setTab('log'));$('tTree').addEventListener('click',()=>setTab('tree'));
 function toggleNotes(){const s=$('side');s.hidden=!s.hidden;$('btnNotes').setAttribute('aria-pressed',!s.hidden);lastHud=0;logN=-1;treeT=0}

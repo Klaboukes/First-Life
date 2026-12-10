@@ -11,7 +11,7 @@
 // EVENTS      impacts, eruptions, storms
 // THE EASEL   the passes, the camera, what game.js calls
 import * as THREE from 'three';
-import {WS,HN,RG,NR,RS,TAU,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I} from './sim.js';
+import {WS,HN,RG,NR,RS,TAU,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter} from './sim.js';
 import {NF,layer,room,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat} from './brush.js';
 
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -272,25 +272,27 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 /* =====================================================================
    LIFE
    ===================================================================== */
-const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
+const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASHBARK=[.46,.43,.38],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 /* How a lineage looks comes from what it is, not from what it is called: its steps (s.inn), its form genes (s.b, the list is in sim.js)
    and the six loose numbers of s.v. c1..cl are its colours as the interface shows them, a1..aL the same as pigments. F is the form the
    brush works from. sess: it stands rooted in a place (plantRegion). Otherwise mv says how it moves (0 a speck adrift, 1 drifting,
    2 swimming, 3 on the sea bed, 4 on land, 5 in the air), how fast, and how long it is: mv[2] and mv[3] times its size more. */
 const VC=new Map();
 export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=s.hue,i=s.inn,b=s.b,g=s.guild,multi=!!(i&I.MULTI),plant=g<2&&!(i&I.MOTILE),sk=!!(i&I.SKEL),nuc=!!(i&I.NUC);
- const F={plan:multi?b[0]:0,n:b[1],legs:(i&I.LIMBS)?b[2]:0,cover:(i&I.SHELL)||b[3]===5?b[3]:0,tail:b[4],head:(i&I.SENSE)?b[5]||1:0,crest:b[6],wing:(i&I.FLIGHT)?((i&I.GAS)?4:b[7]||1):0,
-  air:!!(i&I.FLIGHT),gas:!!(i&I.GAS),land:!!(i&I.LAND),mind:!!(i&I.MIND),glow:!!(i&I.GLOW),skel:sk,warm:!!(i&I.WARM),green:g<2};
+ const F={plan:multi?b[0]:0,n:b[1],legs:(i&I.LIMBS)?b[2]:0,pat:multi?[0,1,2,3,4,5][(s.v[6]*97|0)%6]:0,cover:(i&I.SHELL)||b[3]===5?b[3]:0,tail:b[4],head:(i&I.SENSE)?b[5]||1:0,crest:b[6],wing:(i&I.FLIGHT)?((i&I.GAS)?4:b[7]||1):0,
+  air:!!(i&I.FLIGHT),gas:!!(i&I.GAS),land:!!(i&I.LAND),mind:!!(i&I.MIND),glow:!!(i&I.GLOW),skel:sk,warm:!!(i&I.WARM),green:g<2},F0=Object.assign({},F,{crest:F.crest===4?4:0});
  let mv=null,L=1;const sess=multi&&plant&&!(i&I.FLIGHT)||multi&&g>=2&&!(i&I.MOTILE);
  if(!sess){
   if(!multi)mv=[0,g>=2?(nuc?.6:.5):.3,nuc?(g>=2?.42:.36):(g>=2?.24:.2),0];
   else if(F.air)mv=F.gas?(plant?[5,.3,2,5]:[5,.55,1.6,8]):F.plan===3||!sk?[5,4.5,.5,1.6]:[5,6,.8,3];
+  else if(s.kind==='titan')mv=[4,1,4,4.5];
   else if(F.land)mv=!F.legs?[4,.35,.6,1.5]:F.plan===1?[4,.9,1.1,4]:sk?[4,F.warm?1.6:1.2,1,F.warm?5:6]:[4,1.1,.5,2.2];
   else if(g<2)mv=[2,1.2,.6,2.2];
   else if(!F.head)mv=F.plan===1||F.plan===4?[1,.45,.6,2.4]:[3,.5,.8,2];
   else if(F.plan===1)mv=F.cover?[3,.4,.7,1.8]:[2,2.4,.9,3.4];
   else if(F.plan===3)mv=F.cover?[3,.6,.7,2.4]:[2,1.6,.6,2];
   else if(F.plan===4)mv=[2,1,.9,3];
+  else if(s.kind==='ray')mv=[2,1.5,1.4,4];
   else mv=sk?[2,2.2,.5,2.5]:F.cover?[3,.6,.7,2.4]:[2,1.6,.7,3];
   L=mv[2]+s.size*mv[3];
   /* the giants of the sea and of the sky */
@@ -298,7 +300,9 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
   if(F.mind)mv=[mv[0],mv[1]*.75,mv[2],mv[3]]}
  /* a mind of the land that has a spine and two or four legs stands up on two of them */
  const up=F.mind&&!!mv&&mv[0]===4&&sk&&F.plan===2&&F.legs>0&&F.legs<3;if(up)L=1.25+s.size*1.1;
- v={kind:s.kind,F,c1:hsl(h,plant?.44:.6,plant?.38:.52),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,.45,.27),cl:hsl(h-8,plant?.42:.55,plant?.58:.66),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
+ /* how strong and how light its colours are is its own too (the last two of its loose numbers), so that two lineages of one hue still differ */
+ const st=multi?s.v[7]:.6,li=multi?s.v[6]:.5,sA=plant?lerp(.3,.62,st):lerp(.28,.8,st),lA=plant?lerp(.33,.52,li):lerp(.34,.7,li);
+ v={kind:s.kind,F,F0,c1:hsl(h,sA,lA),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,sA*.8,lA*.6),cl:hsl(h-8,sA*.92,Math.min(.82,lA+(plant?.2:.14))),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
  const k=plant?.55:.62;v.a1=mul(v.c1,k);v.aL=mul(v.cl,k);v.aD=mul(v.c3,plant?.7:.8);v.aA=mul(v.c2,.9);VC.set(s.id,v);return v}
 
 /* ---------- plants and other things that stay put ----------
@@ -319,7 +323,8 @@ let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
 const q=(a,b)=>a+(b-a)*pr(),vary=(c,a)=>{const k=1+(pr()-.5)*a,h=(pr()-.5)*a*.6;return[c[0]*k*(1+h),c[1]*k,c[2]*k*(1-h)]};
 function PS(p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow){room(PL,1);const i=put(PL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,c1,c2,shape,PB+(PN++)*.03,dry,1,pr());more(PL,i,s0,s2,trans,glow);PL.a[i+28]=PD;return i}
 const curveAt=(a,m,b,t)=>{const s=1-t,k=[0,1,2].map(i=>2*m[i]-.5*(a[i]+b[i]));return[a[0]*s*s+k[0]*2*s*t+b[0]*t*t,a[1]*s*s+k[1]*2*s*t+b[1]*t*t,a[2]*s*s+k[2]*2*s*t+b[2]*t*t]};
-function trunk(base,mid,top,w,sway,sv){const dk=lit(BARK,[-SUNH[0],.1,-SUNH[2]],sv,mid[1]);
+let BK=BARK;   /* the bark of the plant being drawn (plant): each lineage has its own */
+function trunk(base,mid,top,w,sway,sv){const dk=lit(BK,[-SUNH[0],.1,-SUNH[2]],sv,mid[1]);
  PS(base,mid,top,w,vary(dk,.15),vary(dk,.3),1,.3,0,sway,0,0);
  const o=k=>[SUNH[0]*w*k,0,SUNH[2]*w*k],br=lit([.5,.26,.12],SUN,sv,mid[1],1.1);
  PS(add(base,o(.3)),add(mid,o(.26)),add(top,o(.1)),w*.3,br,mul(br,1.25),1,.7,0,sway,0,0)}
@@ -355,8 +360,8 @@ function spire(x,y,z,h,v){const s=h/12,r0=h*.13,n=11+Math.floor(pr()*4),a0=pr()*
 /* a pillar: bare columns that stand together like organ pipes; the tallest may have arms that turn up */
 function pillar(x,y,z,h,v,s,bloom){const n=h>3?2+Math.floor(pr()*3):3,sv=sunVis(x,y+h*.6,z),sw=h*.004,arms=s.v[1]>.5;
  for(let i=0;i<n;i++){const hh=h*(i?q(.4,.8):1),bx=x+(i?q(-.16,.16)*h:0),bz=z+(i?q(-.16,.16)*h:0),w=h*.085*q(.8,1.15)+.12,by=i?H(bx,bz):y;
-  const dk=lit(v.aD,[-SUNH[0]*.4,.3,-SUNH[2]*.4],sv,by+hh*.5),li=lit(v.a1,SUN,sv,by+hh*.5,1.1),tp=[bx+q(-.03,.03)*h,by+hh,bz+q(-.03,.03)*h];
-  PS([bx,by-.3,bz],[bx,by+hh*.5,bz],tp,w,vary(dk,.15),vary(dk,.3),0,.35,0,sw,0,0);
+  const dk=lit(mix3(v.aD,v.a1,.75),[-SUNH[0]*.2,.5,-SUNH[2]*.2],sv,by+hh*.5,1.3),li=lit(v.aL,SUN,sv,by+hh*.5,1.1),tp=[bx+q(-.03,.03)*h,by+hh,bz+q(-.03,.03)*h];
+  PS([bx,by-.5-hh*.1,bz],[bx,by+hh*.45,bz],tp,w,vary(dk,.15),vary(dk,.3),0,.35,0,sw,0,0);
   PS([bx+SUNH[0]*w*.28,by-.2,bz+SUNH[2]*w*.28],[bx+SUNH[0]*w*.3,by+hh*.5,bz+SUNH[2]*w*.3],[tp[0]+SUNH[0]*w*.2,tp[1],tp[2]+SUNH[2]*w*.2],w*.36,li,mul(li,1.25),1,.6,0,sw,0,0);
   if(arms&&!i&&h>3)for(let j=0;j<2;j++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],ay=by+hh*q(.35,.6),r=h*.14;PS([bx,ay,bz],[bx+d[0]*r,ay+r*.1,bz+d[2]*r],[bx+d[0]*r*1.05,ay+hh*.28,bz+d[2]*r*1.05],w*.7,vary(dk,.2),vary(li,.3),0,.4,0,sw,0,0)}
   if(s.v[4]>.6)for(let j=0;j<3;j++){const yy=by+hh*q(.2,.9),a=pr()*TAU;PS([bx,yy,bz],[bx+Math.cos(a)*w*.5,yy+.05,bz+Math.sin(a)*w*.5],[bx+Math.cos(a)*w*1.1,yy+.1,bz+Math.sin(a)*w*1.1],.06+w*.1,li,li,1,.5,0,0,0,0)}
@@ -375,9 +380,9 @@ function bulbT(x,y,z,h,v,s,bloom){const sv=sunVis(x,y+h,z),n=h>3?1+Math.floor(pr
 function capT(x,y,z,h,v,s,bloom,pale){const sv=sunVis(x,y+h,z),lx=q(-.1,.1)*h,lz=q(-.1,.1)*h,top=[x+lx,y+h,z+lz],r=h*q(.3,.48)+.3,sw=h*.01,tiers=h>3&&s.b[1]>1?2:1,lamp=pale&&(s.inn&I.GLOW);
  const st=lit(pale?mix3(WHITE,v.aL,.35):v.aD,[-SUNH[0]*.3,.3,-SUNH[2]*.3],sv,y+h*.5,pale?.7:1);
  PS([x,y-.3,z],[x+lx*.4,y+h*.5,z+lz*.4],top,h*.05+.12,vary(st,.15),vary(st,.3),0,.35,0,sw,0,0);
- for(let t=0;t<tiers;t++){const c=[top[0],top[1]-t*h*.3,top[2]],rr=r*(t?.6:1),a0=pr()*TAU,n=h>3?6:4,un=lit(v.aD,[0,-1,0],sv*.4,c[1],.8);
-  for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.a1:v.aL,norm([d[0]*.5,.85,d[2]*.5]),sv,c[1]);
-   PS(add(c,[0,rr*.16,0]),add(mad(c,d,rr*.55),[0,rr*.12,0]),add(mad(c,d,rr),[0,-rr*.16,0]),rr*.85,vary(col,.2),vary(col,.4),2,.4,sw,sw*1.3,.3,0);
+ for(let t=0;t<tiers;t++){const c=[top[0],top[1]-t*h*.3,top[2]],rr=r*(t?.6:1),pk=s.v[0]>.5?.5+.5*s.v[1]:.16,a0=pr()*TAU,n=h>3?6:4,un=lit(v.aD,[0,-1,0],sv*.4,c[1],.8);
+  for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.a1:s.v[3]>.6&&i===2?v.aA:v.aL,norm([d[0]*.5,.85,d[2]*.5]),sv,c[1]);
+   PS(add(c,[0,rr*pk,0]),add(mad(c,d,rr*.55),[0,rr*(pk*.6+.02),0]),add(mad(c,d,rr),[0,-rr*.16,0]),rr*.85,vary(col,.2),vary(col,.4),2,.4,sw,sw*1.3,.3,0);
    if(h>3&&i%2===0)PS(add(mad(c,d,rr*.3),[0,-rr*.05,0]),add(mad(c,d,rr*.6),[0,-rr*.1,0]),add(mad(c,d,rr*.92),[0,-rr*.22,0]),rr*.3,un,un,2,.4,sw,sw*1.3,0,0);
    if((bloom||pale&&s.v[3]>.5)&&pr()<.5){const b=lamp?mul(v.c2,1.3):lit(v.aA,[0,1,0],sv,c[1],1.2),e=add(mad(c,d,rr*q(.5,.95)),[0,-rr*.25,0]);PS(e,add(e,[.02,-rr*.12,0]),add(e,[0,-rr*.3,0]),.1+rr*.07,b,mul(b,1.3),3,.3,sw,sw*2,.4,lamp?1:0)}}}
  return h>3?[h*2.2,r*1.3]:null}
@@ -400,15 +405,26 @@ function coilT(x,y,z,h,v,s,bloom){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)]
  if(bloom){const b=lit(v.aA,[0,1,0],sv,c[1],1.25),e=r*.22+.08;PS(add(c,[0,-e,0]),add(c,[e*.2,0,0]),add(c,[0,e,0]),e*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}
  return h>3?[h*2,h*.22+1]:null}
 /* a globe: a ball of leaf dabs, lit on the side of the sun, on a short trunk or sitting on the ground */
-function globeT(x,y,z,h,v,s,bloom){const tk=h>3?h*q(.3,.5):h*.15,r=(h-tk)*.5+.2,c=[x+q(-.06,.06)*h,y+tk+r,z+q(-.06,.06)*h],sv=sunVis(c[0],c[1]+r,c[2]),sw=h*.012,n=h>3?9:5;
+function globeT(x,y,z,h,v,s,bloom){
+ /* one in two of these lineages carries its leaves in balls that stand apart, on arms of their own */
+ if(s.v[2]>.5){const n=h>3?4+Math.floor(pr()*3):3,sv=sunVis(x,y+h*.8,z),sw=h*.012,a0=pr()*TAU,tp=[x+q(-.05,.05)*h,y+h*.55,z+q(-.05,.05)*h];
+  if(h>3)trunk([x,y-.3,z],[(x+tp[0])/2+q(-.04,.04)*h,y+h*.3,(z+tp[2])/2],tp,h*.045+.1,sw*.5,sv);
+  for(let i=0;i<n;i++){const a=a0+i*2.4,e=(i+.5)/n,rd=h*(.12+.22*(1-e)),c=[tp[0]+Math.cos(a)*rd,y+h*(.42+.55*e),tp[2]+Math.sin(a)*rd],r=h*(.1+.06*pr())+.12,st=lit(v.aD,[0,.5,.8],sv,c[1]);
+   PS([x+(tp[0]-x)*.8,y+h*(.25+.28*e),z+(tp[2]-z)*.8],[(x+c[0])/2,c[1]-r,(z+c[2])/2],c,.08+h*.014,st,st,1,.3,sw*.4,sw,0,0);
+   for(let j=0;j<(h>3?3:2);j++){const d=norm([q(-1,1),q(-.4,1),q(-1,1)]),p=mad(c,d,r*.45),rr=r*q(.65,.85),col=lit((i+j)%3?v.a1:j?v.aA:v.aL,norm(add(d,[0,.5,0])),sv,p[1]);PS(add(p,[0,-rr,0]),add(p,[rr*.15,0,0]),add(p,[0,rr,0]),rr*2,vary(col,.2),vary(col,.4),3,.4,sw,sw,.5,0)}
+   if(bloom&&pr()<.6){const b=lit(v.aA,[0,1,0],sv,c[1],1.2),e2=r*.3+.06;PS(add(c,[0,r-e2,0]),add(c,[e2*.2,r,0]),add(c,[0,r+e2,0]),e2*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}}
+  return h>3?[h*2,h*.3]:null}
+ const tk=h>3?h*q(.3,.5):h*.15,r=(h-tk)*.5+.2,c=[x+q(-.06,.06)*h,y+tk+r,z+q(-.06,.06)*h],sv=sunVis(c[0],c[1]+r,c[2]),sw=h*.012,n=h>3?9:5;
  if(h>3)trunk([x,y-.3,z],[(x+c[0])/2,y+tk*.55,(z+c[2])/2],[c[0],y+tk+r*.3,c[2]],h*.05+.12,sw*.5,sv);
  for(let i=0;i<n;i++){const a=pr()*TAU,e=q(-.5,1),ce=Math.sqrt(Math.max(0,1-e*e)),d=[Math.cos(a)*ce,e,Math.sin(a)*ce],p=mad(c,d,r*q(.45,.8)),rr=r*q(.42,.62),col=lit(i%3?v.a1:v.aL,norm(add(d,[0,.4,0])),sv,p[1]);
   PS(add(p,[0,-rr,0]),add(p,[rr*.15,0,0]),add(p,[0,rr,0]),rr*2,vary(col,.2),vary(col,.4),3,.4,sw,sw,.5,0);
   if(bloom&&pr()<.45){const b=lit(v.aA,[0,1,0],sv,p[1],1.2),e2=rr*.25+.06,pb=mad(p,d,rr*.6);PS(add(pb,[0,-e2,0]),add(pb,[e2*.2,0,0]),add(pb,[0,e2,0]),e2*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}}
  return h>3?[h*2,r*1.5]:null}
+/* old trees and young ones: most near their full height, some half grown */
+const grown=()=>pr()<.3?.42+.35*pr():.75+.5*pr();
 /* What stands rooted in a place, drawn from what it is: a thing of the vents, of the rot, an animal that has settled, or a plant, whose
    habit (s.b[0]) and size say which of the shapes above it takes. A few of a low kind stand together */
-function plant(s,v,x,y,z,top){const g=s.v,sz=s.size,inn=s.inn,hb=s.b[0],seed=!!(inn&I.SEED),bl=seed?s.b[6]||1:0;
+function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]);const g=s.v,sz=s.size,inn=s.inn,hb=s.b[0],seed=!!(inn&I.SEED),bl=seed?s.b[6]||1:0;
  if(s.guild===0&&!(inn&I.ROT)){for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=mad(lit(WHITE,[0,.7,.7],1,y+h*.5,.8),VENTL,1.6),tip=[bx+lean,y+h,bz+lean*.5];
    PS([bx,y-.1,bz],[bx+lean*.3,y+h*.5,bz],tip,.2,wh,mul(wh,1.25),1,.3,0,.08,.2,0);
    const c=mul(v.c2,.9);PS(add(tip,[0,-.12,0]),add(tip,[.03,.1,0]),add(tip,[0,.34,0]),.26,c,mul(c,1.4),3,.2,.08,.12,0,1)}return null}
@@ -462,7 +478,7 @@ function plant(s,v,x,y,z,top){const g=s.v,sz=s.size,inn=s.inn,hb=s.b[0],seed=!!(
     PS([cx-r,cy+r*.15,cz],[cx,cy+r*.75,cz],[cx+r,cy+r*.15,cz],r*1.1,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return null}
   for(let i=0;i<4;i++){const dx=q(-1.3,1.3),dz=q(-1.3,1.3),r=q(.55,1.15),a=pr()*TAU,cx=x+dx,cz=z+dz,cy=H(cx,cz)+.12,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,n,sv,cy,q(.85,1.1));
    const j=PS([cx-ex,cy,cz-ez],[cx,cy+.04,cz],[cx+ex,cy,cz+ez],r*1.5,col,vary(col,.3),3,.3,0,0,0,0);lie(PL,j,n)}return null}
- if(sz>.52){const h=(4+sz*12)*(.75+.5*pr());
+ if(sz>.52){const h=(4+sz*12)*grown();
   switch(hb){case 3:return pillar(x,y,z,h,v,s,bl);case 4:return bulbT(x,y,z,h,v,s,bl);case 5:return capT(x,y,z,h,v,s,bl,false);case 6:return fanT(x,y,z,h,v,s,bl,false);case 7:return coilT(x,y,z,h,v,s,bl);case 8:return globeT(x,y,z,h,v,s,bl);
    case 1:return fan(x,y,z,h*.62,h*.3,v,false,bl);default:return g[2]>.6?spire(x,y,z,h,v):parasol(x,y,z,h,v,bl)}}
  if(seed){const sv=shadeAt(x,z);for(let i=0;i<4;i++){const bx=x+q(-1.3,1.3),bz=z+q(-1.3,1.3),by=H(bx,bz),h=.5+sz*1.6+pr()*.5,a=pr()*TAU,lean=q(.05,.3)*h,tip=[bx+Math.cos(a)*lean,by+h,bz+Math.sin(a)*lean],st=lit(v.a1,[0,.6,.8],sv,by+1),e=.2+sz*.12;
@@ -498,7 +514,7 @@ export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),c
    there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
 export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STAR=id;
  for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
-  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
+  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1)*(a.hunt&&id?1.5:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
   /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
   if(a.m===4){let open=0;for(let i=0;i<6;i++)if(canopy(a.x+Math.cos(i*TAU/6)*13,a.z+Math.sin(i*TAU/6)*13)<-1e8)open++;sc*=(canopy(a.x,a.z)>-1e8?.3:1)*(.45+.55*open/6)}
   if(sc>bs){bs=sc;best=a}}
@@ -516,16 +532,17 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
    is still seen where it is densest: the first of a kind are few, but they are there to be found. */
 const thinK=new Map();
 function showN(s,v,k){const p=s.pop[k],m=v.mv[0],room=m<=3?Math.min(1,2*wetRoom(k,v.nd)):1;
- if(p>=.6)return Math.min(v.L>6?2:v.L>3.5?3:4,Math.ceil(.5*Math.sqrt(p)))*room;
+ if(p>=.6)return Math.min(v.L>3.5?1:s.v[5]>.35&&(m===2||m===5)?4:2,Math.ceil(.4*Math.sqrt(p)))*room;
  if(m<1||!s.est||s.pop[s.kmax|0]>=.6)return 0;
  /* it keeps to the region it was first shown in while any of it lives there: where a thin lineage is densest changes from tick to tick */
  let t=thinK.get(s.id);if(t===undefined||!(s.pop[t]>.05)){t=s.kmax|0;thinK.set(s.id,t)}
  return k===t&&p>.05&&room>=.5?2:0}
 /* The region in which a lineage can best be seen, or -1 while it cannot be seen anywhere: for an animal the region that
    shows most of it (showN), for a rooted kind the region where most of it stands. Of regions that are as good, one near (x,z). */
-export function whereToSee(s,x,z){const v=vis(s),cnt=new Float32Array(NR);
+export function whereToSee(s,x,z,q){const v=vis(s),cnt=new Float32Array(NR),vq=q&&vis(q);   /* q: and best where this one is seen as well, the quarry of a hunter */
  if(v.sess){for(let i=0;i<NS;i++)if(slotS[i]===s&&!(slotD[i]>0))cnt[i/SLOTS|0]++}
  else if(v.mv)for(let k=0;k<NR;k++){cnt[k]=showN(s,v,k);if(v.mv[0]===4&&cnt[k]>0){let dry=0;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]>SEA+.25)dry++;cnt[k]*=Math.min(1,.15+2*dry/RGN)}}   /* a walker is best seen where its region is land, not a tidal flat it wades through */
+ if(vq&&vq.mv)for(let k=0;k<NR;k++)if(cnt[k]>0)cnt[k]=showN(q,vq,k)>=.5?cnt[k]+2:cnt[k]*.5;
  let bk=-1,bs=0;for(let k=0;k<NR;k++){if(cnt[k]<.5)continue;const d=Math.hypot(rcx(k)-x,rcz(k)-z),sc=(Math.min(cnt[k],4)+s.pop[k]*.002)*(d<150?1:Math.max(.45,1-(d-150)/400));if(sc>bs){bs=sc;bk=k}}
  return bk}
 /* the chimneys of the deep vents */
@@ -545,7 +562,7 @@ function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
 /* ---------- things that move: gathered again every frame ---------- */
 const MOVING=layer(16000),GLOW=layer(7000);
 const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
-export const actors=[];let MAXA=1300,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
+export const actors=[];let MAXA=720,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
 /* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
    the bed and from the surface. One that is on its way (from) only takes a place it can reach in such water in a straight
@@ -565,7 +582,7 @@ function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(
 function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
-  L:v.L*(.8+.4*Math.random()),hi:mv[0]<3&&(s.guild===1||mv[0]===2&&s.nic===2),lo:mv[0]<3&&(s.guild===0||mv[0]===2&&s.nic===0),al:2,lit:false,spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0};
+  L:v.L*(Math.random()<.22?.5+.25*Math.random():.82+.4*Math.random()),hi:mv[0]<3&&(s.guild===1||mv[0]===2&&s.nic===2),lo:mv[0]<3&&(s.guild===0||mv[0]===2&&s.nic===0),al:2,lit:false,spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0,hunt:null,run:-1,sp:0,gx:0,gy:0,gz:0,safe:time+6+Math.random()*25,eat:0,down:0,et:0,gr:false,fed:false,carry:null};
  a.camp=v.F.mind&&a.m===4&&(a.sd*97|0)%4===0;a.lit=v.F.mind&&a.m!==4&&(a.sd*53|0)%2===0;
  /* what floats on gas keeps clear of the ground by what hangs under it */
  if(a.m===5&&v.F.gas)a.al=2+a.L*(v.pl||v.F.plan===1||v.F.plan===4?a.L<8?2.9:1.9:.7);
@@ -573,20 +590,28 @@ function spawn(s,k,key,time){
  if(!findSpot(a,T3))return null;
  a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];a.g=H(a.x,a.z);const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
  a.spd=mv[1]*(a.m===2||a.m===4?.6+a.L*.25:1)*(.8+.4*Math.random());a.turn=a.m===5?(v.F.gas?.3:.8):a.m===2?1.6:1.2;a.freq=a.m<2?1:v.F.gas&&a.m===5?clamp(2.4/Math.sqrt(a.L),.5,1.6):clamp(5/Math.sqrt(a.L),1.2,9);
- a.school=(a.m===2||a.m===5)&&s.v[5]>.35;if(a.school){const r=2+a.L;a.ox=(Math.random()-.5)*r*2;a.oy=(Math.random()-.5)*r;a.oz=(Math.random()-.5)*r*2}
+ a.sp=a.spd;a.school=(a.m===2||a.m===5)&&s.v[5]>.35;if(a.school){const r=2+a.L;a.ox=(Math.random()-.5)*r*2;a.oy=(Math.random()-.5)*r;a.oz=(Math.random()-.5)*r*2}
  actors.push(a);return a}
 function stepActor(a,dt,now){
- a.tt-=dt;let dx=a.tx-a.x,dy=a.ty-a.y,dz=a.tz-a.z,d=Math.hypot(dx,dy,dz);
- if(d<1+a.L*.5||a.tt<0){
-  if(a.school){let g=groups.get(a.key);if(!g||g.until<now){if(!g){g={x:0,y:0,z:0,until:0};groups.set(a.key,g)}if(findSpot(a,T3,true)){g.x=T3[0];g.y=T3[1];g.z=T3[2]}else{g.x=a.x;g.y=a.y;g.z=a.z}g.until=now+7+Math.random()*8}
+ /* one that a flyer has taken up hangs under it until it is gone */
+ if(a.carry){const c=a.carry;a.ct+=dt;const k=Math.min(1,dt*(1+4*Math.min(1,a.ct)));a.x+=(c.x-a.x)*k;a.y+=(c.y-.3*c.L-a.y)*k;a.z+=(c.z-a.z)*k;if(a.dying)a.sc-=dt*.35;return}
+ a.tt-=dt;const led=a.run>=0;   /* led: a hunt says where it goes and how fast (gx, gy, gz, run) */
+ if(led){a.tx=a.gx;a.ty=a.gy;a.tz=a.gz;a.et=0;a.gr=false}
+ let dx=a.tx-a.x,dy=a.ty-a.y,dz=a.tz-a.z,d=Math.hypot(dx,dy,dz);
+ if(!led&&!(a.et>now)&&(d<1+a.L*.5||a.tt<0)){
+  if(a.gr&&a.tt>=0){a.gr=false;a.et=now+4+Math.random()*5;a.tt=a.et-now+.1}   /* it has come to a plant: it stays and eats */
+  else if(a.school){let g=groups.get(a.key);if(!g||g.until<now){if(!g){g={x:0,y:0,z:0,until:0};groups.set(a.key,g)}if(findSpot(a,T3,true)){g.x=T3[0];g.y=T3[1];g.z=T3[2]}else{g.x=a.x;g.y=a.y;g.z=a.z}g.until=now+7+Math.random()*8}
    a.tx=g.x+a.ox;a.ty=g.y+a.oy;a.tz=g.z+a.oz;a.tt=g.until-now+.2;
    /* its own place in the school has to be in the water too */
    if(a.m===2){const gg=H(a.tx,a.tz);if(gg>SEA-a.nd){a.tx=g.x;a.ty=g.y;a.tz=g.z}else a.ty=clamp(a.ty,gg+a.dr,SEA-a.dr)}}
+  else if(a.m===4&&errand(a))a.tt=12+Math.random()*8;
   else{if(findSpot(a,T3,true)){a.tx=T3[0];a.ty=T3[1];a.tz=T3[2]}a.tt=5+Math.random()*10}
   dx=a.tx-a.x;dy=a.ty-a.y;dz=a.tz-a.z;d=Math.hypot(dx,dy,dz)}
  if(a.m>=3&&a.m<=4)dy=0;
- if(d>.05){const k=Math.min(1,a.turn*dt);a.hx+=(dx/d-a.hx)*k;a.hy+=(dy/d-a.hy)*k;a.hz+=(dz/d-a.hz)*k;const n=Math.hypot(a.hx,a.hy,a.hz)||1;a.hx/=n;a.hy/=n;a.hz/=n}
- const sp=a.spd*(d<1.5?.3:1);let nx=a.x+a.hx*sp*dt,nz=a.z+a.hz*sp*dt,g=H(nx,nz);a.y+=a.hy*sp*dt;
+ if(d>.05){const k=Math.min(1,a.turn*(led?2.2:1)*dt);a.hx+=(dx/d-a.hx)*k;a.hy+=(dy/d-a.hy)*k;a.hz+=(dz/d-a.hz)*k;const n=Math.hypot(a.hx,a.hy,a.hz)||1;a.hx/=n;a.hy/=n;a.hz/=n}
+ a.sp+=((led?a.run:a.et>now?0:a.spd*(d<1.5?.3:1))-a.sp)*Math.min(1,dt*(led?2:3));
+ const sp=a.sp;let nx=a.x+a.hx*sp*dt,nz=a.z+a.hz*sp*dt,g=H(nx,nz);a.y+=a.hy*sp*dt;
+ if(led&&(a.m===4?g<SEA+.15&&g<a.g:a.m===3&&g>SEA-.7&&g>a.g)){nx=a.x;nz=a.z;g=a.g}   /* no one is chased out of the place it can live in */
  if(a.m<3){
   /* a swimmer does not go where the water gets too shallow for it: it stops short, and a fast one that sees the shallows
      coming turns off to the deeper side before it is there */
@@ -598,14 +623,84 @@ function stepActor(a,dt,now){
    else a.tt=-1}}
  a.x=nx;a.z=nz;a.g=g;
  /* a walker in the water, or a crawler out of it, looks for another place: now and then, not anew with every frame */
+ /* a giant does not walk into the eye */
+ if(a.m===4&&a.L>3.5&&!led&&now>a.av){const cx=a.x-cam.x,cz=a.z-cam.z,dd=Math.hypot(cx,cz)||1;if(dd<7+a.L*1.4&&cam.y-g<a.L*1.3&&a.hx*cx+a.hz*cz<0){a.av=now+2;a.tx=a.x+cx/dd*14;a.tz=a.z+cz/dd*14;a.tt=5}}
  if(a.m===4){a.y=g;if(g<SEA-.2&&now>a.av){a.av=now+1.5;a.tt=-1}}else if(a.m===3){a.y=g+.15;if(g>SEA-.6&&now>a.av){a.av=now+1.5;a.tt=-1}}
  else if(a.m<3){
   /* held between the bed and the surface it levels out, and where the water has gone from under it (the sea fell, the land rose) it fades */
   const lo=g+a.dr,hi=SEA-a.dr;let held=false;if(a.y<lo){a.y=lo;held=a.hy<0}if(a.y>hi){a.y=hi;held=a.hy>0}
   if(held)a.hy-=a.hy*Math.min(1,6*dt);if(g>SEA-a.nd*.4)a.dying=true}
- else{const fl=Math.max(g,SEA)+a.al;if(a.y<fl)a.y+=Math.min(fl-a.y,(1+a.spd)*2*dt)}
- a.ph+=dt*a.freq*(d<1.5?.3:1);
- if(a.dying)a.sc-=dt*.5;else if(a.sc<1)a.sc=Math.min(1,a.sc+dt*.35)}
+ else{const fl=Math.max(g,SEA)+(led?.5:a.al);if(a.y<fl)a.y+=Math.min(fl-a.y,(1+a.spd)*2*dt)}
+ a.ph+=dt*a.freq*clamp(a.sp/(a.spd+.01),.12,1.9)*(1-a.down);a.eat+=((a.et>now||a.fed?1:0)-a.eat)*Math.min(1,dt*1.8);
+ if(a.dying)a.sc-=dt*(a.down>.5?.25:.5);else if(a.sc<1)a.sc=Math.min(1,a.sc+dt*.35)}
+/* where a walker goes when it has no reason to go anywhere: one that eats plants to a plant, and one of a people that keeps herds to its animals */
+function errand(a){const s=a.s;
+ if(a.v.F.mind&&s.herd&&Math.random()<.6){let b=null,bd=45;for(const o of actors)if(o.s.id===s.herd&&!o.dying){const d=Math.hypot(o.x-a.x,o.z-a.z);if(d<bd){bd=d;b=o}}
+  if(b&&b.g>SEA+.3){a.tx=b.x+(Math.random()-.5)*5;a.tz=b.z+(Math.random()-.5)*5;a.ty=H(a.tx,a.tz);return true}}
+ if(s.guild===2&&Math.random()<.6)for(let n=0;n<4;n++){const i=a.k*SLOTS+(Math.random()*SLOTS|0),p=slotS[i];
+  if(p&&p.guild<2&&!(slotD[i]>0)&&slotH[i]<4&&slotY[i]>SEA+.3){const an=Math.random()*TAU,r=.5+a.L*.45;a.tx=slotX[i]+Math.cos(an)*r;a.tz=slotZ[i]+Math.sin(an)*r;a.ty=H(a.tx,a.tz);a.gr=true;return true}}
+ return false}
+
+/* ---------- hunts ----------
+   Who hunts whom comes from the simulation (s.prey, eats); here it is only acted out, a few at a time near the eye, and what
+   happens to the animals on the picture changes nothing there. A hunter steals up on its quarry (0), runs it down (1), and either has it
+   (2) or lets it go. Kin of the hunted scatter. Minds of the land go out in a band, close in from several sides and throw spears.
+   A flyer takes its catch up with it. It is never sudden: speeds are eased (a.sp), what is caught goes down and fades. */
+const HUNTS=[],SPEARS=[];let huntT=0;
+const free=(a,time)=>!a.dying&&!a.hunt&&a.run<0&&a.sc>.85&&time>a.safe;
+function meets(a,b){const m=b.m;
+ if(a.m===5)return m===5||m===4&&b.g>SEA||m===2&&b.y>SEA-3.5;
+ if(a.m===4)return m===4&&b.g>SEA+.2||a.v.F.mind&&m===5&&b.y-Math.max(b.g,SEA)<11;
+ if(a.m===2)return m>0&&m<4;
+ return a.m===3&&m===3}
+function seekHunt(time){if(time<huntT||HUNTS.length>=3)return;huntT=time+.5;
+ const star=STAR?actors.filter(a=>a.s.id===STAR):null;
+ for(let n=0;n<24;n++){const pool=star&&n<6&&star.length?star:actors,a=pool[Math.random()*pool.length|0];
+  if(!a||a.m<2||!hunter(a.s)||!free(a,time)||Math.hypot(a.x-cam.x,a.z-cam.z)>130)continue;
+  let b=null,bs=1e9;const R=Math.min(42,20+a.L*5)*(pool===star?1.4:1);
+  for(const o of actors){if(o.s===a.s||o.m<1||!free(o,time)||!meets(a,o)||o.L<a.L*.22||!eats(a.s,o.s))continue;   /* nothing too small to be worth the trouble */
+   const d=Math.hypot(o.x-a.x,o.y-a.y,o.z-a.z)*(o.s.id===a.s.prey?.5:1)/Math.sqrt(clamp(o.L,.6,4));if(d<R&&d<bs){bs=d;b=o}}
+  if(!b){a.safe=time+3+Math.random()*4;continue}
+  const h={a,b,st:0,until:time+9,win:Math.random()<(a.v.F.mind?.8:.6),band:[a],kin:[],next:0,thrown:0,reach:.4*(a.L+b.L)+.5,party:!!a.v.F.mind&&a.m===4,out:b.m===2||b.m===1};
+  if(a.v.F.mind)for(const o of actors)if(h.band.length<5&&o!==a&&o.s===a.s&&!o.dying&&!o.hunt&&o.sc>.85&&Math.hypot(o.x-a.x,o.z-a.z)<34)h.band.push(o);
+  for(const o of h.band)o.hunt=h;b.hunt=h;HUNTS.push(h);huntT=time+(star?8:9)+Math.random()*8;return}}
+function lead(a,x,y,z,run){a.gx=clamp(x,-233,233);a.gy=y;a.gz=clamp(z,-233,233);a.run=run}
+function flee(b,x,z,run,time){const dx=b.x-x,dz=b.z-z,l=Math.hypot(dx,dz)||1,w=Math.sin(time*1.1+b.sd*20)*.6;lead(b,b.x+(dx/l-dz/l*w)*10,b.y+(b.m===5?1.5:0),b.z+(dz/l+dx/l*w)*10,run)}
+function letGo(a,time,rest){a.run=-1;a.hunt=null;a.fed=false;a.tt=Math.min(a.tt,.5+Math.random());a.safe=time+rest}
+function endHunt(h,time){for(const o of h.band)letGo(o,time,25+Math.random()*40);for(const o of h.kin)letGo(o,time,10);if(!h.got)letGo(h.b,time,25);h.over=true}
+function stepHunts(dt,time){seekHunt(time);
+ for(let i=HUNTS.length-1;i>=0;i--){const h=HUNTS[i],a=h.a,b=h.b;
+  if(a.dying||a.sc<=0||b.sc<=0||b.dying&&!h.got)endHunt(h,time);
+  else{const d=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+  if(h.st===0){/* stealing up: slow, from several sides */
+   const near=h.party?11:3+a.L*1.4+b.L,run=Math.max(.6,Math.min(a.spd,1.4));
+   h.band.forEach((o,j)=>{const an=j*TAU/h.band.length+Math.atan2(a.z-b.z,a.x-b.x),r=h.band.length>1?near*.7:0;lead(o,b.x+Math.cos(an)*r,b.y,b.z+Math.sin(an)*r,run*(d>18?2.2:1.1))});
+   if(d<near||time>h.until){h.st=1;h.until=time+(h.party?12:8)+Math.random()*3;h.next=time+.6;
+    for(const o of actors)if(o!==b&&o.s===b.s&&h.kin.length<6&&!o.dying&&!o.hunt&&Math.hypot(o.x-b.x,o.z-b.z)<10){o.hunt=h;h.kin.push(o)}}}
+  else if(h.st===1){
+   const top=clamp(Math.max(a.spd*1.9,b.spd*1.9),b.m>3?2.6:2.2,9),fl=h.party?Math.min(b.spd*1.7,3.2):top*(h.win?.55:1.02);
+   flee(b,a.x,a.z,h.hit?fl*.35:fl,time);for(const o of h.kin)flee(o,a.x,a.z,Math.max(o.spd*1.7,1.6),time);
+   h.band.forEach((o,j)=>{if(h.party){const an=j*2.4+b.sd*6;lead(o,b.x+Math.cos(an)*5,b.y,b.z+Math.sin(an)*5,Math.min(3,o.spd*2.2))}else lead(o,b.x,b.y,b.z,top*(o===a?1:.95))});
+   if(b.m===4&&b.sp>1.4&&b.g>SEA+.2&&Math.random()<dt*5)part(b.x,b.y+.1,b.z,(Math.random()-.5)*.5,.35,(Math.random()-.5)*.5,1.8,.22+b.L*.06,[.5,.44,.36],1,0);
+   if(h.party&&time>h.next&&h.thrown<5){const o=h.band.find((o,j)=>(j+h.thrown)%h.band.length<2&&Math.hypot(o.x-b.x,o.z-b.z)<15)||h.band.find(o=>Math.hypot(o.x-b.x,o.z-b.z)<15);if(o){h.thrown++;h.next=time+.9;
+     SPEARS.push({x:o.x,y:o.y+o.L*.9,z:o.z,b,t:0,T:.35+Math.hypot(o.x-b.x,o.z-b.z)/16,hit:h.win&&h.thrown>1,ox:(Math.random()-.5)*(h.win?.4:2.4),oz:(Math.random()-.5)*(h.win?.4:2.4),h,dx:0,dy:0,dz:0,px:0,py:0,pz:0})}}
+   const got=h.party?h.hit&&time>h.hit+1.2:d<h.reach&&h.win;
+   if(got){h.st=2;h.got=true;b.run=0;h.t0=time;h.up=a.m===5&&b.L<a.L*1.5&&!h.party;h.until=time+(h.up?6:h.out?1.2:10);for(const o of h.kin)letGo(o,time,10);h.kin.length=0}
+   else if(time>h.until||d>55)endHunt(h,time)}
+  else{/* it has it */
+   if(h.up){if(!b.carry){b.carry=a;b.ct=0}lead(a,a.x+a.hx*14,a.y+5,a.z+a.hz*14,a.spd);for(const o of h.band)if(o!==a)lead(o,a.x+o.ox,a.y,a.z+o.oz,o.spd)}
+   else{lead(b,b.x,b.y,b.z,0);b.down=Math.min(1,b.down+dt*.9);
+    h.band.forEach((o,j)=>{const an=j*2.4+b.sd*6,r=h.reach*.75+(h.party?.5:0),tx=b.x+(j||h.party?Math.cos(an)*r:(a.x-b.x)/(d||1)*r),tz=b.z+(j||h.party?Math.sin(an)*r:(a.z-b.z)/(d||1)*r),dd=Math.hypot(o.x-tx,o.z-tz);lead(o,tx,b.y,tz,dd<.8?0:Math.min(2,o.spd*1.2));o.fed=dd<1.2;if(dd<.8){const l=Math.hypot(b.x-o.x,b.z-o.z)||1,kk=Math.min(1,dt*2);o.hx+=((b.x-o.x)/l-o.hx)*kk;o.hz+=((b.z-o.z)/l-o.hz)*kk}})}
+   if(time>h.until){b.dying=true;endHunt(h,time)}}}
+  if(h.over){HUNTS[i]=HUNTS[HUNTS.length-1];HUNTS.pop()}}
+ /* spears: they fly in an arc, stay where they come down, and fade */
+ for(let i=SPEARS.length-1;i>=0;i--){const s=SPEARS[i],b=s.b;s.t+=dt;const k=Math.min(1,s.t/s.T);
+  if(s.t>=s.T+5||b.sc<=0){SPEARS.splice(i,1);continue}
+  if(k<1||!s.down){const tx=b.x+s.ox,tz=b.z+s.oz,ty=(s.hit?b.y+b.L*.2:H(tx,tz)),arc=.16*Math.hypot(tx-s.x,tz-s.z),x=lerp(s.x,tx,k),z=lerp(s.z,tz,k),y=lerp(s.y,ty,k)+arc*4*k*(1-k);
+   const vx=tx-s.x,vy=ty-s.y+arc*4*(1-2*k),vz=tz-s.z,l=Math.hypot(vx,vy,vz)||1;s.dx=vx/l;s.dy=vy/l;s.dz=vz/l;s.px=x;s.py=y;s.pz=z;
+   if(k>=1){s.down=1;s.ax=x-b.x;s.ay=y-b.y;s.az=z-b.z;if(s.hit&&!s.h.over)s.h.hit=s.h.hit||time}}
+  else if(s.hit){s.px=b.x+s.ax;s.py=b.y+s.ay*(1-.5*b.down);s.pz=b.z+s.az}
+  const op=Math.min(1,s.t*6,(s.T+5-s.t)*.6)*(s.hit?clamp(b.sc,0,1):1),lg=1.15,c=lit(BARK,[0,1,0],.8,s.py,1.2);if(op>.02)put(MOVING,s.px-s.dx*lg,s.py-s.dy*lg,s.pz-s.dz*lg,s.px-s.dx*lg*.5,s.py-s.dy*lg*.5,s.pz-s.dz*lg*.5,s.px+s.dx*.1,s.py+s.dy*.1,s.pz+s.dz*.1,.09,c,c,2,0,.1,op,.3)}}
 /* A camp fire has a place of its own. One thinker in four lights one where it stands in the dark; it burns there for a minute
    or so while the thinker goes about, dies down, and after a while the thinker lights another. It grows and dies slowly (a.cl),
    goes with its thinker when that fades, and is drawn whether or not the thinker is in the picture: three licks of flame and
@@ -644,7 +739,8 @@ function dab(f,r,u,rad,c,sh,style){ls(f,r,u,f,r,u,rad,rad,c,sh,style)}
 /* a light at a place in the animal's frame, in its second colour */
 function lamp(f,r,u,size,al){glow(px+(fx_*f+rx_*r+ux_*u)*LL,py+(fy_*f+uy_*u)*LL,pz+(fz_*f+rz_*r+uz_*u)*LL,size,VV.c2,al*ADK)}
 /* the frame of what stands or hangs upright: f is up, r the way it is heading, u its side */
-function upright(a){const hn=Math.hypot(a.hx,a.hz)||1,cx=a.hx/hn,cz=a.hz/hn;fx_=0;fy_=1;fz_=0;rx_=cx;rz_=cz;ux_=-cz;uy_=0;uz_=cx}
+let aeat=0,adown=0;   /* how far it has its head down to eat, and how far it has gone down */
+function upright(a){const hn=Math.hypot(a.hx,a.hz)||1,cx=a.hx/hn,cz=a.hz/hn;fx_=0;fy_=1-.62*adown;fz_=0;rx_=cx;rz_=cz;ux_=-cz;uy_=0;uz_=cx}
 /* eyes on a head at (f,u) that is e wide to each side: 1 a pair, 2 one great eye, 3 on stalks, 4 a ring of them */
 function eyes(h,f,u,e){
  switch(h){
@@ -669,6 +765,14 @@ function coverOn(c,f0,u0,f1,u1,bw,band){const m=(f0+f1)/2,um=(u0+u1)/2;
  case 3:{const n=afar?2:4;for(let i=0;i<n;i++){const t=(i+.5)/n,f=lerp(f0,f1,t),u=lerp(u0,u1,t);if(band)ls(f,-bw*1.2,u+bw*.3,f,bw*1.2,u+bw*.3,.034,.034,K3);else ls(f,0,u+bw*.6,f-.03,0,u+bw*.6+.1+.1*GV[4],.05,.03,i&1?K2:K3)}break}
  case 4:{const n=afar?3:6;for(let i=0;i<n;i++){const t=(i+.5)/n,f=lerp(f0,f1,t),u=lerp(u0,u1,t)+bw*.5,sd=(i&1?1:-1)*bw*.5;ls(f,sd,u,f-.06,sd*2.2,u+.12+.1*GV[4],.026,.006,K2)}break}
  case 5:ls(lerp(m,f0,.9),0,u0+bw*.55,lerp(m,f1,.9),0,u1+bw*.55,bw*.75,bw*.55,KL,1.12);if(!afar){ls(m-.05,bw*.7,um+bw*.1,m-.12,bw*.9,um-bw*.9,.04,.012,KL,1.05);ls(m+.08,-bw*.7,um+bw*.1,m+.01,-bw*.9,um-bw*.9,.04,.012,KL,1.05)}break}}
+/* the pattern of its coat along a back from (f0,u0) to (f1,u1), bw wide: 1 stripes, 2 spots, 3 a pale back, 4 a dark fore half, 5 a hind half in the second colour */
+function patternOn(p,f0,u0,f1,u1,bw){const at=t=>[lerp(f0,f1,t),lerp(u0,u1,t)];
+ switch(p){
+ case 1:for(let i=0;i<4;i++){const[f,u]=at(.08+i*.27);ls(f,-bw*.92,u+bw*.2,f-.02,bw*.92,u+bw*.2,.032,.032,K3)}break;
+ case 2:for(let i=0;i<6;i++){const[f,u]=at(.05+i*.17),sd=i&1?1:-1;dab(f,sd*bw*(.55+.3*((i*.37)%1)),u+bw*(.2+.5*((i*.61)%1)),bw*.26,K2)}break;
+ case 3:ls(f0,0,u0+bw*.6,f1,0,u1+bw*.6,bw*.55,bw*.5,KL,1.2);break;
+ case 4:{const[f,u]=at(.6);ls(f,0,u,f1+.04,0,u1,bw*1.06,bw,K3)}break;
+ case 5:{const[f,u]=at(.42);ls(f0-.03,0,u0,f,0,u,bw*.95,bw*1.06,K2)}break}}
 /* what it carries on its head at (f,u), or along its back, whose middle is (bf,bu): 1 a sail, 2 horns, 3 a frill, 4 a lantern, 5 a mane */
 function crestOn(c,f,u,e,bf,bu){
  switch(c){
@@ -703,6 +807,7 @@ function spine(a,F){const g=GV,w=aw,m=a.m,seg=F.plan===3,col=F.plan===4,legs=m==
  if(VV.up){const sw=w*.12;
   ls(0,.05,.45,sw,.06,0,.045,.04,K3);ls(0,-.05,.45,-sw,-.06,0,.045,.04,K3);ls(0,0,.45,.03,0,.82,.1,.1,K1);dab(.04,0,.95,.085,KL);
   ls(.03,.11,.78,.08-sw,.15,.48,.03,.025,KL);ls(.03,-.11,.78,.08+sw,-.15,.48,.03,.025,KL);ls(0,0,.5,0,0,.42,.11,.1,K2);
+  if(a.s.prey&&!afar)ls(.1-sw,.2,.1,.04-sw*.5,.2,1.3,.012,.02,K3,.8);   /* a lineage that has a quarry goes armed */
   if(F.tail){ls(-.04,0,.46,-.26,w*.05,.3,.04,.02,K1);tailEnd(F.tail,-.26,w*.05,.3,.12,false)}
   if(F.cover===5&&!afar)ls(-.06,0,.5,-.04,0,.84,.05,.04,KL,1.1);
   if(F.crest&&!afar)crestOn(F.crest,.06,1,.05,-.06,.7);
@@ -712,14 +817,15 @@ function spine(a,F){const g=GV,w=aw,m=a.m,seg=F.plan===3,col=F.plan===4,legs=m==
   const n=afar?3:seg?clamp(F.n,4,7):col?clamp(F.n,3,6):4,amp=(m===2?.13:m===5||legs?.03:.08)*(F.cover?.6:1),th=(seg?.1:col?.12:.085)*afat*(m===5?.9:1);
   let of=.48,or=0;
   for(let i=0;i<n;i++){const t=(i+1)/n,nf=.48-t*.96,nr=Math.sin(aph-i*1.1)*amp*t,k0=i?1-.35*i/n:1.1,k1=i===n-1?.35:1-.35*t;
-   if(col)dab((of+nf)/2,(or+nr)/2,hg,th*k0,i&1?KL:K1);else ls(of,or,hg,nf,nr,hg,th*k0,th*k1,i&1?K3:K1);of=nf;or=nr}
+   const cc=F.pat===4?(t<.55?K3:K1):F.pat===5?(t>.55?K2:K1):i&1?(F.pat===2?K2:F.pat===3||col?KL:K3):K1;if(col)dab((of+nf)/2,(or+nr)/2,hg,th*k0,cc);else ls(of,or,hg,nf,nr,hg,th*k0,th*k1,cc);of=nf;or=nr}
   bf=th;hf=.46;hu=hg+th*.25;he=th*.7;tf=of;tr=or;tu=hg;b0=-.34;b1=.34;
   if(!afar){if(seg){ls(.47,.04,hg+.03,.7,.14+w*.03,hg+.16,.012,.006,K3);ls(.47,-.04,hg+.03,.7,-.14-w*.03,hg+.16,.012,.006,K3)}
+   if(seg&&F.crest===2&&m>=3&&m<5)for(let k=-1;k<2;k+=2){ls(.4,.08*k,hg,.6,.27*k,hg+.06,.03,.035,K3);dab(.66,.27*k,hg+.07,.085,K1);ls(.66,.27*k,hg+.07,.88,.2*k+w*.02,hg+.09,.05,.012,K2)}
    if(legs)for(let i=0,np=Math.min(legs,6);i<np;i++){const f=.34-i*(.72/np),qq=Math.sin(aph+i*2.1)*.1;ls(f,.08,hg,f+qq,.34,0,.02,.012,K3);ls(f,-.08,hg,f-qq,-.34,0,.02,.012,K3)}}}
  else if(m===4){const sw=w*.14,sw2=aw2*.14,nk=g[1],tt=.3+g[2]*.5;
-  hg=.3+g[0]*.24;lift=legs===1?.22:0;bf=(F.warm?.19:.16)*afat;
+  hg=VV.kind==='titan'?.34+g[0]*.1:.2+g[0]*.36;lift=legs===1?.22:0;bf=(F.warm?.19:.16)*afat;
   ls(-.28,0,hg,.28,0,hg+lift,bf,bf*.9,K1);ls(-.2,0,hg-.03,.22,0,hg+lift-.04,bf*.7,bf*.6,KL);
-  hf=.42+nk*.3;hu=hg+lift+.06+nk*.36;ls(.28,0,hg+lift,hf,0,hu,bf*.6,bf*.42,K1);ls(hf,0,hu,hf+.14,0,hu-.01,bf*.46,bf*.3,K1);
+  hf=.42+nk*.34;hu=hg+lift+.06+nk*.46;if(aeat>.01){hf+=.1*aeat;hu=lerp(hu,.1,aeat)}ls(.28,0,hg+lift,hf,0,hu,bf*.6,bf*.42,K1);ls(hf,0,hu,hf+.14,0,hu-.01,bf*.46,bf*.3,K1);
   tf=-.28-tt;tr=w*.08;tu=hg-.1+lift*.45;ls(-.28,0,hg,tf,tr,tu,bf*.6,.02,K1);tl=.15;
   ls(-.24,.1*afat,hg,-.24+sw,.12*afat,0,.055,.04,K3);ls(-.24,-.1*afat,hg,-.24-sw,-.12*afat,0,.055,.04,K3);
   if(legs===1){ls(.2,.1*afat,hg+lift-.05,.34,.12*afat,hg+lift-.2+sw*.3,.03,.02,K3);ls(.2,-.1*afat,hg+lift-.05,.34,-.12*afat,hg+lift-.2-sw*.3,.03,.02,K3)}
@@ -729,6 +835,11 @@ function spine(a,F){const g=GV,w=aw,m=a.m,seg=F.plan===3,col=F.plan===4,legs=m==
  else if(m===5){bf=.1*afat;
   ls(-.25,0,0,.22,0,0,.09*afat,bf,K1);ls(.22,0,.01,.36,0,.03,.07,.05,K1);ls(.36,0,.03,.48,0,.01,.025,.008,K2);ls(-.25,0,0,-.5,0,.02,.08,.03,K2);
   hf=.33;hu=.045;he=.05;tf=-.5;tu=.02;tl=.16;b0=-.2;b1=.16}
+ else if(VV.kind==='ray'){/* a sea kite: a flat body between two broad fins that beat like wings */
+  const fl=Math.sin(aph*.6)*.24,sp=.5+.25*g[1];
+  ls(.42,0,0,-.35,0,0,.12*afat,.07,K1);
+  for(let k=-1;k<2;k+=2){ls(.22,.05*k,0,-.02,sp*k,fl,.2,.05,K1);ls(.02,.05*k,0,-.22,sp*.72*k,fl*.7,.17,.04,K3);if(!afar){ls(.27,.06*k,.02,.08,sp*.85*k,fl*.9+.02,.045,.012,KL);ls(.4,.06*k,0,.54,.1*k,0,.03,.012,K2)}}
+  ls(-.32,0,0,-.98,w*.07,.02,.035,.008,K3);hf=.38;hu=.05;he=.08;tf=-.9;tl=.12;bf=.12;b0=-.25;b1=.3}
  else{const wg=w*.16;bf=.17*afat;
   ls(.5,0,0,.05,wg*.3,0,.09*afat,bf,K1);ls(.05,wg*.3,0,-.45,-wg,0,bf,.04,K1);ls(.34,0,-.06*afat,-.22,-wg*.4,-.08*afat,.05*afat,.03,KL);
   if(F.crest!==1)ls(.12,wg*.2,.13*afat,-.16,0,(.2+.2*g[1])*afat,.05,.012,K2);
@@ -736,9 +847,10 @@ function spine(a,F){const g=GV,w=aw,m=a.m,seg=F.plan===3,col=F.plan===4,legs=m==
   if(!afar)for(let i=0,np=clamp(F.n,1,2);i<np;i++){const f=.2-i*.3;ls(f,.1*afat,-.06,f-.18,.26*afat,-.14,.04,.012,K2);ls(f,-.1*afat,-.06,f-.18,-.26*afat,-.14,.04,.012,K2)}
   hf=.37;hu=.03;he=.085*afat;tf=-.45;tr=-wg;tl=.25;bf*=.75;b0=-.25;b1=.25}
  if(m===5&&F.wing)wingsOn(F.wing,a,.08,chain?hg+.04:.02);
+ if(F.pat&&!afar&&!chain)patternOn(F.pat,b0,hg,b1,hg+lift,bf);
  if(F.cover)coverOn(F.cover,b0,hg,b1,hg+lift,bf,chain);
  if(F.tail)tailEnd(F.tail,tf,tr,tu,tl,m<3);
- if(F.crest&&(!afar||F.crest===1))crestOn(F.crest,hf,hu,he,(b0+b1)/2,hg+lift*.5+bf*.7);
+ if(F.crest&&(!afar||F.crest===1)&&!(seg&&F.crest===2&&m>=3&&m<5))crestOn(F.crest,hf,hu,he,(b0+b1)/2,hg+lift*.5+bf*.7);
  if(!afar&&F.head)eyes(F.head,hf,hu,he)}
 /* a body of rays round a middle: a bell that pulses, in the sea or under the clouds; a star on the ground; a dome on stilts;
    a swimmer that trails its arms */
@@ -754,7 +866,7 @@ function radial(a,F){const g=GV,w=aw,m=a.m,n=Math.min(F.n||5,afar?4:8);
   wingsOn(F.wing||2,a,.04,.05);if(!afar){if(F.head)eyes(F.head,.12,.03,.08);if(F.crest)crestOn(F.crest,.05,.12,.06,0,.12)}return}
  upright(a);
  if(m===1||m===5){const sky=m===5,pu=.5+.5*w,R=sky?.5:.42,nb=afar?4:sky?7:6,top=sky?.42:.3,tk=sky&&a.L<8?1.5:1,len=(.5+.4*g[2])*tk;
-  for(let i=0;i<nb;i++){const an=i*TAU/nb,cx=Math.cos(an),cz=Math.sin(an),rd=R*(1-.14*pu);ls(top,cx*.05,cz*.05,-.12-.1*pu,cx*rd,cz*rd,sky?.24:.2,sky?.2:.16,i&1?KL:K1,1.05)}
+  for(let i=0;i<nb;i++){const an=i*TAU/nb,cx=Math.cos(an),cz=Math.sin(an),rd=R*(1-.14*pu);ls(top,cx*.05,cz*.05,-.12-.1*pu,cx*rd,cz*rd,sky?.24:.2,sky?.2:.16,F.pat===2||F.pat===5?(i%3?K1:K2):F.pat===4?(i&1?K3:K1):i&1?KL:K1,1.05)}
   if(sky)dab(top-.08,R*.2,0,.17,KL,1.3,1);
   for(let i=0,k=afar?3:Math.max(3,Math.min(n,7));i<k;i++){const an=i*TAU/k+.4,cx=Math.cos(an)*R*.7,cz=Math.sin(an)*R*.7,sw=Math.sin(aph-i)*.12;
    ls(-.05,cx,cz,-len,cx*.8+sw,cz*.8,.045,.035,KL);if(!afar)ls(-len,cx*.8+sw,cz*.8,-len*2-.1,cx*.6-sw,cz*.6,.035,.01,K2)}
@@ -765,7 +877,7 @@ function radial(a,F){const g=GV,w=aw,m=a.m,n=Math.min(F.n||5,afar?4:8);
  if(m===3||!F.legs){const spn=F.cover===4,k=afar?Math.min(n,5):n,rot=a.sd*6;
   for(let i=0;i<k;i++){const an=rot+i*TAU/k,cx=Math.cos(an),cz=Math.sin(an),cu=.03+.03*Math.sin(aph+i*1.7);
    if(spn){ls(.1,cx*.1,cz*.1,.2+.12*(i&1),cx*.46,cz*.46,.022,.005,K2);if(!afar)ls(.14,cx*.05-cz*.06,cz*.05+cx*.06,.44,cx*.2-cz*.16,cz*.2+cx*.16,.022,.005,KL)}
-   else ls(.05,cx*.07,cz*.07,.04+cu,cx*.5,cz*.5,.1*afat,.03,i&1?K3:K1)}
+   else ls(.05,cx*.07,cz*.07,.04+cu,cx*.5,cz*.5,.1*afat,.03,i&1?(F.pat===2||F.pat===5?K2:F.pat===3?KL:K3):K1)}
   dab(spn?.12:.07,0,0,spn?.2:.13*afat,spn?K3:K1);
   if(F.cover===1||F.cover===2){dab(.13,0,0,.2*afat,K3);if(!afar)dab(.17,0,0,.1*afat,KL,1.1)}
   else if(F.cover===3&&!afar)for(let i=0;i<k;i++){const an=rot+i*TAU/k;dab(.07,Math.cos(an)*.27,Math.sin(an)*.27,.04,K3)}
@@ -777,7 +889,8 @@ function radial(a,F){const g=GV,w=aw,m=a.m,n=Math.min(F.n||5,afar?4:8);
   for(let i=0;i<k;i++){const an=i*TAU/k+.3,cx=Math.cos(an),cz=Math.sin(an),st=Math.sin(aph+i*2.4)*.08,up=Math.max(0,Math.cos(aph+i*2.4))*.05;
    if(afar)ls(hb,cx*br*.5,cz*br*.5,up,cx*.44+st,cz*.44,.024,.01,K3);
    else{ls(hb-.02,cx*br*.6,cz*br*.6,hb+.1,cx*.3+st*.4,cz*.3,.026,.02,K3);ls(hb+.1,cx*.3+st*.4,cz*.3,up,cx*.46+st,cz*.46,.02,.008,K3)}}
-  dab(hb,0,0,br,K1);dab(hb+br*.45,0,0,br*.55,KL,1.15);
+  dab(hb,0,0,br,F.pat===4?K3:K1);dab(hb+br*.45,0,0,br*.55,F.pat===5?K2:KL,1.15);
+  if(!afar&&(F.pat===1||F.pat===2))for(let i=0;i<5;i++){const an=i*TAU/5+.4;dab(hb+br*.15,Math.cos(an)*br*.8,Math.sin(an)*br*.8,br*.24,F.pat===1?K3:K2)}
   if(F.cover===1||F.cover===2)dab(hb+br*.5,0,0,br*1.15,K3);
   else if(F.cover===4)for(let i=0,ns=afar?3:5;i<ns;i++){const an=i*1.3;ls(hb+br*.6,Math.cos(an)*br*.4,Math.sin(an)*br*.4,hb+br*.6+.16,Math.cos(an)*br*1.1,Math.sin(an)*br*1.1,.024,.005,K2)}
   else if(F.cover===3)ls(hb,-br,0,hb,br,0,.03,.03,K3);
@@ -811,14 +924,16 @@ function skyGarden(a,F){const g=GV,w=aw,n=afar?2:3+(F.n&1);upright(a);
   ls(-.02,cx*.2,cz*.2,-l,cx*.25+w*.04,cz*.25,.05,.015,i&1?KL:K1);if(F.glow&&!afar&&i%2===0)dab(-l,cx*.25+w*.04,cz*.25,.03,VV.c2,1.3,3)}
  if(F.glow&&!afar)lamp(-.3,0,0,.5+.4*LL,.22)}
 function drawActor(a,time,far){
- const s=a.s,v=a.v,F=v.F;
+ const s=a.s,v=a.v,F=a.sd<.42?v.F0:v.F;   /* not every one of them wears the crest */
  px=a.x;py=a.y;pz=a.z;LL=a.L*a.sc*a.sc*(3-2*a.sc);SD=a.sd;SN=0;AB=a.born;
  /* the light where it is: sun and shade on land, filtered sun under water */
  {const sv=shadeAt(px,pz),dep=SEA-py;if(dep>0){const att=Math.exp(-dep*.05),d=(.55*sv+.25)*att,am=.45+.55*att;AL[0]=SUNC[0]*d*.55+.03*am;AL[1]=SUNC[1]*d*1.05+.085*am;AL[2]=SUNC[2]*d*1.5+.1*am}
   else{const d=.2+.62*sv;AL[0]=SUNC[0]*d+AMB[0]+BNC[0];AL[1]=SUNC[1]*d+AMB[1]+BNC[1];AL[2]=SUNC[2]*d+AMB[2]+BNC[2]}}
+ {const k=.86+.28*a.sd;AL[0]*=k;AL[1]*=k;AL[2]*=k}aeat=a.eat;adown=a.down;
  let hx=a.hx,hy=a.hy,hz=a.hz;const mp=a.m===2?.42:.7;if(hy>mp||hy<-mp){hy=hy>0?mp:-mp;const n=Math.hypot(hx,hz)||1,qq=Math.sqrt(1-hy*hy)/n;hx*=qq;hz*=qq}
  const hn=Math.hypot(hx,hz)||1;fx_=hx;fy_=hy;fz_=hz;rx_=-hz/hn;rz_=hx/hn;ux_=-rz_*fy_;uy_=rz_*fx_-rx_*fz_;uz_=rx_*fy_;
- ADK=.25+.75*clamp(1.25-(AL[0]+AL[1]+AL[2])*.75,0,1);aw=Math.sin(a.ph);aw2=Math.cos(a.ph);afat=.7+s.v[0]*.7;afar=far;aph=a.ph;K1=v.a1;K2=v.aA;K3=v.aD;KL=v.aL;GV=s.v;VV=v;
+ if(adown>.01){const k=1-.62*adown;ux_*=k;uy_*=k;uz_*=k}
+ ADK=.25+.75*clamp(1.25-(AL[0]+AL[1]+AL[2])*.75,0,1);aw=Math.sin(a.ph);aw2=Math.cos(a.ph);afat=.62+s.v[0]*.95;afar=far;aph=a.ph;K1=v.a1;K2=v.aA;K3=v.aD;KL=v.aL;GV=s.v;VV=v;
  if(a.m===0){/* a speck: of the vents (it glows), of the light, a hunter with its lashes, a rotter with its tail, methane makers in twos */
   const nuc=s.inn&I.NUC,eat=s.guild>=2;
   dab(0,0,0,1,K1,1.1,v.vent?4:1);dab(.15,.1,0,.4,nuc&&eat?K2:KL,1.2,v.vent?4:0);
@@ -924,6 +1039,8 @@ function stepFx(dt,time){
  for(const v of W.volc){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz<330*330&&Math.random()<dt*.7)part(v.x+(Math.random()-.5)*3,H(v.x,v.z)+1,v.z+(Math.random()-.5)*3,1+Math.random(),1.6+Math.random()*1.5,(Math.random()-.5),14+Math.random()*8,2.2+Math.random()*2,[.5,.48,.5],1,0)}}
 
 /* ---------- keep the painting in step with the simulation: about once a second ---------- */
+/* how many of a region's places a rooted lineage gets: a little more where there is more of it, so that no one kind has a whole wood to itself */
+const turn=p=>Math.pow(p,.22);
 const want=new Map(),have=new Map(),tally=new Map(),nearK=[],order=[];
 export function sync(time){
  const sp=S.sp;NOW=time;
@@ -937,9 +1054,9 @@ export function sync(time){
  /* rooted things */
  const sea=SEA,ls_=[],ll=[];
  for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ws=0,wl=0,ch=false;
-  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;if(s.inn&I.LAND){ll.push(s);tl+=p;wl+=Math.sqrt(p)}else{ls_.push(s);ts+=p;ws+=Math.sqrt(p)}}
+  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;if(s.inn&I.LAND){ll.push(s);tl+=p;wl+=turn(p)}else{ls_.push(s);ts+=p;ws+=turn(p)}}
   for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,list=wet?ls_:dry?ll:null,tot=wet?ts:tl;let pick=null;
-   if(list&&list.length&&slotA[i]<Math.min(1,tot/38)){let x=slotB[i]*(wet?ws:wl);for(const s of list){x-=Math.sqrt(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
+   if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
@@ -949,10 +1066,11 @@ export function sync(time){
  /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
     are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
  want.clear();have.clear();tally.clear();nearK.length=0;let nl=0;for(const s of sp)if(s.est&&!vis(s).sess)nl++;
- const share=clamp(MAXA*1.5/Math.max(10,nl),14,90);
+ const share=clamp(MAXA*1.1/Math.max(10,nl),9,40);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z);if(d<260)nearK.push(Math.round(d)*NR+k)}nearK.sort((a,b)=>a-b);
  for(const key of nearK){const k=key%NR,d=(key-k)/NR,lod=d<120?1:d<200?.5:.25;
-  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=Math.round(showN(s,v,k)*lod);if(n<=0)continue;
+  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=showN(s,v,k)*lod;n=Math.floor(n+hr(k,s.id));   /* the odd one by a fixed chance for this place, so that it does not come and go */
+  if(n<=0)continue;
    {const got=tally.get(s.id)||0;n=Math.min(n,(Math.max(2,share*(v.L>6?.25:v.L>3.5?.5:1)|0))*(s.id===STAR?2:1)-got);if(n<=0)continue;tally.set(s.id,got+n)}
    want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
@@ -1016,7 +1134,7 @@ export function pace(ms,lim,steady){gov.budget=1000/(lim||60);if(!steady||ms>250
 export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)))*gov.q;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 /* Light draws fewer pixels, leaves out the finest ground strokes and keeps fewer animals in view */
-export function setDetail(n){detail=n;MAXA=n?1300:750;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
+export function setDetail(n){detail=n;MAXA=n?720:460;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
@@ -1025,7 +1143,7 @@ export function setWorld(world,time){
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
- actors.length=0;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
+ actors.length=0;HUNTS.length=SPEARS.length=0;huntT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
@@ -1051,7 +1169,7 @@ export function render(time,dt){
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
- MOVING.n=0;GLOW.n=0;drawMotes(dt,time);
+ MOVING.n=0;GLOW.n=0;drawMotes(dt,time);stepHunts(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  for(let i=actors.length-1;i>=0;i--){const a=actors[i];stepActor(a,dt,time);if(a.sc<=0&&a.dying){actors[i]=actors[actors.length-1];actors.pop();continue}
   if(a.camp)campFire(a,dt,time);
@@ -1094,9 +1212,9 @@ export function render(time,dt){
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,gov,govFeed,
+export const debug={U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
- light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,calls:renderer.info.render.calls}),
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};
