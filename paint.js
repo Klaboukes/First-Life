@@ -476,6 +476,11 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
  if(s.guild===0){if((inn&I.VASC)&&sz>.5)return capT(x,y,z,(4+sz*12)*(.75+.5*pr()),v,s,false,true);
   for(let i=0;i<3;i++){const bx=x+q(-1.2,1.2),bz=z+q(-1.2,1.2);capT(bx,H(bx,bz),bz,.5+sz*1.6+pr()*.5,v,s,false,true)}return null}
  if(!(inn&I.VASC)){const n=nrm(x,z),sv=shadeAt(x,z);
+  if(s.kind==='lichen'){/* lichen: thin crusts on the bare ground, pale at the rim, with a darker heart and here and there a bright cup */
+   for(let i=0;i<5;i++){const cx=x+q(-1.9,1.9),cz=z+q(-1.9,1.9),cy=H(cx,cz)+.1,m=nrm(cx,cz),r=q(.35,.95),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,rim=lit(mix3(i&1?v.aL:v.a1,[.42,.43,.38],.35),m,sv,cy,q(.95,1.2)),core=lit(mix3(v.a1,v.aD,.4),m,sv,cy,q(.8,1));
+    let j=PS([cx-ex,cy,cz-ez],[cx,cy+.02,cz],[cx+ex,cy,cz+ez],r*1.7,rim,vary(rim,.25),3,.45,0,0,0,0);lie(PL,j,m);
+    j=PS([cx-ex*.5,cy+.03,cz-ez*.5],[cx,cy+.05,cz],[cx+ex*.5,cy+.03,cz+ez*.5],r*.8,core,vary(core,.3),3,.5,0,0,0,0);lie(PL,j,m);
+    if(i<2){const c=lit(v.aA,m,sv,cy,1.2);PS([cx+ex*.2,cy,cz+ez*.2],[cx+ex*.2,cy+.1,cz+ez*.2],[cx+ex*.2,cy+.2,cz+ez*.2],.16,c,mul(c,1.2),3,.2,0,0,0,0)}}return null}
   if(hb===3||hb===8){for(let i=0;i<3;i++){const cx=x+q(-1.2,1.2),cz=z+q(-1.2,1.2),cy=H(cx,cz),r=q(.45,.85)*(1+sz),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,cy+r*.5,q(.85,1.1));
     PS([cx-r,cy+r*.15,cz],[cx,cy+r*.75,cz],[cx+r,cy+r*.15,cz],r*1.1,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return null}
   for(let i=0;i<4;i++){const dx=q(-1.3,1.3),dz=q(-1.3,1.3),r=q(.55,1.15),a=pr()*TAU,cx=x+dx,cz=z+dz,cy=H(cx,cz)+.12,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,n,sv,cy,q(.85,1.1));
@@ -483,6 +488,11 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
  if(sz>.52){const h=(4+sz*12)*grown();
   switch(hb){case 3:return pillar(x,y,z,h,v,s,bl);case 4:return bulbT(x,y,z,h,v,s,bl);case 5:return capT(x,y,z,h,v,s,bl,false);case 6:return fanT(x,y,z,h,v,s,bl,false);case 7:return coilT(x,y,z,h,v,s,bl);case 8:return globeT(x,y,z,h,v,s,bl);
    case 1:return fan(x,y,z,h*.62,h*.3,v,false,bl);default:return g[2]>.6?spire(x,y,z,h,v):parasol(x,y,z,h,v,bl)}}
+ if(s.kind==='grass'){/* grass: tussocks of thin blades that bow with the wind, a tassel or two above each */
+  const sv=shadeAt(x,z);for(let i=0;i<3;i++){const bx=x+q(-1.6,1.6),bz=z+q(-1.6,1.6),by=H(bx,bz),h=.6+sz*1.8+pr()*.5;
+   for(let k=0;k<6;k++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],lean=q(.15,.6)*h,l=h*q(.7,1),col=lit(k&1?v.aL:v.a1,[d[0]*.3,.8,d[2]*.3],sv,by+1,q(.85,1.1)),tip=[bx+d[0]*lean,by+l,bz+d[2]*lean];
+    PS([bx+d[0]*.08,by-.05,bz+d[2]*.08],[bx+d[0]*lean*.25,by+l*.65,bz+d[2]*lean*.25],tip,.1+h*.02,col,vary(col,.35),1,.35,0,h*.1,.7,0);
+    if(k<2){const b=lit(v.aA,[0,1,0],sv,by+h,1.1);PS(tip,add(tip,[d[0]*h*.08,h*.1,d[2]*h*.08]),add(tip,[d[0]*h*.22,h*.08,d[2]*h*.22]),.14+sz*.1,b,mul(b,1.25),1,.4,h*.1,h*.14,.5,0)}}}return null}
  if(seed){const sv=shadeAt(x,z);for(let i=0;i<4;i++){const bx=x+q(-1.3,1.3),bz=z+q(-1.3,1.3),by=H(bx,bz),h=.5+sz*1.6+pr()*.5,a=pr()*TAU,lean=q(.05,.3)*h,tip=[bx+Math.cos(a)*lean,by+h,bz+Math.sin(a)*lean],st=lit(v.a1,[0,.6,.8],sv,by+1),e=.2+sz*.12;
    PS([bx,by-.05,bz],[bx+Math.cos(a)*lean*.3,by+h*.55,bz+Math.sin(a)*lean*.3],tip,.13,st,mul(st,1.3),1,.3,0,h*.07,.5,0);
    const b=lit(i&1?v.aA:v.aL,[0,1,0],sv,by+h,1.2);
@@ -1141,7 +1151,7 @@ const bulk=v=>Math.pow(v.L/2.2,1.2);
 export function sync(time){
  const sp=S.sp;NOW=time;
  /* what grows where, as a tint for the ground and the shallows */
- for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(const s of sp){const p=s.pop[k];if(p<=.2)continue;const v=vis(s);if(s.guild>=2?!v.sess:v.pl)continue;const c=v.a1,w=s.guild===0?p*.5:p;r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
+ for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(const s of sp){const p=s.pop[k];if(p<=.2)continue;const v=vis(s);if(s.guild>=2?!v.sess:v.pl)continue;const c=v.a1,w=s.guild===0?p*.5:s.kind==='lichen'?p*.6:p;r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
   const o=k*4;if(t>0){veg[o]=r/t;veg[o+1]=g/t;veg[o+2]=b/t}veg[o+3]=Math.min(1,t/55);iceData[k]=S.ice[k]&&S.e[k]<0?255:0}
  texIce.needsUpdate=true;
  /* regions whose look has moved on are worked over again, the most changed first; many at once after a long absence */
