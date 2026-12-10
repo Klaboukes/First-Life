@@ -27,7 +27,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    Lineages also meet: hunters each have a quarry (hunting), and minds can hunt one out of the world, or learn to spare it.
    ===================================================================== */
 const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,LIFE=2;
-const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144};
+const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144,WOOD:524288};
 
 /* ---------- content ---------- */
 const CHEMN=['Energy flows','Atoms bond','Molecules gather','Reactions feed themselves','Chains copy chains','Membranes enclose'];
@@ -51,9 +51,11 @@ const CHAP={
  burn:['The great poisoning','Oxygen burns the methane out of the sky. What breathed it must change or die.'],
  choke:['The air turns back','Methane swallows the oxygen. The breathers of the old air give way.'],
  nuc:['Complex cells','Cells within cells. Larger, hungrier, and able to do many things at once.'],
- multi:['First bodies','Cells stay together and share the work. The shape they settle on is handed down for ages.'],
+ weeds:['Gardens under the sea','Cells that live on light stay together and root in the shallows. Where there is green to eat, eaters will come.'],
+ multi:['First animals','Eaters, too, learn to stay together and share the work. The shape they settle on is handed down for ages.'],
  motile:['Seas in motion','Muscles and mouths. Hunters and hunted push each other to change.'],
- land:['Onto the land','Life creeps over bare rock. What can stand the dry air inherits half a world.'],
+ land:['A living crust','A crust of lichen and moss creeps over the bare rock and makes the first soil.'],
+ ashore:['Out of the water','There is food and shade on land now, and animals come ashore to find it.'],
  vasc:['The first forests','Tall growth shades the ground and changes the wind, the rain and the soil.'],
  limbs:['Walkers','Legs carry life away from the shore and across the land.'],
  flight:['Into the air','Life lets go of the ground and the water. From now on the sky is a place to live.'],
@@ -67,7 +69,7 @@ const REPEAT={again:1,dying:1,ice:1};
    (1 plants of the sea, 2 plants of the land, 3 animals of the land, 4 life of the air, 5 forests, 6 swimmers) */
 const KIND={chemo:['vent microbes',0,1,0],methano:['methane makers',0,1,0],rotter:['rot microbes',0,1,0],ventgarden:['vent gardens',0,1,0],seamould:['sea moulds',0,2,0],mould:['moulds',0,2,2],captower:['cap towers',0,2,5],
  bloom:['sunlit microbes',2,1,0],purple:['purple microbes',2,1,0],alga:['algae',2,1,0],weed:['seaweeds',2,2,1],kelp:['kelp forests',2,2,1],seafan:['sea fans',2,2,1],raft:['floating gardens',2,2,1],sunswim:['sun swimmers',2,2,6],sunsail:['sun sails',7,3,4],
- moss:['mosses',3,2,2],cushion:['cushion plants',3,2,2],fern:['ferns',3,2,2],shrub:['shrubs',3,2,2],spike:['spike plants',3,2,2],bulb:['bladder plants',3,2,2],umbel:['umbrella plants',3,2,2],fanleaf:['fan plants',3,2,2],coil:['coil plants',3,2,2],bush:['ball bushes',3,2,2],flower:['flowering plants',3,2,2],
+ lichen:['lichens',3,2,2],moss:['mosses',3,2,2],cushion:['cushion plants',3,2,2],fern:['ferns',3,2,2],shrub:['shrubs',3,2,2],spike:['spike plants',3,2,2],bulb:['bladder plants',3,2,2],umbel:['umbrella plants',3,2,2],fanleaf:['fan plants',3,2,2],coil:['coil plants',3,2,2],bush:['ball bushes',3,2,2],flower:['flowering plants',3,2,2],grass:['grasses',3,2,2],
  treefern:['tree ferns',3,2,5],tree:['trees',3,2,5],pillar:['pillar trees',3,2,5],bulbtree:['balloon trees',3,2,5],captree:['parasol giants',3,2,5],fantree:['fan trees',3,2,5],coiltree:['coil trees',3,2,5],globe:['globe trees',3,2,5],
  microbe:['hunting microbes',1,1,0],protist:['complex cells',1,1,0],
  sponge:['sponges',4,2,0],coral:['reef builders',4,2,0],anemone:['flower animals',4,2,0],sealily:['sea lilies',4,2,0],jelly:['jellies',4,2,0],chain:['chain drifters',4,2,0],worm:['worms',4,2,0],
@@ -92,7 +94,9 @@ const INNTXT={
  graze:(n,p)=>`The first eater. ${n} stops making its own food and swallows its neighbours in ${p}.`,
  nuc:n=>`One cell swallows another and keeps it alive inside. ${n} is the first complex cell.`,
  hunt:(n,p)=>`Eaters of eaters. ${n} begins to hunt in ${p}.`,
- multi:(n,p,s)=>`Cells stay together after dividing. ${n} is the first true body, in ${p}: ${s.guild>=2?PLANTXT[s.b[0]]:HABTXT[s.b[0]]}.`,
+ weed:(n,p,s)=>`Cells stay together after dividing. ${n} is the first plant with a body, rooted in the shallows of ${p}: ${HABTXT[s.b[0]]}.`,
+ mat:(n,p)=>`${n} grows together into threads and cushions on the sea floor of ${p}.`,
+ multi:(n,p,s)=>`The first animal. Among the weeds of ${p}, the cells of ${n} stay together: ${PLANTXT[s.b[0]]}.`,
  motile:n=>`Muscle. ${n} moves where it wants to go.`,
  roam:n=>`${n} lets go of the sea floor. It still lives on light, but now it swims to where the light is.`,
  shell:(n,p,s)=>['',`Armour. ${n} builds a domed shell out of seawater.`,`Armour. ${n} winds itself a coiled shell out of seawater.`,`Armour. ${n} covers itself in jointed plates.`,`Armour. ${n} bristles with spines.`][s.b[3]]||`Armour. ${n} builds a shell out of seawater.`,
@@ -100,8 +104,11 @@ const INNTXT={
  skel:(n,p,s)=>s.b[0]===2?`A stiff rod along the back becomes a spine. ${n} can grow large and fast.`:`${n} grows a frame of hard struts inside its body. It can grow large and fast.`,
  gas:(n,p,s)=>s.guild===1?`${n} grows floats full of gas and rises to the light. Rafts of it drift over the deep.`:`${n} fills a bladder with light gas and hangs in the water without effort.`,
  glow:(n,p)=>`${n} makes its own light in the dark of ${p}.`,
- land:(n,p)=>`Life leaves the water. ${n} takes hold in ${p}.`,
- vasc:(n,p,s)=>`Stems lift water against gravity. ${n} grows tall in ${p}, ${HABTXT[s.b[0]]}, and the first forests follow.`,
+ crust:(n,p)=>`Life leaves the water. ${n} spreads over the bare rock of ${p} as a thin coloured crust.`,
+ rotland:(n,p)=>`${n} follows the plants ashore in ${p} and turns what they shed into soil.`,
+ land:(n,p)=>`The first animal comes ashore. ${n} creeps out among the low plants of ${p}.`,
+ vasc:(n,p,s)=>`Stems lift water against gravity. ${n} stands up knee-high in ${p}: ${HABTXT[s.b[0]]}.`,
+ wood:(n,p)=>`Wood. ${n} puts up trunks in ${p} and grows away from the shade of its neighbours. The first forests follow.`,
  limbs:(n,p,s)=>`Legs. ${n} walks across ${p} on ${legsOf(s)} of them.`,
  seed:(n,p,s)=>s.b[6]===2?`Seeds. ${n} hangs out tassels and trusts its young to the wind.`:s.b[6]===3?`Seeds in fruit. ${n} pays the animals to carry its young away.`:`Seeds and flowers. ${n} wraps its young for the journey and colours the land.`,
  flight:(n,p,s)=>s.b[7]===3?`${n} spreads skin between its limbs and glides out over ${p}.`:(s.inn&I.LAND)?`${n} takes to the air over ${p}.`:`${n} leaps from the waves and stays up. It takes to the air over ${p}.`,
@@ -190,14 +197,15 @@ function targetT(S){return 2+24*S.P.warm+9.8*Math.log(1+1.5*(S.co2+S.co2P))+24*S
 /* The dice of a world: how easily each step is taken there, and which of its forms. They come from the world's number alone,
    so they need no saving, and from a generator of their own, so they take nothing from S.R */
 function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1,6),a={};
- for(const n of INN)a[n.k]=g(n.s);
+ for(const n of INN)if(!n.z)a[n.k]=g(n.s);
  a.ph=[0,g(.6),g(.6)*(.35+.7*P.geo)];a.plan=[0,g(.9),g(.9)*1.3,g(.9),g(.9)*.8];a.habit=[0,g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8)];
- a.cover=[0,g(.8),g(.8),g(.8),g(.8)];a.head=[0,g(.8)*1.5,g(.8)*.6,g(.8),g(.8)*.7];a.legs=[0,g(.9)*.6,g(.9)*1.3,g(.9)];a.wing=[0,g(.8),g(.8)];return a}
+ a.cover=[0,g(.8),g(.8),g(.8),g(.8)];a.head=[0,g(.8)*1.5,g(.8)*.6,g(.8),g(.8)*.7];a.legs=[0,g(.9)*.6,g(.9)*1.3,g(.9)];a.wing=[0,g(.8),g(.8)];
+ for(const n of INN)if(n.z)a[n.k]=g(n.s);return a}   /* steps added later throw last, so that the worlds before them keep their dice */
 function newSim(P,ver){
  const W=genWorld(P,ver),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
   sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,
-  stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
+  stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,weeds:0,green:0,ferns:0,trees:0,bodies:0,movers:0,ashore:0,walkers:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
  for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','gf','Kc','Km','Kr','Ka','Kp','prod','mProd','cons','tmp'])S[n]=new Float32Array(NR);
  S.ice=new Uint8Array(NR);S.Kq=new Float32Array(NR*NB);S.mG=new Float32Array(NR*NB);S.bt=new Float32Array(NR*BW);
  const n=noise2(P.seed+501);
@@ -225,8 +233,8 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
   if(g===0)return!(i&I.ROT)?'ventgarden':!land?'seamould':(i&I.VASC)&&s.size>.5?'captower':'mould';
   if(air)return'skygarden';
   if(!land)return(i&I.GAS)?'raft':pl===6?'seafan':s.size>.5?'kelp':'weed';
-  if(!(i&I.VASC))return pl===3||pl===8?'cushion':'moss';
-  return s.size>.52?TREE[pl]||'tree':(i&I.SEED)?'flower':HERB[pl]||'fern'}
+  if(!(i&I.VASC))return s.size<.4?'lichen':pl===3||pl===8?'cushion':'moss';
+  return s.size>.52?TREE[pl]||'tree':(i&I.SEED)?(s.b[6]===2||pl===1?'grass':'flower'):HERB[pl]||'fern'}
  if(g<2)return air?'sunsail':'sunswim';
  if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
@@ -241,10 +249,10 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
 /* what a breather finds of its gas in the air, on the scale of oxygen (hydrogen is thin, so it counts for more) */
 const breath=(s,S)=>!(s.inn&I.AERO)?0:s.br===1?S.o2:s.br===2?S.ch4:S.h2*2.2;
 function derive(s){const inn=s.inn,c=s.guild>=2,rooted=s.guild<2&&!(inn&I.MOTILE)&&(inn&I.MULTI);
- const mx=(inn&(I.SKEL|I.VASC|I.GAS))?1:(inn&I.MULTI)?((inn&I.SHELL)?.78:.6):(inn&I.NUC)?.3:.12,mn=(inn&I.MULTI)?.34:(inn&I.NUC)?.17:.02;
+ const mx=(inn&(I.SKEL|I.WOOD|I.GAS))?1:(inn&I.VASC)?.5:(inn&I.MULTI)?((inn&I.SHELL)?.78:.6):(inn&I.NUC)?.3:.12,mn=(inn&I.MULTI)?.34:(inn&I.NUC)?.17:.02;
  s.size=clamp(s.size,mn,mx);s.bin=Math.min(NB-1,s.size*NB|0);
  let eff=1;if(inn&I.AERO)eff*=c?[1,1.45,1.32,1.22][s.br]:1.1;if(inn&I.NUC)eff*=1.15;if(c&&(inn&I.MOTILE))eff*=1.25;if(inn&I.SENSE)eff*=s.guild===3?1.35:1.12;
- if(inn&I.VASC)eff*=1.7;if(inn&I.SEED)eff*=1.25;if(inn&I.LIMBS)eff*=1.2;if(inn&I.WARM)eff*=1.1;if(inn&I.MIND)eff*=1.35;if(inn&I.GAS)eff*=1.08;if((inn&I.GLOW)&&s.guild===3)eff*=1.1;s.eff=eff;
+ if(inn&I.VASC)eff*=1.35;if(inn&I.WOOD)eff*=1.26;if(inn&I.SEED)eff*=1.25;if(inn&I.LIMBS)eff*=1.2;if(inn&I.WARM)eff*=1.1;if(inn&I.MIND)eff*=1.35;if(inn&I.GAS)eff*=1.08;if((inn&I.GLOW)&&s.guild===3)eff*=1.1;s.eff=eff;
  s.def=(1-.4*s.size)*((inn&I.SHELL)?(s.b[3]===4?.4:.45):1)*((inn&I.MOTILE)?.8:1)*((inn&I.SENSE)?.85:1)*((inn&I.FLIGHT)?.6:1);
  s.r=s.r0*(1.45-s.size)*((inn&I.SHELL)?.88:1)*((inn&I.WARM)?.9:1)*((inn&I.AERO)?[1,1.2,1.12,1.06][s.br]:1);
  s.disp=(inn&I.FLIGHT)?(c||(inn&I.MOTILE)?.1:.06):(inn&I.MOTILE)?.05:(inn&I.GAS)?.03:.012;
@@ -282,14 +290,19 @@ function kill(S,s){const i=S.sp.indexOf(s);if(i>=0)S.sp.splice(i,1);if(!s.est)re
  if(h&&s.peak>25&&((h.inn&I.MIND)||S.tick-S.lastGone>25)){S.lastGone=S.tick;d.by=h.id;h.prey=0;h.hT=S.tick;
   say(S,'hunted',(h.inn&I.MIND)?`The last ${s.name} is taken. ${h.name} has hunted it out of the world.`:`${s.name} is gone, eaten out of the world by ${h.name}.`);return}
  if(s.peak>150&&S.tick-S.lastGone>40){S.lastGone=S.tick;say(S,'gone',`${s.name}, once common among the ${KIND[s.kind][0]}, is gone.`)}}
-const CHAPOF={photo:s=>'photo'+s.ph,meth:'meth',nuc:'nuc',multi:'multi',motile:'motile',land:'land',vasc:'vasc',limbs:'limbs',flight:'flight',lift:'flight',mind:'mind'};
+const CHAPOF={photo:s=>'photo'+s.ph,meth:'meth',nuc:'nuc',weed:'weeds',multi:'multi',motile:'motile',crust:'land',land:'ashore',wood:'vasc',limbs:'limbs',flight:'flight',lift:'flight',mind:'mind'};
 function establish(S,s){s.est=true;let told=false;let k=0,b=0;for(let i=0;i<NR;i++)if(s.pop[i]>b){b=s.pop[i];k=i}
  if(s.gain&&S.innFirst[s.gain]===undefined){S.innFirst[s.gain]=S.tick;S.innBy[s.gain]=s.id;say(S,'mile',INNTXT[s.gain](s.name,placeName(S,k),s,S),k,s.id);told=true;
   const c=CHAPOF[s.gain];if(c)chapter(S,typeof c==='string'?c:c(s))}
  if(!S.kinds[s.kind]){S.kinds[s.kind]=S.tick;if(!told&&s.kind!=='chemo')say(S,'kind',`The first ${KIND[s.kind][0]} appear in ${placeName(S,k)}: ${s.name}.`,k,s.id)}}
 
 /* ---------- the steps life can take: what each needs, its base chance, about when in a story it comes (t), how much the worlds differ
-   in it (s, the spread of the dice), how likely it is to be taken again by others (re, .4 unless given) and what its first is worth to the camera (w). Several have more than one form (apply) ---------- */
+   in it (s, the spread of the dice), how likely it is to be taken again by others (re, .4 unless given) and what its first is worth to the camera (w). Several have more than one form (apply).
+   The order. What a step is and who takes it is open, but nothing comes before what it lives on: light-eaters with a body (weed) before
+   animals (multi), a crust of lichen and moss (crust) before stems (vasc), stems before animals come ashore (land) and before wood, forests
+   (wood) before seeds, green land before anything flies. The gates look at what is alive now (S.stats: weeds, green, ferns, trees), so
+   after a great dying the order holds again. Because all the rest waits for them, the steps that carry the rest (lead) are pressed harder
+   the longer they are overdue (late): a gate must never keep a world empty. ---------- */
 const INN=[
  {k:'photo',bit:I.PHOTO,p:.03,t:.13,s:.3,w:2,ok:(s,S,r)=>s.guild===0&&!(s.inn&(I.METH|I.ROT))&&S.e[r]<0&&S.light[r]>.1},
  {k:'meth',bit:I.METH,p:.01,t:.16,s:1.1,w:1,ok:(s,S,r)=>s.guild===0&&!(s.inn&I.ROT)&&S.e[r]<0&&S.h2>.03&&S.o2<.02},
@@ -299,28 +312,34 @@ const INN=[
  {k:'rebr',bit:0,p:.1,t:.3,s:.3,w:1,ok:(s,S)=>(s.inn&I.AERO)&&breath(s,S)<.045&&Math.max(S.o2,S.ch4,S.h2*2.2)>.07},
  {k:'nuc',bit:I.NUC,p:.08,t:.31,s:.3,w:1,ok:(s,S)=>breath(s,S)>.03},
  {k:'hunt',re:1.1,bit:0,p:.05,t:.33,s:.3,w:1,ok:(s,S,r)=>s.guild===2&&S.cons[r]>3},
- {k:'multi',re:1.2,bit:I.MULTI,p:.07,t:.41,s:.3,w:3,ok:(s,S)=>(s.inn&I.NUC)&&breath(s,S)>.045},
- {k:'motile',re:.8,bit:I.MOTILE,p:.07,t:.4,s:.35,w:3,ok:s=>s.guild>=2&&(s.inn&I.MULTI)},
+ {k:'weed',z:1,lead:1,re:1.2,bit:I.MULTI,p:.09,t:.34,s:.3,w:3,ok:(s,S)=>s.guild===1&&(s.inn&I.NUC)&&breath(s,S)>.04},
+ {k:'mat',z:1,re:1.2,bit:I.MULTI,p:.05,t:.4,s:.3,w:2,ok:(s,S)=>s.guild===0&&(s.inn&I.NUC)&&breath(s,S)>.045&&S.stats.weeds>30},
+ {k:'multi',lead:1,re:1.2,bit:I.MULTI,p:.07,t:.41,s:.3,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.NUC)&&breath(s,S)>.045&&S.stats.weeds>30},
+ {k:'motile',lead:1,re:.8,bit:I.MOTILE,p:.07,t:.4,s:.35,w:3,ok:s=>s.guild>=2&&(s.inn&I.MULTI)},
  {k:'roam',bit:I.MOTILE,p:.003,t:.5,s:1,w:2,ok:s=>s.guild===1&&(s.inn&I.MULTI)&&!(s.inn&(I.LAND|I.VASC|I.FLIGHT))},
  {k:'shell',bit:I.SHELL,p:.03,t:.45,s:.8,w:2,ok:s=>s.guild>=2&&(s.inn&I.MULTI)&&!(s.inn&I.GAS)},
  {k:'sense',re:.6,bit:I.SENSE,p:.06,t:.45,s:.5,w:2,ok:s=>!!(s.inn&I.MOTILE)},
  {k:'skel',bit:I.SKEL,p:.07,t:.5,s:.8,w:3,ok:s=>s.guild>=2&&!!(s.inn&I.SENSE)},
  {k:'gas',re:.6,bit:I.GAS,p:.02,t:.5,s:1.1,w:2,ok:s=>(s.inn&I.MULTI)&&!(s.inn&(I.LAND|I.SHELL))&&(s.guild===1||s.guild>=2&&!!(s.inn&I.MOTILE))},
  {k:'glow',bit:I.GLOW,p:.02,t:.5,s:1,w:2,ok:(s,S,r)=>(s.inn&I.MULTI)&&S.light[r]<.3},
- {k:'land',re:1.8,bit:I.LAND,p:.07,t:.5,s:.5,w:3,ok:(s,S,r)=>(s.inn&I.MULTI)&&!(s.inn&(I.FLIGHT|I.GAS))&&breath(s,S)>.07&&S.e[r]>-5&&(s.guild===1&&!(s.inn&I.MOTILE)||s.guild>=2&&(s.inn&I.MOTILE)&&S.stats.photoLand+S.stats.rotLand>40||s.guild===0&&(s.inn&I.ROT)&&S.stats.photoLand>40)},
- {k:'vasc',re:.7,bit:I.VASC,p:.07,t:.56,s:.5,w:3,ok:s=>s.guild<2&&!(s.inn&I.MOTILE)&&!!(s.inn&I.LAND)},
- {k:'limbs',re:1.3,bit:I.LIMBS,p:.12,t:.6,s:.6,w:3,ok:s=>s.guild>=2&&(s.inn&I.LAND)&&!!(s.inn&(I.SKEL|I.SHELL))},
- {k:'lift',re:1,bit:I.FLIGHT,p:.03,t:.6,s:1,w:3,ok:(s,S)=>(s.inn&I.GAS)&&breath(s,S)>.06&&(s.guild>=2||S.aff.lift>1.3)},
- {k:'seed',bit:I.SEED,p:.05,t:.66,s:.7,w:2,ok:s=>s.guild===1&&!!(s.inn&I.VASC)},
- {k:'flight',re:1.2,bit:I.FLIGHT,p:.05,t:.72,s:.9,w:3,ok:s=>s.size<.62&&!(s.inn&I.GAS)&&((s.inn&I.LIMBS)||s.guild>=2&&(s.inn&I.SKEL)&&!(s.inn&I.LAND)&&s.b[0]===2)},
+ {k:'crust',z:1,lead:1,re:1.8,bit:I.LAND,p:.09,t:.44,s:.3,w:3,ok:(s,S,r)=>s.guild===1&&(s.inn&I.MULTI)&&!(s.inn&(I.FLIGHT|I.GAS|I.MOTILE))&&breath(s,S)>.05&&S.e[r]>-5},
+ {k:'rotland',z:1,re:1.8,bit:I.LAND,p:.06,t:.5,s:.5,w:2,ok:(s,S,r)=>s.guild===0&&(s.inn&I.ROT)&&(s.inn&I.MULTI)&&breath(s,S)>.07&&S.e[r]>-5&&S.stats.green>40},
+ {k:'land',lead:1,re:1.8,bit:I.LAND,p:.07,t:.52,s:.5,w:3,ok:(s,S,r)=>s.guild>=2&&(s.inn&I.MULTI)&&(s.inn&I.MOTILE)&&!(s.inn&(I.FLIGHT|I.GAS))&&breath(s,S)>.07&&S.e[r]>-5&&S.stats.ferns>60},
+ {k:'vasc',lead:1,re:.9,bit:I.VASC,p:.07,t:.5,s:.5,w:2,ok:(s,S)=>s.guild<2&&!(s.inn&I.MOTILE)&&!!(s.inn&I.LAND)&&S.stats.green>60},
+ {k:'wood',z:1,lead:1,re:.9,bit:I.WOOD,p:.06,t:.58,s:.4,w:3,ok:s=>s.guild<2&&!(s.inn&I.MOTILE)&&(s.inn&I.LAND)&&!!(s.inn&I.VASC)},
+ {k:'limbs',lead:1,re:1.3,bit:I.LIMBS,p:.12,t:.6,s:.6,w:3,ok:s=>s.guild>=2&&(s.inn&I.LAND)&&!!(s.inn&(I.SKEL|I.SHELL))},
+ {k:'lift',re:1,bit:I.FLIGHT,p:.03,t:.6,s:1,w:3,ok:(s,S)=>(s.inn&I.GAS)&&breath(s,S)>.06&&(s.guild>=2?S.stats.green>40:S.aff.lift>1.3)},
+ {k:'seed',bit:I.SEED,p:.05,t:.66,s:.7,w:2,ok:(s,S)=>s.guild===1&&!!(s.inn&I.VASC)&&S.stats.trees>60},
+ {k:'flight',re:1.2,bit:I.FLIGHT,p:.05,t:.72,s:.9,w:3,ok:(s,S)=>s.size<.62&&!(s.inn&I.GAS)&&S.stats.green>40&&((s.inn&I.LIMBS)||s.guild>=2&&(s.inn&I.SKEL)&&!(s.inn&I.LAND)&&s.b[0]===2)},
  {k:'warm',bit:I.WARM,p:.06,t:.74,s:.8,w:2,ok:(s,S)=>s.guild>=2&&(s.inn&I.SKEL)&&(s.inn&(I.LIMBS|I.FLIGHT))&&breath(s,S)>.11},
  {k:'sea',bit:0,p:.012,t:.86,s:.8,w:2,ok:(s,S,r)=>s.guild>=2&&(s.inn&I.LIMBS)&&(s.inn&I.SKEL)&&!(s.inn&(I.FLIGHT|I.MIND))&&S.e[r]<3},
  {k:'mind',bit:I.MIND,p:.02,t:.9,s:.9,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.SENSE)&&(s.inn&I.MOTILE)&&s.size>.3&&bits(s.inn)>=8&&breath(s,S)>.09}];
 const STEPW={};for(const n of INN)STEPW[n.k]=n.w;
 const bits=x=>{let c=0;while(x){c+=x&1;x>>=1}return c};
-/* is this step already held by a living lineage on the same side of the food web? if not, it is treated as a first */
-function heldBy(S,d,inn){const c=d.guild>=2,l=d.inn&I.LAND,any=inn.bit===I.LAND;
- if(inn.bit){for(const s of S.sp)if(s.est&&(s.guild>=2)===c&&(any||(s.inn&I.LAND)===l)&&(s.inn&inn.bit))return true;return false}
+/* is this step already held by a living lineage on the same side of the food web (eaters, light-eaters, what lives on the planet and the dead)? if not, it is treated as a first */
+const side=s=>s.guild>=2?'c':s.guild===1?'p':'r';
+function heldBy(S,d,inn){const c=side(d),l=d.inn&I.LAND,any=inn.bit===I.LAND;
+ if(inn.bit){for(const s of S.sp)if(s.est&&side(s)===c&&(any||(s.inn&I.LAND)===l)&&(s.inn&inn.bit))return true;return false}
  const lvl=d.inn&(I.NUC|I.MULTI);
  if(inn.k==='graze'){for(const s of S.sp)if(s.est&&s.guild>=2&&(s.inn&lvl)===lvl)return true;return false}
  if(inn.k==='hunt'){for(const s of S.sp)if(s.est&&s.guild===3&&(s.inn&lvl)===lvl)return true;return false}
@@ -351,6 +370,11 @@ function makeRoom(S,d,par,kf){const sp=S.sp,cnt={};let top='',tn=0,ns=0;
 /* The governor. A story should keep bringing something new, but not the same things in the same order: so what is behind is the
    number of firsts a world has had, not any one of them. Each step still has a time before which it is unlikely. */
 function govern(S){const fr=S.tick/TOTAL;let want=0;for(const n of INN)want+=clamp((fr-n.t)/.08+.5,0,1);return clamp(1+.35*(want*.76-Object.keys(S.innFirst).length),.6,3.5)}
+/* The steps that carry the rest (lead): first the plants', then, once there is something to eat, the animals' as far as the first walkers.
+   One that is overdue is pressed, up to six times; and so are the steps that lead a light-eater or an eater to its first body */
+const late=(S,d,n)=>n.lead||d.guild&&(n.k==='breath'||n.k==='rebr'||n.k==='nuc')?1+5*clamp((S.tick/TOTAL-n.t)/.05,0,1):1;
+/* which side of life is behind, and gets more of the tries: 1 the plants, 2 the animals, 0 neither */
+function behind(S){const s=S.stats,f=S.tick/TOTAL;if(f>.3&&s.weeds<30||f>.42&&s.green<60||f>.48&&s.ferns<60)return 1;return f>.4&&s.bodies<30||f>.44&&s.movers<30||f>.53&&s.ashore<30||f>.6&&s.walkers<30?2:0}
 /* Of the forms a gene can take, how likely each is for a newcomer: what the world's dice give it (ws, by value), and the less the more of the living
    that lead such a life have it already. So a world keeps forms of its own and still holds a few of most others */
 const anim=s=>s.guild>=2||!!(s.inn&I.MOTILE);
@@ -384,7 +408,7 @@ function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w
  case'hunt':d.guild=3;d.size+=.03;d.hue+=40+R()*120;break;
  case'breath':case'rebr':{const o=S.o2,m=S.ch4,h=S.h2*2.2;d.br=1+pick([o*o,m*m,h*h]);break}
  case'nuc':d.size=Math.max(d.size,.18);break;
- case'multi':d.size=Math.max(d.size,.36);
+ case'multi':case'weed':case'mat':d.size=Math.max(d.size,.36);
   if(d.guild>=2){b[0]=pick(rarer(S,d,0,W.plan));b[1]=countOf(b[0],R)}
   else{b[0]=pick(rarer(S,d,0,W.habit));b[1]=R()*4|0}break;
  case'motile':b[4]=R()*6|0;break;
@@ -393,14 +417,16 @@ function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w
  case'sense':b[5]=1+pick(W.head.slice(1));break;
  case'skel':d.size+=.04;break;
  case'glow':if(d.guild>=2&&!b[6])b[6]=4;break;
- case'vasc':d.size+=.12;if(R()<.6)b[0]=pick(rarer(S,d,0,W.habit));break;
+ case'vasc':d.size=clamp(d.size,.38,.46);if(R()<.6)b[0]=pick(rarer(S,d,0,W.habit));break;
+ case'wood':d.size=Math.max(.6,d.size+.16);break;
  case'limbs':b[2]=legCount(S,d);break;
  case'seed':b[6]=1+pick([1.3,.8,.6]);break;
  case'flight':b[7]=b[0]===3||!(d.inn&I.SKEL)?2:1+2*pick(W.wing.slice(1));break;
  case'lift':b[7]=4;d.size+=.08;break;
  case'warm':if(!b[3])b[3]=5;break;
  case'sea':d.inn&=~(I.LAND|I.LIMBS);b[2]=0;d.hab=-.3;d.size+=.15;break;
- case'land':
+ case'land':case'crust':case'rotland':
+  if(k==='crust')d.size=.34;   /* lichen first: it is for its heirs to stand up */
   if(S.e[kf]<=0){let f=-1;const x0=kf%RG,z0=kf/RG|0;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x0+dx,nz=z0+dz;if(nx>=0&&nx<RG&&nz>=0&&nz<RG&&S.e[nz*RG+nx]>0)f=nz*RG+nx}
    if(f<0)return-1;kf=f}
   d.hab=Math.max(.08,S.hab[kf]);break}
@@ -409,7 +435,8 @@ function speciate(S){
  const R=S.R,sp=S.sp,n=sp.length;
  const mm=(1+4*S.stormAmp*Math.min(1,S.storm/60))*(.75+.5*S.P.warm);
  if(R()>.13*mm*(n<8?1.7:1))return;
- let tw=0;for(const s of sp){s._w=s.est?Math.min(1,Math.log10(1+s.tot)/2.3)*s.mut*(1+.35*Math.min(9,bits(s.inn))):0;tw+=s._w}
+ const need=behind(S);
+ let tw=0;for(const s of sp){s._w=s.est?Math.min(1,Math.log10(1+s.tot)/2.3)*s.mut*(1+.35*Math.min(9,bits(s.inn)))*(need&&Math.min(2,s.guild)===need?3:1):0;tw+=s._w}
  if(tw<=0)return;
  let x=R()*tw,par=null;for(const s of sp){x-=s._w;if(x<=0){par=s;break}}
  if(!par)return;
@@ -423,13 +450,13 @@ function speciate(S){
  {const gov=govern(S),A=S.aff;let got=null,gt=0;const tries=[];
   for(const inn of INN){
    if(inn.bit&&(d.inn&inn.bit))continue;if(!inn.ok(d,S,kf))continue;
-   const first=!heldBy(S,d,inn),tk=inn.k+(d.guild>=2?'c':'p')+((d.inn&I.LAND)?'l':''),early=clamp(S.tick/(inn.t*TOTAL),.2,2);
-   const pe=first?inn.p*early*early*gov*(1+Math.min(9,S.innTry[tk]||0)/4)*A[inn.k]:inn.p*(inn.re||.4)*Math.min(1,early)*Math.sqrt(A[inn.k]);
+   const first=!heldBy(S,d,inn),tk=inn.k+side(d)+((d.inn&I.LAND)?'l':''),early=clamp(S.tick/(inn.t*TOTAL),.2,2);
+   const pe=first?inn.p*early*early*gov*(1+Math.min(9,S.innTry[tk]||0)/4)*A[inn.k]*late(S,d,inn):inn.p*(inn.re||.4)*Math.min(1,early)*Math.sqrt(A[inn.k]);
    if(R()<pe){gt+=pe;if(R()*gt<pe)got=[inn,tk]}else if(first&&early>=1)tries.push(tk)}
   if(got){const inn=got[0];S.innTry[got[1]]=0;d.gain=inn.k;d.inn|=inn.bit;fresh=true;kf=apply(S,d,inn.k,kf);if(kf<0){S.nextId--;return}}
   else for(const tk of tries)S.innTry[tk]=(S.innTry[tk]||0)+1}
  const j=.3+.5*R();
- if(d.gain!=='land'&&d.gain!=='sea')d.hab=lerp(d.hab,S.hab[kf],j)+gauss(R)*.05;
+ if(d.gain!=='land'&&d.gain!=='crust'&&d.gain!=='rotland'&&d.gain!=='sea')d.hab=lerp(d.hab,S.hab[kf],j)+gauss(R)*.05;
  d.topt=lerp(d.topt,S.temp[kf],j)+gauss(R)*1.5;
  d.ttol=clamp(d.ttol*Math.exp(gauss(R)*.15),6,24);d.htol=clamp(d.htol*Math.exp(gauss(R)*.15),.14,.6);
  d.size+=gauss(R)*.05+.008;d.r0=clamp(d.r0*Math.exp(gauss(R)*.08),.12,.36);d.mut=clamp(d.mut*Math.exp(gauss(R)*.1),.5,2);
@@ -489,7 +516,7 @@ function popStep(S){
   let below=0,pb=0,ct=gz;for(let i=0;i<NB;i++){below+=GB[i]+.5*pb;pb=HB[i];ct+=pb;Kq[k*NB+i]=.3*below}
   S.cons[k]=ct;Kr[k]=.11*Math.min(pr+ct,2.5*(Kp[k]+Kc[k]));                                     /* what the living leave behind, for the rot */
   let above=0;for(let i=NB-1;i>=0;i--){above+=HB[i];mG[k*NB+i]=Math.min(.22,.12*above/(gz+3))}}
- const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=0;st.bio[0]=st.bio[1]=st.bio[2]=st.bio[3]=0;
+ const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=st.weeds=st.green=st.ferns=st.trees=st.bodies=st.movers=st.ashore=st.walkers=0;st.bio[0]=st.bio[1]=st.bio[2]=st.bio[3]=0;
  for(const s of sp){const p=s.pop,q=s.suit,g=s.guild,bn=s.bin,o=s.grp,inn=s.inn,r=s.r,eff=s.eff,def=s.def,wu=g===1?.75:.4,wd=g===1?.2:.4;let tot=0,land=0,mx=0,km=0;
   const o1=(g*NN+(s.nic+1)%NN)*NB+bn,o2=(g*NN+(s.nic+2)%NN)*NB+bn,me=inn&I.METH,ro=inn&I.ROT,up=g===1?((inn&I.FLIGHT)?2:(inn&I.GAS)&&!(inn&I.LAND)?1:0):0;
   for(let k=0;k<NR;k++){let v=p[k];if(v<=0)continue;const b=k*BW+o;
@@ -499,7 +526,8 @@ function popStep(S){
    const m=g<2?mP[k]:g===2?mG[k*NB+bn]:.5*mG[k*NB+Math.min(NB-1,bn+1)];
    v+=v*(gr-m*def);if(v<.03)v=0;p[k]=v;tot+=v;if(v>mx){mx=v;km=k}if(E[k]>0)land+=v}
   s.tot=tot;s.land=land;s.kmax=km;if(tot>s.peak)s.peak=tot;st.bio[g]+=tot;st.total+=tot;
-  if(g===1){st.photoLand+=land;st.photoSea+=tot-land;if(s.ph===1)st.oxy+=tot+.6*land}else if(g>=2)st.landAnimal+=land;else{if(ro)st.rotLand+=land;if(me)st.meth+=tot}}}
+  if(g===1){st.photoLand+=land;st.photoSea+=tot-land;if(s.ph===1)st.oxy+=tot+.6*land;
+   if((inn&I.MULTI)&&!(inn&(I.MOTILE|I.FLIGHT))){if(!(inn&I.LAND))st.weeds+=tot;else{st.green+=tot;if(inn&I.VASC)st.ferns+=tot;if(inn&I.WOOD)st.trees+=tot}}}else if(g>=2){st.landAnimal+=land;if(inn&I.MULTI){st.bodies+=tot;if(inn&I.MOTILE)st.movers+=tot;if(inn&I.LAND)st.ashore+=tot;if(inn&I.LIMBS)st.walkers+=tot}}else{if(ro)st.rotLand+=land;if(me)st.meth+=tot}}}
 /* ---------- hunters and hunted ----------
    popStep deals in guilds: what is eaten there is eaten by size. On top of that every hunter with a body has a quarry of its own
    (s.prey, a lineage), and the painter shows those hunts. A common hunter takes from what is plentiful and leaves what is thin, so as a rule
@@ -625,7 +653,7 @@ function simTick(S){
  S.tick++;globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
  if(S.alive){
   if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S)}
-  if(!S.sp.length){S.alive=false;S.chem=5;const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=0;say(S,'era','Nothing is left alive. The chemistry starts over.')}}
+  if(!S.sp.length){S.alive=false;S.chem=5;const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=st.weeds=st.green=st.ferns=st.trees=st.bodies=st.movers=st.ashore=st.walkers=0;say(S,'era','Nothing is left alive. The chemistry starts over.')}}
  chapStep(S);nature(S);
  for(let i=S.pending.length-1;i>=0;i--){const p=S.pending[i];if(S.tick<p.at)continue;S.pending.splice(i,1);const lost=S.extinct-p.ext,fr=lost/Math.max(1,p.n);if(fr>.5&&p.n>=8)chapter(S,'dying');
   say(S,'after',lost<=0?'Life absorbs the blow.':fr>.5?`A mass extinction. ${lost} of ${p.n} lineages are gone, and the survivors inherit an emptied world.`:fr>.2?`${lost} of ${p.n} lineages did not survive the aftermath.`:`${lost} lineage${lost>1?'s were':' was'} lost in the aftermath.`)}}
@@ -647,7 +675,11 @@ function loadSim(o){
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy]=o.g;
  S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy||{};S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
- for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
+ for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;if((s.inn&I.VASC)&&s.size>.5)s.inn|=I.WOOD;derive(s);S.sp.push(s)}
+ /* a save from before the plants had steps of their own: they were taken when the first of their kinds came */
+ const K=S.kinds,F=S.innFirst,since=a=>{const t=a.map(k=>K[k]).filter(x=>x!==undefined);return t.length?Math.min(...t):undefined},known=(k,ch,a)=>{const t=since(a);if(t===undefined||F[k]!==undefined)return;F[k]=t;if(ch&&S.chapN[ch]===undefined)S.chapN[ch]=t};
+ known('weed','weeds',['weed','kelp','seafan','raft']);known('crust','land',['moss','cushion']);known('wood','vasc',TREE.filter(k=>k));known('mat','',['ventgarden','seamould']);known('rotland','',['mould']);
+ if(F.land!==undefined&&S.chapN.ashore===undefined&&since(['slug','creepstar','strider','bug','reptile','beast','titan'])!==undefined)S.chapN.ashore=F.land;
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 

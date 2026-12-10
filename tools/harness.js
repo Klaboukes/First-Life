@@ -13,6 +13,7 @@
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
      node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
      node tools/harness.js web [n]                who hunts whom in n worlds (12), what died of it, how unlike the living are
+     node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
 
    [json] overrides starting parameters, each 0..1, for example
      node tools/harness.js detail 4242 "{\"warm\":0.9,\"ocean\":0.2}"
@@ -140,8 +141,29 @@ if (MODE === 'sum') {
     for (const l of S.log) if (l.c === 'hunt' || l.c === 'hunted') console.log('   ', frac(l.t), l.c, l.s);
     for (const l of S.log) if (l.c === 'after') console.log('      ', frac(l.t), l.s);
   }
+} else if (MODE === 'order') {
+  /* The first tick at which each rung is established, plants beside animals. A rung is read off the lineages themselves, not off the
+     steps in innFirst, so that the same test runs on any version of the simulation. */
+  const pl = s => s.guild === 1 && (s.inn & I.MULTI) && !(s.inn & I.MOTILE) && !(s.inn & I.FLIGHT), an = s => s.guild >= 2 && (s.inn & I.MULTI), L = s => s.inn & I.LAND;
+  const RUNG = { weeds: s => pl(s) && !L(s), bodies: s => an(s), movers: s => an(s) && (s.inn & I.MOTILE), landplants: s => pl(s) && L(s), landanimals: s => an(s) && L(s), stems: s => pl(s) && L(s) && (s.inn & I.VASC),
+    trees: s => pl(s) && L(s) && (s.inn & I.VASC) && s.size > .52, walkers: s => an(s) && L(s) && (s.inn & I.LIMBS), flowers: s => pl(s) && (s.inn & I.SEED), flyers: s => an(s) && L(s) && (s.inn & I.FLIGHT), minds: s => s.inn & I.MIND };
+  const PAIRS = [['weeds', 'bodies'], ['weeds', 'movers'], ['landplants', 'landanimals'], ['stems', 'walkers'], ['stems', 'trees'], ['trees', 'flowers'], ['landplants', 'flyers']];
+  const n = +ARG1 || 24, bad = {}, when = {};
+  for (let i = 0; i < n; i++) {
+    const seed = 1000 + i * 7919 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS, ARG2 ? JSON.parse(ARG2) : null)), t = {}, snap = [];
+    for (let j = 0; j < TOTAL; j++) { simTick(S); if (j % 10) continue;
+      for (const r in RUNG) if (t[r] === undefined && S.sp.some(s => s.est && RUNG[r](s))) t[r] = S.tick;
+      if ((j + 1) % 2000 === 1 && j > 5000) { let w = 0, g = 0, a = 0, la = 0; for (const s of S.sp) { if (pl(s)) { if (L(s)) g += s.tot; else w += s.tot } else if (an(s)) { if (L(s)) la += s.tot; else a += s.tot } } snap.push(frac(S.tick) + ' ' + [w, a, g, la].map(Math.round).join('/')); } }
+    const wrong = PAIRS.filter(([a, b]) => t[b] !== undefined && !(t[a] <= t[b]));
+    for (const [a, b] of wrong) bad[a + ' after ' + b] = (bad[a + ' after ' + b] || 0) + 1;
+    for (const r in RUNG) (when[r] = when[r] || []).push(t[r]);
+    console.log(String(seed).padEnd(6), Object.keys(RUNG).map(r => r + '@' + (t[r] === undefined ? '--' : frac(t[r]))).join(' '), '| firsts', Object.keys(S.innFirst).length, '| sea plants/sea animals/land plants/land animals', snap.join('  '));
+    if (wrong.length) console.log('       wrong way round:', wrong.map(([a, b]) => a + ' after ' + b).join(', '));
+  }
+  for (const r in when) { const v = when[r].filter(x => x !== undefined).sort((a, b) => a - b); console.log(r.padEnd(12), v.length + ' of ' + n, v.length ? 'earliest ' + frac(v[0]) + ' middle ' + frac(v[v.length >> 1]) + ' latest ' + frac(v[v.length - 1]) : ''); }
+  console.log('wrong way round:', JSON.stringify(bad));
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order.');
 }
 `;
 

@@ -439,8 +439,8 @@ window.addEventListener('pagehide',save);
 const FAM=[['Vent and rot life','#a19577'],['Hunting cells','#8975c3'],['Sea plants','#098281'],['Land plants','#7ecb4c'],
  ['Simple animals','#f29bb7'],['Sea animals','#1bb2fb'],['Land animals','#ec6108'],
  ['Life of the air','#f9e847'],['Minds','#fcf3e9']],famOf=k=>KIND[k]?KIND[k][1]:0;
-const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',rot:'Living on the dead',breath:'Breathing',rebr:'Another breath',nuc:'Complex cells',hunt:'Hunting',multi:'Bodies',motile:'Muscle',roam:'Plants that swim',
- shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',land:'Life on land',vasc:'Stems',limbs:'Legs',lift:'Afloat in the air',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
+const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',rot:'Living on the dead',breath:'Breathing',rebr:'Another breath',nuc:'Complex cells',hunt:'Hunting',weed:'Plants of the sea',mat:'Mats and moulds',multi:'Animals',motile:'Muscle',roam:'Plants that swim',
+ shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',crust:'Plants on land',rotland:'Moulds on land',land:'Animals on land',vasc:'Stems',wood:'Trees',limbs:'Legs',lift:'Afloat in the air',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
 const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
 const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
 const TFONT='"Hanken Grotesk",system-ui,sans-serif';
