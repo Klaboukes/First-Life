@@ -1,7 +1,7 @@
 // First Life, the painting. It reads the simulation but never writes to it and never calls S.R, so it cannot
 // change how a world unfolds. Decorative randomness uses Math.random or its own seeded generators.
 //
-// Everything on screen is a brush stroke (brush.js). The world is painted the way the easel study was:
+// Everything on screen is a brush stroke (brush.js). The world is painted the way a painter would:
 // a wash, the sky, the land blocked in, the water, then the living things. After that the painter keeps
 // working: sky and water are repainted for as long as you watch, a region whose plants, snow or shore have
 // changed is worked over in its new colours, and a plant that appears is drawn stroke by stroke.
@@ -37,9 +37,8 @@ let S=null,SEA=0,T0=0,NOW=0;
    skyBase in brush.js), the sun's disc, the far ranges in shade and in sun, what the sun does to the warm accents (tint),
    clear water, and the thickness of the air.
 
-   GOLDEN is the golden hour, the one light every world had at first, and its numbers are the constants from then, kept
-   exactly. A world whose P.light is not set (every save from before) is painted in it, and FL.paint.light('golden') shows
-   any world in it. To go back to it for good, set LIGHT in game.js to 0. */
+   GOLDEN is the golden hour, the first of them, that the others are measured against. FL.paint.light('golden') shows any
+   world in it. */
 const GOLDEN={name:'golden',dir:[.5,.3,-.81],sun:[1.45,.74,.3],amb:[.2,.21,.37],bnc:[.06,.038,.026],
  sky:[[.33,.20,.14],[.26,.22,.42],[1.02,.52,.13],[.95,.44,.13],[.25,.15,.11],[.09,.15,.40],[.60,.30,.13],[.44,.22,.36],[.12,.078,.06],[.022,.065,.21],
   [.9,.36,.08],[1.5,.9,.35],[.10,.07,.06],[.075,.07,.17],[.30,.11,.14],[.66,.36,.2],[.62,.27,.26],[1.35,.62,.2]],
@@ -70,7 +69,6 @@ const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0],GK=.3/Math.
 let LIGHT=GOLDEN,SHK=1,FORCE=null;
 function lightFor(P){
  if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return L===GOLDEN?{...L,dir:norm(L.dir),size:1,desc:'golden (shown)'}:{...L,dir:aim(L.el,SUNAZ),size:1,desc:L.name+' (shown)'}}
- if(!P.light)return{...GOLDEN,dir:norm(GOLDEN.dir),size:1,desc:'golden'};
  const r=mkRng(P.seed*53+19),w=clamp(P.warm,0,1),wt=[1.3,1,lerp(1.6,.5,w),lerp(.4,1.7,w),lerp(1.5,.6,w)];
  const pick=skip=>{let t=0;for(let i=0;i<wt.length;i++)if(i!==skip)t+=wt[i];let x=r()*t;for(let i=0;i<wt.length;i++){if(i===skip)continue;x-=wt[i];if(x<0)return i}return skip?0:1};
  const ia=pick(-1),ib=pick(ia),A=LOOKS[ia],B=LOOKS[ib],t=r()*r()*.55,m=(a,b)=>mix3(a,b,t),ks=lerp(.86,1.14,w),ka=lerp(1.08,.94,w);
@@ -110,7 +108,7 @@ function vegAt(x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/
    The tongues come from noise on the direction from the top, so they have no seam, and from the volcano's own place, so each cone has its own */
 const CN=[0,0,0,0];
 function coneAt(x,z,n3){CN[0]=CN[1]=CN[2]=0;for(const v of S.W.volc){const dx=x-v.x,dz=z-v.z,d=Math.hypot(dx,dz);if(d>v.R*.62)continue;
-  const rc=(S.W.ver>=3?.1:.15)*v.R,ux=dx/(d+.01),uz=dz/(d+.01),t1=vn(ux*2.3+v.x*.37+40,uz*2.3+v.z*.37),t2=vn(ux*7+v.z*.21,uz*7+v.x*.21+11);
+  const rc=.1*v.R,ux=dx/(d+.01),uz=dz/(d+.01),t1=vn(ux*2.3+v.x*.37+40,uz*2.3+v.z*.37),t2=vn(ux*7+v.z*.21,uz*7+v.x*.21+11);
   const reach=rc*(2.1+3.6*t1*t1+.9*t2),cap=1-smooth(reach*.62,reach,d+(n3-.5)*1.6),g=(d-rc*1.1)/(rc*.55);
   if(cap>CN[0]){CN[0]=cap;CN[3]=t2}CN[1]=Math.max(CN[1],Math.exp(-g*g));CN[2]=Math.max(CN[2],1-smooth(.5*rc,.95*rc,d))}}
 function groundAlb(x,z,h,ny){const e=h-SEA,sl=1-ny,X=x+NOX,Z=z+NOZ,n1=fbm(X*.11,Z*.11,3),n2=vn(X*.035+3,Z*.035),n3=vn(X*.9,Z*.9),n4=fbm(X*.33+9,Z*.33,2);

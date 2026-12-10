@@ -24,7 +24,7 @@ What the owner typed:
 
 ## 1. Look
 
-- Read the increment's section, the table of numbers, and the parts of `CLAUDE.md` about the code it touches. Read that code before believing the section: line by line it may be out of date, and the goal counts, not the recipe. If the section turns out to be wrong, correct it.
+- Read the increment's section, the table of numbers, and the chapters of `ARCHITECTURE.md` about the code it touches. Read that code before believing the section: line by line it may be out of date, and the goal counts, not the recipe. If the section turns out to be wrong, correct it.
 - `git status`. Uncommitted work of an earlier increment: name it and commit it first, so that increments stay apart. Uncommitted work that is not the roadmap's: leave it alone and mention it.
 - Set the increment to `busy`.
 
@@ -34,22 +34,20 @@ Where the section says that it changes an earlier wish or decision of the owner,
 
 Run the measure under "Done when" on the code as it is, unless the table of numbers has it and nothing in between can have changed it.
 
-- Simulation: `node tools/harness.js` with `day`, `alike`, `order 24`, `div 24`, `web`, `sum`, `params`. Ten worlds take a good minute, 24 some two to three: run the long ones in the background. Test scripts of your own go in the scratchpad.
-- Picture and camera: the preview pane at 1280×800, with `await fetch('tools/watch.js').then(r => r.text()).then(eval)`, then `WATCH.go([[11211, 2, 600], [33633, 5, 900]])` and `WATCH.report()`. Ten minutes a world at least: just after a jump in time the eye is busier than usual. Reset the pane's size afterwards.
-- `watch.js` stops the page from saving until it is reloaded. Without it, do not let a test overwrite the world that is kept in the pane.
+How to measure life, picture, camera and speed is in the `check` skill (`.claude/skills/check/SKILL.md`).
 
 ## 3. Build
 
-The rules are in `CLAUDE.md` under "Things to keep in mind". The ones broken most easily:
+The rules are in `CLAUDE.md`, with what the owner wants. The ones broken most easily:
 
 - All randomness in the simulation comes from `S.R`; painting and camera never touch it.
-- Worlds already saved must load and go on. New behaviour that would change them is for new worlds only.
+- Worlds saved by an older version need not load, so nothing is built or kept for their sake. A world saved by the version being built must still go on after a reload.
 - Nothing pops, nothing flashes, nothing jerks.
 - It is judged at the 8-hour pace, never at the 15-minute one, and a frame may not cost noticeably more.
 
 ## 4. Measure after
 
-The same measure again, plus what the change could have broken. Look at it in the pane too: at least one young world and one late one, the console for errors. If a "Done when" is not met, go on. If after a real try it cannot be, say so plainly with the number reached, and leave the increment `busy`; never lower the goal quietly.
+The same measure again, plus what the change could have broken: go through `/check`. If a "Done when" is not met, go on. If after a real try it cannot be, say so plainly with the number reached, and leave the increment `busy`; never lower the goal quietly.
 
 Use a fresh number for the final look, not only the ones tuned on.
 
@@ -58,7 +56,7 @@ Use a fresh number for the final look, not only the ones tuned on.
 In the same change:
 
 - `ROADMAP.md`: status `look` (or `done` where there is nothing to look at), and a line under "Done" with the date and the measure before and after. If one of "The numbers to beat" moved, put the new value beside the old one.
-- `CLAUDE.md`: what is now untrue is corrected where it stands, and only what a later session needs to know is added. Short: increment 16 is there because this file grew too long. `README.md` where a player would notice.
+- `ARCHITECTURE.md`: what is now untrue is corrected where it stands. `docs/checks.md`: a short entry. `README.md` where a player would notice. `CLAUDE.md` only for a new rule or wish of the owner: it was cut from 70 KB to 8 and has to stay short.
 - Commit it on a branch of its own (`roadmap-4-new-world`), or go on with the branch if it is the previous increment's and has not landed. Committing here is part of what `/roadmap` asks for. Pushing, merging and publishing are not: those wait for `/land`.
 
 ## 6. Show it

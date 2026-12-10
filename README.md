@@ -2,7 +2,7 @@
 
 A relaxing game about watching life evolve on a painted 3D planet.
 
-**[Play the game](https://klaboukes.github.io/First-Life/game.html)**
+**[Play the game](https://klaboukes.github.io/First-Life/)**
 
 You shape a young planet, then let it run while you get on with your day. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike, and not every world gets as far as land, flight or minds.
 
@@ -15,7 +15,6 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Action | Control |
 | --- | --- |
 | Look around | Drag |
-| Have the painter work a place over again | Click it |
 | Fly | W A S D (arrow keys move and turn) |
 | Sink and rise | Q and E |
 | Hurry | Shift |
@@ -31,13 +30,13 @@ The world keeps evolving while the tab is in the background and is saved in your
 
 ## What is in this repo
 
-- [`game.html`](game.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
-- [`index.html`](index.html): the 2D generative artwork the game grew out of, showing how life could arise from lifeless matter in seven stages. [View it here](https://klaboukes.github.io/First-Life/).
-- [`studies.html`](studies.html), [`painter.html`](painter.html), [`easel.html`](easel.html): the look studies that led to the game's painting style.
-- [`vendor/`](vendor/): three.js, and the MIT oil painter from patch.gg/blendi/oil-paint that one of the studies uses. Sources and licences are in [`vendor/README.md`](vendor/README.md).
-- [`logo.svg`](logo.svg) and [`favicon.svg`](favicon.svg): the mark, a double helix written in two strokes of the brush, and its small variation for the browser tab. Both are written by [`tools/logo.js`](tools/logo.js) (`node tools/logo.js`).
-- [`tools/harness.js`](tools/harness.js): an optional Node script that runs the game's simulation without a browser, for tuning. Run `node tools/harness.js sum` from the repo root.
-- [`CLAUDE.md`](CLAUDE.md): notes on how the code is organized.
+- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
+- [`ROADMAP.md`](ROADMAP.md): what is to come.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
+- [`vendor/`](vendor/): three.js, see [`vendor/README.md`](vendor/README.md).
+- [`logo.svg`](logo.svg) and [`favicon.svg`](favicon.svg): the mark, a double helix in two strokes of the brush. Both are written by [`tools/logo.js`](tools/logo.js).
+- [`tools/`](tools/): the development server, and scripts that measure the simulation (`node tools/harness.js sum`) and the camera.
+- [`CLAUDE.md`](CLAUDE.md), [`docs/`](docs/) and [`.claude/`](.claude/): notes and instructions for working on it with Claude.
 
 To run locally, serve the folder and open the address it prints (the game loads modules, so opening the file from disk does not work):
 

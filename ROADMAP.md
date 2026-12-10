@@ -10,11 +10,12 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 
 | # | Increment | Size | After | Status |
 | --- | --- | --- | --- | --- |
+| 5 | [The game on the front page](#5-the-game-on-the-front-page) | small | | done |
+| 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | done |
 | 1 | [Fewer captions](#1-fewer-captions) | small | | to do |
 | 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | to do |
 | 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | to do |
 | 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
-| 5 | [The game on the front page](#5-the-game-on-the-front-page) | small | | to do |
 | 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
 | 7 | [Life sooner](#7-life-sooner) | medium | | to do |
 | 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | to do |
@@ -32,7 +33,6 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
 | 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
 | 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | to do |
-| 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | to do |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
 
@@ -41,8 +41,8 @@ After increment 4 it is worth having the game open for one real working day befo
 | Question | Answer |
 | --- | --- |
 | Is it beautiful? | Above water, yes: the sunsets, the shores, the strange trees. Under water, no. |
-| Is it relaxing? | Mostly. The camera is nearly still more than 80% of the time, but changes shot every 55 seconds. |
-| Does it flash? | Only where the eye goes through the surface of the water, 17 times an hour. Meteors, eruptions and storms are gentle. |
+| Is it relaxing? | Mostly. The camera is nearly still about 80% of the time, but changes shot every 45 seconds. |
+| Does it flash? | Only where the eye goes through the surface of the water, 24 times an hour. Meteors, eruptions and storms are gentle. |
 | Does it distract? | Yes: 36 captions an hour, 40 to 60 in the second half of the day, half of them about a lineage that died out. |
 | Does it satisfy? | Not yet. Nothing to see for over two hours, then almost everything in hours 3 to 5, and no ending. |
 | Would you come back tomorrow? | No. Yesterday's world is over, nothing new happens in it, and no new one is offered. |
@@ -51,7 +51,7 @@ What is good and stays: the painted look, the gentle land, the order of plants b
 
 ### The numbers to beat
 
-Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `alike` print the first five; the rest comes from `tools/watch.js` in the browser (55 minutes in four watches: No. 11211 at hours 2 and 7, No. 33633 at hour 5, No. 18685 at hour 7).
+Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `alike` print the first five; the rest comes from `tools/watch.js` in the browser (55 minutes in four watches: No. 11211 at hours 2 and 7, No. 33633 at hour 5, No. 18685 at hour 7). The camera's rows were taken again that day, after `watch.js` was found to let the world stand still while it watched: 65 shots and 17 trips were too few.
 
 | Measure | On 10 December 2026 | Goal |
 | --- | --- | --- |
@@ -60,9 +60,9 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Worlds with a mass dying in the last hour | 1 of 10 | 0 |
 | Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
 | Kinds that nearly every world has at the end | 29 | 8 at most |
-| Shots an hour | 65 | 25 to 30 |
-| Times an hour through the water's surface | 17 | 2 at most |
-| Largest change of brightness in two seconds (of 255) | 71 | under 25 |
+| Shots an hour | 80 | 25 to 30 |
+| Times an hour through the water's surface | 24 | 2 at most |
+| Largest change of brightness in two seconds (of 255) | 75 | under 25 |
 
 ## The increments
 
@@ -89,7 +89,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 **What to do:**
 - `resume` in `game.js` no longer adds the hours since the save.
 - A hidden tab on a computer that is on still catches up: that is a tab behind your work, and the same day. A computer that was asleep does not. A timer that goes on ticking in a hidden tab tells the two apart; the jump that `frame` sees (`real`) does not.
-- The line "The world moved on while you were away" stays for the hidden tab. The sentence at the foot of the setup screen, `README.md` and `CLAUDE.md` say what is true now.
+- The line "The world moved on while you were away" stays for the hidden tab. The sentence at the foot of the setup screen, `README.md`, `CLAUDE.md` and `ARCHITECTURE.md` say what is true now.
 
 **Done when:** a save whose `wall` is sixteen hours old opens at the tick it was saved at; a tab that was hidden for twenty minutes has caught up; a gap made to look like sleep is not caught up.
 
@@ -138,7 +138,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **What you will notice:** the camera settles, like somebody in no hurry.
 
-**Why:** 65 shots and 17 trips through the water's surface an hour. Those trips are the only thing that flashes: up to 71 of 255 in two seconds, because the sea is dark and the sky is bright.
+**Why:** 80 shots and 24 trips through the water's surface an hour. Those trips are the only thing that flashes: up to 75 of 255 in two seconds, because the sea is dark and the sky is bright.
 
 **What to do:**
 - In the 4- and 8-hour stories a shot holds two to three times longer, turning slower to match (`shoot`, `pano`, `startVisit`, `cast`).
@@ -157,9 +157,10 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - Bring forward the times `t` in `INN`, and what paces the chemistry: first life within 15 minutes, plants of the sea within 40, animals and the first crust on land within 1.5 hours, stems and animals ashore within 2.5, trees at about 3.
 - Keep the late steps late and spread them out (walkers, wings, gas, warm blood, minds), so that hours 4 to 8 bring something about every half hour.
 - `behind`, `late` and `govern` read the same clock and have to move along.
+- The mark `z` in `INN` (dice thrown last) only kept older worlds as they were; take it out here, where every world changes anyway.
 - The early hours of a bare world get most of the meteors now (5 to 13 in the first hour). With life this early that has to be fewer and weaker.
 
-**Done when:** `day` gives a middle world something to see within 0.7 hours and twenty lineages within 2; chapters fall in every hour but at most one; `order 24` still lists nothing the wrong way round; `sum` and `params` all reach land plants and animals. Only new worlds change.
+**Done when:** `day` gives a middle world something to see within 0.7 hours and twenty lineages within 2; chapters fall in every hour but at most one; `order 24` still lists nothing the wrong way round; `sum` and `params` all reach land plants and animals.
 
 ### 8. Shuffle rolls the whole planet
 
@@ -181,7 +182,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - Each world draws a cast from its number: of all the kinds there are (76 now, more after increment 22) about 15 to 20, weighed by its planet (wet, dry, hot, cold, methane). Something for each place in the food web and each layer of the picture, so that no world is empty: plants of the sea, low plants, one or two kinds of tree, swimmers, crawlers, perhaps walkers, perhaps life of the air, perhaps minds.
 - Forms outside the cast are very unlikely (`rarer`, `radiate`, `apply`), not forbidden. One stranger in a world is a find.
 - Within the cast the lineages go on differing in size, colour, pattern, cover and limbs, so that it is never many copies of one thing.
-- The cast comes from a generator of its own, like `dice`. A saved world without one goes on as it is.
+- The cast comes from a generator of its own, like `dice`.
 
 **Done when:** `alike` gives under 35% in common and 8 kinds at most that nearly all worlds have; `web` still finds most lineages of a world different in form; `div 24` finds every kind in some world or other; six late worlds side by side (`WATCH.sheet(3, 2)`) can be told apart with the sky covered.
 
@@ -228,7 +229,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **What to do:** first a trial, to be looked at before the rest is built. The light goes from the world's first look to its second over the story, ending low and warm, perhaps with stars for the closing. Keep the sun's bearing, so that shadows need not swing. Colours change the way a region's plants do now: repainted in place, stroke by stroke, a few regions at a time, so slowly that nobody sees it happen. The sun's height and the baked shade follow in a few steps during the day.
 
-**Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more. Worlds already saved keep their still sun.
+**Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more.
 
 ### 14. Planets of different shapes
 
@@ -236,9 +237,9 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Why:** the outline of the land is always the same kind of noise cut at sea level, so a world's map is never what you remember it by.
 
-**What to do:** a few kinds of outline, drawn from the number: scattered islands, one continent, two lands with a strait, a ring round an inland sea, a long coast. All as gentle as now. This is a new land version: worlds keep the land they were saved with (`genWorld`).
+**What to do:** a few kinds of outline, drawn from the number: scattered islands, one continent, two lands with a strait, a ring round an inland sea, a long coast. All as gentle as now. It takes the place of the land there is (`genWorld`).
 
-**Done when:** worlds on lands 1 to 3 have the same heights as before to the last bit; each shape has been seen from above; land steeper than 27° stays under 14%; every shape reaches land life; `pano` finds both land and water in each.
+**Done when:** each shape has been seen from above; land steeper than 27° stays under 14%; every shape reaches land life; `pano` finds both land and water in each.
 
 ### 15. An album of worlds
 
@@ -272,7 +273,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - Dragging with the right button (two fingers on a touch screen) slides over the land. A double click flies to that place in a calm arc.
 - The eye glides over rising ground instead of bumping into it, and through the surface of the water at one steady pace.
 - The drifting camera takes the eye back gently and begins with what it was left looking at. A first touch of mouse or key takes over from it without a jump.
-- `README.md` says what is true: it still promises that a click paints a place over again, which the game does not do.
+- `README.md` and the More menu say how it works now.
 
 **Done when:** logged at 60 frames a second, no drag, key or wheel gives a jump in speed or in turn from one frame to the next; taking over and handing back stay within the camera's limits; all of it has been tried with mouse, keys and touch, with the pane's drag as a stand-in for a finger; the frame still stays away while one flies.
 
@@ -322,7 +323,7 @@ Then, in the hand that was chosen:
 - Bare new ground is settled as the first land was: lichens, moss, ferns. Ash makes the ground around richer for a while.
 - Wearing away: slowly and all the time, rain takes the tops off cones, craters and steep slopes, what washes off fills the hollows, and the sea gnaws at new shores and makes beaches of them. Land that is made and land that is worn away about balance.
 - All of it changes over a minute or more, never at once, with the ground repainted in place and plants on drowned ground fading.
-- This is a new land version: worlds already saved keep theirs, and the changes have to come out the same from a save (`W.edits`). What happens comes from `S.R`.
+- The changes have to come out the same when a world is saved and opened again (`W.edits`). What happens comes from `S.R`.
 - Mind the old wish for gentle land: lava makes land wide, not high.
 
 **Done when:** over eight stories each world gains and loses land, the land's share of the map stays within a quarter of what it began with, at most 14% of it is steeper than 27° at the end (21% now at worst) and no cone stands higher than at the start; a save in the middle of a changing world reloads onto the same ground; an island has been followed from steam to first forest without a pop; the dearest frame while the ground changes costs at most 3 ms more.
@@ -352,7 +353,7 @@ Then, in the hand that was chosen:
 - *Animals of the sea:* feather stars, nautilus spirals, sea horses, flat bottom-dwellers, comb jellies with running lights, garden eels that rise from the sand.
 - *Animals of land and air:* hoppers, long necks, rollers, burrowers that look out, moths with patterned wings, lantern flies, flocks that fly in a line.
 - Sun sails and reef minds get a fair chance.
-- Each is a form made from genes, as now: an entry in `KIND`, a line in `kindOf`, its part in `paint.js`, its words. New dice are thrown last, so that older worlds keep theirs.
+- Each is a form made from genes, as now: an entry in `KIND`, a line in `kindOf`, its part in `paint.js`, its words.
 
 It goes together with increment 9, though it may look like the opposite: a larger stock to choose from, and fewer kinds at once in any one world, is what makes worlds different.
 
@@ -365,7 +366,7 @@ It goes together with increment 9, though it may look like the opposite: a large
 **Why:** only 10 to 18% of the map is shallow water (down to 8 units), and 38 to 59% lies deeper than 20, where it is dark and little grows. Reef builders turn up in half the worlds and leave nothing behind them.
 
 **What to do:**
-- A broad shelf along most coasts, with lagoons, bars and sandbanks that barely rise: shallow water a quarter to a third of the map. This is a new land version, best made together with increment 14 or 20 if one of them is next; worlds already saved keep theirs.
+- A broad shelf along most coasts, with lagoons, bars and sandbanks that barely rise: shallow water a quarter to a third of the map. Best made together with increment 14 or 20 if one of them is next.
 - Shallow water looks shallow from above: pale and clear over sand, darker over weed, a line of surf on the bar.
 - Reefs that grow: where reef builders live long, coral heaps up over the ages in heads, fans, shelves and branches, and stays, paler, when they die. Different builders make different reefs. It never grows out of the water.
 - A reef is a good place to live in `sim.js` too, so that crowds of small fish, stars, shells and weeds gather there.
@@ -382,4 +383,7 @@ Not planned. Say so to have one made into an increment.
 
 ## Done
 
-Nothing yet. Each finished increment gets a line here: its number and name, the date, and its measure before and after.
+Each finished increment gets a line here: its number and name, the date, and its measure before and after.
+
+- **5, The game on the front page** (10 December 2026). The plain address opens the game and `game.html` sends people on; tried in the pane, with everything loading. The prototype, the three studies and `vendor/oilpaint` are gone, 240 KB.
+- **16, A shorter CLAUDE.md** (10 December 2026). From 70 KB to 8: the code is described in `ARCHITECTURE.md`, the record is in `docs/checks.md`, how to test is in `/check`. The code kept for worlds saved by older versions went out with it.
