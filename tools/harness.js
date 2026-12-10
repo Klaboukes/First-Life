@@ -14,7 +14,7 @@
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
      node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
      node tools/harness.js web [n]                who hunts whom in n worlds (12), what died of it, how unlike the living are
-     node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life shows, captions an hour (the rule in story.js), mass dyings, news after the end
+     node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life shows, captions an hour (the rule in story.js), mass dyings, the closing sentence, news after the end
      node tools/harness.js alike [n]              how much n worlds (12) have in common: kinds they share, kinds that nearly all have
      node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
 
@@ -178,36 +178,39 @@ if (MODE === 'sum') {
      that the painter would show. A caption is text that game.js puts on the picture: a line of news that the rule in story.js lets
      through (capWorth, capGate, the same two the game asks), or the legend of a new chapter or stage (the lines of class era).
      The game shows a first's line when the camera has found its subject, later than here or not at all; here it is offered
-     at its own tick. The chronicle is every line that was said, on the picture or not. */
-  const n = +ARG1 || 10, HOUR = TOTAL / 8, SEC = 8 * 3600 / TOTAL, h = t => t === null ? ' -- ' : (t / HOUR).toFixed(2), all = { first: [], five: [], twenty: [], caps: [], legs: [], said: [], gone: [], late: [], peak: [], over: [] };
+     at its own tick. The chronicle is every line that was said, on the picture or not. The story's last caption is its closing sentence
+     (closing in story.js), counted in the last hour; the world is then run on for two hours more, in which it should stand still. */
+  const n = +ARG1 || 10, HOUR = TOTAL / 8, SEC = 8 * 3600 / TOTAL, h = t => t === null ? ' -- ' : (t / HOUR).toFixed(2), all = { first: [], five: [], twenty: [], caps: [], legs: [], said: [], gone: [], late: [], peak: [], over: [], after: [] };
   for (let i = 0; i < n; i++) {
     const seed = 3000 + i * 6151 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS)), caps = Array(8).fill(0), legs = Array(8).fill(0), seen = [], by = {}, said = {}, dying = [], gate = capGate();
-    let news = S.news, first = null, five = null, twenty = null, fresh = 0;
+    let news = S.news, first = null, five = null, twenty = null, fresh = 0, close = '', small = 0, past = false, news0 = 0;
     const hr = () => Math.min(7, (S.tick - 1) / HOUR | 0), show = l => { caps[hr()]++; by[l.c] = (by[l.c] || 0) + 1; };
     for (let j = 0; j < TOTAL * 1.25; j++) {
-      simTick(S);
+      const was = S.tick; simTick(S);
       const d = S.news - news; news = S.news;
       if (d > 0) for (const l of S.log.slice(-Math.min(d, S.log.length))) {
-        if (S.tick > TOTAL) { if (l.c === 'mile' || l.c === 'kind') fresh++; continue; }
+        if (past) { if (l.c === 'mile' || l.c === 'kind') fresh++; continue; }
         said[l.c] = (said[l.c] || 0) + 1;
         if (l.c === 'after' && /mass extinction/.test(l.s)) dying.push(S.tick);
+        if (l.c === 'event' && S.tick > TOTAL * .875) small++;
         if (l.c === 'era') { legs[hr()]++; continue; }
         if (gate.ask(capWorth(S, l), S.tick * SEC, l)) show(l);
       }
-      if (S.tick <= TOTAL) { const l = gate.take(S.tick * SEC); if (l) show(l); }
-      if (S.tick <= TOTAL && S.tick % 10 === 0) {
+      if (!past) { const l = gate.take(S.tick * SEC); if (l) show(l); }
+      if (!past && S.tick === TOTAL) { past = true; news0 = S.news; close = closing(S); if (gate.now(2, S.tick * SEC)) show({ c: 'close' }); }
+      if (S.tick !== was && S.tick <= TOTAL && S.tick % 10 === 0) {
         let v = 0; for (const s of S.sp) if (s.est && !speck(s) && s.tot > 5) v++;
         if (v > 0 && first === null) first = S.tick; if (v >= 5 && five === null) five = S.tick; if (v >= 20 && twenty === null) twenty = S.tick;
         if (S.tick % HOUR === 0) seen.push(v);
       }
     }
     const sum = a => a.reduce((x, y) => x + y, 0), both = caps.map((c, q) => c + legs[q]);
-    all.first.push(first); all.five.push(five); all.twenty.push(twenty); all.caps.push(sum(caps)); all.legs.push(sum(legs)); all.said.push(sum(Object.values(said))); all.gone.push((by.gone || 0) + (by.hunted || 0)); all.late.push(dying.some(t => t > TOTAL * .875) ? 1 : 0); all.peak.push(Math.max(...both)); all.over.push(both.filter(c => c > 8).length);
-    console.log('seed', seed, '| first seen', h(first) + 'h, five', h(five) + 'h, twenty', h(twenty) + 'h | seen by hour', seen.join(' '), '| captions by hour', both.join(' '), 'news', JSON.stringify(by).replace(/"/g, ''), 'chapters and stages', sum(legs), '| the chronicle', JSON.stringify(said).replace(/"/g, ''), '| mass dyings', dying.map(h).join(' ') || 'none', '| chapters', S.chap.map(c => c.k + '@' + (c.t / HOUR).toFixed(1)).join(' '), '| firsts in the two hours after the end', fresh);
+    all.first.push(first); all.five.push(five); all.twenty.push(twenty); all.caps.push(sum(caps)); all.legs.push(sum(legs)); all.said.push(sum(Object.values(said))); all.gone.push((by.gone || 0) + (by.hunted || 0)); all.late.push(dying.some(t => t > TOTAL * .875) ? 1 : 0); all.peak.push(Math.max(...both)); all.over.push(both.filter(c => c > 8).length); all.after.push(S.news - news0);
+    console.log('seed', seed, '| first seen', h(first) + 'h, five', h(five) + 'h, twenty', h(twenty) + 'h | seen by hour', seen.join(' '), '| captions by hour', both.join(' '), 'news', JSON.stringify(by).replace(/"/g, ''), 'chapters and stages', sum(legs), '| the chronicle', JSON.stringify(said).replace(/"/g, ''), '| mass dyings', dying.map(h).join(' ') || 'none', '| chapters', S.chap.map(c => c.k + '@' + (c.t / HOUR).toFixed(1)).join(' '), '| events in the last hour', small, '| news in the two hours after the end', S.news - news0, 'of it firsts', fresh, '| stands at', h(S.tick) + 'h |', close);
   }
   const mid = a => { const v = a.filter(x => x !== null).sort((x, y) => x - y); return v.length ? h(v[0]) + ' / ' + h(v[v.length >> 1]) + ' / ' + h(v[v.length - 1]) : 'never'; }, mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   console.log('hours until something can be seen, earliest / middle / latest:', mid(all.first), '| five lineages', mid(all.five), '| twenty', mid(all.twenty));
-  console.log('captions an hour:', ((mean(all.caps) + mean(all.legs)) / 8).toFixed(1), '(lines of news', (mean(all.caps) / 8).toFixed(1) + ', chapters and stages', (mean(all.legs) / 8).toFixed(1) + '), the busiest hour of any world', Math.max(...all.peak) + ', hours with more than 8:', all.over.reduce((a, b) => a + b, 0), 'of', n * 8, '| of them lineages that are gone:', Math.round(100 * mean(all.gone) / Math.max(1, mean(all.caps) + mean(all.legs))) + '%', '| lines an hour in the chronicle:', (mean(all.said) / 8).toFixed(1), '| worlds with a mass dying in the last hour:', all.late.reduce((a, b) => a + b, 0), 'of', n);
+  console.log('captions an hour:', ((mean(all.caps) + mean(all.legs)) / 8).toFixed(1), '(lines of news', (mean(all.caps) / 8).toFixed(1) + ', chapters and stages', (mean(all.legs) / 8).toFixed(1) + '), the busiest hour of any world', Math.max(...all.peak) + ', hours with more than 8:', all.over.reduce((a, b) => a + b, 0), 'of', n * 8, '| of them lineages that are gone:', Math.round(100 * mean(all.gone) / Math.max(1, mean(all.caps) + mean(all.legs))) + '%', '| lines an hour in the chronicle:', (mean(all.said) / 8).toFixed(1), '| worlds with a mass dying in the last hour:', all.late.reduce((a, b) => a + b, 0), 'of', n, '| worlds with news after the end:', all.after.filter(x => x > 0).length, 'of', n);
 } else if (MODE === 'alike') {
   /* Do two worlds hold the same things? For each pair the share of their kinds that both have, at 70% of the story and at its end. */
   const n = +ARG1 || 12, at = [TOTAL * .7, TOTAL], W = [];

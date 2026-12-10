@@ -601,8 +601,14 @@ function globals(S){
  else if(S.iceAge&&S.iceFrac<.14){S.iceAge=0;say(S,'air','The ice retreats.')}}
 
 /* ---------- events: each rolls a magnitude m in 0..1; effects range from a local scar to a mass extinction ---------- */
+/* The close of a story is calm. From LATE of it on nature sends only small events: the same numbers are drawn from S.R as before and what
+   comes of them is weakened, to a magnitude of .3 at most, which has no aftermath and so no mass dying. In the last LULL ticks it sends
+   none, so that the air is clear when the story is over. What the viewer sets off stays as it is.
+   over: the story is told. The world stands still from then on (simTick), and whoever asks whether a story is finished asks here. */
+const LATE=.865,LULL=300,over=S=>S.tick>=TOTAL,calm=(S,m)=>S.tick>TOTAL-LULL?-1:m*lerp(1,.3,smooth(LATE-.025,LATE,S.tick/TOTAL));
 function blast(S,x,z,Rb,fmax,land){for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-x,rcz(k)-z),f=clamp(1.2-d/Rb,0,1)*fmax;if(f<=0)continue;const g=land&&S.e[k]<-6?.4:1;for(const s of S.sp)s.pop[k]*=1-f*g}}
 function evMeteor(S,x,z,m,user){
+ if(!user&&(m=calm(S,m))<0)return;
  const W=S.W,R=S.R;x=clamp(x,-225,225);z=clamp(z,-225,225);
  const rad=5+24*m,k0=regOf(x,z),wet=hAt(W,x,z)<S.sea-1,n0=S.sp.length,G=m*m,Rb=rad*4.5;
  const ed={t:'c',x,z,r:rad,d:rad*.4};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
@@ -614,6 +620,7 @@ function evMeteor(S,x,z,m,user){
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+140,ext:S.extinct,n:n0});
  S.fx.push({t:'meteor',x,z,m,rad});updateEnv(S)}
 function evVolcano(S,vi,m,user){
+ if(!user&&(m=calm(S,m))<0)return;
  const W=S.W,R=S.R,v=W.volc[vi];if(!v)return;const n0=S.sp.length,cat=m>.8,k0=regOf(v.x,v.z);
  /* lava runs far and lies thin, so that a cone does not grow into a spire over a story */
  const ed={t:'l',x:v.x,z:v.z,r:v.R*(.8+.3*m),d:.6+2.4*m,p:1.3};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
@@ -626,6 +633,7 @@ function evVolcano(S,vi,m,user){
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+160,ext:S.extinct,n:n0});
  S.fx.push({t:'volcano',vi,m});updateEnv(S)}
 function evSolar(S,m,user){
+ if(!user&&(m=calm(S,m))<0)return;
  const R=S.R,n0=S.sp.length,sh=clamp(S.o2/.17+S.ch4/.2,0,1);
  S.storm=Math.max(S.storm,60+240*m);S.stormAmp=Math.max(S.stormAmp,m);
  for(const s of S.sp){const ex=s.hab>.02||(s.inn&I.FLIGHT)?1:s.hab>-.35?.45:0;if(ex)scalePop(s,Math.exp(-12*m*ex*(1-.88*sh)*(.4+1.2*R())))}
@@ -640,6 +648,7 @@ function nature(S){
  if(R()<.00035)evSolar(S,Math.pow(R(),1.7),false)}
 
 function simTick(S){
+ if(over(S))return;
  S.tick++;globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
  if(S.alive){
   if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S)}
@@ -668,4 +677,4 @@ function loadSim(o){
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
-export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter};
+export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter,over};

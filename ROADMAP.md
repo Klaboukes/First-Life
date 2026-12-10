@@ -57,7 +57,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | --- | --- | --- |
 | Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9 | middle under 0.7 |
 | Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
-| Worlds with a mass dying in the last hour | 1 of 10 | 0 |
+| Worlds with a mass dying in the last hour | 1 of 10; 0 of 20 after increment 3 | 0 |
 | Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
 | Kinds that nearly every world has at the end | 29 | 8 at most |
 | Shots an hour | 80 | 25 to 30 |
@@ -100,9 +100,9 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 **Why:** at 100% the interface says "Beyond the story" and the simulation churns on without anything new. In one world of ten a mass dying took 64 of its 83 lineages twenty minutes before the end.
 
 **What to do:**
-- In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them.
+- In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them. (As built: what the viewer sets off with the buttons is not weakened, and nature sends nothing at all in the last seven minutes, so that the air is clear at the close.)
 - At the end the camera goes to the world's best panorama and one caption closes the story: how far it came, in a sentence or two taken from what happened.
-- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news.
+- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news. (As built: the event buttons, Pause and Time-lapse go away with it, in a commit of their own.)
 - `Beyond the story` becomes something kinder.
 
 **Done when:** `day` shows no mass dying in the last hour and no firsts after the end; the closing has been looked at; a world that is already past its end opens in that state.

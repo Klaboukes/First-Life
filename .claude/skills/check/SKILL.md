@@ -80,6 +80,7 @@ The setup screen does not scroll at 1366×640, 1024×480, 640×280 and 375×660.
 | `FL.visit({t:'user', k, id}, true)` | go and see a lineage |
 | `FL.event('meteor', m)`, `FL.trigger('meteor')` | an event as nature sends it, which the camera turns to first; one from the buttons |
 | `FL.cam`, `FL.drift`, `FL.clock`, `FL.tree` | the eye, the drifting camera, the clock, the tree of life as laid out |
+| `FL.ended`, `FL.endView()`, `FL.finale()` | whether the story is over (the world stands still from tick 20000, so `FL.tick` does nothing more); the closing panorama; go there again, which returns the closing sentence |
 | `FL.bench(n)`, `FL.probe(n, x, y, w, h, move)`, `FL.counts()` | milliseconds a frame; flicker of a patch (x, y as fractions from the lower left, w, h in pixels); strokes |
 | `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor |
 

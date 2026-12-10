@@ -1,4 +1,4 @@
-// First Life, the story: what a line of the chronicle is worth, to the camera and on the picture. No DOM, no camera, no clock of
+// First Life, the story: what a line of the chronicle is worth, to the camera and on the picture, and the sentence that closes a story. No DOM, no camera, no clock of
 // its own, and it never changes S or calls S.R: game.js uses it for what it shows, tools/harness.js for counting the same.
 // The harness reads this file without its import line and without its export line, so those two stay one line each, the first and the last.
 import {KIND,STEPW} from './sim.js';
@@ -37,4 +37,36 @@ function capGate(){let last=-1e9,kept=null;
   ask(w,sec,x){if(this.now(w,sec))return true;if(w&&!kept&&last+CAP_GAP-sec<=CAP_WAIT)kept={x,by:sec+CAP_WAIT};return false},
   take(sec){if(!kept)return null;if(open(sec)){const x=kept.x;kept=null;last=sec;return x}if(sec>kept.by)kept=null;return null}}}
 
-export{kindW,kindAt,weigh,capWorth,capGate,CAP_GAP,CAP_WAIT,CAP_BIG};
+/* ---------- the close ----------
+   When a story is over (over in sim.js) one caption closes it: how far this world came, in a sentence or two taken from what happened.
+   closing reads it off the world as it stands. The world stands still from then on, so the sentence is the same whenever it is asked
+   for: at the end, when a finished world is opened again, in the field notes.
+   How far: the furthest of what is alive at the end (minds, the air, animals on land, plants on land, animals, plants of the sea, cells),
+   named by the kind there is most of. Then how many live at the close, with up to three kinds of this world's own cast (its trees or
+   other land plants, its land animals, its sea animals: of each the kind there is most of), under which sky, after what, and how many are gone. */
+const NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],numw=n=>NUMW[n]||String(n);
+const BORN={vent:'at a vent in the deep',ice:'in brine under the ice',pool:'in a tidal pool',sea:'in the sunlit shallows'};
+const CHEMFAR=['loose atoms on the currents','atoms that bond','molecules that gather','reactions that feed themselves','chains that copy chains','membranes that close around them'];
+function closing(S){
+ if(S.lifeT<0)return`No life began here. The chemistry came as far as ${CHEMFAR[Math.min(5,S.chem)]}, and the sea goes on trying.`;
+ const born=BORN[S.origin]||'in the sea',twice=S.chapN.again!==undefined,L=S.sp.filter(s=>s.est);
+ if(!S.alive||!L.length)return`Life began ${born} and was lost again. The chemistry has started over, and the sea goes on trying.`;
+ /* of the living that fit, the kind there is most of, in the plural */
+ const most=f=>{const t={};let b='',bt=0;for(const s of L)if(KIND[s.kind]&&f(KIND[s.kind],s)){const v=t[s.kind]=(t[s.kind]||0)+s.tot;if(v>bt){bt=v;b=s.kind}}return b},nm=k=>KIND[k][0];
+ const mind=most(k=>k[1]===8),air=most(k=>k[1]===7),walk=most(k=>k[1]===6),green=most(k=>k[1]===3||k[3]===2||k[3]===5),beast=most(k=>(k[1]===4||k[1]===5)&&k[2]>1),weed=most(k=>(k[1]===2||k[1]===0)&&k[2]>1);
+ const far=mind?(mind==='thinker'?'thinkers that '+(S.o2>.08?'keep fires burning at night':'hang out lights against the dark'):mind==='seamind'?'reef minds that tend gardens of light on the sea floor':'sky minds that signal to their kind with lights')
+  :air?`the sky, home now to ${nm(air)}`
+  :walk?`the land, home now to ${nm(walk)}${green?' among the '+nm(green):''}`
+  :green?`the land, where ${nm(green)} grow and no animal has followed yet`
+  :beast?`animals: the sea is home to ${nm(beast)}`
+  :weed?`the first gardens of the sea, ${nm(weed)}`
+  :`${nm(most(()=>true))}, too small to see`;
+ const n=L.length,dy=S.chap.filter(c=>c.k==='dying').length,ice=S.chap.filter(c=>c.k==='ice').length,
+  sky=S.o2>.08?'an oxygen sky':S.ch4>.08?'a methane haze':'the thin air the planet began with',
+  past=[dy&&(dy>1?numw(dy)+' great dyings':'a great dying'),ice&&(ice>1?numw(ice)+' long winters':'a long winter')].filter(Boolean).join(' and '),
+  gone=S.innFirst.mind!==undefined&&!mind?', the first minds among them':'',
+  cast=[most(k=>k[3]===5)||green,walk,most(k=>k[1]===5)||beast].filter((k,i,a)=>k&&a.indexOf(k)===i&&!far.includes(nm(k))).map(nm),
+  among=cast.length?`, ${cast.length>1?cast.slice(0,-1).join(', ')+' and ':''}${cast[cast.length-1]} among them,`:'';
+ return`Life began ${twice?'more than once here, the last time ':''}${born}${twice?',':''} and came as far as ${far}. At the close ${numw(n)} lineage${n>1?'s'+among+' live':' lives'} under ${sky}${past?', after '+past:''}; ${S.extinct?numw(S.extinct)+(S.extinct>1?' others':' other')+' came and went'+gone:'none has been lost'}.`}
+
+export{kindW,kindAt,weigh,capWorth,capGate,closing,CAP_GAP,CAP_WAIT,CAP_BIG};

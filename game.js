@@ -1,7 +1,7 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
-import {kindW,kindAt,weigh,capWorth,capGate} from './story.js';
+import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
@@ -86,7 +86,7 @@ function wander(time){const was=drift.shot;
   return shoot(under?'dive':'orbit',p[0],p[1],time,p[2]||Object.assign({hold:mode==='run'?24:0},under?{}:{rad:clamp(Math.hypot(cam.x-p[0],cam.z-p[1]),25,120),up:clamp(cam.y-Math.max(hAt(S.W,cam.x,cam.z),S.sea),4,70)}))}
  if(mode==='run'){
   /* a scene ends by drawing back: the place of what was just seen, in a panorama */
-  if(was&&was.beat&&was.beat.seen>=SEEN){drift.seq=2;return pano(time,[was.x,was.z])}
+  if(was&&was.beat&&was.beat.seen>=SEEN&&was.beat.t!=='end'){drift.seq=2;return pano(time,[was.x,was.z])}
   const step=drift.seq++%3;
   if(step===0){const s=lead();if(s&&cast(s,time,{fov:42,dur:40+Math.random()*16})>0)return drift.shot}
   else if(step===1)return pano(time)}
@@ -97,6 +97,8 @@ function wander(time){const was=drift.shot;
 /* something happened: go and look. Returns false when there is nothing left to see there. */
 function startVisit(v,time){
  if(v.t==='vista'){pano(time,null,{dur:40,hold:16});return 1}
+ /* the story's close: the world's best panorama (endView), held long, the eye moving sideways a third as fast as in other panoramas, so that it stays the view that was chosen */
+ if(v.t==='end'){const b=endView(),sh=shoot('pano',b.x,b.z,time,{ang:b.ang,rad:b.rad,up:b.up,y:b.y+b.rad*.06,dur:END_SHOT,hold:END_SHOT,late:60,beat:v});sh.w=.003*(Math.sign(wrap(SUNSIDE-sh.ang))||1);return 1}
  if(v.t==='sky'){if(cam.y<S.sea)return 0;shoot('sky',cam.x,cam.z,time,{hold:10});return 1}
  if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8});return 1}
  /* the first cell is a speck; the picture is the place where it happened, and the sparks going out from it */
@@ -183,8 +185,8 @@ function auto(dt,time){
  /* a beat counts as shown once its subject has been in the picture for a while. Its line of news comes with the subject, if it is one for
     the picture (v.cap) and there is room for a caption while the subject is in it (caps, the rule in story.js); otherwise it is left to the field notes */
  if(sh.who)sh.last=time;
- if(sh.beat&&sh.who&&sh.until){const v=sh.beat;v.seen+=dt;if(!sh.said){sh.said=true;trail('shown',v,time)}
-  if(v.cap&&!v.told&&caps.now(v.cap,time)){v.told=true;showNews(v.text,24)}}
+ if(sh.beat&&(sh.who||sh.beat.t==='end')&&sh.until){const v=sh.beat;v.seen+=dt;if(!sh.said){sh.said=true;trail('shown',v,time)}
+  if(v.t!=='end'&&v.cap&&!v.told&&caps.now(v.cap,time)){v.told=true;showNews(v.text,24)}}
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
   const a=subject(sh.id,sh.hx,sh.hz,sh.under,sh.id?70:42,sh.who);
@@ -224,7 +226,7 @@ function auto(dt,time){
   /* and never into a hillside: the ground under the eye and on the way ahead */
   const n=dist>1?Math.min(1,30/dist):0;hh=Math.max(hh,gc+3.5,hAt(W,cam.x+(tx-cam.x)*n*.4,cam.z+(tz-cam.z)*n*.4)+3.5,hAt(W,cam.x+(tx-cam.x)*n,cam.z+(tz-cam.z)*n)+3.5)}
  /* it has arrived, and the shot's time begins, when it is near its place and no longer high above it: a scene is not spent on the way down */
- if(!sh.until&&(dist<24&&(below||cam.y-hh<14)||time-sh.start>30))sh.until=time+sh.dur;
+ if(!sh.until&&(dist<24&&(below||cam.y-hh<14)||time-sh.start>(sh.late||30)))sh.until=time+sh.dur;
  /* the ground it is heading for, a few seconds on: start the climb in time, and where a slope is too steep to climb at this pace, go slower */
  let slow=1e9;{const sp=Math.hypot(cam.vx,cam.vz),cl=below?2.5:6,rw=smooth(below?1.5:2,below?4.5:7,sp);   /* rw: only an eye that is going somewhere keeps to the roof; one that has arrived comes down to its subject */
   if(sp>.5)for(let i=0;i<5;i++){const t=i*.9,x=clamp(cam.x+cam.vx*t,-236,236),z=clamp(cam.z+cam.vz*t,-236,236),h0=hAt(W,x,z),g=h0+(roofAt(x,z)-h0)*rw+3.5;
@@ -247,6 +249,7 @@ function auto(dt,time){
  let ty=cam.yaw,tp=cam.pitch;
  if(sh.kind==='sky'){ty=sh.yaw;tp=.2}else if(d>2){ty=Math.atan2(dx,-dz)-(mode==='setup'?.2:.035);tp=clamp(Math.atan2(dy,d)-.03,-1.25,.9);
   if(sh.under&&!below)tp=Math.max(tp,-.5)}   /* on the way to something under water there is nothing to see straight down: look ahead at the sea, and the eye goes under looking almost level */
+ if(sh.beat&&sh.beat.t==='end'&&sh.until&&Math.abs(wrap(ty-cam.yaw))<.15)tellEnd();   /* the close has no subject: its caption comes when the eye has arrived at the panorama and has turned to it */
  cam.yaw=ease(cam.yaw,cam.yaw+wrap(ty-cam.yaw),drift,'wy',2.6,dt,tw);/* looking far too high or too low means the subject is out of the picture: tilt a little quicker then */
  /* ...but pan and tilt together stay under 18 degrees a second (.29 rad/s here, the rest is room for the spring): the tilt gets what the pan leaves.
     Without this an event that began while the eye looked far up swung it round at 23 */
@@ -282,15 +285,44 @@ cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp
 cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();const m=-e.deltaY*.06;cam.vx+=cF[0]*m;cam.vy+=cF[1]*m;cam.vz+=cF[2]*m},{passive:false});
 function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*t,z=cam.z+cF[2]*t;if(Math.abs(x)>232||Math.abs(z)>232)break;if(y<Math.max(hAt(S.W,x,z),cam.y>S.sea?S.sea:-1e9))return[x,z]}return null}
 
+/* ---------- the close ----------
+   When the story is over (over in sim.js) the eye goes to the world's best panorama, and when it has arrived one caption closes the
+   story: the legend, with the closing sentence (closing in story.js) where a chapter has its meaning. After that the world stands still
+   and the painting goes on: animals move, clouds drift, the eye wanders, and there is no news and nothing to set off. A finished world
+   that is opened again begins with the same panorama and the same sentence.
+   endV is the beat of the close, and says that this world's story is finished for as long as the world is open (theEnd makes it, from
+   happen, also for a world that was saved after its end). It waits its turn like any beat, so the eye first finishes the scene it is
+   holding, and comes back when the viewer was steering. Where the eye does not drift, the caption comes at once (updateHud).
+   endView is the panorama: of every place and every side to see it from, the one with the most of the world's life in the picture, open
+   water before the eye and land beyond it, the light from the side or ahead and little to climb. Under a haze it stands nearer. It is
+   worked out from the world alone, without dice, so it is the same view whenever it is asked for (FL.finale goes there again). */
+const END_SEC=45,END_SHOT=90;let endV=null;
+function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165-45*smooth(.04,.22,S.ch4),up=26;let top=.01,best=null,bs=-1e9;
+ for(let k=0;k<NR;k++){life[k]=score(k);if(life[k]>top)top=life[k]}
+ for(let k=0;k<NR;k++){const x=rcx(k),z=rcz(k);if(Math.abs(x)>200||Math.abs(z)>200)continue;
+  const y=Math.max(hAt(W,x,z),sea),probe={x,y,z};
+  for(let i=0;i<16;i++){const a=i*TAU/16,ex=x+Math.cos(a)*rad,ez=z+Math.sin(a)*rad;if(Math.abs(ex)>232||Math.abs(ez)>232)continue;
+   /* what lives in the picture: along the line of sight and to both sides of it, the near counting most; a look out over the edge of the world counts for nothing */
+   let lv=0,lw=0;for(const o of[-.3,0,.3])for(let d=60;d<=270;d+=30){const px=ex-Math.cos(a+o)*d,pz=ez-Math.sin(a+o)*d,w=1/(1+d/90);lw+=w;if(Math.abs(px)<240&&Math.abs(pz)<240)lv+=w*life[regOf(px,pz)]}
+   /* along the line of sight, from the eye to well past the place: water under the eye and before it (nothing stands in front of the lens there), then land */
+   let near=0,far=0;for(let j=0;j<8;j++){const f=j/8*1.7,dry=hAt(W,ex+(x-ex)*f,ez+(z-ez)*f)>sea;if(j<3){if(!dry)near++}else if(dry)far++}
+   const lo=Math.max(hAt(W,ex,ez),sea)+up,climb=sightH(probe,ex,ez,lo)-lo,
+    sc=3*lv/(lw*top)+.7*near+.4*far+(1-Math.abs(wrap(a-SUNSIDE))/Math.PI)*1.5-climb*.07;
+   if(sc>bs){bs=sc;best={x,y,z,ang:a,rad,up}}}}
+ return best}
+function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,seen:0,told:false};tickAcc=0;document.body.classList.add('told');if(paused)setPaused(false);
+ drift.queue.length=0;if(drift.on)visit(endV);lastHud=0;save()}
+function tellEnd(){if(!endV||endV.told)return;endV.told=true;caps.now(2,clock);lastHud=0}
+
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
 /* a saved world opens at the tick it was saved at, however long ago that was: it waits while the page is closed (acc is what the world still owed when it was saved) */
-function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
+function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused&&!over(S));
  tickAcc=o.acc||0}
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
  document.body.classList.add('run');lastHud=0;wake(5000)}
@@ -316,7 +348,7 @@ $('btnNew').addEventListener('click',toSetup);
 
 /* ---------- events ---------- */
 function trigger(t){
- if(mode!=='run')return;const R=S.R,aim=aimPoint();
+ if(mode!=='run'||endV)return;const R=S.R,aim=aimPoint();
  if(t==='meteor'){const p=aim||[(Math.random()-.5)*300,(Math.random()-.5)*300];evMeteor(S,p[0],p[1],.15+.85*Math.pow(R(),1.3),true)}
  else if(t==='volcano'){const p=aim||[cam.x,cam.z];let bi=0,bd=1e9;S.W.volc.forEach((v,i)=>{const d=Math.hypot(v.x-p[0],v.z-p[1]);if(d<bd){bd=d;bi=i}});evVolcano(S,bi,.15+.85*Math.pow(R(),1.3),true);
   const v=S.W.volc[bi];if(drift.on)visit({t:'witness',x:v.x,z:v.z,dur:44},true)}
@@ -355,9 +387,13 @@ function updateHud(now){
  $('clock').textContent=yearsText(S.tick);
  /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
     and go again; they are also there while the frame shows (CSS) and for as long as the world is paused */
- const key=S.era*10+(S.alive||S.era>0?9:S.chem),L=$('legend');
- if(key!==shownEra){const first=shownEra<0;shownEra=key;const put=()=>{const c=S.era?CHAP[S.chap[S.chap.length-1].k]:null;$('num').textContent=c?'Chapter '+S.era:'Before life';
-   $('name').textContent=c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=c?c[1]:CHEM[Math.min(5,S.chem)];L.classList.remove('swap');eraT=performance.now()+ERA_SEC*1000;lastHud=0};
+ /* the close of the story is told with the closing panorama (auto), or here and now where the eye is not on its way to it */
+ if(endV&&!endV.told&&!(drift.on&&(drift.queue.includes(endV)||drift.shot&&drift.shot.beat===endV)))tellEnd();
+ /* at the close the legend is the story's last caption, with the closing sentence where a chapter has its meaning; it stays longer (END_SEC),
+    and it is what the frame shows from then on. A finished world that is opened again shows no chapter first: it waits for that caption */
+ const end=endV&&endV.told?endV.text:'',key=end?-9:S.era*10+(S.alive||S.era>0?9:S.chem),L=$('legend');
+ if(key!==shownEra){const first=shownEra===-2,wait=!!endV&&!end;shownEra=key;const put=()=>{const c=S.era?CHAP[S.chap[S.chap.length-1].k]:null;$('num').textContent=end?`After ${+(S.tick/TOTAL*GYR).toFixed(1)} billion years`:c?'Chapter '+S.era:'Before life';
+   $('name').textContent=end?'The story is told':c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=end||(c?c[1]:CHEM[Math.min(5,S.chem)]);L.classList.remove('swap');eraT=wait?0:performance.now()+(end?END_SEC:ERA_SEC)*1000;lastHud=0};
   if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
  L.classList.toggle('show',paused||now<eraT);
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
@@ -370,14 +406,14 @@ function updateHud(now){
   const s=caps.take(clock);if(s)showNews(s,15)}
  if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0;newsOff=now}
  const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
- $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'Beyond the story';
+ $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'The story is told';
  if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" title="${l.s.replace(/"/g,'&quot;')}"></b>`;$('marks').innerHTML=h}
  if($('side').hidden)return;
  if(tab==='life'){
   let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;$('sO').textContent=(g*100).toFixed(g<.1?1:0)+'%';$('sOl').textContent=(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air'}$('sT').textContent=Math.round(S.Tg)+' °C';
   const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1;
   $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:hsl(${Math.round(((s.hue%360)+360)%360)} 65% 56%)"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}${preyName(s)}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
- else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
+ else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=(endV?`<li class="era"><time>${yearsText(S.tick)}</time>${endV.text}</li>`:'')+S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
  else if(now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
  drift.on=true;$('btnDrift').setAttribute('aria-pressed','true');visit({t:'user',k:s.kmax|0,id:s.id},true)});
@@ -422,7 +458,7 @@ window.addEventListener('keydown',e=>{
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
  if(mode!=='run')return;
- if(k===' '&&tg!=='BUTTON'){e.preventDefault();setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
+ if(k===' '&&tg!=='BUTTON'){e.preventDefault();if(!endV)setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
  else if(k==='n')toggleNotes();else if(k==='f')toggleDrift();else if(k==='h')document.body.classList.toggle('bare')});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
@@ -562,7 +598,8 @@ function beat(){const n=Date.now(),d=n-beatT;beatT=n;if(d>0&&d<BEAT_MAX)awake+=d
 setInterval(beat,1000);
 function lived(real){beat();const up=awake/1000;awake=0;return real>2?Math.min(real,up):real}
 /* what the last ticks brought: news for the camera, events for the painter. big: the world is catching up on a long absence */
-function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(const e of S.fx)if(!big||e.t==='life')startFx(e,big?0:watch(e,clock));S.fx.length=0}}
+function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(const e of S.fx)if(!big||e.t==='life')startFx(e,big?0:watch(e,clock));S.fx.length=0}
+ if(mode==='run'&&!endV&&over(S))theEnd()}   /* the story is over, or the world that was opened is one whose story was over already */
 function frame(now){
  requestAnimationFrame(frame);
  /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
@@ -571,7 +608,7 @@ function frame(now){
  {const want=fps===30?30:0;pace(real*1000,want,lim===want)}
  const run=lived(real);
  if(mode==='run'&&!paused){
-  tickAcc=Math.min(tickAcc+run*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
+  tickAcc=endV?0:Math.min(tickAcc+run*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
   while(tickAcc>=1&&performance.now()-t0<budget){simTick(S);tickAcc--}
 
   happen(big)}
@@ -591,12 +628,13 @@ fitSetup();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit
 camBasis();
 /* From the console: FL.S the world, FL.tick(n), FL.warp(sec,tps) (tps: let the world run meanwhile, ticks a second), FL.look(x,y,z,tx,ty,tz),
    FL.shoot(kind,x,z) a shot for the drifting camera, FL.visit({t:'user',id},true) go and see a lineage, FL.drift.trail what became of
-   each beat of the story (news, go, shown, nothing to see yet, not found, cut short, too late), FL.bench(n) milliseconds a frame,
+   each beat of the story (news, go, shown, nothing to see yet, not found, cut short, too late), FL.ended whether this world's story is over,
+   FL.endView() the closing panorama (place, side, distance), FL.finale() go there again (it returns the closing sentence), FL.bench(n) milliseconds a frame,
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
- bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);

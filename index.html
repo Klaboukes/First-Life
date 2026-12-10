@@ -44,6 +44,8 @@ body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
 .controls button:disabled{opacity:.45;cursor:default}
 .controls .ev{border-color:rgba(255,210,122,.55)}
 .controls .ev:hover{background:rgba(255,210,122,.16);border-color:var(--accent)}
+/* a story that is told (body.told, game.js): the world stands still, so there is nothing to set off, to pause or to hurry */
+body.told #evs,body.told #play,body.told #lapse{display:none}
 #play{min-width:72px}
 
 /* what is set once and then left alone lives behind More */
@@ -98,7 +100,7 @@ body.awake .era{transition-duration:.3s}
 .log li{padding:8px 0;border-top:1px solid rgba(236,242,239,.1);font-size:13px;line-height:1.45}
 .log li:first-child{border-top:0}
 .log time{display:block;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
-.log .era{color:var(--accent)}
+.log .era{color:var(--accent);opacity:1}   /* opacity: the legend's .era, which hides while the frame rests, is another thing */
 .log .event{color:#ffb39c}
 #pTree{display:flex;flex-direction:column;gap:6px;padding:8px;overflow:hidden;background:rgba(2,7,11,.42)}
 .twrap{position:relative;flex:1;min-height:0}
@@ -187,7 +189,7 @@ body.awake .era{transition-duration:.3s}
       <p class="plate">World No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
     </div>
     <div class="controls">
-      <div class="grp" role="group" aria-label="Set off an event">
+      <div class="grp" id="evs" role="group" aria-label="Set off an event">
         <button class="ev" id="evMeteor" type="button" title="Meteor impact where you are looking (1)">Meteor</button>
         <button class="ev" id="evVolcano" type="button" title="Volcanic eruption (2)">Eruption</button>
         <button class="ev" id="evSolar" type="button" title="Solar storm (3)">Solar storm</button>
@@ -202,7 +204,7 @@ body.awake .era{transition-duration:.3s}
 
   <div class="menu frame" id="menu" hidden>
     <button class="row" id="btnDrift" type="button" aria-pressed="true" title="Let the camera wander by itself (F)">Camera drifts by itself</button>
-    <label class="row">Time-lapse
+    <label class="row" id="lapse">Time-lapse
       <select id="speed">
         <option value="1">1×</option>
         <option value="5">5×</option>
