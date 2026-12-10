@@ -289,8 +289,9 @@ function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.string
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
+/* a saved world opens at the tick it was saved at, however long ago that was: it waits while the page is closed (acc is what the world still owed when it was saved) */
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
- tickAcc=(o.acc||0)+(o.paused?0:Math.min(TOTAL,Math.max(0,(Date.now()-o.wall)/1000)*rate()))}
+ tickAcc=o.acc||0}
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
  document.body.classList.add('run');lastHud=0;wake(5000)}
 function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
@@ -551,6 +552,15 @@ function treeNote(hit,mx,my){const o=$('tnote');if(!hit||!TR){o.classList.remove
  F.addEventListener('click',e=>{const i=of(e);if(i<0)return;trPin=trPin===i?-1:i;for(const b of F.children)b.setAttribute('aria-pressed',+b.dataset.f===trPin);fam(trPin)})}
 
 /* ---------- main loop ---------- */
+/* The world lives while the computer is on, also in a tab behind other work, and waits while the computer sleeps. A hidden tab gets no
+   frames, so the first frame after it finds a long gap (real), and so does the first frame after a sleep: the gap does not tell the two
+   apart. A timer does: in a hidden tab it goes on (every second, in some browsers once a minute after a while), in a sleeping computer
+   it stops. beat adds up the time between its turns and leaves out a gap of BEAT_MAX or more, which is sleep (or a browser that froze
+   the tab: the world then waits too). lived: the seconds the world has to live for a frame that comes real seconds after the last */
+const BEAT_MAX=150e3;let beatT=Date.now(),awake=0;
+function beat(){const n=Date.now(),d=n-beatT;beatT=n;if(d>0&&d<BEAT_MAX)awake+=d}
+setInterval(beat,1000);
+function lived(real){beat();const up=awake/1000;awake=0;return real>2?Math.min(real,up):real}
 /* what the last ticks brought: news for the camera, events for the painter. big: the world is catching up on a long absence */
 function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(const e of S.fx)if(!big||e.t==='life')startFx(e,big?0:watch(e,clock));S.fx.length=0}}
 function frame(now){
@@ -559,8 +569,9 @@ function frame(now){
  const lim=fpsNow();if(lim&&now-lastDraw<1000/lim-4)return;lastDraw=now;
  const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
  {const want=fps===30?30:0;pace(real*1000,want,lim===want)}
+ const run=lived(real);
  if(mode==='run'&&!paused){
-  tickAcc=Math.min(tickAcc+real*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
+  tickAcc=Math.min(tickAcc+run*rate()*speed,TOTAL);const big=tickAcc>40,t0=performance.now(),budget=big?clamp(real*400,24,220):6;
   while(tickAcc>=1&&performance.now()-t0<budget){simTick(S);tickAcc--}
 
   happen(big)}
@@ -571,7 +582,7 @@ function frame(now){
  if(mode==='run'){if(now-lastHud>300){lastHud=now;updateHud(now)}if(now-lastSave>20000){lastSave=now;save()}}}
 
 $('pSeed').value=P.seed;forecast();resize();
-/* a world that is under way is simply there again, as it would be had the page stayed open. The setup screen is for the
+/* a world that is under way is simply there again, where it was left: it has waited. The setup screen is for the
    first visit and for New world (index.html keeps it hidden while this module loads if there is a save) */
 {const o=readSave();let back=false;if(o)try{resume(o);back=true}catch(e){}
  if(!back){showP();$('setup').hidden=false;showSave();S=fresh();worldChanged()}}

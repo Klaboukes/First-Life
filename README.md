@@ -26,7 +26,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 
 A meteor lands where you are looking. Every event draws a random strength, so the same button can be a local nuisance or a mass extinction, and which lineages suffer depends on their size, habitat, shells and the ozone layer.
 
-The world keeps evolving while the tab is in the background and is saved in your browser, so you can close the page and continue later.
+The world goes on while its tab is behind your other work. Close the page, or let the computer sleep, and it waits for you: it is saved in your browser and opens where you left it.
 
 ## What is in this repo
 
