@@ -273,13 +273,32 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
    LIFE
    ===================================================================== */
 const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
-const SESSILE=new Set(['weed','kelp','moss','fern','treefern','tree','flower','sponge','coral','ventgarden']);
-const MOVE={chemo:[0,.3,.2,0],bloom:[0,.3,.2,0],microbe:[0,.5,.24,0],alga:[0,.3,.36,0],protist:[0,.6,.42,0],jelly:[1,.45,.6,2.4],worm:[3,.5,.8,2],shellback:[3,.6,.7,2.4],squid:[2,2.4,.9,3.4],
- fish:[2,2.2,.5,2.5],whale:[2,2.4,4.5,6],slug:[4,.35,.6,1.5],bug:[4,1.1,.5,2],winged:[5,4.5,.5,1.6],reptile:[4,1.2,1,6],beast:[4,1.6,1,5],bird:[5,6,.8,3],thinker:[4,.9,1.7,0]};
+/* How a lineage looks comes from what it is, not from what it is called: its steps (s.inn), its form genes (s.b, the list is in sim.js)
+   and the six loose numbers of s.v. c1..cl are its colours as the interface shows them, a1..aL the same as pigments. F is the form the
+   brush works from. sess: it stands rooted in a place (plantRegion). Otherwise mv says how it moves (0 a speck adrift, 1 drifting,
+   2 swimming, 3 on the sea bed, 4 on land, 5 in the air), how fast, and how long it is: mv[2] and mv[3] times its size more. */
 const VC=new Map();
-/* how a species looks: c1..cl are its colours as the interface shows them, a1..aL the same as pigments */
-export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=s.hue,plant=s.guild<2,mv=MOVE[s.kind];
- v={kind:s.kind,c1:hsl(h,plant?.44:.6,plant?.38:.52),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,.45,.27),cl:hsl(h-8,plant?.42:.55,plant?.58:.66),sess:SESSILE.has(s.kind),mv,L:mv?mv[2]+s.size*mv[3]:1};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
+export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=s.hue,i=s.inn,b=s.b,g=s.guild,multi=!!(i&I.MULTI),plant=g<2&&!(i&I.MOTILE),sk=!!(i&I.SKEL),nuc=!!(i&I.NUC);
+ const F={plan:multi?b[0]:0,n:b[1],legs:(i&I.LIMBS)?b[2]:0,cover:(i&I.SHELL)||b[3]===5?b[3]:0,tail:b[4],head:(i&I.SENSE)?b[5]||1:0,crest:b[6],wing:(i&I.FLIGHT)?((i&I.GAS)?4:b[7]||1):0,
+  air:!!(i&I.FLIGHT),gas:!!(i&I.GAS),land:!!(i&I.LAND),mind:!!(i&I.MIND),glow:!!(i&I.GLOW),skel:sk,warm:!!(i&I.WARM),green:g<2};
+ let mv=null,L=1;const sess=multi&&plant&&!(i&I.FLIGHT)||multi&&g>=2&&!(i&I.MOTILE);
+ if(!sess){
+  if(!multi)mv=[0,g>=2?(nuc?.6:.5):.3,nuc?(g>=2?.42:.36):(g>=2?.24:.2),0];
+  else if(F.air)mv=F.gas?(plant?[5,.3,2,5]:[5,.55,1.6,8]):F.plan===3||!sk?[5,4.5,.5,1.6]:[5,6,.8,3];
+  else if(F.land)mv=!F.legs?[4,.35,.6,1.5]:F.plan===1?[4,.9,1.1,4]:sk?[4,F.warm?1.6:1.2,1,F.warm?5:6]:[4,1.1,.5,2.2];
+  else if(g<2)mv=[2,1.2,.6,2.2];
+  else if(!F.head)mv=F.plan===1||F.plan===4?[1,.45,.6,2.4]:[3,.5,.8,2];
+  else if(F.plan===1)mv=F.cover?[3,.4,.7,1.8]:[2,2.4,.9,3.4];
+  else if(F.plan===3)mv=F.cover?[3,.6,.7,2.4]:[2,1.6,.6,2];
+  else if(F.plan===4)mv=[2,1,.9,3];
+  else mv=sk?[2,2.2,.5,2.5]:F.cover?[3,.6,.7,2.4]:[2,1.6,.7,3];
+  L=mv[2]+s.size*mv[3];
+  /* the giants of the sea and of the sky */
+  if(s.kind==='whale')L=Math.max(L,4.5+s.size*6);else if(s.kind==='skywhale')L=5+s.size*11;
+  if(F.mind)mv=[mv[0],mv[1]*.75,mv[2],mv[3]]}
+ /* a mind of the land that has a spine and two or four legs stands up on two of them */
+ const up=F.mind&&!!mv&&mv[0]===4&&sk&&F.plan===2&&F.legs>0&&F.legs<3;if(up)L=1.25+s.size*1.1;
+ v={kind:s.kind,F,c1:hsl(h,plant?.44:.6,plant?.38:.52),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,.45,.27),cl:hsl(h-8,plant?.42:.55,plant?.58:.66),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
  const k=plant?.55:.62;v.a1=mul(v.c1,k);v.aL=mul(v.cl,k);v.aD=mul(v.c3,plant?.7:.8);v.aA=mul(v.c2,.9);VC.set(s.id,v);return v}
 
 /* ---------- plants and other things that stay put ----------
@@ -331,36 +350,130 @@ function spire(x,y,z,h,v){const s=h/12,r0=h*.13,n=11+Math.floor(pr()*4),a0=pr()*
   const p0=[x+d[0]*rad*.15,y+h*f*.86-.3,z+d[2]*rad*.15],p2=[x+d[0]*rad*.35,y+h*(f*.86+.3),z+d[2]*rad*.35],pm=[x+d[0]*rad,y+h*(f*.86+.13),z+d[2]*rad],col=lit(i%3?v.aD:v.a1,nn,sv,y+h*.5);
   PS(p0,pm,p2,rad*1.25+.25*s,vary(col,.2),vary(col,.4),1,.4,sw*f,sw*(f+.3),.25,0)}
  return[h*2.3,s*2.6]}
-function plant(s,v,x,y,z,top){const g=s.v,sz=s.size;
- switch(v.kind){
- case'tree':{const h=(4+sz*12)*(.75+.5*pr());return g[2]>.6?spire(x,y,z,h,v):g[1]>.5?parasol(x,y,z,h,v,g[3]>.5):fan(x,y,z,h,h*.42,v,false,g[3]>.5)}
- case'treefern':return fan(x,y,z,2+sz*5,1.8+sz*2.6,v,false,false);
- case'fern':fan(x,y,z,.3+sz*.5,1.2+sz*3,v,true,false);break;
- case'moss':{const n=nrm(x,z),sv=shadeAt(x,z);for(let i=0;i<4;i++){const dx=q(-1.3,1.3),dz=q(-1.3,1.3),r=q(.55,1.15),a=pr()*TAU,cx=x+dx,cz=z+dz,cy=H(cx,cz)+.12,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,n,sv,cy,q(.85,1.1));
-   const j=PS([cx-ex,cy,cz-ez],[cx,cy+.04,cz],[cx+ex,cy,cz+ez],r*1.5,col,vary(col,.3),3,.3,0,0,0,0);lie(PL,j,n)}break}
- case'flower':{const sv=shadeAt(x,z);for(let i=0;i<4;i++){const bx=x+q(-1.3,1.3),bz=z+q(-1.3,1.3),by=H(bx,bz),h=.5+sz*1.6+pr()*.5,a=pr()*TAU,lean=q(.05,.3)*h,tip=[bx+Math.cos(a)*lean,by+h,bz+Math.sin(a)*lean],st=lit(v.a1,[0,.6,.8],sv,by+1),e=.2+sz*.12;
-   PS([bx,by-.05,bz],[bx+Math.cos(a)*lean*.3,by+h*.55,bz+Math.sin(a)*lean*.3],tip,.13,st,mul(st,1.3),1,.3,0,h*.07,.5,0);
-   const b=lit(i&1?v.aA:v.aL,[0,1,0],sv,by+h,1.2);PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*2.1,b,mul(b,1.3),3,.2,h*.07,h*.07,.5,0);
-   PS([bx,by+h*.3,bz],[bx+.2,by+h*.5,bz+.1],[bx+.45,by+h*.42,bz+.2],.2,st,mul(st,1.4),2,.4,0,.03,.6,0)}break}
- case'weed':{const n=4+(g[0]*3|0),sv=sunVis(x,y+1,z);for(let i=0;i<n;i++){const a=pr()*TAU,len=Math.min((1.2+sz*5)*q(.6,1.3),top),lean=q(.15,.5)*len,d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.aL:v.a1,[d[0]*.3,.9,d[2]*.3],sv,y+len*.5,q(.7,1.15));
-   PS([x+d[0]*.1,y-.05,z+d[2]*.1],[x+d[0]*lean*.3,y+len*.6,z+d[2]*lean*.3],[x+d[0]*lean,y+len,z+d[2]*lean],.2+len*.035,col,vary(col,.4),1,.35,0,len*.12,.6,0)}break}
- case'kelp':{const Hh=Math.min(4+sz*14,top*.92),sv=sunVis(x,y+Hh*.6,z),nS=2+(pr()<.5?1:0);
-  for(let k=0;k<nS;k++){const bx=x+q(-.9,.9),bz=z+q(-.9,.9),lx=q(-.12,.12)*Hh,lz=q(-.12,.12)*Hh,base=[bx,y-.2,bz],tp=[bx+lx,y+Hh*q(.8,1),bz+lz],mid=[bx+lx*.2+q(-.07,.07)*Hh,y+Hh*.5,bz+lz*.2+q(-.07,.07)*Hh],sw=Hh*.05;
-   const st=lit(v.aD,[0,.5,.8],sv,mid[1]);PS(base,mid,tp,.24+Hh*.012,st,mul(st,1.3),1,.3,0,sw,.3,0);
-   for(let b=0;b<4;b++){const t=.25+.7*b/3+q(-.05,.05),p=curveAt(base,mid,tp,t),a=pr()*TAU,l=(1+Hh*.11)*q(.7,1.3),d=[Math.cos(a),0,Math.sin(a)],col=lit(b&1?v.a1:v.aL,[d[0]*.4,.8,d[2]*.4],sv,p[1]);
-    PS(p,add(mad(p,d,l*.5),[0,l*.35,0]),add(mad(p,d,l),[0,l*.15,0]),l*.42,vary(col,.2),vary(col,.4),2,.45,sw*t,sw*t*1.4,.6,0)}}break}
- case'sponge':{const n=2+(g[0]*3|0),sv=sunVis(x,y+1,z);for(let i=0;i<n;i++){const bx=x+q(-.7,.7),bz=z+q(-.7,.7),h=.8+sz*2+pr(),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.5,.6,SUNH[2]*.5],sv,y+h*.5);
-   PS([bx,y-.1,bz],[bx+q(-.1,.1),y+h*.5,bz],[bx+q(-.15,.15),y+h,bz],.55+sz*.3,col,vary(col,.35),0,.3,0,.03,.2,0);
-   const dk=lit(v.aD,[0,1,0],sv,y+h,.7);PS([bx-.18,y+h,bz],[bx,y+h+.03,bz],[bx+.18,y+h,bz],.36,dk,dk,3,.2,.03,.03,0,0)}break}
- case'coral':{const h=.8+sz*2,sv=sunVis(x,y+1,z),c1=lit(v.a1,[SUNH[0]*.4,.7,SUNH[2]*.4],sv,y+h*.5),mid=[x,y+h*.5,z];PS([x,y-.1,z],[x+q(-.05,.05),y+h*.25,z],mid,.42,c1,vary(c1,.3),0,.3,0,0,.2,0);
-  for(let i=0;i<3;i++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],e=add(mad(mid,d,h*.4),[0,h*.35,0]),col=lit(i&1?v.aL:v.a1,[d[0]*.5,.7,d[2]*.5],sv,e[1]);
-   PS(mid,add(mad(mid,d,h*.3),[0,h*.12,0]),e,.32,col,vary(col,.3),1,.35,0,0,.3,0);
-   PS(e,add(mad(e,d,h*.08),[0,h*.2,0]),add(mad(e,d,h*.15),[0,h*.4,0]),.24,vary(col,.2),mul(col,1.25),1,.4,0,0,.3,0);
-   const tp=add(mad(e,d,h*.35),[0,h*.2,0]),ac=lit(v.aA,[0,1,0],sv,tp[1],1.15);PS(e,add(mad(e,d,h*.2),[0,h*.06,0]),tp,.22,ac,mul(ac,1.3),1,.4,0,0,.4,0)}break}
- case'ventgarden':{for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=mad(lit(WHITE,[0,.7,.7],1,y+h*.5,.8),VENTL,1.6),tip=[bx+lean,y+h,bz+lean*.5];
+/* The habits below serve both the trees and the low growth of a kind: at a few units high they come out as shrubs. Each returns what its
+   shadow needs (length, width) when it is tall enough to throw one. */
+/* a pillar: bare columns that stand together like organ pipes; the tallest may have arms that turn up */
+function pillar(x,y,z,h,v,s,bloom){const n=h>3?2+Math.floor(pr()*3):3,sv=sunVis(x,y+h*.6,z),sw=h*.004,arms=s.v[1]>.5;
+ for(let i=0;i<n;i++){const hh=h*(i?q(.4,.8):1),bx=x+(i?q(-.16,.16)*h:0),bz=z+(i?q(-.16,.16)*h:0),w=h*.085*q(.8,1.15)+.12,by=i?H(bx,bz):y;
+  const dk=lit(v.aD,[-SUNH[0]*.4,.3,-SUNH[2]*.4],sv,by+hh*.5),li=lit(v.a1,SUN,sv,by+hh*.5,1.1),tp=[bx+q(-.03,.03)*h,by+hh,bz+q(-.03,.03)*h];
+  PS([bx,by-.3,bz],[bx,by+hh*.5,bz],tp,w,vary(dk,.15),vary(dk,.3),0,.35,0,sw,0,0);
+  PS([bx+SUNH[0]*w*.28,by-.2,bz+SUNH[2]*w*.28],[bx+SUNH[0]*w*.3,by+hh*.5,bz+SUNH[2]*w*.3],[tp[0]+SUNH[0]*w*.2,tp[1],tp[2]+SUNH[2]*w*.2],w*.36,li,mul(li,1.25),1,.6,0,sw,0,0);
+  if(arms&&!i&&h>3)for(let j=0;j<2;j++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],ay=by+hh*q(.35,.6),r=h*.14;PS([bx,ay,bz],[bx+d[0]*r,ay+r*.1,bz+d[2]*r],[bx+d[0]*r*1.05,ay+hh*.28,bz+d[2]*r*1.05],w*.7,vary(dk,.2),vary(li,.3),0,.4,0,sw,0,0)}
+  if(s.v[4]>.6)for(let j=0;j<3;j++){const yy=by+hh*q(.2,.9),a=pr()*TAU;PS([bx,yy,bz],[bx+Math.cos(a)*w*.5,yy+.05,bz+Math.sin(a)*w*.5],[bx+Math.cos(a)*w*1.1,yy+.1,bz+Math.sin(a)*w*1.1],.06+w*.1,li,li,1,.5,0,0,0,0)}
+  if(bloom&&pr()<.7){const b=lit(v.aA,[0,1,0],sv,tp[1],1.25),e=w*.6+.1;PS(add(tp,[0,-e*.3,0]),add(tp,[e*.2,e*.3,0]),add(tp,[0,e,0]),e*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}}
+ return h>3?[h*1.9,h*.2+1]:null}
+/* a balloon tree: a bag of gas with the light coming through it, pulling a thin stem straight; young ones round its foot */
+function bulbT(x,y,z,h,v,s,bloom){const sv=sunVis(x,y+h,z),n=h>3?1+Math.floor(pr()*2.4):3,sw=h*.03;
+ for(let i=0;i<n;i++){const hh=h*(i?q(.45,.8):1),bx=x+(i?q(-.25,.25)*h:0),bz=z+(i?q(-.25,.25)*h:0),by=i?H(bx,bz):y,lx=q(-.1,.1)*hh,lz=q(-.1,.1)*hh,r=hh*q(.16,.24)+.15,tp=[bx+lx,by+hh,bz+lz];
+  const st=lit(v.aD,[0,.5,.8],sv,by+hh*.5);PS([bx,by-.2,bz],[bx+lx*.3,by+hh*.5,bz+lz*.3],tp,.1+hh*.012,st,mul(st,1.3),1,.3,0,sw,.2,0);
+  const c=lit(v.aL,[SUNH[0]*.5,.7,SUNH[2]*.5],sv,tp[1]+r,1.05),d=mix3(lit(v.a1,[-SUNH[0]*.6,.2,-SUNH[2]*.6],sv,tp[1]+r),c,.55);
+  PS(add(tp,[0,-r*.1,0]),add(tp,[r*.1,r,0]),add(tp,[0,r*2.1,0]),r*2,vary(d,.15),vary(c,.2),3,.25,sw,sw*1.2,.85,0);
+  PS(add(tp,[SUNH[0]*r*.4,r*.9,SUNH[2]*r*.4]),add(tp,[SUNH[0]*r*.5,r*1.25,SUNH[2]*r*.5]),add(tp,[SUNH[0]*r*.35,r*1.6,SUNH[2]*r*.35]),r*.7,c,mul(c,1.4),3,.3,sw,sw*1.2,.9,0);
+  if(bloom||s.v[3]>.6){const b=lit(v.aA,[0,1,0],sv,tp[1],1.2);for(let j=0;j<3;j++){const a=pr()*TAU,l=r*q(.8,1.5);PS(tp,[tp[0]+Math.cos(a)*r*.5,tp[1]-l*.4,tp[2]+Math.sin(a)*r*.5],[tp[0]+Math.cos(a)*r*.7,tp[1]-l,tp[2]+Math.sin(a)*r*.7],.07+r*.08,b,mul(b,1.3),1,.4,sw,sw*2,.5,0)}}}
+ return h>3?[h*2.1,h*.3+1]:null}
+/* a cap on a stalk: a toadstool the size of a tree, its rim hanging, dark underneath. pale: one that lives on rot, with no green in it */
+function capT(x,y,z,h,v,s,bloom,pale){const sv=sunVis(x,y+h,z),lx=q(-.1,.1)*h,lz=q(-.1,.1)*h,top=[x+lx,y+h,z+lz],r=h*q(.3,.48)+.3,sw=h*.01,tiers=h>3&&s.b[1]>1?2:1,lamp=pale&&(s.inn&I.GLOW);
+ const st=lit(pale?mix3(WHITE,v.aL,.35):v.aD,[-SUNH[0]*.3,.3,-SUNH[2]*.3],sv,y+h*.5,pale?.7:1);
+ PS([x,y-.3,z],[x+lx*.4,y+h*.5,z+lz*.4],top,h*.05+.12,vary(st,.15),vary(st,.3),0,.35,0,sw,0,0);
+ for(let t=0;t<tiers;t++){const c=[top[0],top[1]-t*h*.3,top[2]],rr=r*(t?.6:1),a0=pr()*TAU,n=h>3?6:4,un=lit(v.aD,[0,-1,0],sv*.4,c[1],.8);
+  for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.a1:v.aL,norm([d[0]*.5,.85,d[2]*.5]),sv,c[1]);
+   PS(add(c,[0,rr*.16,0]),add(mad(c,d,rr*.55),[0,rr*.12,0]),add(mad(c,d,rr),[0,-rr*.16,0]),rr*.85,vary(col,.2),vary(col,.4),2,.4,sw,sw*1.3,.3,0);
+   if(h>3&&i%2===0)PS(add(mad(c,d,rr*.3),[0,-rr*.05,0]),add(mad(c,d,rr*.6),[0,-rr*.1,0]),add(mad(c,d,rr*.92),[0,-rr*.22,0]),rr*.3,un,un,2,.4,sw,sw*1.3,0,0);
+   if((bloom||pale&&s.v[3]>.5)&&pr()<.5){const b=lamp?mul(v.c2,1.3):lit(v.aA,[0,1,0],sv,c[1],1.2),e=add(mad(c,d,rr*q(.5,.95)),[0,-rr*.25,0]);PS(e,add(e,[.02,-rr*.12,0]),add(e,[0,-rr*.3,0]),.1+rr*.07,b,mul(b,1.3),3,.3,sw,sw*2,.4,lamp?1:0)}}}
+ return h>3?[h*2.2,r*1.3]:null}
+/* a fan: ribs spread in one flat plane from the head of a short trunk, turned another way from tree to tree. sea: a sea fan, on a stalk */
+function fanT(x,y,z,h,v,s,bloom,sea){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],nn=[-d[2],.25,d[0]],sv=sunVis(x,y+h*.7,z),tk=h*.3,base=[x,y+tk,z],n=h>3?8:5,sw=h*(sea?.03:.012);
+ if(!sea)trunk([x,y-.3,z],[x,y+tk*.5,z],base,h*.045+.1,sw*.3,sv);else{const st=lit(v.aD,[0,.5,.8],sv,y+tk*.5);PS([x,y-.1,z],[x,y+tk*.5,z],base,.12+h*.02,st,mul(st,1.2),1,.3,0,sw*.3,.2,0)}
+ for(let i=0;i<n;i++){const t=(i/(n-1)-.5)*2.3+q(-.08,.08),l=(h-tk)*q(.8,1.08),ex=Math.sin(t)*l,ey=Math.cos(t)*l,col=lit(i&1?v.aL:v.a1,nn,sv,base[1]+ey*.6),tip=[base[0]+d[0]*ex,base[1]+ey,base[2]+d[2]*ex];
+  PS(base,[base[0]+d[0]*ex*.5+nn[0]*l*.05,base[1]+ey*.55,base[2]+d[2]*ex*.5+nn[2]*l*.05],tip,l*.17+.06,vary(col,.2),vary(col,.4),2,.45,sw*.3,sw*1.6,.8,0);
+  if(bloom&&pr()<.5){const b=lit(v.aA,[0,1,0],sv,tip[1],1.2),e=.12+h*.02;PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*2,b,mul(b,1.3),3,.2,sw*1.6,sw*1.6,.4,0)}}
+ /* the arcs that tie the ribs together */
+ if(h>2)for(const f of[.5,.82]){const l=(h-tk)*f,p=t=>[base[0]+d[0]*Math.sin(t)*l,base[1]+Math.cos(t)*l,base[2]+d[2]*Math.sin(t)*l],col=lit(v.aD,nn,sv,base[1]+l*.7);PS(p(-1.05),p(0),p(1.05),.08+h*.012,col,mul(col,1.2),0,.6,sw*f,sw*f,.5,0)}
+ return!sea&&h>3?[h*2,h*.25+1]:null}
+/* a coil: a stem that winds itself up as it climbs, with leaflets on the outside of the turn */
+function coilT(x,y,z,h,v,s,bloom){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],sv=sunVis(x,y+h*.8,z),sw=h*.015,r=h*.22,c=[x+d[0]*r,y+h*.78,z+d[2]*r],w=h*.04+.1;
+ const st=lit(v.aD,[-SUNH[0]*.4,.3,-SUNH[2]*.4],sv,y+h*.4);PS([x,y-.3,z],[x-d[0]*r*.15,y+h*.42,z-d[2]*r*.15],[x,y+h*.8,z],w,vary(st,.15),vary(st,.3),1,.35,0,sw,0,0);
+ const pt=(t,k)=>[c[0]-d[0]*Math.cos(t)*r*k,c[1]+Math.sin(t)*r*k,c[2]-d[2]*Math.cos(t)*r*k];
+ for(let i=0;i<4;i++){const t0=i*1.45,k0=1-i*.2,k1=1-(i+1)*.2,col=lit(i&1?v.a1:v.aL,[d[2]*.3,.8,-d[0]*.3],sv,c[1]);
+  PS(pt(t0,k0),pt(t0+.72,(k0+k1)/2),pt(t0+1.45,k1),w*(1-i*.18),vary(col,.2),vary(col,.35),0,.4,sw,sw,.3,0);
+  for(let j=0;j<2;j++){const t=t0+q(0,1.45),p=pt(t,k0),o=pt(t,k0+.55+.2*pr()),lf=lit(v.aL,[0,1,0],sv,o[1]);PS(p,[(p[0]+o[0])/2+q(-.1,.1)*r,(p[1]+o[1])/2,(p[2]+o[2])/2],o,r*.2+.06,vary(lf,.2),vary(lf,.4),2,.5,sw,sw*1.8,.8,0)}}
+ if(bloom){const b=lit(v.aA,[0,1,0],sv,c[1],1.25),e=r*.22+.08;PS(add(c,[0,-e,0]),add(c,[e*.2,0,0]),add(c,[0,e,0]),e*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}
+ return h>3?[h*2,h*.22+1]:null}
+/* a globe: a ball of leaf dabs, lit on the side of the sun, on a short trunk or sitting on the ground */
+function globeT(x,y,z,h,v,s,bloom){const tk=h>3?h*q(.3,.5):h*.15,r=(h-tk)*.5+.2,c=[x+q(-.06,.06)*h,y+tk+r,z+q(-.06,.06)*h],sv=sunVis(c[0],c[1]+r,c[2]),sw=h*.012,n=h>3?9:5;
+ if(h>3)trunk([x,y-.3,z],[(x+c[0])/2,y+tk*.55,(z+c[2])/2],[c[0],y+tk+r*.3,c[2]],h*.05+.12,sw*.5,sv);
+ for(let i=0;i<n;i++){const a=pr()*TAU,e=q(-.5,1),ce=Math.sqrt(Math.max(0,1-e*e)),d=[Math.cos(a)*ce,e,Math.sin(a)*ce],p=mad(c,d,r*q(.45,.8)),rr=r*q(.42,.62),col=lit(i%3?v.a1:v.aL,norm(add(d,[0,.4,0])),sv,p[1]);
+  PS(add(p,[0,-rr,0]),add(p,[rr*.15,0,0]),add(p,[0,rr,0]),rr*2,vary(col,.2),vary(col,.4),3,.4,sw,sw,.5,0);
+  if(bloom&&pr()<.45){const b=lit(v.aA,[0,1,0],sv,p[1],1.2),e2=rr*.25+.06,pb=mad(p,d,rr*.6);PS(add(pb,[0,-e2,0]),add(pb,[e2*.2,0,0]),add(pb,[0,e2,0]),e2*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}}
+ return h>3?[h*2,r*1.5]:null}
+/* What stands rooted in a place, drawn from what it is: a thing of the vents, of the rot, an animal that has settled, or a plant, whose
+   habit (s.b[0]) and size say which of the shapes above it takes. A few of a low kind stand together */
+function plant(s,v,x,y,z,top){const g=s.v,sz=s.size,inn=s.inn,hb=s.b[0],seed=!!(inn&I.SEED),bl=seed?s.b[6]||1:0;
+ if(s.guild===0&&!(inn&I.ROT)){for(let i=0;i<5;i++){const bx=x+q(-.8,.8),bz=z+q(-.8,.8),h=1+sz*2.5+pr(),lean=q(-.2,.2),wh=mad(lit(WHITE,[0,.7,.7],1,y+h*.5,.8),VENTL,1.6),tip=[bx+lean,y+h,bz+lean*.5];
    PS([bx,y-.1,bz],[bx+lean*.3,y+h*.5,bz],tip,.2,wh,mul(wh,1.25),1,.3,0,.08,.2,0);
-   const c=mul(v.c2,.9);PS(add(tip,[0,-.12,0]),add(tip,[.03,.1,0]),add(tip,[0,.34,0]),.26,c,mul(c,1.4),3,.2,.08,.12,0,1)}break}
- }
+   const c=mul(v.c2,.9);PS(add(tip,[0,-.12,0]),add(tip,[.03,.1,0]),add(tip,[0,.34,0]),.26,c,mul(c,1.4),3,.2,.08,.12,0,1)}return null}
+ if(!(inn&I.LAND)){
+  if(s.guild===0){/* a mould of the sea: pale threads with a knot at the end */
+   const sv=sunVis(x,y+1,z);for(let i=0;i<4;i++){const bx=x+q(-.9,.9),bz=z+q(-.9,.9),h=.5+sz*1.6+pr()*.5,col=lit(mix3(WHITE,v.aL,.5),[0,.7,.5],sv,y+h,.8),tip=[bx+q(-.3,.3),y+h,bz+q(-.3,.3)];
+    PS([bx,y-.1,bz],[bx+q(-.2,.2),y+h*.5,bz],tip,.09,col,col,1,.4,0,.1,.3,0);const k=lit(v.a1,[0,1,0],sv,y+h),e=.14+sz*.16;PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*2,k,vary(k,.3),3,.3,.1,.1,.2,(inn&I.GLOW)?1:0)}return null}
+  if(s.guild>=2){const F=v.F,sv=sunVis(x,y+1,z);
+   if(F.plan===1){/* a flower animal: a column and a ring of arms that wave */
+    const h=.5+sz*1.4,r=.3+sz*.5,col=lit(v.a1,[SUNH[0]*.5,.6,SUNH[2]*.5],sv,y+h*.5),n=Math.min(9,F.n+2);PS([x,y-.1,z],[x,y+h*.5,z],[x,y+h,z],r*1.4,col,vary(col,.3),0,.3,0,.03,.2,0);
+    for(let i=0;i<n;i++){const a=i*TAU/n+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],l=r*q(1.2,2),tc=lit(i&1?v.aA:v.aL,[d[0]*.5,.7,d[2]*.5],sv,y+h,1.1);
+     PS([x+d[0]*r*.4,y+h,z+d[2]*r*.4],[x+d[0]*r*.9,y+h+l*.6,z+d[2]*r*.9],[x+d[0]*(r+l*.5),y+h+l*.85,z+d[2]*(r+l*.5)],.1+r*.12,tc,mul(tc,1.3),1,.4,.02,l*.14,.5,(inn&I.GLOW)?1:0)}}
+   else if(F.plan===3){/* a sea lily: a jointed stalk and a crown of feathers */
+    const h=Math.min(1.2+sz*4,top),lx=q(-.15,.15)*h,lz=q(-.15,.15)*h,nj=3,sw=h*.05;let p=[x,y-.1,z];
+    for(let i=1;i<=nj;i++){const t=i/nj,o=[x+lx*t,y+h*t,z+lz*t],col=lit(i&1?v.aD:v.a1,[0,.5,.8],sv,o[1]);PS(p,[(p[0]+o[0])/2,(p[1]+o[1])/2,(p[2]+o[2])/2],o,.14+h*.014,col,mul(col,1.2),0,.3,sw*(t-1/nj),sw*t,.2,0);p=o}
+    for(let i=0;i<5;i++){const a=i*TAU/5+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],l=h*q(.28,.42),col=lit(i&1?v.aA:v.aL,[d[0]*.5,.7,d[2]*.5],sv,p[1],1.1);PS(p,add(mad(p,d,l*.6),[0,l*.35,0]),add(mad(p,d,l*.75),[0,l,0]),l*.24,vary(col,.2),vary(col,.4),2,.45,sw,sw*1.7,.6,0)}}
+   else if(inn&I.SHELL){const h=.8+sz*2,c1=lit(v.a1,[SUNH[0]*.4,.7,SUNH[2]*.4],sv,y+h*.5),mid=[x,y+h*.5,z];PS([x,y-.1,z],[x+q(-.05,.05),y+h*.25,z],mid,.42,c1,vary(c1,.3),0,.3,0,0,.2,0);
+    for(let i=0;i<3;i++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],e=add(mad(mid,d,h*.4),[0,h*.35,0]),col=lit(i&1?v.aL:v.a1,[d[0]*.5,.7,d[2]*.5],sv,e[1]);
+     PS(mid,add(mad(mid,d,h*.3),[0,h*.12,0]),e,.32,col,vary(col,.3),1,.35,0,0,.3,0);
+     PS(e,add(mad(e,d,h*.08),[0,h*.2,0]),add(mad(e,d,h*.15),[0,h*.4,0]),.24,vary(col,.2),mul(col,1.25),1,.4,0,0,.3,0);
+     const tp=add(mad(e,d,h*.35),[0,h*.2,0]),ac=lit(v.aA,[0,1,0],sv,tp[1],1.15);PS(e,add(mad(e,d,h*.2),[0,h*.06,0]),tp,.22,ac,mul(ac,1.3),1,.4,0,0,.4,0)}}
+   else{const n=2+(g[0]*3|0);for(let i=0;i<n;i++){const bx=x+q(-.7,.7),bz=z+q(-.7,.7),h=.8+sz*2+pr(),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.5,.6,SUNH[2]*.5],sv,y+h*.5);
+     PS([bx,y-.1,bz],[bx+q(-.1,.1),y+h*.5,bz],[bx+q(-.15,.15),y+h,bz],.55+sz*.3,col,vary(col,.35),0,.3,0,.03,.2,0);
+     const dk=lit(v.aD,[0,1,0],sv,y+h,.7);PS([bx-.18,y+h,bz],[bx,y+h+.03,bz],[bx+.18,y+h,bz],.36,dk,dk,3,.2,.03,.03,0,0)}}
+   return null}
+  if(inn&I.GAS){/* a floating garden: pads lying on the water, floats that hold them up, roots hanging under them */
+   const sy=SEA+.06,n=4+(g[0]*3|0),sv=shadeAt(x,z);
+   for(let i=0;i<n;i++){const cx=x+q(-2.4,2.4),cz=z+q(-2.4,2.4),r=q(.7,1.4)*(1+sz),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,[0,1,0],sv,sy,q(.85,1.1));
+    const j=PS([cx-ex,sy,cz-ez],[cx,sy+.03,cz],[cx+ex,sy,cz+ez],r*1.3,col,vary(col,.3),3,.3,.1,.1,0,0);lie(PL,j,[0,1,0]);
+    if(i<3){const c=lit(v.aL,SUN,sv,sy+.3,1.15),e=.4+.25*sz;PS([cx,sy+.02,cz],[cx+.03,sy+e*.5,cz],[cx,sy+e,cz],e,c,mul(c,1.3),3,.3,.1,.14,.8,0);
+     if(bl){const b=lit(v.aA,[0,1,0],sv,sy+e,1.2);PS([cx+.2,sy+e*.6,cz],[cx+.22,sy+e*.8,cz],[cx+.2,sy+e,cz],.24,b,mul(b,1.3),3,.2,.1,.14,.4,0)}}
+    const rc=lit(v.aD,[0,.5,.5],1,sy-1);PS([cx,sy-.05,cz],[cx+q(-.2,.2),sy-.9,cz],[cx+q(-.4,.4),sy-1.6-sz*2.5,cz+q(-.3,.3)],.12,rc,rc,1,.4,.1,.25,.3,0)}return null}
+  if(hb===6){fanT(x,y,z,Math.min(1.5+sz*6,top),v,s,false,true);return null}
+  if(sz>.5){const Hh=Math.min(4+sz*14,top*.92),sv=sunVis(x,y+Hh*.6,z),nS=2+(pr()<.5?1:0);
+   for(let k=0;k<nS;k++){const bx=x+q(-.9,.9),bz=z+q(-.9,.9),lx=q(-.12,.12)*Hh,lz=q(-.12,.12)*Hh,base=[bx,y-.2,bz],tp=[bx+lx,y+Hh*q(.8,1),bz+lz],mid=[bx+lx*.2+q(-.07,.07)*Hh,y+Hh*.5,bz+lz*.2+q(-.07,.07)*Hh],sw=Hh*.05;
+    const st=lit(v.aD,[0,.5,.8],sv,mid[1]);PS(base,mid,tp,.24+Hh*.012,st,mul(st,1.3),1,.3,0,sw,.3,0);
+    for(let b=0;b<4;b++){const t=.25+.7*b/3+q(-.05,.05),p=curveAt(base,mid,tp,t),a=pr()*TAU,l=(1+Hh*.11)*q(.7,1.3),d=[Math.cos(a),0,Math.sin(a)],col=lit(b&1?v.a1:v.aL,[d[0]*.4,.8,d[2]*.4],sv,p[1]);
+     /* the habit shows in what a stem carries: blades, bladders, discs */
+     if(hb===4||hb===8){const e=l*.3;PS(add(p,[d[0]*e,-e,d[2]*e]),add(p,[d[0]*e*1.1,0,d[2]*e*1.1]),add(p,[d[0]*e,e,d[2]*e]),e*2,vary(col,.2),vary(col,.4),3,.4,sw*t,sw*t,.7,0)}
+     else PS(p,add(mad(p,d,l*.5),[0,l*(hb===5?.05:.35),0]),add(mad(p,d,l),[0,l*(hb===5?0:.15),0]),l*(hb===5?.7:.42),vary(col,.2),vary(col,.4),2,.45,sw*t,sw*t*1.4,.6,0)}}return null}
+  {const n=4+(g[0]*3|0),sv=sunVis(x,y+1,z);for(let i=0;i<n;i++){const a=pr()*TAU,len=Math.min((1.2+sz*5)*q(.6,1.3),top),lean=q(.15,.5)*len,d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.aL:v.a1,[d[0]*.3,.9,d[2]*.3],sv,y+len*.5,q(.7,1.15)),tip=[x+d[0]*lean,y+len,z+d[2]*lean];
+    PS([x+d[0]*.1,y-.05,z+d[2]*.1],[x+d[0]*lean*.3,y+len*.6,z+d[2]*lean*.3],tip,hb===3?.34+len*.03:.2+len*.035,col,vary(col,.4),hb===3?0:1,.35,0,len*.12,.6,0);
+    if(hb===4||hb===8||hb===5){const e=.16+len*.05;PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*(hb===5?3:2),vary(col,.2),mul(col,1.25),hb===5?2:3,.3,len*.12,len*.12,.7,0)}
+    else if(hb===7)PS(tip,add(tip,[d[0]*len*.12,len*.06,d[2]*len*.12]),add(tip,[d[0]*len*.1,-len*.1,d[2]*len*.1]),.14+len*.02,col,vary(col,.3),1,.4,len*.12,len*.14,.6,0)}}
+  return null}
+ /* on land */
+ if(s.guild===0){if((inn&I.VASC)&&sz>.5)return capT(x,y,z,(4+sz*12)*(.75+.5*pr()),v,s,false,true);
+  for(let i=0;i<3;i++){const bx=x+q(-1.2,1.2),bz=z+q(-1.2,1.2);capT(bx,H(bx,bz),bz,.5+sz*1.6+pr()*.5,v,s,false,true)}return null}
+ if(!(inn&I.VASC)){const n=nrm(x,z),sv=shadeAt(x,z);
+  if(hb===3||hb===8){for(let i=0;i<3;i++){const cx=x+q(-1.2,1.2),cz=z+q(-1.2,1.2),cy=H(cx,cz),r=q(.45,.85)*(1+sz),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,cy+r*.5,q(.85,1.1));
+    PS([cx-r,cy+r*.15,cz],[cx,cy+r*.75,cz],[cx+r,cy+r*.15,cz],r*1.1,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return null}
+  for(let i=0;i<4;i++){const dx=q(-1.3,1.3),dz=q(-1.3,1.3),r=q(.55,1.15),a=pr()*TAU,cx=x+dx,cz=z+dz,cy=H(cx,cz)+.12,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,n,sv,cy,q(.85,1.1));
+   const j=PS([cx-ex,cy,cz-ez],[cx,cy+.04,cz],[cx+ex,cy,cz+ez],r*1.5,col,vary(col,.3),3,.3,0,0,0,0);lie(PL,j,n)}return null}
+ if(sz>.52){const h=(4+sz*12)*(.75+.5*pr());
+  switch(hb){case 3:return pillar(x,y,z,h,v,s,bl);case 4:return bulbT(x,y,z,h,v,s,bl);case 5:return capT(x,y,z,h,v,s,bl,false);case 6:return fanT(x,y,z,h,v,s,bl,false);case 7:return coilT(x,y,z,h,v,s,bl);case 8:return globeT(x,y,z,h,v,s,bl);
+   case 1:return fan(x,y,z,h*.62,h*.3,v,false,bl);default:return g[2]>.6?spire(x,y,z,h,v):parasol(x,y,z,h,v,bl)}}
+ if(seed){const sv=shadeAt(x,z);for(let i=0;i<4;i++){const bx=x+q(-1.3,1.3),bz=z+q(-1.3,1.3),by=H(bx,bz),h=.5+sz*1.6+pr()*.5,a=pr()*TAU,lean=q(.05,.3)*h,tip=[bx+Math.cos(a)*lean,by+h,bz+Math.sin(a)*lean],st=lit(v.a1,[0,.6,.8],sv,by+1),e=.2+sz*.12;
+   PS([bx,by-.05,bz],[bx+Math.cos(a)*lean*.3,by+h*.55,bz+Math.sin(a)*lean*.3],tip,.13,st,mul(st,1.3),1,.3,0,h*.07,.5,0);
+   const b=lit(i&1?v.aA:v.aL,[0,1,0],sv,by+h,1.2);
+   if(bl===2)PS(tip,add(tip,[Math.cos(a)*e,-e*.6,Math.sin(a)*e]),add(tip,[Math.cos(a)*e*1.3,-e*2.2,Math.sin(a)*e*1.3]),e*.7,b,mul(b,1.3),1,.3,h*.07,h*.1,.5,0);
+   else PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*(bl===3?1.4:2.1),b,mul(b,1.3),3,.2,h*.07,h*.07,.5,0);
+   PS([bx,by+h*.3,bz],[bx+.2,by+h*.5,bz+.1],[bx+.45,by+h*.42,bz+.2],.2,st,mul(st,1.4),2,.4,0,.03,.6,0)}return null}
+ const h=.9+sz*2.2+pr()*.5,low=f=>{for(let i=0;i<2;i++){const bx=x+(i?q(-1.4,1.4):0),bz=z+(i?q(-1.4,1.4):0);f(bx,i?H(bx,bz):y,bz,h*(i?q(.6,.9):1))}};
+ switch(hb){case 2:low((a,b,c,d)=>fan(a,b,c,d*.6,d*.6,v,false,false));break;case 3:pillar(x,y,z,h,v,s,0);break;case 4:bulbT(x,y,z,h,v,s,0);break;case 5:low((a,b,c,d)=>capT(a,b,c,d,v,s,false,false));break;
+  case 6:low((a,b,c,d)=>fanT(a,b,c,d,v,s,0,false));break;case 7:low((a,b,c,d)=>coilT(a,b,c,d,v,s,0));break;case 8:low((a,b,c,d)=>globeT(a,b,c,d,v,s,0));break;default:fan(x,y,z,.3+sz*.5,1.2+sz*3,v,true,false)}
  return null}
 function plantRegion(r){
  if(!r.pl){const L=layer(96);r.pl={L,M:hang(strokeMesh(L,lifeMat),7)}}
@@ -374,7 +487,7 @@ function plantRegion(r){
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
 let shadeDirty=false;
 /* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
-const tall=s=>s.kind==='tree'?(4+s.size*12)*1.25:s.kind==='treefern'?(2+s.size*5)*1.15+1:s.kind==='kelp'?4+s.size*14:1.5;
+const tall=s=>{const i=s.inn;if(s.guild>=2)return 1.5;if(i&I.LAND)return(i&I.VASC)&&s.size>(s.guild?.52:.5)?(4+s.size*12)*(s.guild&&s.b[0]===1?.8:1.25):1.5;return s.guild===1&&!(i&I.GAS)&&s.b[0]!==6&&s.size>.5?4+s.size*14:1.5};
 /* the top of the trees round a point, or far below if there are none: an eye inside a crown sees only a wall of leaves.
    With out, out[0] is also set to the height at which the lowest crown there begins (far above if there are no trees). */
 export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),cj=clamp(Math.floor((z+WS/2)/RS),0,RG-1);let top=-1e9,base=1e9;
@@ -403,7 +516,7 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
    is still seen where it is densest: the first of a kind are few, but they are there to be found. */
 const thinK=new Map();
 function showN(s,v,k){const p=s.pop[k],m=v.mv[0],room=m<=3?Math.min(1,2*wetRoom(k,v.nd)):1;
- if(p>=.6)return Math.min(m<2?5:6,Math.ceil(.55*Math.sqrt(p)))*room;
+ if(p>=.6)return Math.min(v.L>6?2:v.L>3.5?3:4,Math.ceil(.5*Math.sqrt(p)))*room;
  if(m<1||!s.est||s.pop[s.kmax|0]>=.6)return 0;
  /* it keeps to the region it was first shown in while any of it lives there: where a thin lineage is densest changes from tick to tick */
  let t=thinK.get(s.id);if(t===undefined||!(s.pop[t]>.05)){t=s.kmax|0;thinK.set(s.id,t)}
@@ -444,7 +557,7 @@ function findSpot(a,out,from){
    if(from){let ok=true;for(let j=1;j<6&&ok;j++)ok=H(a.x+(x-a.x)*j/6,a.z+(z-a.z)*j/6)<sea-a.nd*.8;if(!ok)continue}
    let lo=g+a.dr,hi=sea-a.dr;if(a.hi)lo=Math.max(lo,sea-6);if(a.lo)hi=Math.min(hi,g+5);out[0]=x;out[2]=z;out[1]=m===3?g+.15:lo+Math.random()*(hi-lo);return true}
   if(m===4){if(g<sea+.25)continue;out[0]=x;out[1]=g;out[2]=z;return true}
-  out[0]=x;out[1]=Math.max(g,sea)+5+Math.random()*20;out[2]=z;return true}
+  out[0]=x;out[1]=Math.max(g,sea)+Math.max(5,a.al+1)+Math.random()*(a.al>2?26:20);out[2]=z;return true}
  return false}
 /* how much of a region's water is deep enough: the ground at 25 points of the area its animals roam, kept until the land changes */
 const RGN=25,regH=new Float32Array(NR*RGN);
@@ -452,12 +565,14 @@ function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(
 function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
-  L:v.L*(.8+.4*Math.random()),hi:s.kind==='bloom'||s.kind==='alga',lo:s.kind==='chemo',spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0};
- a.camp=v.kind==='thinker'&&(a.sd*97|0)%4===0;
+  L:v.L*(.8+.4*Math.random()),hi:mv[0]<3&&(s.guild===1||mv[0]===2&&s.nic===2),lo:mv[0]<3&&(s.guild===0||mv[0]===2&&s.nic===0),al:2,lit:false,spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0};
+ a.camp=v.F.mind&&a.m===4&&(a.sd*97|0)%4===0;a.lit=v.F.mind&&a.m!==4&&(a.sd*53|0)%2===0;
+ /* what floats on gas keeps clear of the ground by what hangs under it */
+ if(a.m===5&&v.F.gas)a.al=2+a.L*(v.pl||v.F.plan===1||v.F.plan===4?a.L<8?2.9:1.9:.7);
  a.dr=.3+.3*a.L;if(a.m<3)a.nd=Math.max(1.3,2*a.dr+.3);
  if(!findSpot(a,T3))return null;
  a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];a.g=H(a.x,a.z);const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
- a.spd=mv[1]*(a.m===2||a.m===4?.6+a.L*.25:1)*(.8+.4*Math.random());a.turn=a.m===5?.8:a.m===2?1.6:1.2;a.freq=a.m<2?1:clamp(5/Math.sqrt(a.L),1.2,9);
+ a.spd=mv[1]*(a.m===2||a.m===4?.6+a.L*.25:1)*(.8+.4*Math.random());a.turn=a.m===5?(v.F.gas?.3:.8):a.m===2?1.6:1.2;a.freq=a.m<2?1:v.F.gas&&a.m===5?clamp(2.4/Math.sqrt(a.L),.5,1.6):clamp(5/Math.sqrt(a.L),1.2,9);
  a.school=(a.m===2||a.m===5)&&s.v[5]>.35;if(a.school){const r=2+a.L;a.ox=(Math.random()-.5)*r*2;a.oy=(Math.random()-.5)*r;a.oz=(Math.random()-.5)*r*2}
  actors.push(a);return a}
 function stepActor(a,dt,now){
@@ -488,7 +603,7 @@ function stepActor(a,dt,now){
   /* held between the bed and the surface it levels out, and where the water has gone from under it (the sea fell, the land rose) it fades */
   const lo=g+a.dr,hi=SEA-a.dr;let held=false;if(a.y<lo){a.y=lo;held=a.hy<0}if(a.y>hi){a.y=hi;held=a.hy>0}
   if(held)a.hy-=a.hy*Math.min(1,6*dt);if(g>SEA-a.nd*.4)a.dying=true}
- else if(a.y<Math.max(g,SEA)+2)a.y=Math.max(g,SEA)+2;
+ else{const fl=Math.max(g,SEA)+a.al;if(a.y<fl)a.y+=Math.min(fl-a.y,(1+a.spd)*2*dt)}
  a.ph+=dt*a.freq*(d<1.5?.3:1);
  if(a.dying)a.sc-=dt*.5;else if(a.sc<1)a.sc=Math.min(1,a.sc+dt*.35)}
 /* A camp fire has a place of its own. One thinker in four lights one where it stands in the dark; it burns there for a minute
@@ -501,6 +616,10 @@ function campFire(a,dt,time){
   if(dk>.5){a.cx=a.x;a.cy=a.g;a.cz=a.z;a.ck=dk;a.cb=true;a.ct=time+35+Math.random()*50}else a.ct=time+2}
  a.cl=a.cb?Math.min(1,a.cl+dt*.5):Math.max(0,a.cl-dt*.4);if(a.cl<=0)return;
  const lv=a.cl*clamp(a.sc,0,1)*(1-smooth(210,265,Math.hypot(a.cx-cam.x,a.cy-cam.y,a.cz-cam.z)));if(lv<.004)return;
+ /* fire needs oxygen. Under another sky the camp has a cold light instead: a lamp on a post, in the colour its makers carry */
+ if(S.o2<.08){const c=a.v.c2,r=.17;C2[0]=c[0]*1.5;C2[1]=c[1]*1.5;C2[2]=c[2]*1.5;glow(a.cx,a.cy+.95,a.cz,2+.1*Math.sin(time*1.3+a.sd*40),c,a.ck*.3*lv);
+  put(MOVING,a.cx,a.cy,a.cz,a.cx,a.cy+.4,a.cz,a.cx,a.cy+.8,a.cz,.07,DARK,DARK,1,0,.1,a.ck*lv,a.sd);
+  const i=put(MOVING,a.cx-cU[0]*r,a.cy+.95-cU[1]*r,a.cz-cU[2]*r,a.cx+cR[0]*r*.1,a.cy+.95,a.cz+cR[2]*r*.1,a.cx+cU[0]*r,a.cy+.95+cU[1]*r,a.cz+cU[2]*r,r*2,C2,C2,3,0,.2,a.ck*lv,a.sd);if(i>=0)MOVING.a[i+27]=1;return}
  glow(a.cx,a.cy+.4,a.cz,2.4+.2*Math.sin(time*9+a.sd*40),FIRE1,a.ck*.22*lv);
  for(let j=0;j<3;j++){const ph=time*(7+j*1.7)+a.sd*40+j*2,hh=(.5+.2*Math.sin(ph)+(j===1?.25:0))*(.3+.7*lv),ox=(j-1)*.17,le=.14*Math.sin(ph*.7);
   put(MOVING,a.cx+cR[0]*ox,a.cy,a.cz+cR[2]*ox,a.cx+cR[0]*(ox+le*.4),a.cy+hh*.5,a.cz+cR[2]*(ox+le*.4),a.cx+cR[0]*(ox+le),a.cy+hh,a.cz+cR[2]*(ox+le),.34,FIRE1,FIRE2,1,0,.1,a.ck*lv,a.sd+j*.2)}}
@@ -516,60 +635,202 @@ function ls(f1,r1,u1,f2,r2,u2,wa,wb,c,sh,style){
  else{const e=w*.22/len;if(wa<wb*.5){const tx=x0,ty=y0,tz=z0;x0=x2;y0=y2;z0=z2;x2=tx;y2=ty;z2=tz;dx=-dx;dy=-dy;dz=-dz}
   i=put(MOVING,x0-dx*e,y0-dy*e,z0-dz*e,(x0+x2)/2,(y0+y2)/2,(z0+z2)/2,x2+dx*e,y2+dy*e,z2+dz*e,w,C1,C2,Math.min(wa,wb)<Math.max(wa,wb)*.5?1:2,AB,.3,1,seed)}
  if(un&&i>=0)MOVING.a[i+27]=1}
+/* ---------- the parts animals are put together from ----------
+   No animal has a drawing of its own. Each is put together from what its lineage has: a body plan (a spine, rays round a middle, a
+   colony), and on that its number of rings, arms or legs, a cover, a tail, eyes, a crest, wings or a bag of gas. So two worlds
+   that took the same steps in another form have other animals. All of it works in the frame that drawActor sets. */
+let aw=0,aw2=0,afat=1,afar=false,aph=0,K1=null,K2=null,K3=null,KL=null,GV=null,VV=null,ADK=1;   /* ADK: how dark it is where the animal is. A light of its own shows in the dark and is all but lost in the sun */
+function dab(f,r,u,rad,c,sh,style){ls(f,r,u,f,r,u,rad,rad,c,sh,style)}
+/* a light at a place in the animal's frame, in its second colour */
+function lamp(f,r,u,size,al){glow(px+(fx_*f+rx_*r+ux_*u)*LL,py+(fy_*f+uy_*u)*LL,pz+(fz_*f+rz_*r+uz_*u)*LL,size,VV.c2,al*ADK)}
+/* the frame of what stands or hangs upright: f is up, r the way it is heading, u its side */
+function upright(a){const hn=Math.hypot(a.hx,a.hz)||1,cx=a.hx/hn,cz=a.hz/hn;fx_=0;fy_=1;fz_=0;rx_=cx;rz_=cz;ux_=-cz;uy_=0;uz_=cx}
+/* eyes on a head at (f,u) that is e wide to each side: 1 a pair, 2 one great eye, 3 on stalks, 4 a ring of them */
+function eyes(h,f,u,e){
+ switch(h){
+ case 1:dab(f,e,u,.022,DARK);dab(f,-e,u,.022,DARK);break;
+ case 2:dab(f+.03,0,u+.02,.05,WHITE);dab(f+.05,0,u+.02,.024,DARK);break;
+ case 3:ls(f,e*.6,u,f+.05,e*1.8,u+.15,.014,.01,K3);ls(f,-e*.6,u,f+.05,-e*1.8,u+.15,.014,.01,K3);dab(f+.05,e*1.8,u+.16,.026,DARK);dab(f+.05,-e*1.8,u+.16,.026,DARK);break;
+ case 4:dab(f,e,u,.018,DARK);dab(f,-e,u,.018,DARK);dab(f+.03,e*.5,u+e*.8,.018,DARK);dab(f+.03,-e*.5,u+e*.8,.018,DARK);break}}
+/* the end of a tail, from its root backward: 1 forked, 2 a whip, 3 a fan, 4 a club, 5 a paddle. vert: the lobes stand upright, as a swimmer's do */
+function tailEnd(t,f,r,u,tl,vert){const s=aw*.08,a=vert?0:tl*.6,b=vert?tl*.6:0;
+ switch(t){
+ case 1:ls(f,r,u,f-tl,r+s+a,u+b,.05,.014,K2);ls(f,r,u,f-tl,r+s-a,u-b,.05,.014,K2);break;
+ case 2:ls(f,r,u,f-tl*1.2,r+aw*.18,u,.028,.02,K1);ls(f-tl*1.2,r+aw*.18,u,f-tl*2.3,r-aw*.22,u+.02,.02,.006,K1);break;
+ case 3:for(let i=-1;i<2;i++)ls(f,r,u,f-tl*(i?.85:1),r+s+a*i*.8,u+b*i*.8+(vert?0:.06),.045,.012,i?K2:KL);break;
+ case 4:ls(f,r,u,f-tl,r+s,u,.03,.025,K1);dab(f-tl,r+s,u,.07,K3);break;
+ case 5:if(vert){ls(f,r,u,f-tl*.8,r+s+tl*.7,u,.06,.02,K3);ls(f,r,u,f-tl*.8,r+s-tl*.7,u,.06,.02,K3)}else ls(f,r,u,f-tl,r+s,u+tl*.15,.03,.065,K2);break}}
+/* what it wears on its back, which runs from (f0,u0) behind to (f1,u1) in front and is bw wide: 1 a dome, 2 a coiled shell, 3 plates
+   (bands across a low body), 4 spines, 5 fur */
+function coverOn(c,f0,u0,f1,u1,bw,band){const m=(f0+f1)/2,um=(u0+u1)/2;
+ switch(c){
+ case 1:ls(lerp(m,f0,.85),0,lerp(um,u0,.85)+bw*.35,lerp(m,f1,.85),0,lerp(um,u1,.85)+bw*.35,bw*1.2,bw*1.05,K3);if(!afar)ls(lerp(m,f0,.5),0,lerp(um,u0,.5)+bw*.9,lerp(m,f1,.5),0,lerp(um,u1,.5)+bw*.9,bw*.4,bw*.3,KL,1.15);break;
+ case 2:dab(m-.06,0,um+bw*1.1,bw*1.5,K3);if(!afar){dab(m-.08,0,um+bw*1.15,bw*.95,KL,1.05);dab(m-.09,0,um+bw*1.2,bw*.45,K3)}break;
+ case 3:{const n=afar?2:4;for(let i=0;i<n;i++){const t=(i+.5)/n,f=lerp(f0,f1,t),u=lerp(u0,u1,t);if(band)ls(f,-bw*1.2,u+bw*.3,f,bw*1.2,u+bw*.3,.034,.034,K3);else ls(f,0,u+bw*.6,f-.03,0,u+bw*.6+.1+.1*GV[4],.05,.03,i&1?K2:K3)}break}
+ case 4:{const n=afar?3:6;for(let i=0;i<n;i++){const t=(i+.5)/n,f=lerp(f0,f1,t),u=lerp(u0,u1,t)+bw*.5,sd=(i&1?1:-1)*bw*.5;ls(f,sd,u,f-.06,sd*2.2,u+.12+.1*GV[4],.026,.006,K2)}break}
+ case 5:ls(lerp(m,f0,.9),0,u0+bw*.55,lerp(m,f1,.9),0,u1+bw*.55,bw*.75,bw*.55,KL,1.12);if(!afar){ls(m-.05,bw*.7,um+bw*.1,m-.12,bw*.9,um-bw*.9,.04,.012,KL,1.05);ls(m+.08,-bw*.7,um+bw*.1,m+.01,-bw*.9,um-bw*.9,.04,.012,KL,1.05)}break}}
+/* what it carries on its head at (f,u), or along its back, whose middle is (bf,bu): 1 a sail, 2 horns, 3 a frill, 4 a lantern, 5 a mane */
+function crestOn(c,f,u,e,bf,bu){
+ switch(c){
+ case 1:{const h=.16+.2*GV[1];for(let i=0;i<3;i++)ls(bf+.14-i*.13,0,bu,bf+.06-i*.16,0,bu+h*(i===1?1:.75),.05,.012,i&1?K2:KL)}break;
+ case 2:ls(f-.02,e,u+.02,f+.07,e*1.9,u+.2,.028,.007,KL,1.2);ls(f-.02,-e,u+.02,f+.07,-e*1.9,u+.2,.028,.007,KL,1.2);break;
+ case 3:for(let i=-1;i<2;i++)ls(f-.05,e*i,u,f-.16,e*i*3.2,u+(i?.1:.2),.05,.014,K2);break;
+ case 4:ls(f,0,u+.03,f+.16,0,u+.2,.012,.008,K3);dab(f+.17,0,u+.22,.036,VV.c2,1.3,3);if(!afar)lamp(f+.17,0,u+.22,.35+.4*LL,.3);break;
+ case 5:for(let i=0;i<3;i++)ls(f-.06-i*.07,0,u,f-.14-i*.08,(i-1)*e,u+.1,.04,.012,KL,1.1);break}}
+/* wings at a shoulder (f,u): 1 feathered, 2 two pairs that whirr, 3 a skin stretched from an arm */
+function wingsOn(wg,a,f,u){const sp=.55+.3*GV[1];
+ if(wg===2){const fa=Math.sin(aph*3)*.9,cf=Math.cos(fa)*sp*1.2,sf=Math.sin(fa)*sp*1.2;
+  ls(f+.04,.06,u+.03,f-.13,cf,sf+u+.03,.16,.07,KL,1.1);ls(f+.04,-.06,u+.03,f-.13,-cf,sf+u+.03,.16,.07,KL,1.1);
+  ls(f-.08,.06,u+.02,f-.38,cf*.7,sf*.7+u,.12,.05,K2);ls(f-.08,-.06,u+.02,f-.38,-cf*.7,sf*.7+u,.12,.05,K2)}
+ else if(wg===3){const fa=Math.sin(aph*.9)*.4+.12,cf=Math.cos(fa)*sp*1.3,sf=Math.sin(fa)*sp*1.3;
+  for(let k=-1;k<2;k+=2){ls(f+.04,.05*k,u,f+.1,cf*k,u+sf,.03,.012,K3);ls(f-.04,.05*k,u,f-.1,cf*k*.66,u+sf*.66,.2,.13,KL,1.05);if(!afar)ls(f-.2,.04*k,u,f-.24,cf*k*.36,u+sf*.36,.13,.07,K1)}}
+ else{const glide=a.L>2.4,fa=glide?Math.sin(aph*.6)*.25+.1:Math.sin(aph*1.6)*.75,cf=Math.cos(fa),sf=Math.sin(fa),s2=Math.sin(fa*1.4)*.8;
+  for(let k=-1;k<2;k+=2){ls(f,.05*k,u,f-.1,sp*cf*k,u+sp*sf,.13,.1,K1);ls(f-.1,sp*cf*k,u+sp*sf,f-.2,sp*cf*1.8*k,u+sp*(sf+s2),.1,.02,KL)}}}
+/* a bag of gas with a body slung under it: the long floaters of the sky, and its giants */
+function blimp(a,F){const g=GV,w=aw,big=a.L>6,sway=w*.05;
+ ls(-.46,sway,.12,.1,0,.16,.17,.27,KL);ls(.1,0,.16,.5,0,.1,.27,.14,KL);ls(-.3,0,.31,.34,0,.31,.1,.08,KL,1.28);
+ ls(-.34,sway,-.04,.36,0,-.05,.1,.12,K1);ls(.36,0,-.05,.52,0,-.02,.1,.05,K1);
+ if(big||!afar)for(let i=0,n=big?5:3;i<n;i++){const f=.32-i*(big?.16:.26);ls(f,0,.38,f,0,-.02,.012,.012,K3)}
+ ls(-.1,.14,-.06,-.32,.38+w*.05,-.12,.07,.02,K2);ls(-.1,-.14,-.06,-.32,-.38-w*.05,-.12,.07,.02,K2);
+ if(!afar)for(let i=0;i<4;i++){const f=.14-i*.13,sd=i&1?.06:-.06;ls(f,sd,-.14,f-.08+w*.03,sd*1.4,-.48-.14*g[2],.016,.006,K2)}
+ tailEnd(F.tail||5,-.46,sway,.12,.24,true);
+ if(F.crest&&(!afar||F.crest===1))crestOn(F.crest,.46,-.01,.07,0,.4);
+ if(!afar&&F.head)eyes(F.head,.47,-.02,.07)}
+/* a body along a spine: a fish, an eel, a worm of rings, a walker on legs, a bird, an upright one that thinks. Its parts say which */
+function spine(a,F){const g=GV,w=aw,m=a.m,seg=F.plan===3,col=F.plan===4,legs=m===4?F.legs:0,chain=seg||col||!F.skel||m===3||m===4&&!legs;
+ if(m===5&&F.wing===4){blimp(a,F);return}
+ let hg=0,lift=0,bf=.1,hf=.4,hu=0,he=.05,tf=-.45,tr=0,tu=0,tl=.2,b0=-.3,b1=.3;
+ if(VV.up){const sw=w*.12;
+  ls(0,.05,.45,sw,.06,0,.045,.04,K3);ls(0,-.05,.45,-sw,-.06,0,.045,.04,K3);ls(0,0,.45,.03,0,.82,.1,.1,K1);dab(.04,0,.95,.085,KL);
+  ls(.03,.11,.78,.08-sw,.15,.48,.03,.025,KL);ls(.03,-.11,.78,.08+sw,-.15,.48,.03,.025,KL);ls(0,0,.5,0,0,.42,.11,.1,K2);
+  if(F.tail){ls(-.04,0,.46,-.26,w*.05,.3,.04,.02,K1);tailEnd(F.tail,-.26,w*.05,.3,.12,false)}
+  if(F.cover===5&&!afar)ls(-.06,0,.5,-.04,0,.84,.05,.04,KL,1.1);
+  if(F.crest&&!afar)crestOn(F.crest,.06,1,.05,-.06,.7);
+  if(!afar&&F.head)eyes(F.head,.1,.97,.05);return}
+ if(chain){
+  hg=m===4?(legs?.13+.1*g[0]:.07):m===3?.09:0;
+  const n=afar?3:seg?clamp(F.n,4,7):col?clamp(F.n,3,6):4,amp=(m===2?.13:m===5||legs?.03:.08)*(F.cover?.6:1),th=(seg?.1:col?.12:.085)*afat*(m===5?.9:1);
+  let of=.48,or=0;
+  for(let i=0;i<n;i++){const t=(i+1)/n,nf=.48-t*.96,nr=Math.sin(aph-i*1.1)*amp*t,k0=i?1-.35*i/n:1.1,k1=i===n-1?.35:1-.35*t;
+   if(col)dab((of+nf)/2,(or+nr)/2,hg,th*k0,i&1?KL:K1);else ls(of,or,hg,nf,nr,hg,th*k0,th*k1,i&1?K3:K1);of=nf;or=nr}
+  bf=th;hf=.46;hu=hg+th*.25;he=th*.7;tf=of;tr=or;tu=hg;b0=-.34;b1=.34;
+  if(!afar){if(seg){ls(.47,.04,hg+.03,.7,.14+w*.03,hg+.16,.012,.006,K3);ls(.47,-.04,hg+.03,.7,-.14-w*.03,hg+.16,.012,.006,K3)}
+   if(legs)for(let i=0,np=Math.min(legs,6);i<np;i++){const f=.34-i*(.72/np),qq=Math.sin(aph+i*2.1)*.1;ls(f,.08,hg,f+qq,.34,0,.02,.012,K3);ls(f,-.08,hg,f-qq,-.34,0,.02,.012,K3)}}}
+ else if(m===4){const sw=w*.14,sw2=aw2*.14,nk=g[1],tt=.3+g[2]*.5;
+  hg=.3+g[0]*.24;lift=legs===1?.22:0;bf=(F.warm?.19:.16)*afat;
+  ls(-.28,0,hg,.28,0,hg+lift,bf,bf*.9,K1);ls(-.2,0,hg-.03,.22,0,hg+lift-.04,bf*.7,bf*.6,KL);
+  hf=.42+nk*.3;hu=hg+lift+.06+nk*.36;ls(.28,0,hg+lift,hf,0,hu,bf*.6,bf*.42,K1);ls(hf,0,hu,hf+.14,0,hu-.01,bf*.46,bf*.3,K1);
+  tf=-.28-tt;tr=w*.08;tu=hg-.1+lift*.45;ls(-.28,0,hg,tf,tr,tu,bf*.6,.02,K1);tl=.15;
+  ls(-.24,.1*afat,hg,-.24+sw,.12*afat,0,.055,.04,K3);ls(-.24,-.1*afat,hg,-.24-sw,-.12*afat,0,.055,.04,K3);
+  if(legs===1){ls(.2,.1*afat,hg+lift-.05,.34,.12*afat,hg+lift-.2+sw*.3,.03,.02,K3);ls(.2,-.1*afat,hg+lift-.05,.34,-.12*afat,hg+lift-.2-sw*.3,.03,.02,K3)}
+  else{ls(.24,.1*afat,hg,.24+sw2,.12*afat,0,.05,.035,K3);ls(.24,-.1*afat,hg,.24-sw2,-.12*afat,0,.05,.035,K3);
+   if(legs>2&&!afar){ls(0,.11*afat,hg,-sw2,.13*afat,0,.05,.035,K3);ls(0,-.11*afat,hg,sw2,-.13*afat,0,.05,.035,K3)}}
+  he=bf*.3;hf+=.07;hu+=.03;b0=-.24;b1=.24}
+ else if(m===5){bf=.1*afat;
+  ls(-.25,0,0,.22,0,0,.09*afat,bf,K1);ls(.22,0,.01,.36,0,.03,.07,.05,K1);ls(.36,0,.03,.48,0,.01,.025,.008,K2);ls(-.25,0,0,-.5,0,.02,.08,.03,K2);
+  hf=.33;hu=.045;he=.05;tf=-.5;tu=.02;tl=.16;b0=-.2;b1=.16}
+ else{const wg=w*.16;bf=.17*afat;
+  ls(.5,0,0,.05,wg*.3,0,.09*afat,bf,K1);ls(.05,wg*.3,0,-.45,-wg,0,bf,.04,K1);ls(.34,0,-.06*afat,-.22,-wg*.4,-.08*afat,.05*afat,.03,KL);
+  if(F.crest!==1)ls(.12,wg*.2,.13*afat,-.16,0,(.2+.2*g[1])*afat,.05,.012,K2);
+  if(!F.tail)ls(-.45,-wg,0,-.68,-wg*1.6,0,.09,.03,K2);
+  if(!afar)for(let i=0,np=clamp(F.n,1,2);i<np;i++){const f=.2-i*.3;ls(f,.1*afat,-.06,f-.18,.26*afat,-.14,.04,.012,K2);ls(f,-.1*afat,-.06,f-.18,-.26*afat,-.14,.04,.012,K2)}
+  hf=.37;hu=.03;he=.085*afat;tf=-.45;tr=-wg;tl=.25;bf*=.75;b0=-.25;b1=.25}
+ if(m===5&&F.wing)wingsOn(F.wing,a,.08,chain?hg+.04:.02);
+ if(F.cover)coverOn(F.cover,b0,hg,b1,hg+lift,bf,chain);
+ if(F.tail)tailEnd(F.tail,tf,tr,tu,tl,m<3);
+ if(F.crest&&(!afar||F.crest===1))crestOn(F.crest,hf,hu,he,(b0+b1)/2,hg+lift*.5+bf*.7);
+ if(!afar&&F.head)eyes(F.head,hf,hu,he)}
+/* a body of rays round a middle: a bell that pulses, in the sea or under the clouds; a star on the ground; a dome on stilts;
+   a swimmer that trails its arms */
+function radial(a,F){const g=GV,w=aw,m=a.m,n=Math.min(F.n||5,afar?4:8);
+ if(m===2){ls(-.1,0,0,.5,0,0,.17*afat,.04,K1);ls(.2,0,.1,.42,0,.22,.1,.02,K2);ls(.2,0,-.1,.42,0,-.22,.1,.02,K2);
+  for(let i=0,k=afar?3:Math.min(n,6);i<k;i++){const an=i*TAU/k;ls(-.12,Math.cos(an)*.07,Math.sin(an)*.07,-.62-.1*Math.sin(aph+i),Math.cos(an)*.13*(1+.5*w),Math.sin(an)*.13*(1+.5*w),.04,.012,KL)}
+  if(F.cover)coverOn(F.cover,.05,0,.42,0,.11*afat,false);
+  if(!afar){if(F.crest)crestOn(F.crest,-.04,.06,.1*afat,.2,.1*afat);
+   if(F.head===1){dab(-.02,.12*afat,.03,.035,WHITE);dab(-.02,-.12*afat,.03,.035,WHITE)}else if(F.head)eyes(F.head,-.05,.05,.12*afat)}
+  return}
+ if(m===5&&!F.gas){dab(0,0,0,.17*afat,K1);dab(.02,0,.06,.1*afat,KL,1.15);
+  for(let i=0;i<n;i++){const an=i*TAU/n;ls(Math.cos(an)*.1,Math.sin(an)*.1,-.05,Math.cos(an)*.17+w*.02,Math.sin(an)*.17,-.36-.12*g[2],.02,.007,K3)}
+  wingsOn(F.wing||2,a,.04,.05);if(!afar){if(F.head)eyes(F.head,.12,.03,.08);if(F.crest)crestOn(F.crest,.05,.12,.06,0,.12)}return}
+ upright(a);
+ if(m===1||m===5){const sky=m===5,pu=.5+.5*w,R=sky?.5:.42,nb=afar?4:sky?7:6,top=sky?.42:.3,tk=sky&&a.L<8?1.5:1,len=(.5+.4*g[2])*tk;
+  for(let i=0;i<nb;i++){const an=i*TAU/nb,cx=Math.cos(an),cz=Math.sin(an),rd=R*(1-.14*pu);ls(top,cx*.05,cz*.05,-.12-.1*pu,cx*rd,cz*rd,sky?.24:.2,sky?.2:.16,i&1?KL:K1,1.05)}
+  if(sky)dab(top-.08,R*.2,0,.17,KL,1.3,1);
+  for(let i=0,k=afar?3:Math.max(3,Math.min(n,7));i<k;i++){const an=i*TAU/k+.4,cx=Math.cos(an)*R*.7,cz=Math.sin(an)*R*.7,sw=Math.sin(aph-i)*.12;
+   ls(-.05,cx,cz,-len,cx*.8+sw,cz*.8,.045,.035,KL);if(!afar)ls(-len,cx*.8+sw,cz*.8,-len*2-.1,cx*.6-sw,cz*.6,.035,.01,K2)}
+  if(!afar){if(sky){ls(-.1,.04,0,-.5-.2*g[3],.08+w*.05,.03,.07,.03,K2);ls(-.1,-.04,0,-.45-.2*g[3],-.07-w*.05,-.04,.07,.03,K2)}
+   if(F.head)for(let i=0;i<4;i++){const an=i*TAU/4+.8;dab(-.1,Math.cos(an)*R*.92,Math.sin(an)*R*.92,.022,DARK)}}
+  if(F.crest===4||F.glow){dab(.08,0,0,.12,VV.c2,1.2,4);if(!afar)lamp(.08,0,0,.5+.5*LL,.3)}
+  return}
+ if(m===3||!F.legs){const spn=F.cover===4,k=afar?Math.min(n,5):n,rot=a.sd*6;
+  for(let i=0;i<k;i++){const an=rot+i*TAU/k,cx=Math.cos(an),cz=Math.sin(an),cu=.03+.03*Math.sin(aph+i*1.7);
+   if(spn){ls(.1,cx*.1,cz*.1,.2+.12*(i&1),cx*.46,cz*.46,.022,.005,K2);if(!afar)ls(.14,cx*.05-cz*.06,cz*.05+cx*.06,.44,cx*.2-cz*.16,cz*.2+cx*.16,.022,.005,KL)}
+   else ls(.05,cx*.07,cz*.07,.04+cu,cx*.5,cz*.5,.1*afat,.03,i&1?K3:K1)}
+  dab(spn?.12:.07,0,0,spn?.2:.13*afat,spn?K3:K1);
+  if(F.cover===1||F.cover===2){dab(.13,0,0,.2*afat,K3);if(!afar)dab(.17,0,0,.1*afat,KL,1.1)}
+  else if(F.cover===3&&!afar)for(let i=0;i<k;i++){const an=rot+i*TAU/k;dab(.07,Math.cos(an)*.27,Math.sin(an)*.27,.04,K3)}
+  if(!afar&&F.head){dab(.13,.06,.04,.02,DARK);dab(.13,.06,-.04,.02,DARK)}
+  if(F.crest===4){ls(.1,0,0,.4,.05,0,.012,.008,K3);dab(.42,.05,0,.04,VV.c2,1.3,3);if(!afar)lamp(.42,.05,0,.35+.4*LL,.3)}
+  return}
+ /* a walker on stilts: a dome carried high on three to eight legs that step in turn */
+ {const hb=.5+.3*g[0],nl=clamp(F.legs,3,8),k=afar?Math.min(nl,4):nl,br=.16*afat;
+  for(let i=0;i<k;i++){const an=i*TAU/k+.3,cx=Math.cos(an),cz=Math.sin(an),st=Math.sin(aph+i*2.4)*.08,up=Math.max(0,Math.cos(aph+i*2.4))*.05;
+   if(afar)ls(hb,cx*br*.5,cz*br*.5,up,cx*.44+st,cz*.44,.024,.01,K3);
+   else{ls(hb-.02,cx*br*.6,cz*br*.6,hb+.1,cx*.3+st*.4,cz*.3,.026,.02,K3);ls(hb+.1,cx*.3+st*.4,cz*.3,up,cx*.46+st,cz*.46,.02,.008,K3)}}
+  dab(hb,0,0,br,K1);dab(hb+br*.45,0,0,br*.55,KL,1.15);
+  if(F.cover===1||F.cover===2)dab(hb+br*.5,0,0,br*1.15,K3);
+  else if(F.cover===4)for(let i=0,ns=afar?3:5;i<ns;i++){const an=i*1.3;ls(hb+br*.6,Math.cos(an)*br*.4,Math.sin(an)*br*.4,hb+br*.6+.16,Math.cos(an)*br*1.1,Math.sin(an)*br*1.1,.024,.005,K2)}
+  else if(F.cover===3)ls(hb,-br,0,hb,br,0,.03,.03,K3);
+  else if(F.cover===5&&!afar)for(let i=0;i<4;i++){const an=i*TAU/4+.5;ls(hb,Math.cos(an)*br*.8,Math.sin(an)*br*.8,hb-.12,Math.cos(an)*br*1.1,Math.sin(an)*br*1.1,.03,.008,KL)}
+  if(!afar){for(let i=-1;i<2;i+=2)ls(hb-br*.8,br*.3,i*.04,hb-br-.18-.1*g[2],br*.5+w*.03,i*.07,.016,.006,K2);
+   switch(F.head){case 1:dab(hb+.02,br*.85,br*.4,.026,DARK);dab(hb+.02,br*.85,-br*.4,.026,DARK);break;
+    case 2:dab(hb+.02,br*.9,0,.055,WHITE);dab(hb+.02,br*1.02,0,.026,DARK);break;
+    case 3:for(let i=-1;i<2;i+=2){ls(hb+br*.6,br*.3,i*br*.4,hb+br+.14,br*.5,i*br*.7,.014,.01,K3);dab(hb+br+.15,br*.5,i*br*.7,.028,DARK)}break;
+    case 4:for(let i=0;i<5;i++){const an=(i-2)*.7;dab(hb+.02,Math.cos(an)*br*.9,Math.sin(an)*br*.9,.02,DARK)}break}}
+  switch(F.crest){case 1:for(let i=0;i<3;i++)ls(hb+br*.7,(1-i)*.06,0,hb+br*.7+.2+.15*g[1],(1-i)*.14,0,.05,.012,i&1?K2:KL);break;
+   case 2:for(let i=-1;i<2;i+=2)ls(hb+br*.6,br*.3,i*br*.5,hb+br+.2,br*.6,i*br*1.2,.028,.007,KL,1.2);break;
+   case 3:if(!afar)for(let i=-1;i<2;i++)ls(hb+br*.3,-br*.7,i*br*.5,hb+br*.9,-br*1.5,i*br*1.2,.05,.014,K2);break;
+   case 4:ls(hb+br*.8,0,0,hb+br+.26,br*.4,0,.012,.008,K3);dab(hb+br+.28,br*.4,0,.04,VV.c2,1.3,3);if(!afar)lamp(hb+br+.28,br*.4,0,.35+.4*LL,.3);break;
+   case 5:if(!afar)for(let i=0;i<3;i++)ls(hb+br*.7,-br*.3*i,0,hb+br*.7+.12,-br*(.6+.4*i),0,.04,.012,KL,1.1);break}}}
+/* many small ones that live as one: a chain of clear bells adrift, a float with its train behind it, a bunch of balloons in the sky */
+function colony(a,F){const g=GV,w=aw,m=a.m,n=afar?3:clamp(F.n,3,7);
+ if(m===5){upright(a);
+  for(let i=0;i<n;i++){const an=i*2.4+a.sd*6,rr=.1+.28*i/n,cx=Math.cos(an)*rr,cz=Math.sin(an)*rr,hh=.2+.5*((i*.37+a.sd)%1)+Math.sin(aph*.6+i)*.03,rd=.12+.03*(i%3);
+   dab(hh,cx,cz,rd,i&1?KL:K1,1.1,1);if(!afar){dab(hh+rd*.4,cx,cz,rd*.4,KL,1.3,1);ls(hh-rd,cx,cz,-.15,cx*.2,cz*.2,.008,.008,K3)}}
+  dab(-.18,0,0,.09,K1);for(let i=0,k=afar?1:3;i<k;i++)ls(-.2,(i-1)*.05,0,-.6-.3*g[2],(i-1)*.08+w*.05,.02,.014,.005,K2);
+  if(F.glow){dab(-.18,0,0,.06,VV.c2,1.3,3);if(!afar)lamp(-.18,0,0,.4+.4*LL,.3)}return}
+ if(m===2){dab(.4,0,.04,.14,KL,1.1);ls(.42,0,.16,.3,0,.27,.04,.01,K2);
+  for(let i=0;i<n-1;i++){const f=.22-i*(.75/(n-1)),wr=Math.sin(aph-i*.9)*.07*(i+1)/n;dab(f,wr,0,.085*afat*(1-.4*i/n),i&1?K3:K1);if(!afar)ls(f,wr,-.05,f-.08,wr,-.3-.1*Math.sin(aph+i),.012,.005,K2)}
+  if(!afar&&F.head)eyes(F.head,.48,.05,.06);if(F.crest===4){dab(.5,0,.2,.04,VV.c2,1.3,3);if(!afar)lamp(.5,0,.2,.35+.4*LL,.3)}return}
+ for(let i=0;i<n;i++){const f=.45-i*(.9/(n-1)),wr=Math.sin(aph*.7-i*.8)*.08;dab(f,wr,0,.1*afat,i&1?KL:K1,1,1);if(!afar)dab(f,wr,0,.035,K2)}}
+/* a garden that has left the water: floats that hold it up, a mat of leaf between them, fronds hanging in the wind */
+function skyGarden(a,F){const g=GV,w=aw,n=afar?2:3+(F.n&1);upright(a);
+ for(let i=0;i<n;i++){const an=i*2.1+a.sd*6,cx=Math.cos(an)*.17,cz=Math.sin(an)*.17,hh=.22+.1*(i&1)+Math.sin(aph*.5+i)*.02;dab(hh,cx,cz,.15,KL,1.12,1);if(!afar)dab(hh+.06,cx,cz,.06,KL,1.3,1)}
+ ls(.02,-.32,0,.02,.32,0,.13,.1,K1);ls(0,0,-.3,0,0,.3,.11,.09,K3);
+ for(let i=0,k=afar?3:6;i<k;i++){const an=i*TAU/k+a.sd*4,cx=Math.cos(an),cz=Math.sin(an),l=.45+.4*g[2]*((i*.61)%1+.4);
+  ls(-.02,cx*.2,cz*.2,-l,cx*.25+w*.04,cz*.25,.05,.015,i&1?KL:K1);if(F.glow&&!afar&&i%2===0)dab(-l,cx*.25+w*.04,cz*.25,.03,VV.c2,1.3,3)}
+ if(F.glow&&!afar)lamp(-.3,0,0,.5+.4*LL,.22)}
 function drawActor(a,time,far){
- const s=a.s,v=a.v,g=s.v,c1=v.a1,c2=v.aA,c3=v.aD,cl=v.aL,ph=a.ph;
+ const s=a.s,v=a.v,F=v.F;
  px=a.x;py=a.y;pz=a.z;LL=a.L*a.sc*a.sc*(3-2*a.sc);SD=a.sd;SN=0;AB=a.born;
  /* the light where it is: sun and shade on land, filtered sun under water */
  {const sv=shadeAt(px,pz),dep=SEA-py;if(dep>0){const att=Math.exp(-dep*.05),d=(.55*sv+.25)*att,am=.45+.55*att;AL[0]=SUNC[0]*d*.55+.03*am;AL[1]=SUNC[1]*d*1.05+.085*am;AL[2]=SUNC[2]*d*1.5+.1*am}
   else{const d=.2+.62*sv;AL[0]=SUNC[0]*d+AMB[0]+BNC[0];AL[1]=SUNC[1]*d+AMB[1]+BNC[1];AL[2]=SUNC[2]*d+AMB[2]+BNC[2]}}
  let hx=a.hx,hy=a.hy,hz=a.hz;const mp=a.m===2?.42:.7;if(hy>mp||hy<-mp){hy=hy>0?mp:-mp;const n=Math.hypot(hx,hz)||1,qq=Math.sqrt(1-hy*hy)/n;hx*=qq;hz*=qq}
  const hn=Math.hypot(hx,hz)||1;fx_=hx;fy_=hy;fz_=hz;rx_=-hz/hn;rz_=hx/hn;ux_=-rz_*fy_;uy_=rz_*fx_-rx_*fz_;uz_=rx_*fy_;
- const w=Math.sin(ph),w2=Math.cos(ph),fat=.7+g[0]*.7;
- switch(v.kind){
- case'chemo':case'bloom':case'microbe':{ls(0,0,0,0,0,0,1,1,c1,1.1,v.kind==='chemo'?4:1);ls(.15,.1,0,.15,.1,0,.4,.4,cl,1.2,v.kind==='chemo'?4:0);if(v.kind==='microbe'&&!far)ls(-1,0,0,-2.2,w*.5,0,.14,.05,cl);break}
- case'alga':case'protist':{ls(0,0,0,0,0,0,1,1,c1,1.1,1);ls(.1,.1,0,.1,.1,0,.38,.38,v.kind==='alga'?cl:c2,1,0);
-  if(v.kind==='protist'&&!far)for(let i=0;i<3;i++){const an=i*2.1+ph*.2;ls(Math.cos(an),Math.sin(an),0,Math.cos(an)*1.7,Math.sin(an)*1.7,w*.3,.12,.03,cl)}break}
- case'jelly':{const pu=.5+.5*w;fx_=0;fy_=1;fz_=0;rx_=1;rz_=0;ux_=0;uy_=0;uz_=1;
-  const nb=far?4:6;for(let i=0;i<nb;i++){const an=i*TAU/nb,cx=Math.cos(an),cz=Math.sin(an),rd=.42*(1-.14*pu);ls(.3,cx*.05,cz*.05,-.12-.1*pu,cx*rd,cz*rd,.2,.16,i&1?cl:c1,1.05)}
-  const n=far?3:5+(g[1]*3|0);for(let i=0;i<n;i++){const an=i*TAU/n,cx=Math.cos(an)*.3,cz=Math.sin(an)*.3,sw=Math.sin(ph-i)*.12;ls(-.05,cx,cz,-.5-.4*g[2],cx*.8+sw,cz*.8,.045,.035,cl);if(!far)ls(-.5-.4*g[2],cx*.8+sw,cz*.8,-1-.6*g[2],cx*.6-sw,cz*.6,.035,.01,c2)}break}
- case'worm':case'slug':{const n=4;let of=.5,or=0;for(let i=0;i<n;i++){const nf=.5-(i+1)/n,nr=Math.sin(ph-i*1.1)*.1;ls(of,or,.07,nf,nr,.07,.09*fat*(i===0?1.15:1),.08*fat*(i===n-1?.4:1),i&1?c3:c1);of=nf;or=nr}
-  if(v.kind==='slug'&&!far){ls(.5,.04,.1,.62,.08,.26,.02,.03,cl);ls(.5,-.04,.1,.62,-.08,.26,.02,.03,cl)}break}
- case'shellback':{if(g[5]>.6){ls(0,0,.3,.02,0,.3,.36,.36,c1);ls(-.05,0,.3,-.05,0,.3,.2,.2,c3,1,1);for(let i=0;i<4;i++)ls(.3,(i-1.5)*.08,.2,.62+.06*Math.sin(ph+i),(i-1.5)*.14,.12,.04,.015,cl)}
-  else{ls(-.3,0,.12,.3,0,.12,.26*fat,.2*fat,c1);for(let i=0;i<3;i++){const f=.18-i*.18;ls(f,-.24*fat,.16,f,.24*fat,.16,.035,.035,c3)}
-   if(!far){ls(.42,.08,.12,.7,.2+w*.04,.2,.02,.01,cl);ls(.42,-.08,.12,.7,-.2-w*.04,.2,.02,.01,cl);for(let i=0;i<3;i++){const f=.2-i*.2,qq=Math.sin(ph+i*2)*.06;ls(f,.2,.08,f+qq,.36,0,.025,.015,c3);ls(f,-.2,.08,f-qq,-.36,0,.025,.015,c3)}}}break}
- case'squid':{ls(-.1,0,0,.5,0,0,.17*fat,.04,c1);ls(.2,0,.1,.42,0,.22,.1,.02,c2);ls(.2,0,-.1,.42,0,-.22,.1,.02,c2);
-  const n=far?3:5;for(let i=0;i<n;i++){const an=i*TAU/n;ls(-.12,Math.cos(an)*.07,Math.sin(an)*.07,-.62-.1*Math.sin(ph+i),Math.cos(an)*.13*(1+.5*w),Math.sin(an)*.13*(1+.5*w),.04,.012,cl)}
-  if(!far)ls(-.02,.12*fat,.03,-.02,.12*fat,.03,.035,.035,WHITE);break}
- case'fish':case'whale':{const wg=w*.16,wh=v.kind==='whale';
-  ls(.5,0,0,.05,wg*.3,0,.09*fat,.17*fat,c1);ls(.05,wg*.3,0,-.45,-wg,0,.17*fat,.04,c1);
-  if(wh){ls(-.45,-wg,0,-.66,-wg*1.5+.22,0,.06,.02,c3);ls(-.45,-wg,0,-.66,-wg*1.5-.22,0,.06,.02,c3)}else{ls(-.45,-wg,0,-.7,-wg*1.6,.2,.055,.015,c2);ls(-.45,-wg,0,-.7,-wg*1.6,-.2,.055,.015,c2)}
-  ls(.12,wg*.2,.13*fat,-.16,0,(.2+.2*g[1])*fat,.05,.012,c2);ls(.34,0,-.06*fat,-.22,-wg*.4,-.08*fat,.05*fat,.03,cl);
-  if(!far){ls(.2,.1*fat,-.06,.02,.26*fat,-.14,.04,.012,c2);ls(.2,-.1*fat,-.06,.02,-.26*fat,-.14,.04,.012,c2);ls(.37,.085*fat,.03,.37,.085*fat,.03,.022,.022,DARK);ls(.37,-.085*fat,.03,.37,-.085*fat,.03,.022,.022,DARK);
-   if(g[4]>.55)for(let i=0;i<3;i++)ls(.2-i*.17,wg*(.2-i*.3),.14*fat,.2-i*.17,wg*(.2-i*.3),-.1*fat,.022,.022,c3)}break}
- case'bug':case'winged':{const fl=v.kind==='winged',hgt=fl?0:.16;
-  ls(.32,0,hgt,.4,0,hgt,.1,.09,c3);ls(.05,0,hgt,.2,0,hgt,.13,.12,c1);ls(-.4,0,hgt,-.1,0,hgt+.02,.1*fat,.15*fat,c1);
-  if(!far){for(let i=0;i<3;i++){const f=.24-i*.16,qq=Math.sin(ph+i*2.1)*.1*(fl?.2:1);ls(f,.1,hgt,f+qq,.34,fl?hgt-.14:0,.02,.012,c3);ls(f,-.1,hgt,f-qq,-.34,fl?hgt-.14:0,.02,.012,c3)}
-   ls(.42,.04,hgt+.04,.66,.14,hgt+.18,.012,.008,c3);ls(.42,-.04,hgt+.04,.66,-.14,hgt+.18,.012,.008,c3)}
-  if(fl){const fa=Math.sin(ph*3)*.9,cf=Math.cos(fa)*.75,sf=Math.sin(fa)*.75;ls(.12,.06,.06,-.05,cf,sf+.06,.16,.07,cl,1.1);ls(.12,-.06,.06,-.05,-cf,sf+.06,.16,.07,cl,1.1);if(g[2]>.5){ls(0,.06,.05,-.3,cf*.7,sf*.7,.12,.05,c2);ls(0,-.06,.05,-.3,-cf*.7,sf*.7,.12,.05,c2)}}break}
- case'reptile':case'beast':{const bw=v.kind==='beast',bip=g[3]>.74,hg=.3+g[0]*.24,nk=g[1],tl=.3+g[2]*.5,bf=(bw?.19:.16)*fat,sw=w*.14,sw2=w2*.14,lift=bip?.22:0;
-  ls(-.28,0,hg,.28,0,hg+lift,bf,bf*.9,c1);ls(-.2,0,hg-.03,.22,0,hg+lift-.04,bf*.7,bf*.6,cl);
-  const hf=.28+.14+nk*.3,hu=hg+lift+.06+nk*.36;ls(.28,0,hg+lift,hf,0,hu,bf*.6,bf*.42,c1);ls(hf,0,hu,hf+.14,0,hu-.01,bf*.46,bf*.3,c1);
-  ls(-.28,0,hg,-.28-tl,w*.08,hg-.1+(bip?.1:0),bf*.6,.02,c1);
-  ls(-.24,.1*fat,hg,-.24+sw,.12*fat,0,.055,.04,c3);ls(-.24,-.1*fat,hg,-.24-sw,-.12*fat,0,.055,.04,c3);
-  if(bip){ls(.2,.1*fat,hg+lift-.05,.34,.12*fat,hg+lift-.2+sw*.3,.03,.02,c3);ls(.2,-.1*fat,hg+lift-.05,.34,-.12*fat,hg+lift-.2-sw*.3,.03,.02,c3)}
-  else{ls(.24,.1*fat,hg,.24+sw2,.12*fat,0,.05,.035,c3);ls(.24,-.1*fat,hg,.24-sw2,-.12*fat,0,.05,.035,c3)}
-  if(!far){ls(hf+.06,.05*fat,hu+.03,hf+.06,.05*fat,hu+.03,.02,.02,DARK);ls(hf+.06,-.05*fat,hu+.03,hf+.06,-.05*fat,hu+.03,.02,.02,DARK);
-   if(bw){ls(hf,.05,hu+.06,hf-.03,.08,hu+.16,.03,.015,c3);ls(hf,-.05,hu+.06,hf-.03,-.08,hu+.16,.03,.015,c3)}
-   if(g[4]>.62)for(let i=0;i<4;i++){const f=.2-i*.15;ls(f,0,hg+lift*(1-i/4)+bf*.8,f-.04,0,hg+lift*(1-i/4)+bf*.8+.1+.12*g[4],.035,.01,c2)}}break}
- case'bird':{const glide=a.L>2.4,fa=glide?Math.sin(ph*.6)*.25+.1:Math.sin(ph*1.6)*.75,cf=Math.cos(fa),sf=Math.sin(fa),sp=.55+.3*g[1];
-  ls(-.25,0,0,.22,0,0,.09*fat,.1*fat,c1);ls(.22,0,.01,.36,0,.03,.07,.05,c1);ls(.36,0,.03,.48,0,.01,.025,.008,c2);
-  ls(.08,.05,.02,-.02,sp*cf,sp*sf,.13,.1,c1);ls(-.02,sp*cf,sp*sf,-.12,sp*(cf+cf*.8),sp*(sf+Math.sin(fa*1.4)*.8),.1,.02,cl);
-  ls(.08,-.05,.02,-.02,-sp*cf,sp*sf,.13,.1,c1);ls(-.02,-sp*cf,sp*sf,-.12,-sp*(cf+cf*.8),sp*(sf+Math.sin(fa*1.4)*.8),.1,.02,cl);
-  ls(-.25,0,0,-.5,0,.02,.08,.03,c2);break}
- case'thinker':{const sw=w*.12;
-  ls(0,.05,.45,sw,.06,0,.045,.04,c3);ls(0,-.05,.45,-sw,-.06,0,.045,.04,c3);ls(0,0,.45,.03,0,.82,.1,.1,c1);ls(.03,0,.94,.05,0,.96,.085,.085,cl);
-  ls(.03,.11,.78,.08-sw,.15,.48,.03,.025,cl);ls(.03,-.11,.78,.08+sw,-.15,.48,.03,.025,cl);ls(0,0,.5,0,0,.42,.11,.1,c2);break}
- }}
+ ADK=.25+.75*clamp(1.25-(AL[0]+AL[1]+AL[2])*.75,0,1);aw=Math.sin(a.ph);aw2=Math.cos(a.ph);afat=.7+s.v[0]*.7;afar=far;aph=a.ph;K1=v.a1;K2=v.aA;K3=v.aD;KL=v.aL;GV=s.v;VV=v;
+ if(a.m===0){/* a speck: of the vents (it glows), of the light, a hunter with its lashes, a rotter with its tail, methane makers in twos */
+  const nuc=s.inn&I.NUC,eat=s.guild>=2;
+  dab(0,0,0,1,K1,1.1,v.vent?4:1);dab(.15,.1,0,.4,nuc&&eat?K2:KL,1.2,v.vent?4:0);
+  if(!far){if(nuc&&eat)for(let i=0;i<3;i++){const an=i*2.1+aph*.2;ls(Math.cos(an),Math.sin(an),0,Math.cos(an)*1.7,Math.sin(an)*1.7,aw*.3,.12,.03,KL)}
+   else if(eat||(s.inn&I.ROT))ls(-1,0,0,-2.2,aw*.5,0,.14,.05,KL);
+   else if(s.inn&I.METH)dab(-1.1,.4,0,.6,K1,1,1)}
+  return}
+ if(v.pl)skyGarden(a,F);else if(F.plan===1)radial(a,F);else if(F.plan===4&&(a.m===1||a.m===2||a.m===5&&F.gas))colony(a,F);else spine(a,F);
+ if(far)return;
+ if(F.glow&&F.crest!==4&&a.m!==5)glow(a.x,a.y+.05*LL,a.z,.4+.5*LL,v.c2,.26*ADK);
+ /* a mind of the sea or of the air carries its light with it; those of the land keep theirs at a camp */
+ if(a.lit)glow(a.x,a.y+(a.m===5?-.1:.2)*LL,a.z,.9+.4*LL,v.c2,.34*ADK)}
 
 /* ---------- motes: the chemistry before life, and the glow of vents ---------- */
 const NM=640,motes=[];
@@ -663,11 +924,11 @@ function stepFx(dt,time){
  for(const v of W.volc){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz<330*330&&Math.random()<dt*.7)part(v.x+(Math.random()-.5)*3,H(v.x,v.z)+1,v.z+(Math.random()-.5)*3,1+Math.random(),1.6+Math.random()*1.5,(Math.random()-.5),14+Math.random()*8,2.2+Math.random()*2,[.5,.48,.5],1,0)}}
 
 /* ---------- keep the painting in step with the simulation: about once a second ---------- */
-const want=new Map(),have=new Map(),order=[];
+const want=new Map(),have=new Map(),tally=new Map(),nearK=[],order=[];
 export function sync(time){
  const sp=S.sp;NOW=time;
  /* what grows where, as a tint for the ground and the shallows */
- for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(const s of sp){const p=s.pop[k];if(p<=.2||(s.guild>=2&&!SESSILE.has(s.kind)))continue;const c=vis(s).a1,w=s.kind==='chemo'?p*.5:p;r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
+ for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(const s of sp){const p=s.pop[k];if(p<=.2)continue;const v=vis(s);if(s.guild>=2?!v.sess:v.pl)continue;const c=v.a1,w=s.guild===0?p*.5:p;r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
   const o=k*4;if(t>0){veg[o]=r/t;veg[o+1]=g/t;veg[o+2]=b/t}veg[o+3]=Math.min(1,t/55);iceData[k]=S.ice[k]&&S.e[k]<0?255:0}
  texIce.needsUpdate=true;
  /* regions whose look has moved on are worked over again, the most changed first; many at once after a long absence */
@@ -675,19 +936,25 @@ export function sync(time){
  if(order.length){order.sort((a,b)=>b[0]-a[0]);const n=Math.min(order.length,order.length>50?10:2);for(let i=0;i<n;i++)paintRegion(order[i][1],0,time)}
  /* rooted things */
  const sea=SEA,ls_=[],ll=[];
- for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ch=false;
-  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;if(s.inn&I.LAND){ll.push(s);tl+=p}else{ls_.push(s);ts+=p}}
+ for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ws=0,wl=0,ch=false;
+  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;if(s.inn&I.LAND){ll.push(s);tl+=p;wl+=Math.sqrt(p)}else{ls_.push(s);ts+=p;ws+=Math.sqrt(p)}}
   for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,list=wet?ls_:dry?ll:null,tot=wet?ts:tl;let pick=null;
-   if(list&&list.length&&slotA[i]<Math.min(1,tot/38)){let x=slotB[i]*tot;for(const s of list){x-=s.pop[k];if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
+   if(list&&list.length&&slotA[i]<Math.min(1,tot/38)){let x=slotB[i]*(wet?ws:wl);for(const s of list){x-=Math.sqrt(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
    if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
- want.clear();have.clear();
- for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z),lod=d<120?1:d<200?.5:d<260?.25:0;if(!lod)continue;
-  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;const n=Math.round(showN(s,v,k)*lod);if(n>0)want.set(s.id*NR+k,n)}}
+ /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
+    are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
+ want.clear();have.clear();tally.clear();nearK.length=0;let nl=0;for(const s of sp)if(s.est&&!vis(s).sess)nl++;
+ const share=clamp(MAXA*1.5/Math.max(10,nl),14,90);
+ for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z);if(d<260)nearK.push(Math.round(d)*NR+k)}nearK.sort((a,b)=>a-b);
+ for(const key of nearK){const k=key%NR,d=(key-k)/NR,lod=d<120?1:d<200?.5:.25;
+  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=Math.round(showN(s,v,k)*lod);if(n<=0)continue;
+   {const got=tally.get(s.id)||0;n=Math.min(n,(Math.max(2,share*(v.L>6?.25:v.L>3.5?.5:1)|0))*(s.id===STAR?2:1)-got);if(n<=0)continue;tally.set(s.id,got+n)}
+   want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
  if(actors.length<MAXA||STAR)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR,cap=MAXA+(id===STAR?12:0);if(actors.length>=cap)continue;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<cap;i++)if(!spawn(s,k,key,time))break}
  if(groups.size>600)groups.clear();if(thinK.size>300)thinK.clear()}
@@ -765,8 +1032,9 @@ function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainSha
 /* the air and the water take their colour from the state of the world */
 /* Before there is oxygen the sky has one hue, that of the haze. All the way there (uAir 0) the picture is a brown veil with no
    colour left in it, so a young world starts AIR0 of the way to clear air and oxygen brings the rest. */
-const AIR0=.4;
-function air(k){const o2k=AIR0+(1-AIR0)*smooth(.005,.11,S.o2),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
+/* Methane does the opposite of oxygen: a world whose air fills with it keeps its one hue, and the haze grows thicker than it was at the start. */
+const AIR0=.4;let HZ=0;
+function air(k){const hz=smooth(.04,.22,S.ch4),o2k=(AIR0+(1-AIR0)*smooth(.005,.11,S.o2))*(1-.45*hz),cold=1-smooth(4,16,S.Tg),a=U.uAir,d=U.uDust;a.value+=(o2k-a.value)*k;HZ+=(hz-HZ)*k;U.uHaze.value=LIGHT.haze*(1+1.3*HZ);{const t=Math.min(1.3,S.dust);if(t<d.value||!holdTerrain)d.value+=(t-d.value)*k}   /* the dust of an impact that is still to show waits with it */
 
  const w=mix3(mix3([.05,.062,.03],LIGHT.water,a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);U.uStorm.value=stormVis}
 
@@ -794,7 +1062,7 @@ export function render(time,dt){
    const my=2*SEA-a.y-cam.y;if(a.y<SEA||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.sqrt(dx*dx+my*my+dz*dz)*cosView-a.L*2.5-4)continue}
   if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);continue}
   drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));
-  if(a.v.kind==='chemo')glow(a.x,a.y,a.z,.9,a.v.c1,.4);
+  if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */

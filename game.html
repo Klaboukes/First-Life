@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First Life</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:search" content="A relaxing evolution game in a painted 3D world. Set the sun, oceans, inner heat and moon of a young planet, then fly freely through it while life arises and evolves over hours, from chemistry to cells, forests, swimmers and flyers. Set off meteor impacts, volcanic eruptions and solar storms and watch what survives. An ambient god game or idle life simulation with a paintbrush look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,7 +120,9 @@ body.awake .era{transition-duration:.3s}
 
 .setup{position:fixed;inset:0;display:flex;align-items:stretch;background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.74) 24rem,rgba(1,6,9,0) 44rem);overflow:auto}
 .card{width:min(27rem,100%);padding:34px 28px 28px;margin:auto 0}
-.brand.big{font-size:54px}
+.brand.big{display:flex;align-items:center;gap:.22em;font-size:54px}
+/* the mark stands taller than the letters without making the line any higher (logo.svg, painted by tools/logo.js) */
+.brand.big img{flex:none;width:1.36em;height:1.36em;margin:-.18em 0 -.18em -.06em}
 .lede{margin:14px 0 22px;font-size:15px;line-height:1.55;opacity:.9}
 .sl{display:block;margin:0 0 14px}
 .sl>span{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
@@ -228,7 +231,7 @@ body.awake .era{transition-duration:.3s}
 
   <section class="legend" id="legend" aria-live="polite">
     <div class="era">
-      <p class="count">Era <span id="num">1</span> of 10<span id="pz" hidden> · paused</span></p>
+      <p class="count"><span id="num">Before life</span><span id="pz" hidden> · paused</span></p>
       <h2 class="name" id="name">Energy flows</h2>
       <p class="cap" id="cap"></p>
     </div>
@@ -251,7 +254,7 @@ body.awake .era{transition-duration:.3s}
       <div class="stats">
         <div><b id="sN">0</b>lineages alive</div>
         <div><b id="sX">0</b>lost for good</div>
-        <div><b id="sO">0%</b>oxygen in the air</div>
+        <div><b id="sO">0%</b><span id="sOl">oxygen in the air</span></div>
         <div><b id="sT">0 °C</b>mean temperature</div>
       </div>
       <div id="spList"></div>
@@ -267,7 +270,7 @@ body.awake .era{transition-duration:.3s}
 
 <div class="setup" id="setup">
   <div class="card">
-    <h1 class="brand big">First Life</h1>
+    <h1 class="brand big"><img src="logo.svg" alt="" width="73" height="73">First Life</h1>
     <p class="lede">Shape a young planet, then let it run while you work. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike.</p>
     <div class="cols">
     <div class="shape">

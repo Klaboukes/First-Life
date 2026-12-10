@@ -11,6 +11,7 @@
      node tools/harness.js sp <seed> [json]       every living species at the end
      node tools/harness.js hue                    plant colours across 8 seeds
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
+     node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
 
    [json] overrides starting parameters, each 0..1, for example
      node tools/harness.js detail 4242 "{\"warm\":0.9,\"ocean\":0.2}"
@@ -43,7 +44,7 @@ function run(seed, over) {
   const snaps = [];
   for (let i = 0; i < TOTAL; i++) {
     simTick(S);
-    if (S.tick % 2500 === 0) snaps.push({ t: S.tick, species: S.sp.length, o2: +S.o2.toFixed(3), T: +S.Tg.toFixed(1), sea: +S.sea.toFixed(1), ice: +S.iceFrac.toFixed(2), dust: +S.dust.toFixed(2), iron: +S.iron.toFixed(2), bio: S.stats.bio.map(Math.round), landPlants: Math.round(S.stats.photoLand), kinds: kindCounts(S) });
+    if (S.tick % 2500 === 0) snaps.push({ t: S.tick, species: S.sp.length, o2: +S.o2.toFixed(3), ch4: +S.ch4.toFixed(3), h2: +S.h2.toFixed(3), T: +S.Tg.toFixed(1), sea: +S.sea.toFixed(1), ice: +S.iceFrac.toFixed(2), dust: +S.dust.toFixed(2), iron: +S.iron.toFixed(2), bio: S.stats.bio.map(Math.round), landPlants: Math.round(S.stats.photoLand), kinds: kindCounts(S) });
   }
   return { S, ms: Date.now() - t0, snaps };
 }
@@ -51,14 +52,16 @@ function run(seed, over) {
 if (MODE === 'sum') {
   for (const seed of [11, 222, 3333, 44444, 55555, 60606, 7, 81818, 1234, 90210, 31415, 27182]) {
     const { S, ms } = run(seed);
-    console.log('seed', seed, '|', ms, 'ms | life@' + frac(S.lifeT), S.origin, '| era', S.era + 1, 'of 10 | alive', S.sp.length, '| extinct', S.extinct);
+    console.log('seed', seed, '|', ms, 'ms | life@' + frac(S.lifeT), S.origin, '| chapters', S.chap.length, '| alive', S.sp.length, '| extinct', S.extinct);
     console.log('  steps:', steps(S));
-    console.log('  o2', S.o2.toFixed(2), '| land plants', Math.round(S.stats.photoLand), '| land animals', Math.round(S.stats.landAnimal));
+    console.log('  chapters:', S.chap.map(c => c.k + '@' + frac(c.t)).join(' '));
+    console.log('  kinds:', kindCounts(S));
+    console.log('  o2', S.o2.toFixed(2), 'ch4', S.ch4.toFixed(2), 'h2', S.h2.toFixed(2), '| land plants', Math.round(S.stats.photoLand), '| land animals', Math.round(S.stats.landAnimal));
   }
 } else if (MODE === 'params') {
   for (const P of [{ warm: 0 }, { warm: 1 }, { ocean: 0 }, { ocean: 1 }, { geo: 0 }, { geo: 1 }, { tide: 0 }, { tide: 1 }, { warm: .1, ocean: .9, geo: .1, tide: .1 }]) {
     const { S, snaps } = run(+ARG1 || 4242, P);
-    console.log(JSON.stringify(P), '| life@' + frac(S.lifeT), S.origin, '| era', S.era + 1, 'of 10 | alive', S.sp.length, '| extinct', S.extinct, '| T', S.Tg.toFixed(1), '| o2', S.o2.toFixed(3));
+    console.log(JSON.stringify(P), '| life@' + frac(S.lifeT), S.origin, '| chapters', S.chap.length, '| alive', S.sp.length, '| extinct', S.extinct, '| T', S.Tg.toFixed(1), '| o2', S.o2.toFixed(3), 'ch4', S.ch4.toFixed(3));
     console.log('  steps:', steps(S));
     console.log('  end:  ', snaps[snaps.length - 1].kinds);
   }
@@ -75,7 +78,7 @@ if (MODE === 'sum') {
   for (const s of S.sp) {
     let regions = 0, good = 0;
     for (let k = 0; k < NR; k++) { if (s.pop[k] > 0) regions++; if (s.suit[k] > .2) good++; }
-    console.log(s.kind.padEnd(10), s.name.padEnd(28), 'pop', s.tot.toFixed(0).padStart(5), '| regions', regions, '| suitable', good, '| hab', s.hab.toFixed(2), '±' + s.htol.toFixed(2), '| temp', s.topt.toFixed(0), '±' + s.ttol.toFixed(0), '| size', s.size.toFixed(2), '| inn', s.inn, '| age', S.tick - s.born);
+    console.log(s.kind.padEnd(10), s.name.padEnd(28), 'pop', s.tot.toFixed(0).padStart(5), '| regions', regions, '| suitable', good, '| hab', s.hab.toFixed(2), '±' + s.htol.toFixed(2), '| temp', s.topt.toFixed(0), '±' + s.ttol.toFixed(0), '| size', s.size.toFixed(2), '| inn', s.inn, '| b', s.b.join(''), '| nic', s.nic, '| br', s.br, '| age', S.tick - s.born);
   }
 } else if (MODE === 'hue') {
   const meanHue = (S, pick) => { let x = 0, y = 0, t = 0; for (const s of S.sp) if (pick(s)) { x += Math.cos(s.hue * Math.PI / 180) * s.tot; y += Math.sin(s.hue * Math.PI / 180) * s.tot; t += s.tot; } return t ? Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360) : 'none'; };
@@ -107,8 +110,27 @@ if (MODE === 'sum') {
     console.log(name.padEnd(12), describe(T), '| dust', T.dust.toFixed(2), '| T', T.Tg.toFixed(1));
     console.log('             ', T.log.filter(l => l.c === 'after').slice(-1).map(l => l.s).join(' / ') || '(no aftermath logged)');
   }
+} else if (MODE === 'div') {
+  const n = +ARG1 || 24, tally = {}, seen = {};
+  const add = (k, v) => { (tally[k] = tally[k] || {})[v] = (tally[k][v] || 0) + 1; };
+  for (let i = 0; i < n; i++) {
+    const seed = 1000 + i * 7919 % 90000, { S } = run(seed, ARG2 ? JSON.parse(ARG2) : null);
+    const kinds = {}; for (const s of S.sp) if (s.est) kinds[s.kind] = 1;
+    for (const k in S.kinds) seen[k] = (seen[k] || 0) + 1;
+    const air = S.o2 > .08 ? 'oxygen' : S.ch4 > .08 ? 'methane' : 'neither';
+    const plans = ['-', 'R', 'B', 'S', 'C'], pl = {}; for (const s of S.sp) if (s.est && s.guild >= 2 && s.b[0]) pl[plans[s.b[0]]] = (pl[plans[s.b[0]]] || 0) + 1;
+    const mind = S.sp.filter(s => s.inn & I.MIND).map(s => s.kind + ':' + s.b.join('')).join(',');
+    add('air', air); add('steps', Object.keys(S.innFirst).length); add('mind', S.innFirst.mind === undefined ? 'none' : 'yes'); add('land', S.innFirst.land === undefined ? 'no' : 'yes'); add('sky', S.innFirst.flight !== undefined && S.innFirst.lift !== undefined ? 'both' : S.innFirst.flight !== undefined ? 'wings' : S.innFirst.lift !== undefined ? 'gas' : 'none');
+    console.log(String(seed).padEnd(6), air.padEnd(8), 'ch', String(S.chap.length).padStart(2), 'sp', String(S.sp.length).padStart(2), 'kinds', String(Object.keys(kinds).length).padStart(2), 'plans', JSON.stringify(pl).replace(/"/g, ''), mind ? '| minds ' + mind : '');
+    console.log('       ', S.chap.map(c => c.k).join(' > '));
+    console.log('       ', Object.keys(kinds).join(' '));
+    console.log('       ', steps(S), '| T', S.Tg.toFixed(0));
+  }
+  console.log(JSON.stringify(tally));
+  console.log('kinds ever seen, in how many worlds:', Object.entries(seen).sort((a, b) => b[1] - a[1]).map(([a, b]) => a + ':' + b).join(' '));
+  console.log('never:', Object.keys(KIND).filter(k => !seen[k]).join(' '));
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div.');
 }
 `;
 
