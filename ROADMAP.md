@@ -17,7 +17,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | look |
 | 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
 | 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
-| 7 | [Life sooner](#7-life-sooner) | medium | | to do |
+| 7 | [Life sooner](#7-life-sooner) | medium | | look |
 | 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | to do |
 | 18 | [Click a creature](#18-click-a-creature) | medium | 17 | to do |
 | 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | to do |
@@ -55,11 +55,11 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 | Measure | On 10 December 2026 | Goal |
 | --- | --- | --- |
-| Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9 | middle under 0.7 |
+| Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9; 0.57 / 0.62 / 0.65 after increment 7 | middle under 0.7 |
 | Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
 | Worlds with a mass dying in the last hour | 1 of 10; 0 of 20 after increment 3 | 0 |
-| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
-| Kinds that nearly every world has at the end | 29 | 8 at most |
+| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7 | under 35% |
+| Kinds that nearly every world has at the end | 29; 35 after increment 7 | 8 at most |
 | Shots an hour | 80 | 25 to 30 |
 | Times an hour through the water's surface | 24 | 2 at most |
 | Largest change of brightness in two seconds (of 255) | 75 | under 25 |
@@ -390,3 +390,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **1, Fewer captions** (10 December 2026). `day` gives 4.7 captions an hour where there were 35.9, chapters' legends now counted, none about a lineage that is gone; the chronicle keeps every line. The rule is in `story.js`. Single hours can still pass 8: the busiest has 11, mostly the chemistry's stages in the first hour.
 - **2, The world waits for you** (10 December 2026). A save sixteen hours old opens at its tick; a tab hidden twenty minutes catches up (840 of 848 ticks); eight hours made to look like sleep are not caught up. Tried in the pane with clocks moved by hand, not with a real night.
 - **3, The day has an end** (11 December 2026). `day` gives no mass dying in the last hour in 20 worlds (1 of 10 before) and no news after the end (firsts in 9 of 10 before). The closing panorama and sentence were looked at in ten worlds, in the pane and stepped; a finished save opens finished.
+- **7, Life sooner** (11 December 2026). A body to see after 0.6 hours in the middle world (was 2.65), twenty lineages after 1.4 (3.3); more than one hour without a chapter in 2 of 30 worlds (2 of 10), so that goal is not quite met. Worlds became more alike, 64% in common (60%) and 35 kinds nearly everywhere (29): increments 22 and 9 have that to mend. With the caption rule of increment 1, 5.0 captions an hour, but the first hour of a world has up to 14, its six chapters among them.
