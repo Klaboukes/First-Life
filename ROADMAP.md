@@ -119,6 +119,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - An unfinished story goes on where it was, as it does now.
 - The finished world is kept as a second save, and the More menu has "Yesterday's world" to look at it again.
 
+As built: "finished" is a story whose close was told, so a page closed in the seconds between the end and its caption still shows the close first. "A later day" is a day that has turned (at four in the morning) since the close was told, and an hour without anybody touching the page. The picture goes dark between two worlds. Yesterday's world is looked at, not continued: nothing of it is saved, "Back to today" returns, and today's world gets the time that passed meanwhile.
+
 **Done when:** all four have been tried with made-up saves, and a browser that blocks storage still gets the setup screen.
 
 ### 5. The game on the front page

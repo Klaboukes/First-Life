@@ -46,6 +46,11 @@ body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
 .controls .ev:hover{background:rgba(255,210,122,.16);border-color:var(--accent)}
 /* a story that is told (body.told, game.js): the world stands still, so there is nothing to set off, to pause or to hurry */
 body.told #evs,body.told #play,body.told #lapse{display:none}
+/* yesterday's world is being looked at (body.guest): the way back stands where Pause would */
+#btnBack{border-color:var(--accent);color:var(--accent)}
+/* the curtain: the picture goes dark while one world makes way for another (curtain in game.js), so that nothing pops */
+#curtain{position:fixed;inset:0;z-index:9;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 1.8s}
+#curtain.on{opacity:1;transition-duration:.9s;pointer-events:auto}
 #play{min-width:72px}
 
 /* what is set once and then left alone lives behind More */
@@ -186,7 +191,7 @@ body.awake .era{transition-duration:.3s}
   <header class="top frame">
     <div>
       <h1 class="brand">First Life</h1>
-      <p class="plate">World No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
+      <p class="plate"><span id="what">World</span> No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
     </div>
     <div class="controls">
       <div class="grp" id="evs" role="group" aria-label="Set off an event">
@@ -197,6 +202,7 @@ body.awake .era{transition-duration:.3s}
       <div class="grp">
         <button id="btnNotes" type="button" aria-pressed="false" title="Living things, chronicle and tree of life (N)">Field notes</button>
         <button id="play" type="button" title="Pause or play (Space)">Pause</button>
+        <button id="btnBack" type="button" title="Leave yesterday's world and go back to the one of today" hidden>Back to today</button>
         <button id="btnMore" type="button" aria-expanded="false" aria-controls="menu" title="Camera, time-lapse, picture, new world">More</button>
       </div>
     </div>
@@ -226,6 +232,7 @@ body.awake .era{transition-duration:.3s}
       </select>
     </label>
     <hr>
+    <button class="row" id="btnPast" type="button" hidden>Yesterday's world</button>
     <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
     <hr>
     <p class="keys">Drag to look · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
@@ -269,6 +276,7 @@ body.awake .era{transition-duration:.3s}
   </aside>
 
 </div>
+<div id="curtain"></div>
 
 <div class="setup" id="setup">
   <div class="card">
@@ -300,7 +308,7 @@ body.awake .era{transition-duration:.3s}
     </div>
     </div>
     </div>
-    <p class="fine">Then there is only the picture. Move the mouse for the controls, drag to look around, W A S D to fly. The world goes on in a tab behind your work. Close the page or let the computer sleep and it waits for you, saved in this browser.</p>
+    <p class="fine">Then there is only the picture. Move the mouse for the controls, drag to look around, W A S D to fly. The world goes on in a tab behind your work, and waits in this browser while the page is closed. When its story is told, a new world begins the next morning.</p>
   </div>
 </div>
 <script>
