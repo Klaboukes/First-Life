@@ -1,5 +1,5 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,ERAS,CHEM,KN,placeName,I,simTick,smooth,HN,WS} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,STEPW,LIFE,placeName,I,simTick,smooth,HN,WS} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -131,13 +131,12 @@ function visit(v,now){v.at=clock;if(now){if(v.t==='user')drift.queue=drift.queue
 const SEEN=6;
 /* what became of each beat, for FL.drift.trail: the second, what happened, the beat's weight and its line */
 function trail(what,v,time=clock){const t=drift.trail;t.push([Math.round(time*10)/10,what,v.w||0,(v.text||v.t).slice(0,40)]);if(t.length>80)t.shift()}
-const STEP_W={photo:2,graze:1,aero:1,nuc:1,hunt:1,multi:3,motile:3,shell:2,sense:2,skel:3,land:3,vasc:3,limbs:3,seed:2,flight:3,warm:2,sea:2,mind:3};
-const KIND_W={chemo:1,ventgarden:1,bloom:1,alga:1,microbe:1,protist:1,weed:2,kelp:2,moss:2,fern:2,treefern:2,tree:3,flower:2,sponge:2,coral:2,jelly:2,worm:2,shellback:2,squid:2,fish:3,whale:3,slug:2,bug:2,winged:2,reptile:2,beast:2,bird:3,thinker:3};
-/* the first of any of these weighs 3: plants in the sea, plants on land, animals on land */
-const FIRSTS=[['weed','kelp'],['moss','fern','treefern','tree','flower'],['slug','bug','winged','reptile','beast','bird','thinker']];
+/* What a first weighs comes from the simulation: STEPW for a step, KIND[k][2] for a kind. KIND[k][3] puts some kinds in a group whose
+   very first weighs 3 whoever it is: plants of the sea, plants of the land, animals of the land, life of the air, forests, swimmers. */
+const kindW=k=>KIND[k]?KIND[k][2]:1,kindN=k=>KIND[k]?KIND[k][0]:k;
 function weigh(l,kd){let w=1;
- if(l.c==='mile'){w=2;for(const g in S.innBy)if(S.innBy[g]===l.id&&S.innFirst[g]===l.t)w=STEP_W[g]||1}
- if(kd&&S.kinds[kd]===l.t){w=Math.max(w,KIND_W[kd]||1);for(const g of FIRSTS)if(g.includes(kd)&&g.every(q=>q===kd||!(S.kinds[q]<l.t)))w=3}
+ if(l.c==='mile'){w=2;for(const g in S.innBy)if(S.innBy[g]===l.id&&S.innFirst[g]===l.t)w=STEPW[g]||1}
+ if(kd&&S.kinds[kd]===l.t&&KIND[kd]){w=Math.max(w,kindW(kd));const gr=KIND[kd][3];if(gr){let first=true;for(const q in S.kinds)if(q!==kd&&KIND[q]&&KIND[q][3]===gr&&S.kinds[q]<l.t)first=false;if(first)w=3}}
  return w}
 /* how long a beat is worth going to: seconds, and for as long again as the story has not moved on from it */
 const stale=(v,time,fast)=>{const w=v.w||1;return time-v.at>(w>=3?(fast?200:300):w>=2?(fast?80:150):100)&&!(S.tick-v.tick<=(w>=3?1600:w>=2?600:200))};
@@ -146,7 +145,7 @@ function owe(sh,time,wait=15){const v=sh&&sh.beat;if(!v)return;sh.beat=null;if(v
 /* the story's present chapter: of the lineages that make a picture, those whose kind is new in the world come round most often */
 function lead(){let pick=null,tot=0;
  for(const s of S.sp){if(!s.est||s.tot<6)continue;const v=vis(s);if(!v.sess&&!(v.mv&&v.mv[0]>=1))continue;
-  const age=(S.tick-(S.kinds[s.kind]||0))/TOTAL,sc=(KIND_W[s.kind]||1)*(.12+Math.exp(-age*9))*(drift.cast.includes(s.id)?.1:1);
+  const age=(S.tick-(S.kinds[s.kind]||0))/TOTAL,sc=kindW(s.kind)*(.12+Math.exp(-age*9))*(drift.cast.includes(s.id)?.1:1);
   tot+=sc;if(Math.random()*tot<sc)pick=s}
  return pick}
 /* The panorama: far enough back and low enough for the horizon to be in the picture, the lens a little wider, the eye
@@ -293,7 +292,7 @@ function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*
 const fresh=()=>newSim(Object.assign({},P,{light:LIGHT}));
 function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
-function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&[1,2,3].includes(o.sim.v)?o:null}catch(e){return null}}
+function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&[1,2,3].includes(o.sim.v)&&o.sim.lv===LIFE?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
@@ -358,8 +357,8 @@ function updateHud(now){
  /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
     and go again; they are also there while the frame shows (CSS) and for as long as the world is paused */
  const key=S.era*10+(S.alive||S.era>0?9:S.chem),L=$('legend');
- if(key!==shownEra){const first=shownEra<0;shownEra=key;const put=()=>{$('num').textContent=S.era+1;
-   $('name').textContent=S.era===0?CHEMN[Math.min(5,S.chem)]:ERAS[S.era][0];$('cap').textContent=S.era===0?CHEM[Math.min(5,S.chem)]:ERAS[S.era][1];L.classList.remove('swap');eraT=performance.now()+ERA_SEC*1000;lastHud=0};
+ if(key!==shownEra){const first=shownEra<0;shownEra=key;const put=()=>{const c=S.era?CHAP[S.chap[S.chap.length-1].k]:null;$('num').textContent=c?'Chapter '+S.era:'Before life';
+   $('name').textContent=c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=c?c[1]:CHEM[Math.min(5,S.chem)];L.classList.remove('swap');eraT=performance.now()+ERA_SEC*1000;lastHud=0};
   if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
  L.classList.toggle('show',paused||now<eraT);
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
@@ -371,9 +370,9 @@ function updateHud(now){
  if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" title="${l.s.replace(/"/g,'&quot;')}"></b>`;$('marks').innerHTML=h}
  if($('side').hidden)return;
  if(tab==='life'){
-  let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;$('sO').textContent=(S.o2*100).toFixed(S.o2<.1?1:0)+'%';$('sT').textContent=Math.round(S.Tg)+' °C';
+  let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;$('sO').textContent=(g*100).toFixed(g<.1?1:0)+'%';$('sOl').textContent=(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air'}$('sT').textContent=Math.round(S.Tg)+' °C';
   const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1;
-  $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:hsl(${Math.round(((s.hue%360)+360)%360)} 65% 56%)"></i><b>${s.name}</b><span>${KN[s.kind]} · ${placeName(S,s.kmax|0).replace('the ','')}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
+  $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:hsl(${Math.round(((s.hue%360)+360)%360)} 65% 56%)"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
  else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
  else if(now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
@@ -432,17 +431,11 @@ window.addEventListener('pagehide',save);
    something came into the world for the first time (MILE), a small wedge at the top an event. And the pointer on a line
    gives a note about it and lights up its descent from the first cell; a click on a living one sends the eye there.
    buildTree lays the tree out (every 1.5 seconds while it shows), paintTree draws it (also when the pointer moves on). */
-const FAM=[['Vent life','#a19577','chemo ventgarden'],['Hunting cells','#8975c3','microbe protist'],['Algae and seaweeds','#098281','bloom alga weed kelp'],['Land plants','#7ecb4c','moss fern treefern tree flower'],
- ['Simple animals','#f29bb7','sponge coral jelly worm'],['Sea animals','#1bb2fb','shellback squid fish whale'],['Land animals','#ec6108','slug bug reptile beast'],
- ['Flyers','#f9e847','winged bird'],['Thinkers','#fcf3e9','thinker']],FAMOF={};
-FAM.forEach((f,i)=>{for(const k of f[2].split(' '))FAMOF[k]=i});
-const MILE={photo:'Light as food',graze:'Eating others',aero:'Breathing oxygen',nuc:'Complex cells',hunt:'Hunting',multi:'Bodies',motile:'Muscle',shell:'Shells',sense:'Eyes',skel:'A spine',
- land:'Life on land',vasc:'Stems',limbs:'Legs',seed:'Seeds',flight:'Flight',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
-/* a world saved before the lineage of a milestone was kept (S.innBy) has it in the chronicle, as long as that reaches back.
-   After that it is a guess: the oldest lineage alive then of a kind that cannot be without the step. Five steps show in no kind */
-const MKIND=(()=>{const lp='moss fern treefern tree flower',a1='sponge coral',a2='jelly worm shellback squid fish whale slug bug winged reptile beast bird thinker',pl='alga weed kelp '+lp;
- return{photo:'bloom '+pl,graze:'microbe protist '+a1+' '+a2,nuc:'protist ventgarden '+pl+' '+a1+' '+a2,multi:'ventgarden weed kelp '+lp+' '+a1+' '+a2,motile:a2,skel:'fish whale reptile beast bird thinker',
-  land:lp+' slug bug winged reptile beast bird thinker',vasc:'fern treefern tree flower',limbs:'bug winged reptile beast bird thinker whale',seed:'tree flower',flight:'winged bird',warm:'beast whale thinker',mind:'thinker'}})();
+const FAM=[['Vent and rot life','#a19577'],['Hunting cells','#8975c3'],['Sea plants','#098281'],['Land plants','#7ecb4c'],
+ ['Simple animals','#f29bb7'],['Sea animals','#1bb2fb'],['Land animals','#ec6108'],
+ ['Life of the air','#f9e847'],['Minds','#fcf3e9']],famOf=k=>KIND[k]?KIND[k][1]:0;
+const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',rot:'Living on the dead',breath:'Breathing',rebr:'Another breath',nuc:'Complex cells',hunt:'Hunting',multi:'Bodies',motile:'Muscle',roam:'Plants that swim',
+ shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',land:'Life on land',vasc:'Stems',limbs:'Legs',lift:'Afloat in the air',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
 const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
 const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
 const TFONT='"Hanken Grotesk",system-ui,sans-serif';
@@ -450,8 +443,8 @@ let TR=null,trHov=0,trEv=-1,trFam=-1,trPin=-1,trFams='';
 function buildTree(){
  const c=$('treeC'),w=c.clientWidth,h=c.clientHeight;TR=null;if(w<20||h<20)return;
  const all=new Map(),now=Math.max(1,S.tick),top=38,T={w,h,now,top,rows:[],all,miles:[],evs:[],dy:8,lab:0};TR=T;
- for(const s of S.dead)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:s.died,fam:FAMOF[s.kind]||0,kind:s.kind,name:s.name,gain:s.gain||'',kids:[]});
- for(const s of S.sp)if(s.est)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,fam:FAMOF[s.kind]||0,kind:s.kind,name:s.name,gain:s.gain||'',tot:s.tot,kmax:s.kmax|0,kids:[]});
+ for(const s of S.dead)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:s.died,fam:famOf(s.kind),kind:s.kind,name:s.name,gain:s.gain||'',kids:[]});
+ for(const s of S.sp)if(s.est)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,fam:famOf(s.kind),kind:s.kind,name:s.name,gain:s.gain||'',tot:s.tot,kmax:s.kmax|0,kids:[]});
  if(!all.size)return;
  const link=()=>{const roots=[];for(const n of all.values())n.kids=[];for(const n of all.values()){const p=all.get(n.par);if(p)p.kids.push(n);else roots.push(n)}return roots};
  let roots=link();
@@ -460,7 +453,6 @@ function buildTree(){
  const by=S.innBy||{};
  for(const g in S.innFirst){if(!MILE[g])continue;const t=S.innFirst[g];let id=by[g]||0;
   if(!id){const m=S.log.filter(l=>l.c==='mile'&&l.t===t);if(m.length===1)id=m[0].id}
-  if(!id&&MKIND[g]){const ks=MKIND[g].split(' ');let o=null;for(const n of all.values())if(n.b<=t&&(n.d<0||n.d>=t)&&ks.includes(n.kind)&&(!o||n.b<o.b))o=n;if(o)id=o.id}
   if(all.has(id))T.miles.push({t,id,text:MILE[g],g})}
  T.miles.sort((a,b)=>a.t-b.t);
  /* no more rows than can be told apart. A lineage that died is followed on its row by its last-born heir, so a row is a line
@@ -532,7 +524,7 @@ function treeNote(hit,mx,my){const o=$('tnote');if(!hit||!TR){o.classList.remove
  let html;
  if(hit.ev!==undefined){const e=TR.evs[hit.ev];html=`<b class="ev">${e.name}</b><span>At ${ageText(e.t)} years</span><p>${e.text}</p>`}
  else{const n=hit.n,f=FAM[n.fam],live=n.d<0,firstOf=TR.miles.some(m=>m.id===n.id&&m.g&&m.g===n.gain);
-  html=`<b>${n.name}</b><span><i style="background:${f[1]}"></i>${f[0]} · ${KN[n.kind]}</span>`+
+  html=`<b>${n.name}</b><span><i style="background:${f[1]}"></i>${f[0]} · ${kindN(n.kind)}</span>`+
    `<span>${live?`Arose at ${ageText(n.b)} years and lives on`:`Lived from ${ageText(n.b)} to ${ageText(n.d)} years`}</span>`+
    (n.gain&&MILE[n.gain]?`<span>New with it: ${MILE[n.gain].toLowerCase()}${firstOf?', a first for this world':''}</span>`:'')+
    (TR.miles[0]&&TR.miles[0].id===n.id?'<span>The first cell of this world</span>':'')+
