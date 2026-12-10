@@ -202,20 +202,23 @@ function buildGround(k,lv,L,base,fresh,time){
   let dx=n[0],dz=n[2];const gl=Math.hypot(dx,dz)||1;dx/=gl;dz/=gl;
   const ang=Math.atan2(dz,dx)+(steep>.2||e>34?(R()-.5)*.6:Math.abs(e)<3?Math.PI/2+(R()-.5)*.3:steep>.08?Math.PI/2+(R()-.5)*1.1:(R()-.5)*TAU);dx=Math.cos(ang);dz=Math.sin(ang);
   const hl=len/2,bow=(R()-.5)*len*.16,lift=g.lift+len*.012,v1=1+(R()-.5)*g.v,v2=1+(R()-.5)*g.v*1.8,t1=(R()-.5)*g.v*.6,kk=lv?rr(.9,1.12):1;
-  const c=lit(groundAlb(x,z,h,n[1]),n,shadeAt(x,z),h,kk),o=(base+q)*NF,had=!fresh&&a[o+3]>0,or=a[o+12],og=a[o+13],ob=a[o+14];
+  const c=lit(groundAlb(x,z,h,n[1]),n,shadeAt(x,z),h,kk),o=(base+q)*NF,had=fresh<2&&a[o+3]>0,or=a[o+12],og=a[o+13],ob=a[o+14];
   const ax=x-dx*hl,az=z-dz*hl,bx=x+dx*hl,bz=z+dz*hl,mx=x-dz*bow,mz=z+dx*bow;
   L.n=base+q;const i=put(L,ax,H(ax,az)+lift,az,mx,H(mx,mz)+lift,mz,bx,H(bx,bz)+lift,bz,len*wk,[c[0]*v1*(1+t1),c[1]*v1,c[2]*v1*(1-t1)],[c[0]*v2*(1+t1),c[1]*v2,c[2]*v2*(1-t1)],0,
    fresh?(fresh>1?T0+(lv?2.6:1.1)+Math.random()*2.6:time+Math.random()*1.2):time+((x-x0)*sx+(z-z0)*sz+42)/84*3.2+Math.random()*.8,g.dry,1,R());
   lie(L,i,n);if(had){a[o+28]=or;a[o+29]=og;a[o+30]=ob;a[o+31]=1}}
  L.n=Math.max(keep,base+N)}
-/* under the strokes: the ground as flat tone, so no gap between strokes is ever bare */
-const TG=HN+2,terPos=new Float32Array(TG*TG*3),terCol=new Float32Array(TG*TG*3),terGeo=new THREE.BufferGeometry(),vertsOf=[];
+/* under the strokes: the ground as flat tone, so no gap between strokes is ever bare. Its colour changes as the strokes'
+   does: each point keeps the colour it had (terWas) and goes over to the new one from terEase[0] on, at the rate terEase[1] */
+const TG=HN+2,terPos=new Float32Array(TG*TG*3),terCol=new Float32Array(TG*TG*3),terWas=new Float32Array(TG*TG*3),terEase=new Float32Array(TG*TG*2),terGeo=new THREE.BufferGeometry(),vertsOf=[];
+for(let i=0;i<TG*TG;i++){terEase[i*2]=-1e6;terEase[i*2+1]=1}
 {const idx=new Uint32Array((TG-1)*(TG-1)*6);let q=0;for(let j=0;j<TG-1;j++)for(let i=0;i<TG-1;i++){const a=j*TG+i;idx[q++]=a;idx[q++]=a+TG;idx[q++]=a+1;idx[q++]=a+1;idx[q++]=a+TG;idx[q++]=a+TG+1}
  terGeo.setAttribute('position',new THREE.BufferAttribute(terPos,3));terGeo.setAttribute('color',new THREE.BufferAttribute(terCol,3));terGeo.setIndex(new THREE.BufferAttribute(idx,1));
+ terGeo.setAttribute('was',new THREE.BufferAttribute(terWas,3));terGeo.setAttribute('ease',new THREE.BufferAttribute(terEase,2));
  for(let k=0;k<NR;k++)vertsOf.push([]);const c=WS/(HN-1);
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2,k=clamp(Math.floor((z+WS/2)/RS),0,RG-1)*RG+clamp(Math.floor((x+WS/2)/RS),0,RG-1);vertsOf[k].push(j*HN+i)}
  hang(new THREE.Mesh(terGeo,plainMat(COMMON,
-  `in vec3 color;out vec3 vC;out vec3 vW;void main(){vC=color;vW=position;vec3 p=position;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  `in vec3 color;in vec3 was;in vec2 ease;out vec3 vC;out vec3 vW;void main(){vC=mix(was,color,smoothstep(0.,1.,(uTime-ease.x)*ease.y));vW=position;vec3 p=position;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `uniform vec4 uRing;in vec3 vC;in vec3 vW;void main(){if(uMirror<0.&&vW.y<uSea)discard;vec3 c=vC*(.82+.36*texture(tNoise,vW.xz*.021).r);
    vec4 fx=texture(tFx,vW.xz/WS+.5);c=mix(c,vec3(.014,.011,.012),fx.r*.92)+vec3(2.8,.72,.1)*fx.g*fx.g+uRing.w*exp(-sq((length(vW.xz-uRing.xy)-uRing.z)/5.))*vec3(1.6,1.2,.7);
    c=hazed(c*(1.-.55*min(uDust,1.)),vW);
@@ -225,18 +228,24 @@ function terrainShape(){const W=S.W,c=WS/(HN-1);
   terPos[o]=(i===0?-1:i===TG-1?1:0)*90+ii*c-WS/2;terPos[o+2]=(j===0?-1:j===TG-1?1:0)*90+jj*c-WS/2;terPos[o+1]=edge?Math.min(W.h[jj*HN+ii],SEA)-70:W.h[jj*HN+ii];
   if(edge){terCol[o]=.02;terCol[o+1]=.03;terCol[o+2]=.04}}
  terGeo.attributes.position.needsUpdate=true}
-function terrainColour(k){const W=S.W,c=WS/(HN-1);for(const v of vertsOf[k]){const i=v%HN,j=v/HN|0,o=((j+1)*TG+i+1)*3,p=groundPaint(i*c-WS/2,j*c-WS/2,.92);terCol[o]=p[0];terCol[o+1]=p[1];terCol[o+2]=p[2]}
- terGeo.attributes.color.needsUpdate=true}
+/* a region's flat tone, going over to it in sec seconds from the colour that shows now (0: at once) */
+function terrainColour(k,time,sec){const c=WS/(HN-1),A=terGeo.attributes;
+ for(const v of vertsOf[k]){const i=v%HN,j=v/HN|0,q=(j+1)*TG+i+1,o=q*3,e=q*2,p=groundPaint(i*c-WS/2,j*c-WS/2,.92);
+  if(sec>0){let t=clamp((time-terEase[e])*terEase[e+1],0,1);t=t*t*(3-2*t);for(let n=0;n<3;n++)terWas[o+n]+=(terCol[o+n]-terWas[o+n])*t;terEase[e]=time;terEase[e+1]=1/sec}
+  else{terEase[e]=-1e6;terEase[e+1]=1}
+  terCol[o]=p[0];terCol[o+1]=p[1];terCol[o+2]=p[2]}
+ A.color.needsUpdate=A.was.needsUpdate=A.ease.needsUpdate=true}
 function regionShape(r){const W=S.W;let s=0,lo=1e9,hi=-1e9;for(const v of vertsOf[r.k]){const h=W.h[v];s+=h;if(h<lo)lo=h;if(h>hi)hi=h}r.lo=lo;r.hi=hi;r.cy=(lo+hi)/2;r.rad=26+(hi-lo)/2+16;return s}
 function regionSig(r,out){const o=r.k*4,e=S.rElev[r.k]-SEA,T=S.Tg+7*r.cz/240-.38*Math.max(e,0);out[0]=veg[o];out[1]=veg[o+1];out[2]=veg[o+2];out[3]=veg[o+3];out[4]=r.hi>SEA?1-smooth(-6,-1.5,T):0;out[5]=r.lo<SEA+1&&r.hi>SEA-1?SEA:0}
 const SG=new Float32Array(6);
 function staleness(r){regionSig(r,SG);const s=r.sig,a=Math.max(SG[3],s[3]);return(Math.abs(SG[0]-s[0])+Math.abs(SG[1]-s[1])+Math.abs(SG[2]-s[2]))*a*4+Math.abs(SG[3]-s[3])*1.6+Math.abs(SG[4]-s[4])*2+Math.abs(SG[5]-s[5])*.5}
-/* paint one region: fresh 2 at the start of a world, 1 when its ground changed shape, 0 to work it over in place */
+/* paint one region: fresh 2 at the start of a world (a bare canvas), 1 when its ground changed shape (quickly, in any order),
+   0 to work it over in place (a slow pass across it). In 1 and 0 a stroke keeps its old colour until the brush comes to it. */
 function paintRegion(r,fresh,time){
  buildGround(r.k,0,G0,r.k*N0,fresh,time);g0M.sync(r.k*N0,N0);
  if(r.l1&&r.l1.ok){buildGround(r.k,1,r.l1.L,0,fresh,time);r.l1.M.sync()}
  if(r.l2){buildGround(r.k,2,r.l2.L,0,fresh,time);r.l2.M.sync()}
- terrainColour(r.k);regionSig(r,r.sig)}
+ terrainColour(r.k,time,fresh>1?0:fresh?2:4.4);regionSig(r,r.sig)}
 function fineLayer(r,lv,time){const L=layer(lv===1?N1:N2);buildGround(r.k,lv,L,0,time-T0<7?2:1,time);const M=hang(strokeMesh(L,groundMat[lv],4),4+lv*.1);return{L,M,ok:true}}
 
 /* ---------- the water ----------
@@ -1252,7 +1261,7 @@ export function setWorld(world,time){
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
-/* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
+/* the ground changed shape: an impact or a lava field. Regions that moved are painted over, on their new shape. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
 /* the air and the water take their colour from the state of the world */
