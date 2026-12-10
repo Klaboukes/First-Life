@@ -181,6 +181,9 @@ body.awake .era{transition-duration:.3s}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:16px}
 @media (max-width:760px){.top{flex-wrap:wrap;gap:10px}.controls,.grp{justify-content:flex-start}.side{top:auto;height:52vh;bottom:74px}.menu{top:auto;bottom:74px;left:20px;right:20px;width:auto}.cap{font-size:14px}.card{padding:24px 20px}.brand.big{font-size:44px}.legend{left:20px;bottom:52px;transition:opacity .3s}body:has(#menu:not([hidden])) .legend,body:has(#side:not([hidden])) .legend{opacity:0}}
 @media (max-height:560px){.cap{display:none}}
+/* a low window: the menu without its reminder of the keys and with its rows closer, so that all of it is in the window */
+@media (max-height:440px) and (max-width:760px){.menu{bottom:52px}}
+@media (max-height:440px){.menu .keys,.menu hr{display:none}.menu .row{min-height:32px;padding-top:3px;padding-bottom:3px}.menu select{height:26px;background-position:calc(100% - 16px) 10px,calc(100% - 11px) 10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
