@@ -91,6 +91,9 @@ const VS=/* glsl */`
 in vec4 a0;in vec4 a1;in vec4 a2;in vec4 a3;in vec4 a4;in vec4 a5;in vec4 a6;in vec4 a7;
 uniform sampler2D tRefl;uniform vec4 uRing;uniform float uRipple,uStorm,uStormT;uniform vec2 uLod;
 out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;
+#ifdef REPAINT
+flat out vec3 vOld2;
+#endif
 #ifdef FORM
 out vec2 vF;
 #endif
@@ -112,7 +115,7 @@ vec3 waterCol(vec3 M,float k){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec
 void main(){
  float surf=0.;
  vec3 A=a0.xyz,C=a1.xyz,B=a2.xyz,N=a5.xyz;float w=a0.w,seed=a1.w,birth=a2.w,shape=a3.w,op=a5.w,hasOld=0.;
- vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.);
+ vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.),old2=vec3(0.);
  float dur=.45+.8*h11(seed*3.7);
 #ifdef SKY
 #ifdef AURORA
@@ -152,7 +155,8 @@ void main(){
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
 #else
 #ifdef REPAINT
- old=a7.rgb;hasOld=a7.w;
+ /* one old colour is kept. The two pigments differ by the same factor at every repainting, which gives the other */
+ old=a7.rgb;hasOld=a7.w;old2=old*(dot(c2,vec3(1.))/max(dot(c1,vec3(1.)),1e-4));
 #endif
 #ifdef MORTAL
  if(a7.x>0.)op*=1.-smoothstep(0.,2.5,uTime-a7.x);
@@ -161,11 +165,11 @@ void main(){
  /* what an impact or an eruption left: scorched ground, lava that is still bright, the shock running outward */
  {vec4 fx=textureLod(tFx,M.xz/WS+.5,0.);vec3 soot=vec3(.014,.011,.012);float fl=.7+.3*sin(uTime*.8+seed*50.);
   vec3 hot=vec3(2.8,.72,.1)*fx.g*fx.g*fl+uRing.w*exp(-sq((length(M.xz-uRing.xy)-uRing.z)/5.))*vec3(1.6,1.2,.7);
-  c1=mix(c1,soot,fx.r*.92)+hot;c2=mix(c2,soot,fx.r*.85)+hot*1.25;old=mix(old,soot,fx.r*.92)+hot;}
+  c1=mix(c1,soot,fx.r*.92)+hot;c2=mix(c2,soot,fx.r*.85)+hot*1.25;old=mix(old,soot,fx.r*.92)+hot;old2=mix(old2,soot,fx.r*.85)+hot*1.25;}
 #endif
  float dim=1.-.55*min(uDust,1.);
- vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*mix(dim,1.,a6.w);c1*=thru;c2*=thru;old*=thru;
- float hz=1.-.6*a6.w;c1=mix(c1,hazed(c1,M),hz);c2=mix(c2,hazed(c2,M),hz);old=mix(old,hazed(old,M),hz);
+ vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*mix(dim,1.,a6.w);c1*=thru;c2*=thru;old*=thru;old2*=thru;
+ float hz=1.-.6*a6.w;c1=mix(c1,hazed(c1,M),hz);c2=mix(c2,hazed(c2,M),hz);old=mix(old,hazed(old,M),hz);old2=mix(old2,hazed(old2,M),hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
 #endif
@@ -199,6 +203,9 @@ void main(){
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  float front=(uTime-birth)/dur;
  vUV=vec2(position.y,t);vC1=c1;vC2=c2;vOld=old;
+#ifdef REPAINT
+ vOld2=old2;
+#endif
 #ifdef FORM
  /* which way the mark runs on the picture, for the light on a rounded body */
  vF=vec2(dot((viewMatrix*vec4(sd,0.)).xy,vec2(-.35,.94)),dot((viewMatrix*vec4(tg,0.)).xy,vec2(-.35,.94)));
@@ -210,13 +217,17 @@ const FS=/* glsl */`
 layout(location=0) out highp vec4 oCol;
 uniform float uRelief;
 in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;flat in vec4 vQ;flat in float vPx;in float vY;
+#ifdef REPAINT
+flat in vec3 vOld2;
+#endif
 #ifdef FORM
 in vec2 vF;
 #endif
 void main(){
  if(uMirror<0.&&vY<uSea)discard;
  float u=vUV.x,v=vUV.y,asp=vP.x,seed=vP.y,front=vP.z,wet=vP.w,shape=vQ.x,dry=vQ.y,op=vQ.z;
- if(op<=0.||front<=0.)discard;
+ /* a stroke that is still to come shows nothing, unless it has an old colour: that one stays until the brush passes */
+ if(op<=0.||(front<=0.&&vQ.w<.5))discard;
  if(shape>4.5){vec2 q=vec2(u,v*2.-1.);float g=max(exp(-dot(q,q)*3.6)-.027,0.)*op*clamp(front,0.,1.);
 #ifdef ADD
   oCol=vec4(vC1*g,0.);
@@ -241,7 +252,13 @@ void main(){
  /* the stroke being drawn: paint only behind the moving tip */
  float fr=smoothstep(.025,-.025,v+(nb.b-.5)*.07-front);
  vec3 col=mix(vC1,vC2,smoothstep(.34,.66,nw.a))*(.9+.2*nb.r);
- if(vQ.w>.5)col=mix(vOld*(.9+.2*nb.r),col,fr);else a*=fr;
+#ifdef REPAINT
+ /* ground painted over: the old paint keeps its two pigments where they were, and it is dry, only the new paint shines */
+ vec3 was=mix(vOld,vOld2,smoothstep(.34,.66,nw.a));wet*=fr;
+#else
+ vec3 was=vOld;
+#endif
+ if(vQ.w>.5)col=mix(was*(.9+.2*nb.r),col,fr);else a*=fr;
  /* body of the paint, lit from the upper left like a picture on a wall */
  float h=a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);
  /* a small mark has no body to speak of: without this, far strokes turn to hair. Small is what it measures on the

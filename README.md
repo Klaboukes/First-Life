@@ -43,3 +43,7 @@ To run locally, serve the folder and open the address it prints (the game loads 
 ```
 python tools/serve.py
 ```
+
+## Thanks
+
+The look grew from ["Oil paint"](https://patch.gg/blendi/oil-paint) by Blendi Byl: a three.js scene painted as brush strokes pinned in the world, not a filter laid over a rendered picture. An early study of this game ran on that painter (MIT); the brush here was then written from scratch for a planet that paints itself.
