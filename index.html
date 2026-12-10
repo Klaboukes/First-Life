@@ -44,6 +44,8 @@ body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
 .controls button:disabled{opacity:.45;cursor:default}
 .controls .ev{border-color:rgba(255,210,122,.55)}
 .controls .ev:hover{background:rgba(255,210,122,.16);border-color:var(--accent)}
+/* a story that is told (body.told, game.js): the world stands still, so there is nothing to set off, to pause or to hurry */
+body.told #evs,body.told #play,body.told #lapse{display:none}
 #play{min-width:72px}
 
 /* what is set once and then left alone lives behind More */
@@ -187,7 +189,7 @@ body.awake .era{transition-duration:.3s}
       <p class="plate">World No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
     </div>
     <div class="controls">
-      <div class="grp" role="group" aria-label="Set off an event">
+      <div class="grp" id="evs" role="group" aria-label="Set off an event">
         <button class="ev" id="evMeteor" type="button" title="Meteor impact where you are looking (1)">Meteor</button>
         <button class="ev" id="evVolcano" type="button" title="Volcanic eruption (2)">Eruption</button>
         <button class="ev" id="evSolar" type="button" title="Solar storm (3)">Solar storm</button>
@@ -202,7 +204,7 @@ body.awake .era{transition-duration:.3s}
 
   <div class="menu frame" id="menu" hidden>
     <button class="row" id="btnDrift" type="button" aria-pressed="true" title="Let the camera wander by itself (F)">Camera drifts by itself</button>
-    <label class="row">Time-lapse
+    <label class="row" id="lapse">Time-lapse
       <select id="speed">
         <option value="1">1×</option>
         <option value="5">5×</option>

@@ -102,7 +102,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 **What to do:**
 - In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them. (As built: what the viewer sets off with the buttons is not weakened, and nature sends nothing at all in the last seven minutes, so that the air is clear at the close.)
 - At the end the camera goes to the world's best panorama and one caption closes the story: how far it came, in a sentence or two taken from what happened.
-- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news.
+- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news. (As built: the event buttons, Pause and Time-lapse go away with it, in a commit of their own.)
 - `Beyond the story` becomes something kinder.
 
 **Done when:** `day` shows no mass dying in the last hour and no firsts after the end; the closing has been looked at; a world that is already past its end opens in that state.

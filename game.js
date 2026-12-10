@@ -288,7 +288,7 @@ function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*
 /* ---------- the close ----------
    When the story is over (over in sim.js) the eye goes to the world's best panorama, and when it has arrived one caption closes the
    story: the legend, with the closing sentence (closing in story.js) where a chapter has its meaning. After that the world stands still
-   and the painting goes on: animals move, clouds drift, the eye wanders, and there is no news. A finished world
+   and the painting goes on: animals move, clouds drift, the eye wanders, and there is no news and nothing to set off. A finished world
    that is opened again begins with the same panorama and the same sentence.
    endV is the beat of the close, and says that this world's story is finished for as long as the world is open (theEnd makes it, from
    happen, also for a world that was saved after its end). It waits its turn like any beat, so the eye first finishes the scene it is
@@ -310,13 +310,13 @@ function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165-45*sm
     sc=3*lv/(lw*top)+.7*near+.4*far+(1-Math.abs(wrap(a-SUNSIDE))/Math.PI)*1.5-climb*.07;
    if(sc>bs){bs=sc;best={x,y,z,ang:a,rad,up}}}}
  return best}
-function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,seen:0,told:false};tickAcc=0;if(paused)setPaused(false);
+function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,seen:0,told:false};tickAcc=0;document.body.classList.add('told');if(paused)setPaused(false);
  drift.queue.length=0;if(drift.on)visit(endV);lastHud=0;save()}
 function tellEnd(){if(!endV||endV.told)return;endV.told=true;caps.now(2,clock);lastHud=0}
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
@@ -348,7 +348,7 @@ $('btnNew').addEventListener('click',toSetup);
 
 /* ---------- events ---------- */
 function trigger(t){
- if(mode!=='run')return;const R=S.R,aim=aimPoint();
+ if(mode!=='run'||endV)return;const R=S.R,aim=aimPoint();
  if(t==='meteor'){const p=aim||[(Math.random()-.5)*300,(Math.random()-.5)*300];evMeteor(S,p[0],p[1],.15+.85*Math.pow(R(),1.3),true)}
  else if(t==='volcano'){const p=aim||[cam.x,cam.z];let bi=0,bd=1e9;S.W.volc.forEach((v,i)=>{const d=Math.hypot(v.x-p[0],v.z-p[1]);if(d<bd){bd=d;bi=i}});evVolcano(S,bi,.15+.85*Math.pow(R(),1.3),true);
   const v=S.W.volc[bi];if(drift.on)visit({t:'witness',x:v.x,z:v.z,dur:44},true)}
@@ -458,7 +458,7 @@ window.addEventListener('keydown',e=>{
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
  if(mode!=='run')return;
- if(k===' '&&tg!=='BUTTON'){e.preventDefault();setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
+ if(k===' '&&tg!=='BUTTON'){e.preventDefault();if(!endV)setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
  else if(k==='n')toggleNotes();else if(k==='f')toggleDrift();else if(k==='h')document.body.classList.toggle('bare')});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
