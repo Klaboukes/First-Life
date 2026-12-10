@@ -294,7 +294,8 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
   else if(F.plan===4)mv=[2,1,.9,3];
   else if(s.kind==='ray')mv=[2,1.5,1.4,4];
   else mv=sk?[2,2.2,.5,2.5]:F.cover?[3,.6,.7,2.4]:[2,1.6,.7,3];
-  L=mv[2]+s.size*mv[3];
+  L=(mv[2]+s.size*mv[3])*(multi?lerp(.45,1,smooth(.36,.64,s.size)):1); /* the small are small indeed */
+  if(multi&&F.air&&!F.gas&&!F.mind&&s.size<.72)L=.45+s.size*1.05;   /* what flies on wings is a swarm of small ones or a few large ones */
   /* the giants of the sea and of the sky */
   if(s.kind==='whale')L=Math.max(L,4.5+s.size*6);else if(s.kind==='skywhale')L=5+s.size*11;
   if(F.mind)mv=[mv[0],mv[1]*.75,mv[2],mv[3]]}
@@ -302,7 +303,8 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
  const up=F.mind&&!!mv&&mv[0]===4&&sk&&F.plan===2&&F.legs>0&&F.legs<3;if(up)L=1.25+s.size*1.1;
  /* how strong and how light its colours are is its own too (the last two of its loose numbers), so that two lineages of one hue still differ */
  const st=multi?s.v[7]:.6,li=multi?s.v[6]:.5,sA=plant?lerp(.3,.62,st):lerp(.28,.8,st),lA=plant?lerp(.33,.52,li):lerp(.34,.7,li);
- v={kind:s.kind,F,F0,c1:hsl(h,sA,lA),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,sA*.8,lA*.6),cl:hsl(h-8,sA*.92,Math.min(.82,lA+(plant?.2:.14))),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
+ v={kind:s.kind,F,F0,c1:hsl(h,sA,lA),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,sA*.8,lA*.6),cl:hsl(h-8,sA*.92,Math.min(.82,lA+(plant?.2:.14))),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.crowd=multi&&!!mv&&mv[0]>0&&!F.mind&&!(F.gas&&F.air)&&L<(F.air?1.45:1.6);   /* small animals live in crowds (schools and swarms) */
+ v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
  const k=plant?.55:.62;v.a1=mul(v.c1,k);v.aL=mul(v.cl,k);v.aD=mul(v.c3,plant?.7:.8);v.aA=mul(v.c2,.9);VC.set(s.id,v);return v}
 
 /* ---------- plants and other things that stay put ----------
@@ -518,6 +520,8 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
   /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
   if(a.m===4){let open=0;for(let i=0;i<6;i++)if(canopy(a.x+Math.cos(i*TAU/6)*13,a.z+Math.sin(i*TAU/6)*13)<-1e8)open++;sc*=(canopy(a.x,a.z)>-1e8?.3:1)*(.45+.55*open/6)}
   if(sc>bs){bs=sc;best=a}}
+ for(const h of SHOALS){if(h.dying||h.sc<.3||(id?h.s.id!==id:(water?h.m>3:h.m<4)))continue;const d=Math.hypot(h.x-x,h.z-z);if(d>rad)continue;
+  const sc=2.4*(1.3-d/rad)*(h===prev?1.25:1)*(h.m===4&&canopy(h.x,h.z)>-1e8?.4:1);if(sc>bs){bs=sc;best=h}}
  /* a fast one cannot be followed closely without swinging the camera about. A school keeps together round one point, and its
     middle is steady where one fish is not; it stays with the school it has. A fast loner is returned as it is: the eye stands further back */
  if(best&&best.school&&best.spd>1.2){const T=new Map();
@@ -532,7 +536,7 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
    is still seen where it is densest: the first of a kind are few, but they are there to be found. */
 const thinK=new Map();
 function showN(s,v,k){const p=s.pop[k],m=v.mv[0],room=m<=3?Math.min(1,2*wetRoom(k,v.nd)):1;
- if(p>=.6)return Math.min(v.L>3.5?1:s.v[5]>.35&&(m===2||m===5)?4:2,Math.ceil(.4*Math.sqrt(p)))*room;
+ if(p>=.6)return Math.min(v.L>2.4||v.crowd?1:s.v[5]>.35&&(m===2||m===5)?4:2,Math.ceil(.4*Math.sqrt(p)))*room;
  if(m<1||!s.est||s.pop[s.kmax|0]>=.6)return 0;
  /* it keeps to the region it was first shown in while any of it lives there: where a thin lineage is densest changes from tick to tick */
  let t=thinK.get(s.id);if(t===undefined||!(s.pop[t]>.05)){t=s.kmax|0;thinK.set(s.id,t)}
@@ -582,12 +586,12 @@ function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(
 function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
-  L:v.L*(Math.random()<.22?.5+.25*Math.random():.82+.4*Math.random()),hi:mv[0]<3&&(s.guild===1||mv[0]===2&&s.nic===2),lo:mv[0]<3&&(s.guild===0||mv[0]===2&&s.nic===0),al:2,lit:false,spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0,hunt:null,run:-1,sp:0,gx:0,gy:0,gz:0,safe:time+6+Math.random()*25,eat:0,down:0,et:0,gr:false,fed:false,carry:null};
+  L:v.L*(Math.random()<.22?.5+.25*Math.random():.82+.4*Math.random()),hi:mv[0]<3&&(s.guild===1||mv[0]===2&&s.nic===2),lo:mv[0]<3&&(s.guild===0||mv[0]===2&&s.nic===0),al:2,lit:false,spd:0,turn:0,freq:0,ox:0,oy:0,oz:0,school:false,dr:0,nd:1.3,g:0,av:0,camp:false,cb:false,cl:0,ck:0,ct:time+1+Math.random()*7,cx:0,cy:0,cz:0,hunt:null,run:-1,sp:0,gx:0,gy:0,gz:0,safe:time+6+Math.random()*25,eat:0,down:0,et:0,gr:false,fed:false,carry:null,psh:0};
  a.camp=v.F.mind&&a.m===4&&(a.sd*97|0)%4===0;a.lit=v.F.mind&&a.m!==4&&(a.sd*53|0)%2===0;
  /* what floats on gas keeps clear of the ground by what hangs under it */
  if(a.m===5&&v.F.gas)a.al=2+a.L*(v.pl||v.F.plan===1||v.F.plan===4?a.L<8?2.9:1.9:.7);
  a.dr=.3+.3*a.L;if(a.m<3)a.nd=Math.max(1.3,2*a.dr+.3);
- if(!findSpot(a,T3))return null;
+ if(!findSpot(a,T3)||a.L>2.2&&Math.hypot(T3[0]-cam.x,T3[1]-cam.y,T3[2]-cam.z)<Math.min(34,8+a.L*2.5))return null;   /* nothing large comes up right before the eye */
  a.x=a.tx=T3[0];a.y=a.ty=T3[1];a.z=a.tz=T3[2];a.g=H(a.x,a.z);const an=Math.random()*TAU;a.hx=Math.cos(an);a.hz=Math.sin(an);
  a.spd=mv[1]*(a.m===2||a.m===4?.6+a.L*.25:1)*(.8+.4*Math.random());a.turn=a.m===5?(v.F.gas?.3:.8):a.m===2?1.6:1.2;a.freq=a.m<2?1:v.F.gas&&a.m===5?clamp(2.4/Math.sqrt(a.L),.5,1.6):clamp(5/Math.sqrt(a.L),1.2,9);
  a.sp=a.spd;a.school=(a.m===2||a.m===5)&&s.v[5]>.35;if(a.school){const r=2+a.L;a.ox=(Math.random()-.5)*r*2;a.oy=(Math.random()-.5)*r;a.oz=(Math.random()-.5)*r*2}
@@ -623,8 +627,11 @@ function stepActor(a,dt,now){
    else a.tt=-1}}
  a.x=nx;a.z=nz;a.g=g;
  /* a walker in the water, or a crawler out of it, looks for another place: now and then, not anew with every frame */
- /* a giant does not walk into the eye */
- if(a.m===4&&a.L>3.5&&!led&&now>a.av){const cx=a.x-cam.x,cz=a.z-cam.z,dd=Math.hypot(cx,cz)||1;if(dd<7+a.L*1.4&&cam.y-g<a.L*1.3&&a.hx*cx+a.hz*cz<0){a.av=now+2;a.tx=a.x+cx/dd*14;a.tz=a.z+cz/dd*14;a.tt=5}}
+ /* What is large keeps clear of the eye: it makes for a place further off and is eased away meanwhile; one the eye has run into all the same fades */
+ if(a.L>1.3){const cx=a.x-cam.x,cy=a.y+.3*a.L-cam.y,cz=a.z-cam.z,R=Math.min(30,3.5+a.L*2.5),dd=Math.hypot(cx,cy,cz);let want=0;
+  if(dd<R&&!a.v.up){want=(1-dd/R)*(a.m===4||a.m===3?1.6:3+a.L*.5);if(!led&&now>a.av&&a.hx*cx+a.hz*cz<0){const h=Math.hypot(cx,cz)||1;a.av=now+2;a.tx=a.x+cx/h*16;a.tz=a.z+cz/h*16;a.ty=a.y+(a.m===5?4:0);a.tt=6}
+   if(dd<1.5+a.L*.85)a.dying=true}
+  a.psh+=(want-a.psh)*Math.min(1,dt*.8);if(a.psh>.02&&dd>.1){const k=a.psh*dt/dd,qx=a.x+cx*k,qz=a.z+cz*k,qg=H(qx,qz);if(a.m===5||(a.m===4?qg>SEA+.2:qg<SEA-a.nd)){a.x=qx;a.z=qz;a.g=g=qg;if(a.m===5)a.y+=Math.max(0,cy)*k}}}
  if(a.m===4){a.y=g;if(g<SEA-.2&&now>a.av){a.av=now+1.5;a.tt=-1}}else if(a.m===3){a.y=g+.15;if(g>SEA-.6&&now>a.av){a.av=now+1.5;a.tt=-1}}
  else if(a.m<3){
   /* held between the bed and the surface it levels out, and where the water has gone from under it (the sea fell, the land rose) it fades */
@@ -701,6 +708,93 @@ function stepHunts(dt,time){seekHunt(time);
    if(k>=1){s.down=1;s.ax=x-b.x;s.ay=y-b.y;s.az=z-b.z;if(s.hit&&!s.h.over)s.h.hit=s.h.hit||time}}
   else if(s.hit){s.px=b.x+s.ax;s.py=b.y+s.ay*(1-.5*b.down);s.pz=b.z+s.az}
   const op=Math.min(1,s.t*6,(s.T+5-s.t)*.6)*(s.hit?clamp(b.sc,0,1):1),lg=1.15,c=lit(BARK,[0,1,0],.8,s.py,1.2);if(op>.02)put(MOVING,s.px-s.dx*lg,s.py-s.dy*lg,s.pz-s.dz*lg,s.px-s.dx*lg*.5,s.py-s.dy*lg*.5,s.pz-s.dz*lg*.5,s.px+s.dx*.1,s.py+s.dy*.1,s.pz+s.dz*.1,.09,c,c,2,0,.1,op,.3)}}
+/* ---------- schools and swarms ----------
+   Small animals live in crowds: schools of fish, swarms in the air, blooms of bells, columns on the ground. A crowd is one thing that
+   moves, its middle (x,y,z), and a trail of where that has been. Each of its members has no more than a few numbers of its own: how
+   long after the middle it passes (lag), and where round the trail (r, phi). From these and the time its place is worked out anew
+   for every frame, so that a crowd of fifty costs next to nothing but its strokes, bends as it turns, and cannot jump. A hunter that
+   comes near, and the eye too, push its members aside; a hunter that raids it takes one now and then. Small and far, a member is two
+   or three marks; close by it is drawn as any animal is (drawActor). */
+const SHOALS=[],RAIDS=[],MEM=64,TRAIL=40,TS=.2;let MAXM=2000,raidT=0,fullN=0;
+/* by how it moves: most members, how crowded, how long the trail (s), pace, how fast it turns, how fast its members wind round the trail */
+const CROWD={1:[18,1.7,5,.35,.4,.1],2:[48,1.3,2.4,1.7,.5,.32],3:[9,1.1,7,.35,.4,0],4:[17,1,6,.65,.45,0],5:[42,2.6,3,3.2,.5,.4]};
+function newShoal(s,v,k,key,time){const m=v.mv[0],c=CROWD[m],p=s.pop[k],n=clamp(Math.round(c[0]*clamp(Math.sqrt(p)/4,.55,1)*clamp(1.15/v.L,.75,1.5)*(.7+.6*hr(k,s.id+5))),5,MEM),rad=v.L*c[1]*(m===3||m===4?.75*Math.sqrt(n):Math.cbrt(n));
+ const h={s,v,k,key,m,n,nn:n,sc:0,dying:false,x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,sp:0,spd:Math.min(c[3],v.mv[1]*.8),ml:v.L,L:clamp(rad*.55,1.2,2.6),rad,sd:Math.random(),hi:m<3&&(s.guild===1||m===2&&s.nic===2),lo:m<3&&(s.guild===0||m===2&&s.nic===0),al:3,dr:m<3?.4+.3*v.L+rad*.3:0,nd:1.3,av:0,pt:TS,path:new Float32Array(TRAIL*5),mem:new Float32Array(MEM*5),out:new Float32Array(MEM),pos:new Float32Array(MEM*3),brave:new Float32Array(MEM),tgt:-1,seen:-9,full:c[2]};
+ if(m<3)h.nd=2*h.dr+.4;if(!findSpot(h,T3))return null;h.x=h.tx=T3[0];h.y=h.ty=T3[1];h.z=h.tz=T3[2];const an=Math.random()*TAU;h.hx=Math.cos(an);h.hz=Math.sin(an);
+ for(let j=0;j<TRAIL;j++){const o=j*5,l=j*TS*h.spd;h.path[o]=h.x-h.hx*l;h.path[o+1]=h.y;h.path[o+2]=h.z-h.hz*l;h.path[o+3]=h.hx;h.path[o+4]=h.hz}
+ for(let i=0;i<MEM;i++){const o=i*5;h.mem[o]=Math.random();h.mem[o+1]=Math.sqrt(Math.random());h.mem[o+2]=Math.random()*TAU;h.mem[o+3]=Math.random()*TAU;h.mem[o+4]=.75+.45*Math.random();h.out[i]=-999}
+ SHOALS.push(h);return h}
+/* which crowds there are: near the eye, where the lineage lives. One that has come stays until it is far behind */
+const shoalKeys=new Set(),shoalOf=new Map();
+function syncShoals(time){let total=0;shoalKeys.clear();shoalOf.clear();const live=new Set(S.sp);
+ for(const h of SHOALS){if(!h.dying&&(!live.has(h.s)||vis(h.s)!==h.v||h.s.pop[h.k]<.25||Math.hypot(h.x-cam.x,h.z-cam.z)>245))h.dying=true;if(h.dying)continue;total+=h.n;shoalKeys.add(h.key);shoalOf.set(h.s.id,(shoalOf.get(h.s.id)||0)+1)}
+ if(total>MAXM){let fh=null,fd=0;for(const h of SHOALS){if(h.dying)continue;const d=Math.hypot(h.x-cam.x,h.z-cam.z);if(d>fd){fd=d;fh=h}}if(fh)fh.dying=true;return}
+ for(const key of nearK){const k=key%NR,d=(key-k)/NR;if(d>175)break;
+  for(const s of S.sp){const star=s.id===STAR;if(!s.est||s.pop[k]<.6||!star&&total>MAXM-60)continue;const v=vis(s);if(v.sess||!v.crowd)continue;const id=s.id*NR+k;if(shoalKeys.has(id)||hr(k*3+1,s.id)>(star?1:.4+.4*Math.min(1,s.pop[k]/12)))continue;
+   let c=shoalOf.get(s.id)||0;if(star){let n=0;for(const h of SHOALS)if(h.s===s&&Math.hypot(h.x-rcx(k),h.z-rcz(k))<60)n++;if(n>1||c>14)continue}else if(c>=((v.mv[0]===2||v.mv[0]===5)?5:4))continue;   /* where the eye goes to see a lineage, its crowds are there */
+   
+   const h=newShoal(s,v,k,id,time);if(h){total+=h.n;shoalKeys.add(id);shoalOf.set(s.id,c+1)}}}}
+function stepShoal(h,dt,time){const c=CROWD[h.m];h.tt-=dt;
+ let dx=h.tx-h.x,dy=h.ty-h.y,dz=h.tz-h.z,d=Math.hypot(dx,dy,dz);
+ if(d<1.5+h.rad*.3||h.tt<0){if(findSpot(h,T3,true)){h.tx=T3[0];h.ty=T3[1];h.tz=T3[2]}h.tt=9+Math.random()*12;dx=h.tx-h.x;dy=h.ty-h.y;dz=h.tz-h.z;d=Math.hypot(dx,dy,dz)}
+ if(h.m===3||h.m===4)dy=0;
+ if(d>.1){const k=Math.min(1,c[4]*dt);h.hx+=(dx/d-h.hx)*k;h.hy+=(dy/d*.6-h.hy)*k;h.hz+=(dz/d-h.hz)*k;const n=Math.hypot(h.hx,h.hy,h.hz)||1;h.hx/=n;h.hy/=n;h.hz/=n}
+ h.sp+=(h.spd-h.sp)*Math.min(1,dt);const nx=clamp(h.x+h.hx*h.sp*dt,-236,236),nz=clamp(h.z+h.hz*h.sp*dt,-236,236),g=H(nx,nz),g0=H(h.x,h.z),bar=h.m<4?g>SEA-h.nd*.7&&g>g0:h.m===4&&g<SEA+.2&&g<g0;
+ if(bar){if(time>h.av){h.av=time+1;h.tt=-1;h.hx=-h.hx*.3+h.hz*.7;h.hz=-h.hz*.3}h.sp*=1-Math.min(1,dt*3)}else{h.x=nx;h.z=nz}
+ h.y+=h.hy*h.sp*dt;const gg=bar?g0:g;if(h.m<3){const lo=gg+h.dr,hi=SEA-h.dr,y=lo>hi?(gg+SEA)*.5:clamp(h.y,lo,hi);h.y+=(y-h.y)*Math.min(1,dt*2);if(gg>SEA-.6)h.dying=true}else if(h.m<5)h.y=gg+(h.m===3?.15:0);else{const fl=Math.max(gg,SEA)+3+h.rad*.3;if(h.y<fl)h.y+=(fl-h.y)*Math.min(1,dt*.8)}
+ h.pt-=dt;if(h.pt<=0){h.pt+=TS;if(h.pt<0)h.pt=TS;h.path.copyWithin(5,0,(TRAIL-1)*5);const p=h.path,late=TS-h.pt,bk=bar?0:late*h.sp;p[0]=h.x-h.hx*bk;p[1]=h.y-h.hy*bk;p[2]=h.z-h.hz*bk;p[3]=h.hx;p[4]=h.hz}
+ const p=S.sp.length?h.s.pop[h.k]:0,want=Math.min(MEM,h.n);h.nn+=clamp((p>.25?want:0)-h.nn,-dt*2,dt*2);
+ h.sc=h.dying?h.sc-dt*.35:Math.min(1,h.sc+dt*.3)}
+const FOES=[],MA={s:null,v:null,m:0,x:0,y:0,z:0,hx:1,hy:0,hz:0,L:1,sc:1,sd:0,ph:0,born:0,eat:0,down:0,lit:false,g:0};
+function drawShoal(h,time,cosView,under){
+ const c=CROWD[h.m],ml=h.ml,v=h.v,m=h.m,dx=h.x-cam.x,dy=h.y-cam.y,dz=h.z-cam.z,d=Math.hypot(dx,dy,dz),R=h.rad*1.4+c[2]*h.spd+5;
+ if(d>232)return;
+ if(dx*cF[0]+dy*cF[1]+dz*cF[2]<d*cosView-R){const my=2*SEA-h.y-cam.y;if(m!==5||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.hypot(dx,my,dz)*cosView-R)return}
+ h.seen=time;FOES.length=0;
+ for(const a of actors)if(a.L>ml*1.25&&a.s.guild===3&&a.m>1&&Math.abs(a.x-h.x)<R+5&&Math.abs(a.z-h.z)<R+5&&FOES.length<12)FOES.push(a);
+ const lod=d<90?1:lerp(1,.5,smooth(90,200,d)),fade=1-smooth(190,232,d),P=h.path,e=TS-h.pt,frq=m<2?1.1:m===5?clamp(6.5/Math.sqrt(ml),5,9):clamp(5/Math.sqrt(ml),3,8),near=8+ml*9,mid=16+ml*16,br=.8+.2*Math.sin(time*.3+h.sd*9);
+ for(let i=0,n=Math.min(MEM,Math.ceil(h.nn));i<n;i++){const o=i*5,M=h.mem,u=M[o];
+  let s=clamp(h.nn-i,0,1)*clamp(n*lod-i,0,1)*fade*smooth(0,1,clamp(h.sc*1.6-.6*u,0,1));const gone=time-h.out[i];if(gone<60)s*=Math.max(0,1-gone*1.8);else if(gone<64)s*=(gone-60)/4;
+  if(s<.04){h.pos[i*3+1]=-1e4;continue}
+  /* where the middle was lag seconds ago */
+  const lag=u*c[2];let x,y,z,hx,hz;
+  if(lag<e||e<1e-4&&lag<TS){const f=e>1e-4?lag/e:0;x=lerp(h.x,P[0],f);y=lerp(h.y,P[1],f);z=lerp(h.z,P[2],f);hx=lerp(h.hx,P[3],f);hz=lerp(h.hz,P[4],f)}
+  else{const q=(lag-e)/TS,j=Math.min(TRAIL-2,q|0),f=Math.min(1,q-j),a=j*5;x=lerp(P[a],P[a+5],f);y=lerp(P[a+1],P[a+6],f);z=lerp(P[a+2],P[a+7],f);hx=lerp(P[a+3],P[a+8],f);hz=lerp(P[a+4],P[a+9],f)}
+  {const n=Math.hypot(hx,hz)||1;hx/=n;hz/=n}
+  const ph=M[o+3],r=M[o+1]*h.rad*br*(1-.35*u),phi=M[o+2]+c[5]*time*(h.sd<.5?1:-1)+.5*Math.sin(time*.35+lag*.8),lat=r*Math.cos(phi)+.16*ml*Math.sin(time*.9+ph),up=r*Math.sin(phi)*.55+.12*ml*Math.sin(time*1.1+ph*2);
+  x-=hz*lat;z+=hx*lat;if(m!==3&&m!==4)y+=up;
+  /* what it keeps away from: hunters, and the eye */
+  const br_=h.brave[i]=clamp(h.brave[i]+(i===h.tgt?.02:-.02),0,1);if(br_<1)for(const a of FOES){const ax=x-a.x,ay=(y-a.y)*1.2,az=z-a.z,l=Math.hypot(ax,ay,az)+.01,K=1.6+a.L*1.1;if(l<K){const k=(K-l)*(K-l)/K/(l+.7*K)*2*(1-br_)*clamp(a.sc,0,1);x+=ax*k;if(m!==3&&m!==4)y+=ay*k;z+=az*k}}
+  {const ax=x-cam.x,ay=y-cam.y,az=z-cam.z,l=Math.hypot(ax,ay,az)+.01,K=5+ml*3;if(l<K){const k=(K-l)/l*.8;x+=ax*k;z+=az*k;s*=smooth(1.2,3.2,l)}}
+  const g=H(x,z);
+  if(m<3){const q=.2+.25*ml,lo=g+q,hi=SEA-q;s*=clamp((hi-lo)*2,0,1);if(lo<hi)y=clamp(y,lo,hi)}
+  else if(m===3){y=g+.15;s*=clamp((SEA-.5-g)*2,0,1)}else if(m===4){y=g;s*=clamp((g-SEA-.1)*3,0,1)}else y=Math.max(y,Math.max(g,SEA)+1);
+  const w=i*3;if(s<.04){h.pos[w+1]=-1e4;continue}h.pos[w]=x;h.pos[w+1]=y;h.pos[w+2]=z;
+  const ex=x-cam.x,ey=y-cam.y,ez=z-cam.z,D=Math.hypot(ex,ey,ez);if(m!==5&&ex*cF[0]+ey*cF[1]+ez*cF[2]<D*cosView-ml*3)continue;
+  /* it turns its head a little the way it is winding */
+  const tw=clamp(-r*Math.sin(phi)*c[5]*(h.sd<.5?1:-1)/(h.spd+.3),-.8,.8)+.12*Math.sin(time*.8+ph),fx=hx-hz*tw,fz=hz+hx*tw,fn=Math.hypot(fx,fz)||1,L=ml*M[o+4]*s,sd=(ph*.159+i*.0137)%1,aph=ph+time*frq*(.9+.2*u);
+  if(D<mid){const A=MA;A.s=h.s;A.v=v;A.m=m;A.x=x;A.y=y;A.z=z;A.hx=fx/fn;A.hy=h.hy*.6;A.hz=fz/fn;A.L=L;A.sd=sd;A.ph=aph;A.g=g;const full=D<near&&fullN<45;if(full)fullN++;drawActor(A,time,!full);continue}
+  /* two or three marks of the brush */
+  if(MOVING.n>MOVING.max-40)return;
+  px=x;py=y;pz=z;LL=L;SD=sd;SN=0;AB=0;fx_=fx/fn;fz_=fz/fn;fy_=0;rx_=-fz_;rz_=fx_;ux_=0;uy_=1;uz_=0;lightAt(x,y,z);
+  if(m===5){const fa=Math.sin(aph)*.7,cf=Math.cos(fa)*.95,sf=Math.sin(fa)*.95;ls(.38,0,0,-.42,0,0,.1,.05,v.a1);ls(.05,0,.02,-.16,cf,sf,.15,.03,v.aL);ls(.05,0,.02,-.16,-cf,sf,.15,.03,v.aL)}
+  else if(m===2){const b=Math.sin(aph);ls(.5,0,0,-.25,b*.05,0,.17,.1,v.a1);ls(-.2,b*.05,0,-.62,-b*.14,0,.1,.03,v.aL)}
+  else if(m===1){const b=Math.sin(aph);ls(0,-.36,.1,0,.36,.1,.26,.24,v.a1);ls(0,0,0,.1*b,.05,-.7,.2,.05,v.aL)}
+  else{const b=Math.sin(aph)*.12;ls(-.32,0,.24,.36,0,.24,.2,.15,v.a1);ls(.15,.1,.2,.15+b,.22,0,.06,.03,v.aD);ls(-.15,-.1,.2,-.15-b,-.22,0,.06,.03,v.aD)}}}
+/* a hunter among small prey: it goes for one of them, the others part before it, and it takes up to three */
+function stepRaids(dt,time){
+ if(time>raidT&&RAIDS.length<2&&SHOALS.length){raidT=time+.7;const h=SHOALS[Math.random()*SHOALS.length|0];
+  if(!h.dying&&h.sc>.9&&time-h.seen<.2&&h.nn>7&&Math.hypot(h.x-cam.x,h.z-cam.z)<120)for(const a of actors){
+   if(a.m<2||a.L<h.ml*1.3||a.L>7||!free(a,time)||Math.hypot(a.x-h.x,a.z-h.z)>38+h.rad||!(a.m===h.m||a.m===5&&(h.m===4||h.m===2&&h.y>SEA-4)||a.m===2&&(h.m===1||h.m===3))||!eats(a.s,h.s))continue;
+   const r={a,h,n:0,next:time+1,until:time+18+Math.random()*6};a.hunt=r;h.tgt=-1;RAIDS.push(r);raidT=time+7+Math.random()*9;break}}
+ for(let i=RAIDS.length-1;i>=0;i--){const r=RAIDS[i],a=r.a,h=r.h;
+  if(a.dying||h.dying||time>r.until||r.n>2||time-h.seen>3){letGo(a,time,20+Math.random()*30);h.tgt=-1;RAIDS.splice(i,1);continue}
+  if(h.tgt<0&&time>r.next){let b=-1,bd=1e9;for(let j=0;j<h.nn;j++){const w=j*3;if(h.pos[w+1]<-999||time-h.out[j]<70)continue;const d=Math.hypot(h.pos[w]-a.x,h.pos[w+1]-a.y,h.pos[w+2]-a.z);if(d<bd){bd=d;b=j}}h.tgt=b}
+  const run=clamp(Math.max(a.spd*1.5,h.spd*1.9),1.3,6.5);
+  if(h.tgt>=0&&h.pos[h.tgt*3+1]>-999){const w=h.tgt*3,x=h.pos[w],y=h.pos[w+1],z=h.pos[w+2];lead(a,x,y,z,run);
+   if(Math.hypot(x-a.x,z-a.z)<.45*a.L+.5*h.ml+.4&&Math.abs(y-a.y)<.4*a.L+(a.m===5?2.6:1)){h.out[h.tgt]=time;h.tgt=-1;r.n++;r.next=time+1.2+Math.random()*1.5}}
+  else if(time<r.next&&r.n)lead(a,a.x+a.hx*8,a.y+a.hy*3,a.z+a.hz*8,run*.8);   /* through, and round for another */
+  else{h.tgt=-1;lead(a,h.x,h.y,h.z,run)}}}
 /* A camp fire has a place of its own. One thinker in four lights one where it stands in the dark; it burns there for a minute
    or so while the thinker goes about, dies down, and after a while the thinker lights another. It grows and dies slowly (a.cl),
    goes with its thinker when that fades, and is drawn whether or not the thinker is in the picture: three licks of flame and
@@ -923,12 +1017,13 @@ function skyGarden(a,F){const g=GV,w=aw,n=afar?2:3+(F.n&1);upright(a);
  for(let i=0,k=afar?3:6;i<k;i++){const an=i*TAU/k+a.sd*4,cx=Math.cos(an),cz=Math.sin(an),l=.45+.4*g[2]*((i*.61)%1+.4);
   ls(-.02,cx*.2,cz*.2,-l,cx*.25+w*.04,cz*.25,.05,.015,i&1?KL:K1);if(F.glow&&!afar&&i%2===0)dab(-l,cx*.25+w*.04,cz*.25,.03,VV.c2,1.3,3)}
  if(F.glow&&!afar)lamp(-.3,0,0,.5+.4*LL,.22)}
+/* the light at a place: sun and shade on land, filtered sun under water */
+function lightAt(x,y,z){const sv=shadeAt(x,z),dep=SEA-y;if(dep>0){const att=Math.exp(-dep*.05),d=(.55*sv+.25)*att,am=.45+.55*att;AL[0]=SUNC[0]*d*.55+.03*am;AL[1]=SUNC[1]*d*1.05+.085*am;AL[2]=SUNC[2]*d*1.5+.1*am}
+ else{const d=.2+.62*sv;AL[0]=SUNC[0]*d+AMB[0]+BNC[0];AL[1]=SUNC[1]*d+AMB[1]+BNC[1];AL[2]=SUNC[2]*d+AMB[2]+BNC[2]}}
 function drawActor(a,time,far){
  const s=a.s,v=a.v,F=a.sd<.42?v.F0:v.F;   /* not every one of them wears the crest */
  px=a.x;py=a.y;pz=a.z;LL=a.L*a.sc*a.sc*(3-2*a.sc);SD=a.sd;SN=0;AB=a.born;
- /* the light where it is: sun and shade on land, filtered sun under water */
- {const sv=shadeAt(px,pz),dep=SEA-py;if(dep>0){const att=Math.exp(-dep*.05),d=(.55*sv+.25)*att,am=.45+.55*att;AL[0]=SUNC[0]*d*.55+.03*am;AL[1]=SUNC[1]*d*1.05+.085*am;AL[2]=SUNC[2]*d*1.5+.1*am}
-  else{const d=.2+.62*sv;AL[0]=SUNC[0]*d+AMB[0]+BNC[0];AL[1]=SUNC[1]*d+AMB[1]+BNC[1];AL[2]=SUNC[2]*d+AMB[2]+BNC[2]}}
+ lightAt(px,py,pz);
  {const k=.86+.28*a.sd;AL[0]*=k;AL[1]*=k;AL[2]*=k}aeat=a.eat;adown=a.down;
  let hx=a.hx,hy=a.hy,hz=a.hz;const mp=a.m===2?.42:.7;if(hy>mp||hy<-mp){hy=hy>0?mp:-mp;const n=Math.hypot(hx,hz)||1,qq=Math.sqrt(1-hy*hy)/n;hx*=qq;hz*=qq}
  const hn=Math.hypot(hx,hz)||1;fx_=hx;fy_=hy;fz_=hz;rx_=-hz/hn;rz_=hx/hn;ux_=-rz_*fy_;uy_=rz_*fx_-rx_*fz_;uz_=rx_*fy_;
@@ -1042,6 +1137,7 @@ function stepFx(dt,time){
 /* how many of a region's places a rooted lineage gets: a little more where there is more of it, so that no one kind has a whole wood to itself */
 const turn=p=>Math.pow(p,.22);
 const want=new Map(),have=new Map(),tally=new Map(),nearK=[],order=[];
+const bulk=v=>Math.pow(v.L/2.2,1.2);
 export function sync(time){
  const sp=S.sp;NOW=time;
  /* what grows where, as a tint for the ground and the shallows */
@@ -1065,16 +1161,20 @@ export function sync(time){
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
     are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
+ /* What is large fills the picture, so a region has room for only so many: one of four units, two of two and a half; of a giant it is
+    by a fixed chance in some regions and not in others. Small animals are not counted: they come in crowds (syncShoals). */
  want.clear();have.clear();tally.clear();nearK.length=0;let nl=0;for(const s of sp)if(s.est&&!vis(s).sess)nl++;
  const share=clamp(MAXA*1.1/Math.max(10,nl),9,40);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z);if(d<260)nearK.push(Math.round(d)*NR+k)}nearK.sort((a,b)=>a-b);
  for(const key of nearK){const k=key%NR,d=(key-k)/NR,lod=d<120?1:d<200?.5:.25;
-  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=showN(s,v,k)*lod;n=Math.floor(n+hr(k,s.id));   /* the odd one by a fixed chance for this place, so that it does not come and go */
+  let big=0;for(const s of sp){if(s.pop[k]<.6)continue;const v=vis(s);if(!v.sess&&v.L>2.2)big+=showN(s,v,k)*bulk(v)}const fit=Math.min(1,2/(big+.001));
+  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=showN(s,v,k)*(v.L>2.2&&s.id!==STAR?fit:1)*lod;n=Math.floor(n+hr(k,s.id));   /* the odd one by a fixed chance for this place, so that it does not come and go */
   if(n<=0)continue;
-   {const got=tally.get(s.id)||0;n=Math.min(n,(Math.max(2,share*(v.L>6?.25:v.L>3.5?.5:1)|0))*(s.id===STAR?2:1)-got);if(n<=0)continue;tally.set(s.id,got+n)}
+   {const got=tally.get(s.id)||0;n=Math.min(n,(Math.max(2,share*(v.L>6?.16:v.L>3.5?.3:v.crowd?.4:1)|0))*(s.id===STAR?2:1)-got);if(n<=0)continue;tally.set(s.id,got+n)}
    want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
  if(actors.length<MAXA||STAR)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR,cap=MAXA+(id===STAR?12:0);if(actors.length>=cap)continue;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<cap;i++)if(!spawn(s,k,key,time))break}
+ syncShoals(time);
  if(groups.size>600)groups.clear();if(thinK.size>300)thinK.clear()}
 
 /* =====================================================================
@@ -1134,7 +1234,7 @@ export function pace(ms,lim,steady){gov.budget=1000/(lim||60);if(!steady||ms>250
 export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)))*gov.q;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 /* Light draws fewer pixels, leaves out the finest ground strokes and keeps fewer animals in view */
-export function setDetail(n){detail=n;MAXA=n?720:460;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
+export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
@@ -1143,7 +1243,7 @@ export function setWorld(world,time){
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
  G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
- actors.length=0;HUNTS.length=SPEARS.length=0;huntT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
+ actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted afresh. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
@@ -1169,7 +1269,7 @@ export function render(time,dt){
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
- MOVING.n=0;GLOW.n=0;drawMotes(dt,time);stepHunts(dt,time);
+ MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);stepHunts(dt,time);stepRaids(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  for(let i=actors.length-1;i>=0;i--){const a=actors[i];stepActor(a,dt,time);if(a.sc<=0&&a.dying){actors[i]=actors[actors.length-1];actors.pop();continue}
   if(a.camp)campFire(a,dt,time);
@@ -1182,6 +1282,7 @@ export function render(time,dt){
   drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));
   if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
+ for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}drawShoal(h,time,cosView,under)}
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
  {const t0=performance.now();let best=null,bd=1e9,n2=0,far2=null,fd=0;
@@ -1212,9 +1313,9 @@ export function render(time,dt){
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,
+export const debug={U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
- light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,calls:renderer.info.render.calls}),
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};
