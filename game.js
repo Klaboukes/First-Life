@@ -1,5 +1,5 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,STEPW,LIFE,placeName,I,simTick,smooth,HN,WS} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,STEPW,SAVEV,placeName,I,simTick,smooth,HN,WS} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,9 +23,6 @@ const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second
 const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[]};
 const wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 let SUNSIDE=0;   /* the bearing from a subject to an eye that sees it against the sun; each world has its own sun (worldChanged) */
-/* Which light a new world is painted in: 1 its own, from its number and its sun (lightFor in paint.js); 0 the golden hour that
-   every world had at first. A world keeps the one it began with (P.light in its save; saves from before have none: golden). */
-const LIGHT=1;
 /* move cur toward tgt like a damped spring: the speed (kept in o[key]) never jumps and never passes top */
 function ease(cur,tgt,o,key,tau,dt,top){const w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),ch=clamp(cur-tgt,-top*tau,top*tau),t=(o[key]+w*ch)*dt;o[key]=(o[key]-w*t)*e;return cur-ch+(ch+t)*e}
 /* the lowest eye height at (tx,tz) from which the subject of a shot is not hidden behind the ground in between */
@@ -289,10 +286,10 @@ cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();const m=-e.deltaY*
 function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*t,z=cam.z+cF[2]*t;if(Math.abs(x)>232||Math.abs(z)>232)break;if(y<Math.max(hAt(S.W,x,z),cam.y>S.sea?S.sea:-1e9))return[x,z]}return null}
 
 /* ---------- worlds ---------- */
-const fresh=()=>newSim(Object.assign({},P,{light:LIGHT}));
+const fresh=()=>newSim(Object.assign({},P));
 function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 function save(){if(mode!=='run')return;try{localStorage.setItem(SAVE,JSON.stringify({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed}))}catch(e){}}
-function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&[1,2,3].includes(o.sim.v)&&o.sim.lv===LIFE?o:null}catch(e){return null}}
+function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 function begin(){S=fresh();worldChanged();enter();tickAcc=0;setPaused(false);save()}
 function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused);
@@ -391,7 +388,7 @@ $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
 $('speed').addEventListener('change',e=>{speed=+e.target.value});
 /* ---------- the frame ----------
-   The picture is the whole of it. Title, buttons and timeline (.frame in game.html) are there while the hand is at the mouse
+   The picture is the whole of it. Title, buttons and timeline (.frame in index.html) are there while the hand is at the mouse
    and go a few seconds after it rests, and the pointer goes with them. Looking round and flying (a drag, the keys) do not
    bring them. What holds them a little longer: the pointer lying on them, the keyboard being in them, the More menu open. */
 let awakeT=0,wokeT=0,lastPT='mouse',kbd=false,seenX=-1,seenY=-1;
@@ -455,9 +452,8 @@ function buildTree(){
  let roots=link();
  /* the firsts, and the lineage each of them came with */
  const first=roots.reduce((a,n)=>!a||n.b<a.b?n:a,null);T.miles.push({t:first.b,id:first.id,text:'First cell'});
- const by=S.innBy||{};
- for(const g in S.innFirst){if(!MILE[g])continue;const t=S.innFirst[g];let id=by[g]||0;
-  if(!id){const m=S.log.filter(l=>l.c==='mile'&&l.t===t);if(m.length===1)id=m[0].id}
+ const by=S.innBy;
+ for(const g in S.innFirst){if(!MILE[g])continue;const t=S.innFirst[g];const id=by[g];
   if(all.has(id))T.miles.push({t,id,text:MILE[g],g})}
  T.miles.sort((a,b)=>a.t-b.t);
  /* no more rows than can be told apart. A lineage that died is followed on its row by its last-born heir, so a row is a line
@@ -573,10 +569,10 @@ function frame(now){
 
 $('pSeed').value=P.seed;forecast();resize();
 /* a world that is under way is simply there again, as it would be had the page stayed open. The setup screen is for the
-   first visit and for New world (game.html keeps it hidden while this module loads if there is a save) */
+   first visit and for New world (index.html keeps it hidden while this module loads if there is a save) */
 {const o=readSave();let back=false;if(o)try{resume(o);back=true}catch(e){}
  if(!back){showP();$('setup').hidden=false;showSave();S=fresh();worldChanged()}}
-/* the setup screen is fitted to the window (fitSetup in game.html): again now that its texts are in, and when the fonts are */
+/* the setup screen is fitted to the window (fitSetup in index.html): again now that its texts are in, and when the fonts are */
 fitSetup();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSetup);
 camBasis();
 /* From the console: FL.S the world, FL.tick(n), FL.warp(sec,tps) (tps: let the world run meanwhile, ticks a second), FL.look(x,y,z,tx,ty,tz),

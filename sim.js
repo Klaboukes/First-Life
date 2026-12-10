@@ -14,7 +14,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    Everything is driven by the seeded PRNG S.R, so a world number and a
    list of user events replay identically.
 
-   Life 2 (LIFE): evolution has no fixed road. What a world's light-eaters live on decides what its air becomes
+   Evolution has no fixed road. What a world's light-eaters live on decides what its air becomes
    (oxygen, methane, or neither); the body a lineage settles on when its cells first stay together is handed
    down with its arms, legs, armour, eyes and tail (s.b, the form genes); the sky can be reached on wings or
    on a bladder of gas; a mind can wake in the sea, on land or in the air. Each world also has dice of its own
@@ -26,7 +26,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    like another (unlike, makeRoom); and whatever is common in a place suffers for it there (OWN in popStep).
    Lineages also meet: hunters each have a quarry (hunting), and minds can hunt one out of the world, or learn to spare it.
    ===================================================================== */
-const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,LIFE=2;
+const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=4;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
 const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144,WOOD:524288};
 
 /* ---------- content ---------- */
@@ -131,49 +131,39 @@ function stamp(W,x,z,R,fn){const h=W.h,c=WS/(HN-1),i0=Math.max(0,Math.floor((x-R
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*c-WS/2-x,j*c-WS/2-z)/R;if(d<1)h[j*HN+i]+=fn(d)}}
 function applyEdit(W,e){
  if(e.t==='c')stamp(W,e.x,e.z,e.r*1.6,d=>{const q=d*1.6;return(q<1?-e.d*(1-q*q):0)+e.d*.3*Math.exp(-Math.pow((q-1.08)/.22,2))});
- else stamp(W,e.x,e.z,e.r,d=>e.d*Math.pow(1-d,e.p||1.6)*(1-.55*Math.exp(-d*d*40)))}
-/* ver says which land: 1 the first one, 2 the first with beaches and plains, 3 (the present one) the same with lower hills and volcanoes.
-   A saved world keeps the land it was saved with (the save's v), so the older ones stay */
-function genWorld(P,ver=3){const old=ver===1;
+ else stamp(W,e.x,e.z,e.r,d=>e.d*Math.pow(1-d,e.p)*(1-.55*Math.exp(-d*d*40)))}
+function genWorld(P){
  const r=mkRng(P.seed*7919+13),n1=noise2(P.seed+1),n2=noise2(P.seed+77),n3=noise2(P.seed+191);
  const h=new Float32Array(HN*HN),ox=r()*40,oz=r()*40,sea=lerp(-13,11,P.ocean);
- /* the land as it was until December 2026: ridges wherever the land is high, a steep shore. Kept so that a world saved then stays the world it was */
- if(old)for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1;
-  const c=fbm(n1,nx*1.45+ox,nz*1.45+oz,5),rid=1-Math.abs(2*fbm(n2,nx*2.1+oz,nz*2.1+ox,4)-1),rr=Math.hypot(nx,nz);
-  h[j*HN+i]=(c-.5)*110+Math.pow(rid,2.4)*30*smooth(.42,.68,c)-smooth(.45,1.08,rr)*58+6+(n3(nx*11,nz*11)-.5)*3}
- else{
  /* The outline of the land is the raw noise cut at sea level (e0). Its profile is made apart from that:
     e0 goes through a curve that is nearly flat around the waterline, which gives a shelf, a beach and low ground
     behind it. How far a place lies inside the land (m, the land mask blurred over some 35 units) then lifts the
-    plain, lets uplands roll, and lets mountain ridges rise in belts. So height is gained inland, not at the shore.
-    The belts take a share of each world's inland (10 to 34%), so every world has some high ground and none is all
-    mountain; how much and how high follows the crust (P.geo) and the seed.
-    Since land 3 the belts are hills, not mountains: lower (G.a), fewer (G.q), broad-backed (G.f, G.o, G.b, G.p) and with a long foot (G.w, G.bo), and away from the
-    shore the small crinkle of the outline's noise is left out of the height (ES, G.s), which is what makes a plain lie flat. */
- const G=ver===2?{a:[14,28],q:[.1,.34],f:2.1,o:3,b:.3,p:1.7,s:0,u:10,ul:[.3,.75],l:5,w:[.08,.12],bo:3}:{a:[8,14],q:[.08,.24],f:1.6,o:2,b:.45,p:1.4,s:1,u:8,ul:[.42,.84],l:4,w:[.17,.21],bo:2};
- const n4=noise2(P.seed+313),n5=noise2(P.seed+419),r2=mkRng(P.seed*31+7),rel=clamp(.1+.7*P.geo+(r2()-.5)*.6,0,1),mA=G.a[0]+G.a[1]*rel,bx=r2()*40,bz=r2()*40;
+    plain, lets uplands roll, and lets hills rise in belts. So height is gained inland, not at the shore.
+    The belts take a share of each world's inland (8 to 24%), so every world has some high ground and none is all
+    hills; how much and how high follows the crust (P.geo) and the seed.
+    The belts are hills, not mountains: low (mA), few, broad-backed and with a long foot, and away from the
+    shore the small crinkle of the outline's noise is left out of the height (ES), which is what makes a plain lie flat. */
+ const n4=noise2(P.seed+313),n5=noise2(P.seed+419),r2=mkRng(P.seed*31+7),rel=clamp(.1+.7*P.geo+(r2()-.5)*.6,0,1),mA=8+14*rel,bx=r2()*40,bz=r2()*40;
  const up=e=>.18*e+.15*(e<12?0:e>40?e-26:28*Math.pow((e-12)/28,3)*(1-(e-12)/56)),dn=d=>.22*d+.95*(d<1?0:d>17?d-9:16*Math.pow((d-1)/16,3)*(1-(d-1)/32));
- const N=HN*HN,E=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),B=new Float32Array(N),ES=G.s?new Float32Array(N):null,bw=13,bs=[];
+ const N=HN*HN,E=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),B=new Float32Array(N),ES=new Float32Array(N),bw=13,bs=[];
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1,o=j*HN+i;
   E[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,5)-.5)*110-smooth(.45,1.08,Math.hypot(nx,nz))*58+9.5-sea;M[o]=E[o]>0?1:0;
-  if(ES)ES[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,2)-.5)*110-smooth(.45,1.08,Math.hypot(nx,nz))*58+9.5-sea}
+  ES[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,2)-.5)*110-smooth(.45,1.08,Math.hypot(nx,nz))*58+9.5-sea}
  for(let p=0;p<3;p++){
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,i-bw),d1=Math.min(HN-1,i+bw);d<=d1;d++)q+=M[j*HN+d];T[j*HN+i]=q/(2*bw+1)}
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,j-bw),d1=Math.min(HN-1,j+bw);d<=d1;d++)q+=T[d*HN+i];M[j*HN+i]=q/(2*bw+1)}}
- for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const o=j*HN+i;if(E[o]>0){B[o]=fbm(n4,(i/(HN-1)*2-1)*2.3+bx,(j/(HN-1)*2-1)*2.3+bz,G.bo);if(M[o]>.82)bs.push(B[o])}}
- bs.sort((a,b)=>a-b);const bq=bs.length?bs[Math.min(bs.length-1,(1-lerp(G.q[0],G.q[1],rel))*bs.length|0)]-.02:9;
+ for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const o=j*HN+i;if(E[o]>0){B[o]=fbm(n4,(i/(HN-1)*2-1)*2.3+bx,(j/(HN-1)*2-1)*2.3+bz,2);if(M[o]>.82)bs.push(B[o])}}
+ bs.sort((a,b)=>a-b);const bq=bs.length?bs[Math.min(bs.length-1,(1-lerp(.08,.24,rel))*bs.length|0)]-.02:9;
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1,o=j*HN+i,e0=E[o],m=M[o];let e;
-  if(e0>0){const rid=1-Math.abs(2*fbm(n2,nx*G.f+oz,nz*G.f+ox,G.o)-1),upl=smooth(G.ul[0],G.ul[1],fbm(n5,nx*2.2+bz,nz*2.2+bx,2));
-   const es=ES?lerp(e0,Math.max(2,.25*e0+.75*ES[o]),smooth(.56,.86,m)):e0;
-   e=up(es)+smooth(.58,.98,m)*(G.l+G.u*upl*upl)+smooth(.82,.995,m)*smooth(bq-G.w[0],bq+G.w[1],B[o])*mA*(G.b+(1-G.b)*Math.pow(rid,G.p))}
+  if(e0>0){const rid=1-Math.abs(2*fbm(n2,nx*1.6+oz,nz*1.6+ox,2)-1),upl=smooth(.42,.84,fbm(n5,nx*2.2+bz,nz*2.2+bx,2));
+   const es=lerp(e0,Math.max(2,.25*e0+.75*ES[o]),smooth(.56,.86,m));
+   e=up(es)+smooth(.58,.98,m)*(4+8*upl*upl)+smooth(.82,.995,m)*smooth(bq-.17,bq+.21,B[o])*mA*(.45+.55*Math.pow(rid,1.4))}
   else e=-dn(-e0);
-  h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*smooth(3,16,Math.abs(e0)))}}
- const W={P,h,sea0:sea,ver,old,volc:[],vents:[],edits:[]};
+  h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*smooth(3,16,Math.abs(e0)))}
+ const W={P,h,sea0:sea,volc:[],vents:[],edits:[]};
  const nv=1+(P.geo>.4?1:0)+(P.geo>.8?1:0);
  for(let v=0;v<nv;v++){let x=0,z=0;for(let t=0;t<40;t++){x=(r()-.5)*WS*.62;z=(r()-.5)*WS*.62;if(W.volc.every(o=>Math.hypot(o.x-x,o.z-z)>120))break}
-  if(ver<3){const R=32+r()*12,base=hAt(W,x,z),H=Math.max(base,sea)+32+r()*16-base;
-   stamp(W,x,z,R,d=>H*(Math.pow(1-Math.max(d,.15),1.7)-.2*Math.max(0,1-(d/.15)*(d/.15))));W.volc.push({x,z,R});continue}
-  /* land 3: a low cone with a long foot, 33 degrees under its top and 20 half way down, where it was 55 to 75 all the way. One that stands in the sea is as much wider as it has further to rise,
+  /* a low cone with a long foot, 33 degrees under its top and 20 half way down. One that stands in the sea is as much wider as it has further to rise,
      so that what shows above the water is no steeper than one on land */
   const top=16+r()*7,base=hAt(W,x,z),H=Math.max(base,sea)+top-base,R=Math.min(78,(48+r()*10)*Math.max(1,H/top));
   stamp(W,x,z,R,d=>{const q=1-Math.max(d,.1);return H*(q*q-.07*Math.max(0,1-(d/.1)*(d/.1)))});W.volc.push({x,z,R})}
@@ -201,8 +191,8 @@ function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1
  a.ph=[0,g(.6),g(.6)*(.35+.7*P.geo)];a.plan=[0,g(.9),g(.9)*1.3,g(.9),g(.9)*.8];a.habit=[0,g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8)];
  a.cover=[0,g(.8),g(.8),g(.8),g(.8)];a.head=[0,g(.8)*1.5,g(.8)*.6,g(.8),g(.8)*.7];a.legs=[0,g(.9)*.6,g(.9)*1.3,g(.9)];a.wing=[0,g(.8),g(.8)];
  for(const n of INN)if(n.z)a[n.k]=g(n.s);return a}   /* steps added later throw last, so that the worlds before them keep their dice */
-function newSim(P,ver){
- const W=genWorld(P,ver),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
+function newSim(P){
+ const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
   sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,
   stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,weeds:0,green:0,ferns:0,trees:0,bodies:0,movers:0,ashore:0,walkers:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
@@ -625,8 +615,8 @@ function evMeteor(S,x,z,m,user){
  S.fx.push({t:'meteor',x,z,m,rad});updateEnv(S)}
 function evVolcano(S,vi,m,user){
  const W=S.W,R=S.R,v=W.volc[vi];if(!v)return;const n0=S.sp.length,cat=m>.8,k0=regOf(v.x,v.z);
- /* on land 3 lava runs further and lies thinner, so that a cone does not grow into a spire over a story */
- const ed=W.ver>=3?{t:'l',x:v.x,z:v.z,r:v.R*(.8+.3*m),d:.6+2.4*m,p:1.3}:{t:'l',x:v.x,z:v.z,r:v.R*(.7+.5*m),d:2+9*m};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
+ /* lava runs far and lies thin, so that a cone does not grow into a spire over a story */
+ const ed={t:'l',x:v.x,z:v.z,r:v.R*(.8+.3*m),d:.6+2.4*m,p:1.3};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
  blast(S,v.x,v.z,30+70*m,.97*(.5+.5*m),true);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-v.x,rcz(k)-v.z);S.nutB[k]+=1.5*m*Math.exp(-d*d/16000)}
  S.dust=Math.min(1.3,S.dust+.22*m+(cat?.45:0));S.co2P+=.7*m;S.acid=Math.min(1,S.acid+.15*m+.7*m*m);S.ventBoost+=.8*m;S.h2+=.03*m;
@@ -662,25 +652,20 @@ function simTick(S){
 const r3=v=>Math.round(v*1000)/1000;
 function saveSim(S){
  const arr=a=>Array.from(a,r3),sparse=a=>{const o=[];for(let k=0;k<NR;k++)if(a[k]>0)o.push(k,r3(a[k]));return o};
- return{v:S.W.ver,lv:LIFE,P:S.P,tick:S.tick,rng:S.R.o.a,alive:S.alive,lifeT:S.lifeT,chem:S.chem,origin:S.origin,chap:S.chap,chapN:S.chapN,chapQ:S.chapQ,chapT:S.chapT,
+ return{v:SAVEV,P:S.P,tick:S.tick,rng:S.R.o.a,alive:S.alive,lifeT:S.lifeT,chem:S.chem,origin:S.origin,chap:S.chap,chapN:S.chapN,chapQ:S.chapQ,chapT:S.chapT,
   g:[S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy],
   org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,nextId:S.nextId,innFirst:S.innFirst,innBy:S.innBy,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
   sp:S.sp.map(s=>({id:s.id,parent:s.parent,born:s.born,est:s.est,gain:s.gain,guild:s.guild,inn:s.inn,ph:s.ph,br:s.br,nic:s.nic,b:s.b,size:r3(s.size),topt:r3(s.topt),ttol:r3(s.ttol),hab:r3(s.hab),htol:r3(s.htol),r0:r3(s.r0),mut:r3(s.mut),hue:r3(s.hue),hue2:r3(s.hue2),v:s.v.map(r3),prey:s.prey,hT:s.hT,hN:r3(s.hN),hA:s.hA,kept:s.kept,herd:s.herd,bite:r3(s.bite),peak:r3(s.peak),name:s.name,pop:sparse(s.pop)})),
   dead:S.dead,log:S.log,pending:S.pending}}
-/* a save from before life 2 (no lv) has lineages without form genes and a story told in the ten eras: it cannot be continued */
 function loadSim(o){
- if(o.lv!==LIFE)throw new Error('a world from before life '+LIFE);
- const S=newSim(o.P,o.v>=2?o.v:1);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
+ if(o.v!==SAVEV)throw new Error('a world from another version');
+ const S=newSim(o.P);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
  S.tick=o.tick;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.chap=o.chap;S.chapN=o.chapN;S.chapQ=o.chapQ;S.chapT=o.chapT;S.era=S.chap.length;
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy]=o.g;
- S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy||{};S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
+ S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
- for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;if((s.inn&I.VASC)&&s.size>.5)s.inn|=I.WOOD;derive(s);S.sp.push(s)}
- /* a save from before the plants had steps of their own: they were taken when the first of their kinds came */
- const K=S.kinds,F=S.innFirst,since=a=>{const t=a.map(k=>K[k]).filter(x=>x!==undefined);return t.length?Math.min(...t):undefined},known=(k,ch,a)=>{const t=since(a);if(t===undefined||F[k]!==undefined)return;F[k]=t;if(ch&&S.chapN[ch]===undefined)S.chapN[ch]=t};
- known('weed','weeds',['weed','kelp','seafan','raft']);known('crust','land',['moss','cushion']);known('wood','vasc',TREE.filter(k=>k));known('mat','',['ventgarden','seamould']);known('rotland','',['mould']);
- if(F.land!==undefined&&S.chapN.ashore===undefined&&since(['slug','creepstar','strider','bug','reptile','beast','titan'])!==undefined)S.chapN.ashore=F.land;
+ for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
-export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,LIFE,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter};
+export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter};
