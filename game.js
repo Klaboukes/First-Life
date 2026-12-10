@@ -320,8 +320,9 @@ function trigger(t){
  else if(t==='volcano'){const p=aim||[cam.x,cam.z];let bi=0,bd=1e9;S.W.volc.forEach((v,i)=>{const d=Math.hypot(v.x-p[0],v.z-p[1]);if(d<bd){bd=d;bi=i}});evVolcano(S,bi,.15+.85*Math.pow(R(),1.3),true);
   const v=S.W.volc[bi];if(drift.on)visit({t:'witness',x:v.x,z:v.z,dur:44},true)}
  else{evSolar(S,.2+.8*Math.pow(R(),1.2),true);if(drifting())visit({t:'sky'},true)}
- /* what you set off yourself shows at once; nature's own events wait for the camera (watch) */
+ /* what you set off yourself shows at once, and is told at once whatever its size; nature's own events wait for the camera (watch) */
  for(const e of S.fx)startFx(e);S.fx.length=0;
+ {const l=S.log[S.log.length-1];if(l&&l.c==='event'&&caps.now(2,clock))showNews(l.s,15)}
  for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=true;setTimeout(()=>{for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=false},3500);save()}
 $('evMeteor').addEventListener('click',()=>trigger('meteor'));$('evVolcano').addEventListener('click',()=>trigger('volcano'));$('evSolar').addEventListener('click',()=>trigger('solar'));
 
