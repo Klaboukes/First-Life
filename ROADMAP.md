@@ -1,0 +1,385 @@
+# Roadmap
+
+What First Life is for: a painting to have open beside your work for a whole day, and to come back to the next morning.
+
+This is the plan that came out of the review of 10 December 2026, with the owner's own wishes of that evening (12 and 17 to 23), cut into increments. Each one can be finished, looked at and landed by itself. `/roadmap` does the next one, `/roadmap 4` a particular one, `/roadmap status` says where things stand.
+
+## Where it stands
+
+The numbers are names, not an order: the table is worked from top to bottom, and its Status column is the only place where status is kept. Status is `to do`, `busy`, `look` (built, waiting for the owner to look at it), `done` or `dropped`.
+
+| # | Increment | Size | After | Status |
+| --- | --- | --- | --- | --- |
+| 1 | [Fewer captions](#1-fewer-captions) | small | | to do |
+| 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | to do |
+| 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | to do |
+| 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
+| 5 | [The game on the front page](#5-the-game-on-the-front-page) | small | | to do |
+| 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
+| 7 | [Life sooner](#7-life-sooner) | medium | | to do |
+| 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | to do |
+| 18 | [Click a creature](#18-click-a-creature) | medium | 17 | to do |
+| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | to do |
+| 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
+| 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
+| 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | to do |
+| 21 | [Green ground](#21-green-ground) | medium | | to do |
+| 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | to do |
+| 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | to do |
+| 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | to do |
+| 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | to do |
+| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
+| 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
+| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
+| 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | to do |
+| 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | to do |
+
+After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
+
+## What the review found
+
+| Question | Answer |
+| --- | --- |
+| Is it beautiful? | Above water, yes: the sunsets, the shores, the strange trees. Under water, no. |
+| Is it relaxing? | Mostly. The camera is nearly still more than 80% of the time, but changes shot every 55 seconds. |
+| Does it flash? | Only where the eye goes through the surface of the water, 17 times an hour. Meteors, eruptions and storms are gentle. |
+| Does it distract? | Yes: 36 captions an hour, 40 to 60 in the second half of the day, half of them about a lineage that died out. |
+| Does it satisfy? | Not yet. Nothing to see for over two hours, then almost everything in hours 3 to 5, and no ending. |
+| Would you come back tomorrow? | No. Yesterday's world is over, nothing new happens in it, and no new one is offered. |
+
+What is good and stays: the painted look, the gentle land, the order of plants before animals, the hidden controls, 30 frames a second, the rule that nothing pops.
+
+### The numbers to beat
+
+Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `alike` print the first five; the rest comes from `tools/watch.js` in the browser (55 minutes in four watches: No. 11211 at hours 2 and 7, No. 33633 at hour 5, No. 18685 at hour 7).
+
+| Measure | On 10 December 2026 | Goal |
+| --- | --- | --- |
+| Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9 | middle under 0.7 |
+| Captions an hour | 35.9, of which 52% lineages that are gone | 8 at most |
+| Worlds with a mass dying in the last hour | 1 of 10 | 0 |
+| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
+| Kinds that nearly every world has at the end | 29 | 8 at most |
+| Shots an hour | 65 | 25 to 30 |
+| Times an hour through the water's surface | 17 | 2 at most |
+| Largest change of brightness in two seconds (of 255) | 71 | under 25 |
+
+## The increments
+
+### 1. Fewer captions
+
+**What you will notice:** text comes up a few times an hour, and it is worth reading.
+
+**Why:** `updateHud` in `game.js` puts every line of the chronicle except the chapters' own on the picture for 15 seconds. In a late world that is one nearly every minute.
+
+**What to do:**
+- On the picture: new chapters, firsts of weight 3, changes of the air, meteors and eruptions of magnitude .6 and up, mass dyings. Everything else goes to the field notes only.
+- At least five minutes between two captions, except for a chapter or a mass dying. A caption that has to wait longer than a few minutes is dropped, not queued.
+- The line that comes with a visit of the camera (`sh.beat.text` in `auto`, `text` in `startVisit`) follows the same rule.
+- Keep the rule in one place that `tools/harness.js day` can use too, so that it goes on counting what is really shown.
+
+**Done when:** `day` gives 8 captions an hour at most, none of them about a lineage that is gone, and the chronicle still has every line.
+
+### 2. The world waits for you
+
+**What you will notice:** close the page at any time and the world is where you left it.
+
+**Why:** a closed page catches up on return, up to one whole story. Stop at three in the afternoon and the rest of the story happens at night, unseen. This changes an earlier decision.
+
+**What to do:**
+- `resume` in `game.js` no longer adds the hours since the save.
+- A hidden tab on a computer that is on still catches up: that is a tab behind your work, and the same day. A computer that was asleep does not. A timer that goes on ticking in a hidden tab tells the two apart; the jump that `frame` sees (`real`) does not.
+- The line "The world moved on while you were away" stays for the hidden tab. The sentence at the foot of the setup screen, `README.md` and `CLAUDE.md` say what is true now.
+
+**Done when:** a save whose `wall` is sixteen hours old opens at the tick it was saved at; a tab that was hidden for twenty minutes has caught up; a gap made to look like sleep is not caught up.
+
+### 3. The day has an end
+
+**What you will notice:** the story closes calmly, with a last look at the world you watched grow.
+
+**Why:** at 100% the interface says "Beyond the story" and the simulation churns on without anything new. In one world of ten a mass dying took 64 of its 83 lineages twenty minutes before the end.
+
+**What to do:**
+- In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them.
+- At the end the camera goes to the world's best panorama and one caption closes the story: how far it came, in a sentence or two taken from what happened.
+- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news.
+- `Beyond the story` becomes something kinder.
+
+**Done when:** `day` shows no mass dying in the last hour and no firsts after the end; the closing has been looked at; a world that is already past its end opens in that state.
+
+### 4. A new world in the morning
+
+**What you will notice:** open the game after a finished story and a new planet is being painted.
+
+**Why:** a page with a save opens straight into that world, for ever. New world is three clicks away in a menu that hides itself.
+
+**What to do:**
+- Opening the page on a finished story starts a new world by itself: a new number, everything rolled (increment 8, or just the number until then), the same length of story as last time.
+- A page that is left open on a finished story overnight does the same on the first move of the mouse on a later day, not under somebody's eyes.
+- An unfinished story goes on where it was, as it does now.
+- The finished world is kept as a second save, and the More menu has "Yesterday's world" to look at it again.
+
+**Done when:** all four have been tried with made-up saves, and a browser that blocks storage still gets the setup screen.
+
+### 5. The game on the front page
+
+**What you will notice:** the plain address of the site opens the game.
+
+**Why:** the first prototype is still called `index.html`, so visitors to <https://klaboukes.github.io/First-Life/> see that. The three studies served their purpose too.
+
+**What to do:**
+- `game.html` becomes `index.html`. A small `game.html` stays behind that sends people on, because that address is in the README and perhaps in bookmarks. Saves belong to the address's host, so nobody loses a world.
+- Delete the prototype, `studies.html`, `painter.html`, `painter.js`, `easel.html`, `easel.js` and `vendor/oilpaint`. They stay in git history; `CLAUDE.md` says in which commit.
+- Update `README.md`, `CLAUDE.md`, `vendor/README.md`, `tools/serve.py`, `tools/watch.js` and the comments that name these files.
+
+**Done when:** the game runs from the plain address with nothing failing to load, the old address leads to it, and no file mentions what is gone except as history. The prototype's published Claude artifact is a copy of its own and is left alone.
+
+### 6. Longer shots, fewer dives
+
+**What you will notice:** the camera settles, like somebody in no hurry.
+
+**Why:** 65 shots and 17 trips through the water's surface an hour. Those trips are the only thing that flashes: up to 71 of 255 in two seconds, because the sea is dark and the sky is bright.
+
+**What to do:**
+- In the 4- and 8-hour stories a shot holds two to three times longer, turning slower to match (`shoot`, `pano`, `startVisit`, `cast`).
+- What is owed to the story (`stale`, `owe`) gets the time to match, so that no big first is lost.
+- Until increment 12 the eye dives only for a first of weight 3 that cannot be seen from above. Sea life is met from just over the water, and nothing wanders under.
+
+**Done when:** `watch.js` gives 25 to 30 shots an hour, 2 trips through the surface at most and no change of brightness over 25; every first of weight 3 is still shown (`FL.drift.trail`); the camera keeps to its limits (27 units/s, 30 units/s², 18°/s).
+
+### 7. Life sooner
+
+**What you will notice:** something is growing before your first coffee is finished, and something new keeps arriving until the end of the day.
+
+**Why:** the first thing with a body shows after 2.1 to 2.9 hours, and twenty of them after 3.1 to 4.4. A third of the working day is a bare planet with specks, and then the weightiest firsts all come together.
+
+**What to do:**
+- Bring forward the times `t` in `INN`, and what paces the chemistry: first life within 15 minutes, plants of the sea within 40, animals and the first crust on land within 1.5 hours, stems and animals ashore within 2.5, trees at about 3.
+- Keep the late steps late and spread them out (walkers, wings, gas, warm blood, minds), so that hours 4 to 8 bring something about every half hour.
+- `behind`, `late` and `govern` read the same clock and have to move along.
+- The early hours of a bare world get most of the meteors now (5 to 13 in the first hour). With life this early that has to be fewer and weaker.
+
+**Done when:** `day` gives a middle world something to see within 0.7 hours and twenty lineages within 2; chapters fall in every hour but at most one; `order 24` still lists nothing the wrong way round; `sum` and `params` all reach land plants and animals. Only new worlds change.
+
+### 8. Shuffle rolls the whole planet
+
+**What you will notice:** one press of Shuffle, and it may be an ocean world or a hot dry one.
+
+**Why:** Shuffle only changes the number. Whoever presses Begin gets a mild world with half its surface sea, every time.
+
+**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants.
+
+**Done when:** ten presses give ten clearly different forecasts and previews; a hundred rolled planets run headless all reach life and land.
+
+### 9. Every world its own cast
+
+**What you will notice:** you would recognize a world by what lives in it: the one with the coil trees and the sky jellies.
+
+**Why:** two worlds have 60% of their kinds in common at the end, and 29 kinds turn up in nearly all of them. Every world ends as the same mixed bouquet, so only land and light tell them apart. This turns round the wish for as many kinds as possible in each world: that made one world richer, and all worlds alike.
+
+**What to do:**
+- Each world draws a cast from its number: of all the kinds there are (76 now, more after increment 22) about 15 to 20, weighed by its planet (wet, dry, hot, cold, methane). Something for each place in the food web and each layer of the picture, so that no world is empty: plants of the sea, low plants, one or two kinds of tree, swimmers, crawlers, perhaps walkers, perhaps life of the air, perhaps minds.
+- Forms outside the cast are very unlikely (`rarer`, `radiate`, `apply`), not forbidden. One stranger in a world is a find.
+- Within the cast the lineages go on differing in size, colour, pattern, cover and limbs, so that it is never many copies of one thing.
+- The cast comes from a generator of its own, like `dice`. A saved world without one goes on as it is.
+
+**Done when:** `alike` gives under 35% in common and 8 kinds at most that nearly all worlds have; `web` still finds most lineages of a world different in form; `div 24` finds every kind in some world or other; six late worlds side by side (`WATCH.sheet(3, 2)`) can be told apart with the sky covered.
+
+### 10. Every world its own colours
+
+**What you will notice:** a forest that belongs together, instead of confetti.
+
+**Why:** every lineage drifts to a hue of its own, so a wooded coast late in the day is dots of every colour.
+
+**What to do:** a world gets a palette for what grows: two or three neighbouring hues that carry it, one that stands against them, used sparingly, all chosen to go with its light (`lightFor`). Plants are pulled toward it, flowers and animals may stand out from it. The coloured dots in the Life list come straight from a lineage's hue (`s.hue`), so they have to follow.
+
+**Done when:** six late worlds side by side each have a colour one can name; animals still stand out from the plants; the tree's family colours are unchanged.
+
+### 11. Nothing in front of the lens
+
+**What you will notice:** no more blue spikes across the picture.
+
+**Why:** something that hung from the sky, probably the arms of a sky jelly, came past right before the eye as hard-edged blue shards from the top of the picture to the middle. A panorama ended up inside a volcano's smoke, with nothing in view but pink.
+
+**What to do:** small and hanging parts fade out close to the eye, as large animals already keep away from it (`a.psh` in `stepActor`); the same for crowds and puffs of smoke; `shoot` and `pano` do not choose a place to stand in a plume.
+
+**Done when:** ten minutes late in a world full of sky jellies, and a panorama beside each volcano, show neither; nothing pops while it fades.
+
+### 12. Under water, without an edge
+
+**What you will notice:** a dive is the best moment of the hour instead of the worst, and the world nowhere stops.
+
+**Why:** there is no feeling of water. A brown floor of planks lies under a blue sky with clouds, in a world whose own sky is rose; nothing hides the distance. And the world has an edge: 240 units from its middle the sea bed drops straight down, which shows as a dark line right across a dive, and the eye stops dead at 236.
+
+**What to do:**
+- The light of the world above comes through: water colour from its look, brighter toward the surface, shafts and a moving net of light on the floor, the surface seen from below as a bright ceiling of strokes instead of a sky.
+- Distance dissolves into the water's colour within some 50 units.
+- No edge anywhere, in the water or above it. The sea bed goes on past the map and sinks into the dark in a long slope, painted like the rest. The eye is slowed and turned back over the last 40 units instead of stopped, and the drifting camera does not look straight out from there.
+- A sea bed in strokes of sand and weed. Much more growing on it near the eye.
+- The eye goes in and out slowly, so that the light has several seconds to change.
+
+**Done when:** it has been looked at in all five looks, in a young world, under methane, deep down, and from each of the four sides and corners of the map, above the water and below it; no change of brightness over 25 in two seconds on the way in or out; a frame costs no more than it did. After that the limit on dives from increment 6 can go.
+
+### 13. Light that moves through the day
+
+**What you will notice:** the painting has a morning and an evening, as your day has.
+
+**Why:** the sun stands still for as long as a world lasts. That was decided on purpose, and it keeps the picture free of flicker, but eight hours of one sunset is a lot of sunset, and nothing in the light says that the day is ending.
+
+**What to do:** first a trial, to be looked at before the rest is built. The light goes from the world's first look to its second over the story, ending low and warm, perhaps with stars for the closing. Keep the sun's bearing, so that shadows need not swing. Colours change the way a region's plants do now: repainted in place, stroke by stroke, a few regions at a time, so slowly that nobody sees it happen. The sun's height and the baked shade follow in a few steps during the day.
+
+**Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more. Worlds already saved keep their still sun.
+
+### 14. Planets of different shapes
+
+**What you will notice:** a chain of islands one day, one great lake the next.
+
+**Why:** the outline of the land is always the same kind of noise cut at sea level, so a world's map is never what you remember it by.
+
+**What to do:** a few kinds of outline, drawn from the number: scattered islands, one continent, two lands with a strait, a ring round an inland sea, a long coast. All as gentle as now. This is a new land version: worlds keep the land they were saved with (`genWorld`).
+
+**Done when:** worlds on lands 1 to 3 have the same heights as before to the last bit; each shape has been seen from above; land steeper than 27° stays under 14%; every shape reaches land life; `pano` finds both land and water in each.
+
+### 15. An album of worlds
+
+**What you will notice:** the worlds you have watched are kept on a page: a small painting, a number, a line about what became of it.
+
+**Why:** it makes each day's world worth something, and gives a reason to see the next.
+
+**What to do:** when a story closes, keep its number and settings, the closing sentence, and a small picture of the closing panorama. A page in the field notes or the More menu shows them. Any of them can be begun again from its number. A modest limit on how many, and room in the browser's storage watched.
+
+**Done when:** twenty worlds fit beside a save of a late world; a browser that is full or blocks storage only loses the album.
+
+### 16. A shorter CLAUDE.md
+
+**What you will notice:** nothing in the game. Sessions start lighter.
+
+**Why:** `CLAUDE.md` is 69 KB and is read at the start of every session. A third of it is the history of what was measured when.
+
+**What to do:** move "What has been checked" to `docs/checks.md`, keep the rules and the map of the code, and drop what increments 2, 5 and 9 have made untrue.
+
+**Done when:** it is under 45 KB and every rule under "Things to keep in mind" is still there.
+
+### 17. Steering that feels good
+
+**What you will notice:** flying the world by hand is as smooth as the drifting camera.
+
+**Why:** dragging turns the picture by exactly as much as the mouse moves and stops dead with it. One notch of the wheel is a push along the line of sight. The arrow keys turn at once at full speed. The ground lifts the eye with a jolt, and after 22 seconds the drifting camera takes over, wherever one had got to.
+
+**What to do:**
+- Everything eases in and out: turning glides on a little after a drag, and the keys and arrows speed up and slow down.
+- The wheel and a pinch go toward what the pointer is on, slower the nearer it is. Speed goes with height: slow among the plants, brisk high up.
+- Dragging with the right button (two fingers on a touch screen) slides over the land. A double click flies to that place in a calm arc.
+- The eye glides over rising ground instead of bumping into it, and through the surface of the water at one steady pace.
+- The drifting camera takes the eye back gently and begins with what it was left looking at. A first touch of mouse or key takes over from it without a jump.
+- `README.md` says what is true: it still promises that a click paints a place over again, which the game does not do.
+
+**Done when:** logged at 60 frames a second, no drag, key or wheel gives a jump in speed or in turn from one frame to the next; taking over and handing back stay within the camera's limits; all of it has been tried with mouse, keys and touch, with the pane's drag as a stand-in for a finger; the frame still stays away while one flies.
+
+### 18. Click a creature
+
+**What you will notice:** click anything alive and a small card says what it is. One more click and you see where it came from.
+
+**Why:** the picture is full of creatures whose names one can only find by guessing in a list, though the tree of life already knows everything about them.
+
+**What to do:**
+- A click that was not a drag (a tap on a touch screen) finds the living thing under it: single animals, members of a school or swarm, plants, and the specks. The nearest on the screen within some 12 pixels of its outline, never one behind a hill..
+- A small card beside it, on the side with room: its name, what kind it is and its family's colour, how long it has lived, what it eats or hunts, how many there are. It goes after ten seconds, or with a click elsewhere, Escape or a flight away.
+- Two buttons on it: **Lineage** opens the field notes at the tree, with its descent from the first cell lit and held until something else is chosen. **Follow** lets the camera stay with it.
+- The tree always has a row for the lineage that was asked for, also one it would otherwise leave out. The same card serves for a click in the tree and in the Life list.
+- Over a creature the pointer becomes a hand. Nothing else in the picture changes.
+- A click on nothing does nothing. On a touch screen a tap on nothing brings the frame, as it does now.
+
+**Done when:** in a late world 20 clicks on 20 visible things (near, far, a swarm, a tree, a swimmer, through water) name the right one at least 19 times, checked against the actors' own lineage; the tree opens with that descent lit, for a common lineage, a rare one, and one that dies while its card is open; looking for it costs nothing between clicks.
+
+### 19. An interface that belongs in the painting
+
+**What you will notice:** buttons and letters look as if the same brush made them.
+
+**Why:** dark glass pills and a plain sans serif lie on top of an oil painting. They could belong to any web page.
+
+**What to do:** first a trial: one page with the frame, the caption, a card (increment 18), the menu and the setup screen in three different hands, over a bright, a dark and a misty picture. The owner chooses. Directions to try:
+- *Brush:* buttons are single strokes of paint with a ragged end, written like the logo (`tools/logo.js` can paint them), that wet and brighten under the pointer.
+- *Sketchbook:* pencil and wash, small drawn signs instead of words, a label like the caption under a plate in an old book of nature.
+- *Gallery:* almost nothing, beautiful letters straight on the picture, a hairline, and a wall label for the world's name.
+
+Then, in the hand that was chosen:
+- A display face with the character of a brush or pen for names and chapters, and a quiet one that reads well small. Both kept in the repo instead of fetched from Google: no waiting, no fallback letters for a moment, and nothing asked of another server.
+- A chapter's name is written onto the picture from left to right, as a stroke is, and dries away.
+- Field notes, tree, sliders, time line and the pop-up card in the same hand.
+
+**Done when:** the owner has chosen; every word can be read over a pale and a dark picture (4.5 to 1 against what is behind it); the setup screen still needs no scrolling at the sizes it was measured for; keyboard, focus and "reduced motion" work as before; nothing loads from outside.
+
+### 20. Volcanoes that make land
+
+**What you will notice:** an island rises from the sea, steams, cools, turns green. Years later the waves have softened it.
+
+**Why:** an eruption only thickens the cone it comes from by a few units. A world's map hardly changes in four billion years.
+
+**What to do:**
+- Lava runs: from the crater down the slope it finds, glowing strokes that creep and darken. Where it reaches the sea there is steam, and new black shore.
+- New land: once or twice in a story a vent in the sea builds a low island, 20 to 50 units across, over several eruptions. Chapters and captions say so.
+- Bare new ground is settled as the first land was: lichens, moss, ferns. Ash makes the ground around richer for a while.
+- Wearing away: slowly and all the time, rain takes the tops off cones, craters and steep slopes, what washes off fills the hollows, and the sea gnaws at new shores and makes beaches of them. Land that is made and land that is worn away about balance.
+- All of it changes over a minute or more, never at once, with the ground repainted in place and plants on drowned ground fading.
+- This is a new land version: worlds already saved keep theirs, and the changes have to come out the same from a save (`W.edits`). What happens comes from `S.R`.
+- Mind the old wish for gentle land: lava makes land wide, not high.
+
+**Done when:** over eight stories each world gains and loses land, the land's share of the map stays within a quarter of what it began with, at most 14% of it is steeper than 27° at the end (21% now at worst) and no cone stands higher than at the start; a save in the middle of a changing world reloads onto the same ground; an island has been followed from steam to first forest without a pop; the dearest frame while the ground changes costs at most 3 ms more.
+
+### 21. Green ground
+
+**What you will notice:** between the trees the ground is alive: cushions, creepers, grasses, little flowers.
+
+**Why:** a region of 30 by 30 units has 14 places for plants, the same for a tree and a tuft of moss. So the ground between is bare paint, also in a world full of life.
+
+**What to do:**
+- A layer of its own for what stays low: many small plants to a region, a few strokes each, in patches with bare ground between them as they grow in nature, thick in good spots and thin in poor ones. They belong to the lineages that live there, so their colours and forms are the world's own.
+- More ways to be small: moss cushions, creeping mats, rosettes, reeds at the water's edge, tussocks, carpets of one flower, pads and caps on the rot, and weed and sea grass on the bed of the shallows.
+- Trees and large plants keep the places they have, and stand out better for it.
+- Drawn only near the eye and coarser with distance, drawn on and wiped like everything else. The ground strokes further off take up the colour.
+
+**Done when:** in six late worlds, with the eye ten units above a plain where something grows, over half the ground within 40 units has something low on it (measured before as well); a late world costs at most 1 ms more a frame; a young world with its first lichens shows the difference too.
+
+### 22. More kinds of life
+
+**What you will notice:** creatures and plants you have not seen before, also after weeks.
+
+**Why:** there are 76 kinds, and after a few worlds one has met most of them. Two of them, sun sails and reef minds, did not turn up in any of 24 worlds.
+
+**What to do:** some 25 to 30 more, half of them plants, in small lots that can each be looked at. A longer list of parts is worth more than a list of fixed drawings, because every new part goes together with all the old ones:
+- *Plants:* vines that hang and climb, cactus-like columns with ribs, trees on stilt roots at the shore, weeping and flat-topped crowns, giant single leaves, plants that close and open slowly, seed heads that let go of fluff, and what increment 21 needs.
+- *Animals of the sea:* feather stars, nautilus spirals, sea horses, flat bottom-dwellers, comb jellies with running lights, garden eels that rise from the sand.
+- *Animals of land and air:* hoppers, long necks, rollers, burrowers that look out, moths with patterned wings, lantern flies, flocks that fly in a line.
+- Sun sails and reef minds get a fair chance.
+- Each is a form made from genes, as now: an entry in `KIND`, a line in `kindOf`, its part in `paint.js`, its words. New dice are thrown last, so that older worlds keep theirs.
+
+It goes together with increment 9, though it may look like the opposite: a larger stock to choose from, and fewer kinds at once in any one world, is what makes worlds different.
+
+**Done when:** `div 48` meets every kind, old and new, in at least one world; `order 24` lists nothing the wrong way round; each new form has been looked at from near and far; a late world costs no more a frame.
+
+### 23. Reefs and shallows
+
+**What you will notice:** wide, bright lagoons over sand, and reefs full of colour and small fish.
+
+**Why:** only 10 to 18% of the map is shallow water (down to 8 units), and 38 to 59% lies deeper than 20, where it is dark and little grows. Reef builders turn up in half the worlds and leave nothing behind them.
+
+**What to do:**
+- A broad shelf along most coasts, with lagoons, bars and sandbanks that barely rise: shallow water a quarter to a third of the map. This is a new land version, best made together with increment 14 or 20 if one of them is next; worlds already saved keep theirs.
+- Shallow water looks shallow from above: pale and clear over sand, darker over weed, a line of surf on the bar.
+- Reefs that grow: where reef builders live long, coral heaps up over the ages in heads, fans, shelves and branches, and stays, paler, when they die. Different builders make different reefs. It never grows out of the water.
+- A reef is a good place to live in `sim.js` too, so that crowds of small fish, stars, shells and weeds gather there.
+- The drifting camera knows reefs as places worth a look.
+
+**Done when:** shallow water is 25 to 33% of the map over eight seeds, the shore as gentle and the land as large as before; reef builders reach at least three worlds in four; a reef has been followed from its first head to a full one; a late reef from above and from below is something one would hang on the wall; a frame there costs at most 1 ms more.
+
+## Later, perhaps
+
+Not planned. Say so to have one made into an increment.
+
+- **Sound.** The game is silent. Wind, water and distant calls, off unless switched on.
+- **A day with its own event.** One world in ten with something rare: two suns, a ring in the sky, a planet that is all ice.
+
+## Done
+
+Nothing yet. Each finished increment gets a line here: its number and name, the date, and its measure before and after.
