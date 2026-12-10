@@ -12,6 +12,7 @@
      node tools/harness.js hue                    plant colours across 8 seeds
      node tools/harness.js ev <seed> [ticks]      each event at fixed strengths
      node tools/harness.js div [n]                how much n worlds (24) differ: air, chapters, kinds, forms
+     node tools/harness.js web [n]                who hunts whom in n worlds (12), what died of it, how unlike the living are
 
    [json] overrides starting parameters, each 0..1, for example
      node tools/harness.js detail 4242 "{\"warm\":0.9,\"ocean\":0.2}"
@@ -129,8 +130,18 @@ if (MODE === 'sum') {
   console.log(JSON.stringify(tally));
   console.log('kinds ever seen, in how many worlds:', Object.entries(seen).sort((a, b) => b[1] - a[1]).map(([a, b]) => a + ':' + b).join(' '));
   console.log('never:', Object.keys(KIND).filter(k => !seen[k]).join(' '));
+} else if (MODE === 'web') {
+  for (let i = 0; i < (+ARG1 || 12); i++) {
+    const seed = 1000 + i * 7919 % 90000, { S, ms } = run(seed, ARG2 ? JSON.parse(ARG2) : null);
+    const bodies = S.sp.filter(s => s.est && !speck(s)), seen = bodies.filter(s => s.tot > 5);
+    const like = bodies.map(s => Math.min(...bodies.filter(o => o !== s && (o.guild < 2) === (s.guild < 2)).map(o => unlike(s, o)), 4));
+    const hunters = S.sp.filter(s => s.prey);
+    console.log('seed', seed, ms + ' ms', '| alive', S.sp.length, 'bodies', bodies.length, 'in numbers', seen.length, '| biomass', Math.round(S.stats.total), '| extinct', S.extinct, '| nearest look-alike', (like.reduce((a, b) => a + b, 0) / Math.max(1, like.length)).toFixed(2), '| same body', new Set(seen.map(s => s.guild + ':' + s.kind + s.b.join(''))).size, 'forms of', seen.length, '| hunters with a quarry', hunters.length, '| guilds', [0, 1, 2, 3].map(g => bodies.filter(s => s.guild === g).length).join('/'), '| land/sea/air animals', bodies.filter(s => s.guild > 1 && (s.inn & I.LAND) && !(s.inn & I.FLIGHT)).length + '/' + bodies.filter(s => s.guild > 1 && !(s.inn & (I.LAND | I.FLIGHT))).length + '/' + bodies.filter(s => s.guild > 1 && (s.inn & I.FLIGHT)).length, '| hunted out', S.dead.filter(d => d.by).length);
+    for (const l of S.log) if (l.c === 'hunt' || l.c === 'hunted') console.log('   ', frac(l.t), l.c, l.s);
+    for (const l of S.log) if (l.c === 'after') console.log('      ', frac(l.t), l.s);
+  }
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web.');
 }
 `;
 
