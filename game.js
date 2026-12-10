@@ -1,11 +1,15 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
-import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over} from './sim.js';
+import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over,roll} from './sim.js';
 import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
 import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAVE='firstlife.game.v1';
-let P={seed:10000+Math.floor(Math.random()*90000),warm:.5,ocean:.5,geo:.5,tide:.5,nature:true,dur:480};
+/* A new number, and the planet that number rolls for itself (roll in sim.js): sun, water, inner heat and moon. Whether nature sends its own
+   events and how long the story takes are the viewer's and stay as they were (old). A first visit is rolled too */
+const newNo=()=>10000+Math.floor(Math.random()*90000);
+const rolled=(seed,old)=>Object.assign({seed,nature:old?old.nature!==false:true,dur:old?old.dur:480},roll(seed));
+let P=rolled(newNo());
 let S=null,mode='setup',paused=false,speed=1,tickAcc=0,clock=300+Math.random()*90,lastT=performance.now(),lastSync=-9,lastHud=0,lastSave=0,frameNo=0;
 const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second; above 12 the world runs fast: the 15-minute story, or a longer one hurried along */
 
@@ -57,6 +61,11 @@ function shoot(kind,x,z,time,o={}){
   overTrees(sh)}
  owe(drift.shot,time);drift.shot=sh;drift.recent.push([sh.hx,sh.hz]);if(drift.recent.length>5)drift.recent.shift();
  return sh}
+/* A cut: the eye stands at a shot's place and looks at its subject at once, instead of gliding there. Only for the moment a whole new picture
+   begins anyway: another world, on a bare canvas (Shuffle on the setup screen) */
+function cut(sh){const W=S.W,tx=clamp(sh.x+Math.cos(sh.ang)*sh.rad,-232,232),tz=clamp(sh.z+Math.sin(sh.ang)*sh.rad,-232,232),lo=Math.max(hAt(W,tx,tz),S.sea)+sh.up;
+ cam.x=tx;cam.z=tz;cam.y=Math.max(sightH(sh,tx,tz,lo),sh.can+3);cam.vx=cam.vy=cam.vz=0;drift.wy=drift.wp=drift.wf=0;
+ const dx=sh.x-tx,dz=sh.z-tz;cam.yaw=Math.atan2(dx,-dz)-(mode==='setup'?.2:.035);cam.pitch=clamp(Math.atan2(sh.y-cam.y,Math.hypot(dx,dz))-.03,-1.25,.9);cam.fov=sh.fov}
 /* the eye passes over the trees on its way round, and stands far enough back that it does not look straight down on them */
 function overTrees(sh,steep=.55){for(let n=0;n<2;n++){let c=-1e9;for(let i=0;i<=8;i++){const a=sh.ang+sh.w*sh.dur*i/8;c=Math.max(c,canopy(clamp(sh.x+Math.cos(a)*sh.rad,-232,232),clamp(sh.z+Math.sin(a)*sh.rad,-232,232)))}
   sh.can=c;if(c+3-sh.y>sh.rad*steep)sh.rad=(c+3-sh.y)/steep;else break}}
@@ -331,17 +340,28 @@ function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo'
 function toSetup(){save();showP();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
 function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
-/* the world on the setup screen changes under the camera, which stays with the place it was showing */
-function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{if(mode!=='setup')return;const sh=drift.shot,keep=sh&&sh.kind!=='sky'?[sh.hx,sh.hz,{rad:Math.max(45,sh.rad),up:Math.max(14,sh.up)}]:null;S=fresh();worldChanged();drift.keep=keep;drift.manual=-99},90)}
-function forecast(){
- const a=P.warm<.25?'A cold':P.warm>.75?'A hot':'A mild',b=P.ocean<.25?'world of broad continents and enclosed seas':P.ocean>.75?'ocean world dotted with islands':'world of seas and continents';
- const c=P.geo>.7?'restless with volcanoes and deep vents':P.geo<.3?'with a quiet crust and few vents':'with a few volcanoes and vents',d=P.tide>.7?'Strong tides wash wide shores.':P.tide<.3?'The shores barely move.':'Gentle tides work the shores.';
- $('fore').textContent=`${a} ${b}, ${c}. ${d}`}
+/* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
+   number is another planet (planet): that one is shown at once in a panorama of its own, so that one sees what was rolled */
+function preview(planet){clearTimeout(pvT);pvT=setTimeout(()=>{if(mode!=='setup')return;const sh=drift.shot,keep=sh&&sh.kind!=='sky'?[sh.hx,sh.hz,{rad:Math.max(45,sh.rad),up:Math.max(14,sh.up)}]:null;S=fresh();worldChanged();
+  if(planet&&drift.on)cut(pano(clock));else drift.keep=keep;drift.manual=-99},90)}
+/* The forecast says the planet in four parts, as grade has them: sun and water in five steps, inner heat and moon in three. The longest it
+   can get is the one fitSetup measures with (index.html): change the words here and that one has to follow */
+const grade=p=>[Math.min(4,p.warm*5|0),Math.min(4,p.ocean*5|0),p.geo<.35?0:p.geo>.65?2:1,p.tide<.35?0:p.tide>.65?2:1];
+const FORE=[['A cold','A cool','A mild','A warm','A hot'],['world of broad continents and enclosed seas','world of wide lands and winding seas','world of seas and continents','world of wide seas and long coasts','ocean world dotted with islands'],
+ ['with a quiet crust and few vents','with a few volcanoes and vents','restless with volcanoes and deep vents'],['The shores barely move.','Gentle tides work the shores.','Strong tides wash wide shores.']];
+function forecast(){const g=grade(P),w=FORE.map((f,i)=>f[g[i]]);$('fore').textContent=`${w[0]} ${w[1]}, ${w[2]}. ${w[3]}`}
+/* Shuffle rolls the whole planet: a new number, and sun, water, inner heat and moon with it; the sliders move along and can still be put where
+   one wants. A number is taken whose forecast none of the last nine had, and that differs from the last in two of its four parts at least
+   (where forty tries find one), so that every press gives another planet to look at */
+const fores=[grade(P).join('')];
+function shuffle(){let p,g;for(let i=0;i<40;i++){p=rolled(newNo(),P);g=grade(p).join('');const last=fores[fores.length-1];let d=0;for(let j=0;j<4;j++)if(g[j]!==last[j])d++;
+  if(!fores.includes(g)&&(d>1||i>25))break}
+ fores.push(g);if(fores.length>9)fores.shift();P=p;showP();preview(true)}
 for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).addEventListener('input',e=>{P[key]=e.target.value/100;forecast();preview()});
 $('pNature').addEventListener('change',e=>{P.nature=e.target.checked});
 document.querySelectorAll('input[name=dur]').forEach(r=>r.addEventListener('change',()=>{if(r.checked)P.dur=+r.value}));
-$('pSeed').addEventListener('change',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);P.seed=clamp(isNaN(v)?P.seed:v,1,99999);e.target.value=P.seed;preview()});
-$('shuffle').addEventListener('click',()=>{P.seed=10000+Math.floor(Math.random()*90000);$('pSeed').value=P.seed;preview()});
+$('pSeed').addEventListener('change',e=>{const v=parseInt(e.target.value.replace(/\D/g,''),10);P.seed=clamp(isNaN(v)?P.seed:v,1,99999);e.target.value=P.seed;preview(true)});
+$('shuffle').addEventListener('click',shuffle);
 $('begin').addEventListener('click',begin);
 $('cont').addEventListener('click',()=>{const o=readSave();if(o)resume(o)});
 $('btnNew').addEventListener('click',toSetup);

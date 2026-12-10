@@ -168,7 +168,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Why:** Shuffle only changes the number. Whoever presses Begin gets a mild world with half its surface sea, every time.
 
-**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants.
+**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants. (As built: the planet is rolled from the number, `roll` in `sim.js`, so a number that Shuffle gave is the same planet for everybody; a number typed in leaves the sliders alone. The forecast got finer, five steps for sun and water, or ten presses would often have said the same. The preview of a new number is a panorama of that planet, shown at once; before, the eye stayed over one spot of sea whatever was rolled.)
 
 **Done when:** ten presses give ten clearly different forecasts and previews; a hundred rolled planets run headless all reach life and land.
 

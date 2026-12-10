@@ -8,7 +8,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 
 ## How to play
 
-1. Set the starting conditions: sun, water, inner heat and tides.
+1. Set the starting conditions: sun, water, inner heat and tides. Or press Shuffle: it rolls a whole planet, which may be an ocean world or a hot one of broad continents, and the sliders show what it rolled.
 2. Choose how long the story should take: 15 minutes, 1 hour, 4 hours or 8 hours.
 3. Press Begin and look around.
 

@@ -27,6 +27,7 @@ Where a goal or an earlier number exists (`ROADMAP.md`, "The numbers to beat"; s
 - `sum`, `params`: every world reaches life, land plants and land animals.
 - `order 24`: lists nothing the wrong way round.
 - `div 24`: no one road much the likeliest, no kind that never shows, worlds that differ.
+- `rolled`: a hundred planets as Shuffle rolls them, sliders and all (a quarter of an hour, in the background): every one gets life and plants on land. It lists the ones that do not, with their sliders.
 
 It cuts `sim.js` at its last `export` line, so that line stays the last. For "the same worlds": run two or three numbers with different sliders some 9000 ticks on the old and the new `sim.js` and compare a hash of `W.h` and of `saveSim(S)`.
 

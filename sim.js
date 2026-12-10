@@ -6,6 +6,10 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 function mkRng(seed){const o={a:seed>>>0};const f=()=>{o.a=o.a+0x6D2B79F5|0;let t=Math.imul(o.a^o.a>>>15,1|o.a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};f.o=o;return f}
 const gauss=R=>(R()+R()+R()+R()-2)*1.732;
+/* The planet a number rolls for itself: sun, water, inner heat and moon, each the middle of two throws, so that the middle comes more often than
+   the ends (one in twelve lies in the outer fifth at either end), in hundredths, as the sliders have them. From a generator of its own: there is
+   no world yet, so nothing of this comes from S.R. Shuffle and a world that begins by itself use it (game.js), and tools/harness.js rolled */
+function roll(seed){const r=mkRng(seed*6151+29),t=()=>Math.round((r()+r())*50)/100;return{warm:t(),ocean:t(),geo:t(),tide:t()}}
 function hsl(h,s,l){h=((h%360)+360)%360/360;s=clamp(s,0,1);l=clamp(l,0,1);const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3),f(h),f(h-1/3)]}
 const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 
@@ -677,4 +681,4 @@ function loadSim(o){
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
-export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter,over};
+export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter,over,roll};
