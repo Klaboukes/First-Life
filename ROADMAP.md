@@ -41,8 +41,8 @@ After increment 4 it is worth having the game open for one real working day befo
 | Question | Answer |
 | --- | --- |
 | Is it beautiful? | Above water, yes: the sunsets, the shores, the strange trees. Under water, no. |
-| Is it relaxing? | Mostly. The camera is nearly still more than 80% of the time, but changes shot every 55 seconds. |
-| Does it flash? | Only where the eye goes through the surface of the water, 17 times an hour. Meteors, eruptions and storms are gentle. |
+| Is it relaxing? | Mostly. The camera is nearly still about 80% of the time, but changes shot every 45 seconds. |
+| Does it flash? | Only where the eye goes through the surface of the water, 24 times an hour. Meteors, eruptions and storms are gentle. |
 | Does it distract? | Yes: 36 captions an hour, 40 to 60 in the second half of the day, half of them about a lineage that died out. |
 | Does it satisfy? | Not yet. Nothing to see for over two hours, then almost everything in hours 3 to 5, and no ending. |
 | Would you come back tomorrow? | No. Yesterday's world is over, nothing new happens in it, and no new one is offered. |
@@ -51,7 +51,7 @@ What is good and stays: the painted look, the gentle land, the order of plants b
 
 ### The numbers to beat
 
-Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `alike` print the first five; the rest comes from `tools/watch.js` in the browser (55 minutes in four watches: No. 11211 at hours 2 and 7, No. 33633 at hour 5, No. 18685 at hour 7).
+Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `alike` print the first five; the rest comes from `tools/watch.js` in the browser (55 minutes in four watches: No. 11211 at hours 2 and 7, No. 33633 at hour 5, No. 18685 at hour 7). The camera's rows were taken again that day, after `watch.js` was found to let the world stand still while it watched: 65 shots and 17 trips were too few.
 
 | Measure | On 10 December 2026 | Goal |
 | --- | --- | --- |
@@ -60,9 +60,9 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Worlds with a mass dying in the last hour | 1 of 10 | 0 |
 | Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
 | Kinds that nearly every world has at the end | 29 | 8 at most |
-| Shots an hour | 65 | 25 to 30 |
-| Times an hour through the water's surface | 17 | 2 at most |
-| Largest change of brightness in two seconds (of 255) | 71 | under 25 |
+| Shots an hour | 80 | 25 to 30 |
+| Times an hour through the water's surface | 24 | 2 at most |
+| Largest change of brightness in two seconds (of 255) | 75 | under 25 |
 
 ## The increments
 
@@ -138,7 +138,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **What you will notice:** the camera settles, like somebody in no hurry.
 
-**Why:** 65 shots and 17 trips through the water's surface an hour. Those trips are the only thing that flashes: up to 71 of 255 in two seconds, because the sea is dark and the sky is bright.
+**Why:** 80 shots and 24 trips through the water's surface an hour. Those trips are the only thing that flashes: up to 75 of 255 in two seconds, because the sea is dark and the sky is bright.
 
 **What to do:**
 - In the 4- and 8-hour stories a shot holds two to three times longer, turning slower to match (`shoot`, `pano`, `startVisit`, `cast`).
