@@ -14,7 +14,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | done |
 | 1 | [Fewer captions](#1-fewer-captions) | small | | look |
 | 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | look |
-| 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | to do |
+| 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | look |
 | 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
 | 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
 | 7 | [Life sooner](#7-life-sooner) | medium | | to do |
@@ -389,3 +389,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **16, A shorter CLAUDE.md** (10 December 2026). From 70 KB to 8: the code is described in `ARCHITECTURE.md`, the record is in `docs/checks.md`, how to test is in `/check`. The code kept for worlds saved by older versions went out with it.
 - **1, Fewer captions** (10 December 2026). `day` gives 4.7 captions an hour where there were 35.9, chapters' legends now counted, none about a lineage that is gone; the chronicle keeps every line. The rule is in `story.js`. Single hours can still pass 8: the busiest has 11, mostly the chemistry's stages in the first hour.
 - **2, The world waits for you** (10 December 2026). A save sixteen hours old opens at its tick; a tab hidden twenty minutes catches up (840 of 848 ticks); eight hours made to look like sleep are not caught up. Tried in the pane with clocks moved by hand, not with a real night.
+- **3, The day has an end** (11 December 2026). `day` gives no mass dying in the last hour in 20 worlds (1 of 10 before) and no news after the end (firsts in 9 of 10 before). The closing panorama and sentence were looked at in ten worlds, in the pane and stepped; a finished save opens finished.
