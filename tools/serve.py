@@ -18,5 +18,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     # The preview pane hands out another port through PORT when 8765 is taken (a second session, say).
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('PORT', 8765))
-    print(f'http://localhost:{port}/game.html')
+    print(f'http://localhost:{port}/')
     http.server.ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()

@@ -5,491 +5,324 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>First Life</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="claude:search" content="A generative artwork that animates how life could arise from lifeless matter in seven stages: energy flow, bonding atoms, gathering molecules, self-feeding reactions, copying strands, membranes and competing cells. Press Generate new for a different painting, pick a setting, or jump between stages on the timeline. Dark underwater scene with glowing particles, an abiogenesis or origin of life simulation.">
+<meta name="claude:search" content="A relaxing evolution game in a painted 3D world. Set the sun, oceans, inner heat and moon of a young planet, then fly freely through it while life arises and evolves over hours, from chemistry to cells, forests, swimmers and flyers. Set off meteor impacts, volcanic eruptions and solar storms and watch what survives. An ambient god game or idle life simulation with a paintbrush look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Plan: one full-bleed painted canvas in a single dark underwater world. Quiet type rests on the dark foreground rock, bottom left. Controls sit top right. */
-:root{--ink:#02070b;--text:#ecf2ef;--muted:#a3b6b3;--line:rgba(236,242,239,.24);--accent:#ffd27a;--panel:rgba(4,14,20,.58);
+/* One full-bleed painted canvas, and as a rule nothing on it. A caption comes up at the lower left when the story has
+   something to say and goes again. The frame (title, buttons, timeline) shows only while the hand is at the mouse. */
+:root{--ink:#02070b;--text:#ecf2ef;--muted:#a9bab7;--line:rgba(236,242,239,.24);--accent:#ffd27a;--panel:rgba(4,14,20,.62);
 --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--ink);color:var(--text);font:400 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
-button,select{font:500 13px/1 var(--ui);color:var(--text)}
+button,select,input{font:500 13px/1 var(--ui);color:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+body.run:not(.awake) #gl{cursor:none}
+#gl.drag{cursor:grabbing}
+#hud{transition:opacity .6s}
+body.bare #hud{opacity:0;pointer-events:none}
+
+/* the frame: there while the mouse moves (body.awake, set in game.js), gone a few seconds after it rests */
+.frame{opacity:0;pointer-events:none;transition:opacity .9s}
+body.awake .frame{opacity:1;transition-duration:.25s}
+body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
+.shade{position:fixed;inset:0;background:linear-gradient(to top,rgba(1,5,8,.74),rgba(1,5,8,.36) 130px,rgba(1,5,8,0) 290px),linear-gradient(to bottom,rgba(1,5,8,.56),rgba(1,5,8,0) 120px)}
+
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 20px}
+.top>div:first-child{flex:0 0 auto;white-space:nowrap}
+.brand{margin:0;font:italic 500 26px/1 var(--display);letter-spacing:.01em}
+.plate{margin:6px 0 0;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.grp{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.controls button,.menu select{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;white-space:nowrap}
+.controls button:hover,.menu select:hover{border-color:rgba(236,242,239,.6)}
+.controls button[aria-pressed="true"],.controls button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.controls button:disabled{opacity:.45;cursor:default}
+.controls .ev{border-color:rgba(255,210,122,.55)}
+.controls .ev:hover{background:rgba(255,210,122,.16);border-color:var(--accent)}
+#play{min-width:72px}
+
+/* what is set once and then left alone lives behind More */
+.menu{position:fixed;z-index:3;top:62px;right:20px;width:18rem;padding:8px;border:1px solid var(--line);border-radius:14px;background:rgba(4,14,20,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.menu .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:4px 4px 4px 10px;font-size:13px;font-weight:500}
+.menu button.row{border:0;border-radius:8px;background:none;padding-right:14px;cursor:pointer;text-align:left}
+.menu button.row:hover{background:rgba(236,242,239,.08)}
+#btnDrift::after{content:"off";color:var(--muted)}
+#btnDrift[aria-pressed="true"]::after{content:"on";color:var(--accent)}
+.menu select{min-width:7rem;appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),linear-gradient(135deg,var(--text) 50%,transparent 50%);background-position:calc(100% - 16px) 14px,calc(100% - 11px) 14px;background-size:5px 5px;background-repeat:no-repeat}
+.menu option{background:#06141b;color:var(--text)}
+.menu hr{margin:6px 4px;border:0;border-top:1px solid rgba(236,242,239,.12)}
+.menu .keys{margin:8px 10px 6px;color:var(--muted);font-size:12px;line-height:1.65}
+.menu kbd{font:inherit;color:var(--text)}
+
+/* the caption needs no dark ground of its own: a close shadow for the edge of each letter and a wide soft one under the line */
+.legend{position:fixed;left:24px;bottom:56px;width:min(30rem,calc(100vw - 48px));pointer-events:none;text-shadow:0 0 2px rgba(1,5,8,.85),0 1px 5px rgba(1,5,8,.7),0 0 22px rgba(1,5,8,.6)}
+.era{opacity:0;transition:opacity 1.6s}
+.legend.show .era,body.awake .era{opacity:1}
+body.awake .era{transition-duration:.3s}
+.legend.swap .era{opacity:0;transition-duration:.6s}
+.count{margin:0 0 4px;color:var(--accent);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.name{margin:0;font:italic 500 clamp(28px,3.5vw,40px)/1.05 var(--display);text-wrap:balance}
+.cap{margin:8px 0 0;font-size:15px;line-height:1.5;max-width:28rem}
+.news{margin:14px 0 0;padding-left:12px;border-left:2px solid var(--accent);font-size:14px;line-height:1.45;max-width:29rem;opacity:0;transition:opacity .8s}
+.news.on{opacity:1}
+.timeline{position:fixed;left:20px;right:20px;bottom:14px}
+.bar{position:relative;height:2px;border-radius:2px;background:var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:2px}
+#marks b{position:absolute;top:-3px;width:2px;height:8px;margin-left:-1px;background:var(--text);opacity:.75;border-radius:1px}
+#marks b.ev{background:#ff8a6a}
+.ends{display:flex;justify-content:space-between;margin-top:7px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+
+.side{position:fixed;top:66px;right:20px;bottom:74px;width:min(21rem,calc(100vw - 40px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+.side.wide{width:min(46rem,calc(100vw - 40px))}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;height:34px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.tabs .x{flex:0 0 34px;font-size:18px}
+.pane{flex:1;min-height:0;overflow:auto;padding:12px 14px 14px;scrollbar-width:thin}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0 0 12px}
+.stats div{font-size:12px;color:var(--muted)}
+.stats b{display:block;font:500 17px/1.2 var(--ui);color:var(--text);font-variant-numeric:tabular-nums}
+.sp{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;padding:8px 6px;border:0;border-top:1px solid rgba(236,242,239,.1);background:none;text-align:left;cursor:pointer;border-radius:6px}
+.sp:hover{background:rgba(236,242,239,.07)}
+.sp i{grid-row:1/3;width:12px;height:12px;margin-top:3px;border-radius:50%}
+.sp b{font:italic 500 17px/1.15 var(--display)}
+.sp span{font-size:12px;color:var(--muted)}
+.sp u{grid-column:2;display:block;height:2px;margin-top:4px;border-radius:2px;background:var(--accent);opacity:.7;text-decoration:none}
+.empty{color:var(--muted);font-size:13px;margin:6px 0}
+.log{margin:0;padding:0;list-style:none}
+.log li{padding:8px 0;border-top:1px solid rgba(236,242,239,.1);font-size:13px;line-height:1.45}
+.log li:first-child{border-top:0}
+.log time{display:block;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.log .era{color:var(--accent)}
+.log .event{color:#ffb39c}
+#pTree{display:flex;flex-direction:column;gap:6px;padding:8px;overflow:hidden;background:rgba(2,7,11,.42)}
+.twrap{position:relative;flex:1;min-height:0}
+#treeC{position:absolute;inset:0;display:block;width:100%;height:100%}
+#treeC.go{cursor:pointer}
+.tnote{position:absolute;left:0;top:0;z-index:1;width:max-content;max-width:min(17rem,calc(100% - 4px));padding:8px 11px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(3,11,16,.94);font-size:12px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .14s}
+.tnote.on{opacity:1}
+.tnote b{display:block;font:italic 500 18px/1.15 var(--display)}
+.tnote b.ev{font:600 13px/1.3 var(--ui);color:#ffb39c}
+.tnote span{display:block;color:var(--muted)}
+.tnote i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+.tnote p{margin:5px 0 0}
+.tnote em{display:block;margin-top:5px;font-style:normal;color:var(--accent)}
+.fams{display:flex;flex-wrap:wrap;gap:2px 4px}
+.fam{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:none;color:var(--muted);font-size:11.5px;cursor:pointer}
+.fam:hover{color:var(--text);background:rgba(236,242,239,.07)}
+.fam[aria-pressed="true"]{color:var(--text);border-color:var(--line)}
+.fam i{width:14px;height:4px;border-radius:2px}
+
+.setup{position:fixed;inset:0;display:flex;align-items:stretch;background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.74) 24rem,rgba(1,6,9,0) 44rem);overflow:auto}
+.card{width:min(27rem,100%);padding:34px 28px 28px;margin:auto 0}
+.brand.big{display:flex;align-items:center;gap:.22em;font-size:54px}
+/* the mark stands taller than the letters without making the line any higher (logo.svg, painted by tools/logo.js) */
+.brand.big img{flex:none;width:1.36em;height:1.36em;margin:-.18em 0 -.18em -.06em}
+.lede{margin:14px 0 22px;font-size:15px;line-height:1.55;opacity:.9}
+.sl{display:block;margin:0 0 14px}
+.sl>span{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.sl em{font-style:normal;font-weight:400;color:var(--muted)}
+.sl input{width:100%;margin:8px 0 2px;accent-color:var(--accent)}
+.sl small{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px}
+.sl small i{font-style:normal}
+.fore{min-height:2.9em;margin:4px 0 18px;font:italic 500 18px/1.3 var(--display);color:var(--accent)}
+.dur{border:0;padding:0;margin:0 0 14px}
+.dur legend{padding:0;margin-bottom:8px;font-weight:600;font-size:13px}
+.dur div{display:flex;gap:6px;flex-wrap:wrap}
+.dur label{position:relative}
+.dur input{position:absolute;opacity:0;inset:0}
+.dur span{display:block;padding:9px 13px;border:1px solid var(--line);border-radius:17px;background:var(--panel);font-size:13px;cursor:pointer}
+.dur input:checked+span{border-color:var(--accent);color:var(--accent)}
+.dur input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
+.chk{display:flex;gap:9px;align-items:flex-start;margin:0 0 14px;font-size:13px;cursor:pointer}
+.chk input{margin:2px 0 0;accent-color:var(--accent)}
+.seedrow{display:flex;gap:8px;align-items:center;margin:0 0 20px;font-size:13px}
+.seedrow input{width:5.2em;height:34px;margin-left:6px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel);font-variant-numeric:tabular-nums}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.go button,.seedrow button{height:38px;padding:0 18px;border:1px solid var(--line);border-radius:19px;background:var(--panel);cursor:pointer}
+.go button:hover,.seedrow button:hover{border-color:rgba(236,242,239,.6)}
+.go .primary{background:var(--accent);border-color:var(--accent);color:#141005;font-weight:600;padding:0 26px}
+.go .primary:hover{filter:brightness(1.08)}
+.fine{margin:18px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+/* steps of a more compact setup screen, for windows that are not high enough (fitSetup below) */
+.setup.f1 .card{padding-top:22px;padding-bottom:20px}
+.setup.f1 .lede{margin:10px 0 16px}
+.setup.f1 .shape{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.setup.f1 .fore{grid-column:1/-1}
+.setup.f2 .fine{display:none}
+.setup.f2 .brand.big{font-size:40px}
+.setup.f2 .card{padding-top:16px;padding-bottom:16px}
+.setup.f2 .lede{margin:8px 0 12px;font-size:14px}
+.setup.f2 .sl{margin-bottom:10px}
+.setup.f2 .fore{margin-bottom:12px}
+.setup.f2 .seedrow{margin-bottom:14px}
+.setup.f3 .lede{display:none}
+.setup.f3 .brand.big{font-size:32px;margin-bottom:12px}
+.setup.f3 .card{padding-top:14px;padding-bottom:14px}
+/* side by side only where there is the width for it: a window that is low and narrow goes straight on to being scaled */
+@media (min-width:700px){
+.setup.f4{background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.78) 48rem,rgba(1,6,9,0) 68rem)}
+.setup.f4 .card{width:min(54rem,100%)}
+.setup.f4 .cols{display:flex;gap:32px;align-items:flex-start}
+.setup.f4 .cols>*{flex:1 1 0;min-width:0}
+}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:16px}
+@media (max-width:760px){.top{flex-wrap:wrap;gap:10px}.controls,.grp{justify-content:flex-start}.side{top:auto;height:52vh;bottom:74px}.menu{top:auto;bottom:74px;left:20px;right:20px;width:auto}.cap{font-size:14px}.card{padding:24px 20px}.brand.big{font-size:44px}.legend{left:20px;bottom:52px;transition:opacity .3s}body:has(#menu:not([hidden])) .legend,body:has(#side:not([hidden])) .legend{opacity:0}}
+@media (max-height:560px){.cap{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="gl" role="img" aria-label="A painted three-dimensional world where life slowly evolves"></canvas>
+<div id="hud" hidden>
+  <div class="shade frame"></div>
+  <header class="top frame">
+    <div>
+      <h1 class="brand">First Life</h1>
+      <p class="plate">World No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
+    </div>
+    <div class="controls">
+      <div class="grp" role="group" aria-label="Set off an event">
+        <button class="ev" id="evMeteor" type="button" title="Meteor impact where you are looking (1)">Meteor</button>
+        <button class="ev" id="evVolcano" type="button" title="Volcanic eruption (2)">Eruption</button>
+        <button class="ev" id="evSolar" type="button" title="Solar storm (3)">Solar storm</button>
+      </div>
+      <div class="grp">
+        <button id="btnNotes" type="button" aria-pressed="false" title="Living things, chronicle and tree of life (N)">Field notes</button>
+        <button id="play" type="button" title="Pause or play (Space)">Pause</button>
+        <button id="btnMore" type="button" aria-expanded="false" aria-controls="menu" title="Camera, time-lapse, picture, new world">More</button>
+      </div>
+    </div>
+  </header>
 
-<style>
-#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
-.grain,.shade{position:fixed;inset:0;pointer-events:none}
-.grain{mix-blend-mode:overlay;opacity:.55;background-size:180px 180px}
-.shade{background:radial-gradient(120% 95% at 50% 42%,rgba(0,0,0,0) 52%,rgba(0,0,0,.6) 100%),linear-gradient(to top,rgba(1,5,8,.86),rgba(1,5,8,0) 38%),linear-gradient(to bottom,rgba(1,5,8,.5),rgba(1,5,8,0) 16%)}
-</style>
-<canvas id="stage" role="img" aria-label="Animated painting of atoms becoming molecules, copying strands and finally dividing cells"></canvas>
-<div class="grain" id="grain"></div>
-<div class="shade"></div>
-
-<style>
-.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;flex-wrap:wrap}
-.brand{margin:0;font:italic 500 26px/1 var(--display);letter-spacing:.01em}
-.plate{margin:6px 0 0;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.controls button,.controls select{height:36px;padding:0 15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}
-.controls button:hover,.controls select:hover{border-color:rgba(236,242,239,.55)}
-.controls .primary{background:var(--accent);border-color:var(--accent);color:#141005;font-weight:600}
-.controls .primary:hover{filter:brightness(1.08);border-color:var(--accent)}
-.controls select{appearance:none;-webkit-appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),linear-gradient(135deg,var(--text) 50%,transparent 50%);background-position:calc(100% - 17px) 15px,calc(100% - 12px) 15px;background-size:5px 5px;background-repeat:no-repeat}
-.controls option{background:#06141b;color:var(--text)}
-#play{min-width:74px}
-</style>
-<header class="top">
-  <div>
-    <h1 class="brand">First Life</h1>
-    <p class="plate">No. <span id="seedno">00000</span></p>
+  <div class="menu frame" id="menu" hidden>
+    <button class="row" id="btnDrift" type="button" aria-pressed="true" title="Let the camera wander by itself (F)">Camera drifts by itself</button>
+    <label class="row">Time-lapse
+      <select id="speed">
+        <option value="1">1×</option>
+        <option value="5">5×</option>
+        <option value="25">25×</option>
+      </select>
+    </label>
+    <label class="row">Painting detail
+      <select id="detail">
+        <option value="0">Light</option>
+        <option value="1" selected>Fine</option>
+        <option value="2">Finest</option>
+      </select>
+    </label>
+    <label class="row" title="30 a second is easy on the machine and enough for a slow picture. Auto: every frame while you are here, 30 a second while you work in another window. Smooth: every frame, always">Frame rate
+      <select id="rate">
+        <option value="30" selected>30 fps</option>
+        <option value="-1">Auto</option>
+        <option value="0">Smooth</option>
+      </select>
+    </label>
+    <hr>
+    <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
+    <hr>
+    <p class="keys">Drag to look · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
   </div>
-  <div class="controls">
-    <button class="primary" id="gen" type="button" title="Paint a new version (G)">Generate new</button>
-    <select id="setting" aria-label="Setting">
-      <option value="vent">Deep vent</option>
-      <option value="pool">Tidal pool</option>
-      <option value="ice">Ice brine</option>
-    </select>
-    <button id="play" type="button" title="Pause or play (Space)">Pause</button>
+
+  <section class="legend" id="legend" aria-live="polite">
+    <div class="era">
+      <p class="count"><span id="num">Before life</span><span id="pz" hidden> · paused</span></p>
+      <h2 class="name" id="name">Energy flows</h2>
+      <p class="cap" id="cap"></p>
+    </div>
+    <p class="news" id="news"></p>
+  </section>
+
+  <div class="timeline frame">
+    <div class="bar"><i id="fill"></i><div id="marks"></div></div>
+    <div class="ends"><span>First spark</span><span id="pace"></span></div>
   </div>
-</header>
 
-<style>
-.legend{position:fixed;left:20px;right:20px;bottom:68px;max-width:30rem;transition:opacity .5s}
-.legend.swap{opacity:0}
-.count{margin:0 0 4px;color:var(--accent);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-.name{margin:0;font:italic 500 clamp(34px,5.4vw,60px)/1.02 var(--display);text-wrap:balance}
-.cap{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--text);opacity:.86;max-width:27rem}
-.timeline{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:0 20px 14px}
-.timeline button{min-width:0;padding:12px 0 0;border:0;background:none;color:var(--muted);font-size:12px;text-align:left;cursor:pointer}
-.timeline button:hover,.timeline button[aria-current="step"]{color:var(--text)}
-.timeline i{display:block;position:relative;height:2px;margin-bottom:8px;border-radius:2px;background:var(--line);overflow:hidden}
-.timeline i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left center;transform:scaleX(var(--p,0))}
-.timeline span{display:block;white-space:nowrap}
-@media (max-width:720px){.timeline span{display:none}.legend{bottom:44px}.cap{font-size:14px}}
-@media (max-height:520px){.cap{display:none}}
-</style>
-<section class="legend" id="legend" aria-live="polite">
-  <p class="count"><span id="num">1</span> of 7</p>
-  <h2 class="name" id="name">Energy flows</h2>
-  <p class="cap" id="cap">Light from above and heat from below keep the water moving. Loose atoms ride the currents.</p>
-</section>
-<nav class="timeline" id="timeline" aria-label="Stages">
-  <button type="button" style="flex:9" aria-label="Stage 1, energy"><i></i><span>Energy</span></button>
-  <button type="button" style="flex:11" aria-label="Stage 2, bonds"><i></i><span>Bonds</span></button>
-  <button type="button" style="flex:10" aria-label="Stage 3, gathering"><i></i><span>Gathering</span></button>
-  <button type="button" style="flex:12" aria-label="Stage 4, feedback"><i></i><span>Feedback</span></button>
-  <button type="button" style="flex:16" aria-label="Stage 5, copying"><i></i><span>Copying</span></button>
-  <button type="button" style="flex:12" aria-label="Stage 6, enclosure"><i></i><span>Enclosure</span></button>
-  <button type="button" style="flex:24" aria-label="Stage 7, competition"><i></i><span>Competition</span></button>
-</nav>
+  <aside class="side" id="side" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tLife" aria-selected="true">Life</button>
+      <button type="button" role="tab" id="tLog" aria-selected="false">Chronicle</button>
+      <button type="button" role="tab" id="tTree" aria-selected="false">Tree</button>
+      <button type="button" class="x" id="sideX" aria-label="Close field notes">×</button>
+    </div>
+    <div class="pane" id="pLife">
+      <div class="stats">
+        <div><b id="sN">0</b>lineages alive</div>
+        <div><b id="sX">0</b>lost for good</div>
+        <div><b id="sO">0%</b><span id="sOl">oxygen in the air</span></div>
+        <div><b id="sT">0 °C</b>mean temperature</div>
+      </div>
+      <div id="spList"></div>
+    </div>
+    <div class="pane" id="pLog" hidden><ul class="log" id="logList"></ul></div>
+    <div class="pane" id="pTree" hidden>
+      <div class="twrap"><canvas id="treeC" role="img" aria-label="Tree of life: every lineage from its origin to its extinction or the present, coloured by family. The Life tab lists the living ones by name."></canvas><div class="tnote" id="tnote"></div></div>
+      <div class="fams" id="fams" role="group" aria-label="Families of life. Choose one to show it alone in the tree."></div>
+    </div>
+  </aside>
 
+</div>
+
+<div class="setup" id="setup">
+  <div class="card">
+    <h1 class="brand big"><img src="logo.svg" alt="" width="73" height="73">First Life</h1>
+    <p class="lede">Shape a young planet, then let it run while you work. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike.</p>
+    <div class="cols">
+    <div class="shape">
+    <label class="sl"><span>Sun</span><input type="range" id="pWarm" min="0" max="100" value="50"><small><i>faint and far</i><i>close and fierce</i></small></label>
+    <label class="sl"><span>Water</span><input type="range" id="pOcean" min="0" max="100" value="50"><small><i>scattered seas</i><i>open ocean</i></small></label>
+    <label class="sl"><span>Inner heat</span><input type="range" id="pGeo" min="0" max="100" value="50"><small><i>quiet crust</i><i>restless crust</i></small></label>
+    <label class="sl"><span>Moon</span><input type="range" id="pTide" min="0" max="100" value="50"><small><i>no tides</i><i>strong tides</i></small></label>
+    <p class="fore" id="fore"></p>
+    </div>
+    <div class="start">
+    <fieldset class="dur">
+      <legend>How long should the story take?</legend>
+      <div>
+        <label><input type="radio" name="dur" value="15"><span>15 minutes</span></label>
+        <label><input type="radio" name="dur" value="60"><span>1 hour</span></label>
+        <label><input type="radio" name="dur" value="240"><span>4 hours</span></label>
+        <label><input type="radio" name="dur" value="480" checked><span>8 hours</span></label>
+      </div>
+    </fieldset>
+    <label class="chk"><input type="checkbox" id="pNature" checked><span>Let nature send its own meteors, eruptions and storms</span></label>
+    <div class="seedrow"><label>World No.<input id="pSeed" inputmode="numeric" maxlength="5" autocomplete="off"></label><button type="button" id="shuffle">Shuffle</button></div>
+    <div class="go">
+      <button type="button" class="primary" id="begin">Begin</button>
+      <button type="button" id="cont" hidden>Continue</button>
+    </div>
+    </div>
+    </div>
+    <p class="fine">Then there is only the picture. Move the mouse for the controls, drag to look around, W A S D to fly. The world keeps evolving while the tab is in the background, is saved in this browser and is there again when you come back.</p>
+  </div>
+</div>
 <script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id);
-const cv=$('stage'),ctx=cv.getContext('2d');
-const TAU=Math.PI*2,DT=1/60;
-const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const lerp=(a,b,t)=>a+(b-a)*t;
-const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const ease=t=>{t=clamp(t,0,1);return 1-(1-t)*(1-t)*(1-t)};
-function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const hexRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-function hslRgb(h,s,l){h=((h%360)+360)%360/360;const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)]}
-
-/* ---------- content ---------- */
-const DUR=[9,11,10,12,16,12,24],T0=[];{let a=0;for(const d of DUR){T0.push(a);a+=d}}
-const STAGES=[
- ['Energy flows','Light from above and heat from below keep the water moving. Loose atoms ride the currents.'],
- ['Atoms bond','Carbon links into chains and rings. A handful of elements gives millions of possible molecules.'],
- ['Molecules gather','Mineral pores and warm currents crowd rare molecules into the same small places.'],
- ['Reactions feed themselves','Some molecules speed up their own making. Each one that forms helps form the next.'],
- ['Chains copy chains','A strand becomes the mold for its partner. The pair splits and each half copies again, with occasional errors.'],
- ['Membranes enclose','Oily molecules close into bubbles around the strands. Each copier now keeps what it makes.'],
- ['Cells compete','Cells grow, divide and vary. Faster lineages crowd out slower ones, and evolution takes over.']
-];
-const SETTINGS={
- vent:{top:'#07232f',mid:'#03131c',bot:'#010508',cool:[70,165,205],warm:[255,150,70],atoms:['#7fd6e8','#f2c14e','#f0786a','#b9e3c6'],accent:'#ffd27a',hue:34,shaft:.4,shaftRgb:[120,200,230],plume:34,moundH:[130,230],moundW:[34,56],rock:[16,36,44],rim:[255,170,95]},
- pool:{top:'#17525c',mid:'#0a2f39',bot:'#04151b',cool:[110,215,195],warm:[250,222,150],atoms:['#f5e6a8','#6fd0c0','#f08a6c','#c9b6f2'],accent:'#fff0b0',hue:22,shaft:1,shaftRgb:[255,240,190],plume:14,moundH:[50,105],moundW:[80,140],rock:[20,48,52],rim:[250,230,165]},
- ice:{top:'#1c2c55',mid:'#0d1631',bot:'#040712',cool:[150,185,255],warm:[205,160,255],atoms:['#d6e4ff','#8fd3ff','#f0a6d8','#a8f0e0'],accent:'#eef3ff',hue:305,shaft:.65,shaftRgb:[190,215,255],plume:18,moundH:[80,165],moundW:[46,90],rock:[24,32,66],rim:[190,205,255]}
-};
-
-/* ---------- state ---------- */
-let W=0,H=0,DPR=1,S=1,baseH=0,gph=0;
-let seed=0,setKey='vent',P=null,R=Math.random;
-let bg=null,fg=null,trail=null,tctx=null,shaftSprite=null;
-let groundY=null,field=[],sites=[],mounds=[],shafts=[];
-let dust=[],dustCss=[],mols=[],strands=[],cells=[],ripples=[],cat=null;
-let simT=0,playing=true,dirty=true,acc=0,last=0,shownStage=-1,nMax=30;
-const F={u:0,v:0};
-const AR=[2.3,1.9,2.6,1.7];
-
-/* ---------- helpers ---------- */
-function mk(w,h,opaque){const c=document.createElement('canvas');c.width=Math.round(w*DPR);c.height=Math.round(h*DPR);const g=c.getContext('2d',{alpha:!opaque});g.setTransform(DPR,0,0,DPR,0,0);return{c,g}}
-const sprites=new Map();
-function glowSprite(rgb){const key=rgb[0]+','+rgb[1]+','+rgb[2];let c=sprites.get(key);if(!c){c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),gr=g.createRadialGradient(48,48,0,48,48,48);gr.addColorStop(0,`rgba(${key},1)`);gr.addColorStop(.16,`rgba(${key},.5)`);gr.addColorStop(.45,`rgba(${key},.13)`);gr.addColorStop(1,`rgba(${key},0)`);g.fillStyle=gr;g.fillRect(0,0,96,96);sprites.set(key,c)}return c}
-function glow(rgb,x,y,r,a){if(a<=.003)return;ctx.globalAlpha=a>1?1:a;ctx.drawImage(glowSprite(rgb),x-r,y-r,r*2,r*2)}
-const hueCache=new Map();
-function hueRgb(h){const k=Math.round(h/10)*10;let v=hueCache.get(k);if(!v){v=hslRgb(k,.85,.62);hueCache.set(k,v)}return v}
-const gAt=x=>groundY[clamp(x|0,0,W)];
-
-/* ---------- world (static per seed and size) ---------- */
-function buildWorld(){
-  const r=rng(seed*7919+101);
-  P=SETTINGS[setKey];
-  P.atomRgb=P.atoms.map(hexRgb);P.accentRgb=hexRgb(P.accent);
-  P.atomAct=P.atomRgb.map(c=>`rgb(${c.map((v,i)=>Math.round(lerp(v,P.accentRgb[i],.5)+18>255?255:lerp(v,P.accentRgb[i],.5)+18)).join(',')})`);
-  document.documentElement.style.setProperty('--accent',P.accent);
-  W=Math.max(320,window.innerWidth);H=Math.max(320,window.innerHeight);
-  let d=Math.min(window.devicePixelRatio||1,2);if(W*H*d*d>3.4e6)d=Math.sqrt(3.4e6/(W*H));DPR=Math.max(1,d);
-  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  S=clamp(Math.min(W,H)/780,.62,1.2);baseH=H*.15;gph=r()*TAU;
-  const n=clamp(Math.round(W/390),2,5);
-  mounds=[];sites=[];
-  for(let i=0;i<n;i++){
-    const x=W*(i+.5)/n+(r()-.5)*W/n*.34;
-    const h=Math.min(lerp(P.moundH[0],P.moundH[1],r())*S*clamp(H/720,.75,1.25),H*.4);
-    mounds.push({x,h,w:lerp(P.moundW[0],P.moundW[1],r())*S,site:true});
-  }
-  for(let i=0;i<3;i++)mounds.push({x:r()*W,h:lerp(18,60,r())*S,w:lerp(60,170,r())*S,site:false});
-  groundY=new Float32Array(W+2);
-  for(let x=0;x<W+2;x++){let y=H-baseH;for(const m of mounds){const q=(x-m.x)/m.w;y-=m.h*Math.exp(-q*q)}y-=6*Math.sin(x*.013+gph)+3*Math.sin(x*.041+gph*2.3)+1.5*Math.sin(x*.11+gph*.7);groundY[x]=y}
-  let k=0;for(const m of mounds){if(!m.site)continue;sites.push({x:m.x,y:gAt(m.x)-48*S,top:gAt(m.x),pw:m.w*1.5+46*S,hue:P.hue+(k-(n-1)/2)*(90/n)+(r()-.5)*14,i:k,founded:false,count:0,slots:0,active:0});k++}
-  field=[];
-  for(let i=0;i<4;i++){const kx=TAU/(lerp(380,980,r())*clamp(S,.8,1.2)),ky=TAU/(lerp(300,760,r())*clamp(S,.8,1.2));field.push({kx,ky,a:lerp(11,22,r())/Math.max(kx,ky),px:r()*TAU,py:r()*TAU,w:(r()-.5)*.22})}
-  shafts=[];for(let i=0;i<7;i++)shafts.push({x:r()*W*1.2-W*.2,w:lerp(60,220,r())*S,slant:lerp(.08,.34,r()),ph:r()*TAU,sp:lerp(.12,.3,r()),k:lerp(.5,1,r())});
-  paintScene(r);makeShaft();
-  trail=mk(W,H,true);tctx=trail.g;tctx.fillStyle='#000';tctx.fillRect(0,0,W,H);
-  const cool=P.cool,warm=P.warm,mix=(c,t)=>c.map(v=>Math.round(lerp(v,255,t)));
-  dustCss=[`rgba(${cool},.2)`,`rgba(${mix(cool,.35)},.16)`,`rgba(${cool.map(v=>Math.round(v*.7))},.24)`,`rgba(${warm},.3)`,`rgba(${mix(warm,.3)},.24)`,`rgba(${warm.map(v=>Math.round(v*.8))},.3)`];
-  const nd=clamp(Math.round(W*H/720),450,2000);dust=[];
-  for(let i=0;i<nd;i++){const p={x:0,y:0,px:0,py:0,life:0,c:0,sp:1};spawnDust(p);p.life*=Math.random();dust.push(p)}
-}
-
-function ridge(g,fn,fill){g.beginPath();g.moveTo(-2,H+2);for(let x=-2;x<=W+2;x+=3)g.lineTo(x,fn(x));g.lineTo(W+2,H+2);g.closePath();g.fillStyle=fill;g.fill()}
-function paintScene(r){
-  bg=mk(W,H,true);const g=bg.g;
-  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,P.top);gr.addColorStop(.52,P.mid);gr.addColorStop(1,P.bot);g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.globalCompositeOperation='lighter';
-  for(let i=0;i<6;i++){const x=r()*W,y=r()*H*.7,rad=lerp(.25,.6,r())*Math.max(W,H);gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(${P.cool},${lerp(.03,.08,r())})`);gr.addColorStop(1,`rgba(${P.cool},0)`);g.fillStyle=gr;g.fillRect(0,0,W,H)}
-  g.globalCompositeOperation='source-over';
-  const p1=r()*TAU,p2=r()*TAU,rk=P.rock;
-  const far=x=>H-baseH*2.1-22*S*Math.sin(x*.0042+p1)-13*S*Math.sin(x*.011+p2)-5*S*Math.sin(x*.031+p1*2);
-  gr=g.createLinearGradient(0,H-baseH*2.6,0,H);gr.addColorStop(0,`rgba(${rk.map(v=>Math.round(v*1.25+10))},.5)`);gr.addColorStop(1,`rgba(${rk},.85)`);ridge(g,far,gr);
-  g.globalCompositeOperation='lighter';
-  for(const s of sites){const rad=250*S;gr=g.createRadialGradient(s.x,s.top,0,s.x,s.top,rad);gr.addColorStop(0,`rgba(${P.warm},.3)`);gr.addColorStop(.35,`rgba(${P.warm},.08)`);gr.addColorStop(1,`rgba(${P.warm},0)`);g.fillStyle=gr;g.fillRect(s.x-rad,s.top-rad,rad*2,rad*2)}
-  g.globalCompositeOperation='source-over';
-  gr=g.createLinearGradient(0,H*.3,0,H);gr.addColorStop(0,`rgb(${rk.map(v=>Math.round(v*1.5+8))})`);gr.addColorStop(.6,`rgb(${rk})`);gr.addColorStop(1,`rgb(${rk.map(v=>Math.round(v*.4))})`);
-  ridge(g,x=>gAt(x),gr);
-  for(const m of mounds){const np=m.site?34:10;for(let i=0;i<np;i++){const x=m.x+(r()-.5)*m.w*2.6,gy=gAt(x),y=gy+4+r()*Math.max(10,m.h*.75),rx=lerp(1.5,5.5,r())*S,ry=rx*lerp(.5,.9,r());if(y>H)continue;g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();g.strokeStyle=`rgba(${P.rim},.2)`;g.lineWidth=.7;g.beginPath();g.ellipse(x,y,rx,ry,0,.15*Math.PI,.85*Math.PI);g.stroke()}}
-  g.lineJoin='round';
-  for(const [lw,a] of [[7,.05],[3,.1],[1.1,.5]]){g.strokeStyle=`rgba(${P.rim},${a})`;g.lineWidth=lw;g.beginPath();for(let x=0;x<=W;x+=2){x?g.lineTo(x,gAt(x)):g.moveTo(x,gAt(x))}g.stroke()}
-  fg=mk(W,H,false);const f=fg.g,p3=r()*TAU;
-  const near=x=>H-baseH*.5-14*S*Math.sin(x*.006+p3)-8*S*Math.sin(x*.017+p3*1.7)-3*S*Math.sin(x*.05+p3*.4);
-  gr=f.createLinearGradient(0,H-baseH,0,H);gr.addColorStop(0,`rgb(${rk.map(v=>Math.round(v*.42))})`);gr.addColorStop(1,'#010305');ridge(f,near,gr);
-  f.strokeStyle=`rgba(${P.cool},.2)`;f.lineWidth=1;f.beginPath();for(let x=0;x<=W;x+=3){x?f.lineTo(x,near(x)):f.moveTo(x,near(x))}f.stroke();
-  const t=document.createElement('canvas');t.width=t.height=180;const tg=t.getContext('2d'),im=tg.createImageData(180,180);
-  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=46}
-  tg.putImageData(im,0,0);$('grain').style.backgroundImage=`url(${t.toDataURL()})`;
-}
-function makeShaft(){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d'),im=g.createImageData(128,256),[r,gg,b]=P.shaftRgb;
-  for(let y=0;y<256;y++)for(let x=0;x<128;x++){const q=(x-64)/30,i=(y*128+x)*4;im.data[i]=r;im.data[i+1]=gg;im.data[i+2]=b;im.data[i+3]=255*Math.exp(-q*q)*Math.pow(1-y/256,1.6)}
-  g.putImageData(im,0,0);shaftSprite=c}
-
-function flow(x,y,t){let u=0,v=0;
-  for(let i=0;i<4;i++){const f=field[i],X=x*f.kx+f.px+t*f.w,Y=y*f.ky+f.py;u-=f.a*f.ky*Math.sin(X)*Math.sin(Y);v-=f.a*f.kx*Math.cos(X)*Math.cos(Y)}
-  for(let i=0;i<sites.length;i++){const s=sites[i],q=(x-s.x)/s.pw;if(q>3||q<-3)continue;const g=Math.exp(-q*q);v-=P.plume*g*smooth(s.top-330*S,s.top+30*S,y);u-=P.plume*.7*q*g*smooth(s.top-70*S,s.top+60*S,y)}
-  F.u=u;F.v=v}
-
-/* ---------- dust and trails ---------- */
-function spawnDust(p){
-  if(Math.random()<.34){const s=sites[Math.random()*sites.length|0];p.x=s.x+(Math.random()-.5)*s.pw*2.2;p.y=gAt(p.x)-Math.random()*70*S-2;p.c=3+(Math.random()*3|0)}
-  else{p.x=Math.random()*W;p.y=Math.random()*(gAt(p.x)-4);p.c=Math.random()*3|0}
-  p.px=p.x;p.py=p.y;p.life=3+Math.random()*7;p.sp=.6+Math.random()*.9}
-function stepDust(dt,t){
-  const g3=smooth(T0[2],T0[2]+4,t),reach=330*S;
-  for(let i=0;i<dust.length;i++){const p=dust[i];p.px=p.x;p.py=p.y;flow(p.x,p.y,t);let u=F.u*p.sp*1.7,v=F.v*p.sp*1.7;
-    if(g3>0){let bd=1e9,bx=0,by=0;for(const s of sites){const dx=s.x-p.x,dy=s.y-p.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bx=dx;by=dy}}bd=Math.sqrt(bd)+.01;if(bd<reach){const q=g3*20*S*(1-bd/reach);u+=bx/bd*q;v+=by/bd*q}}
-    p.x+=u*dt;p.y+=v*dt;p.life-=dt;
-    if(p.life<0||p.x<-12||p.x>W+12||p.y<-12||p.y>gAt(p.x))spawnDust(p)}
-}
-function paintTrail(){
-  tctx.globalCompositeOperation='source-over';tctx.fillStyle='rgba(0,0,0,.03)';tctx.fillRect(0,0,W,H);
-  tctx.globalCompositeOperation='difference';tctx.fillStyle='#010101';tctx.fillRect(0,0,W,H);
-  tctx.globalCompositeOperation='lighter';tctx.lineWidth=.9;tctx.lineCap='round';
-  for(let b=0;b<6;b++){tctx.strokeStyle=dustCss[b];tctx.beginPath();for(let i=0;i<dust.length;i++){const p=dust[i];if(p.c===b){tctx.moveTo(p.px,p.py);tctx.lineTo(p.x,p.y)}}tctx.stroke()}
-}
-
-/* ---------- simulation ---------- */
-function resetSim(){
-  R=rng(seed);simT=0;acc=0;mols=[];strands=[];cells=[];ripples=[];cat={seeded:false};
-  for(const s of sites){s.founded=false;s.count=0;s.slots=0;s.active=0}
-  const per=W<620?30:44,res=W<620?14:22;cat.per=per;cat.total=per+res;
-  for(let i=0;i<sites.length*per;i++)mols.push(makeMol(-1,true));
-  for(const s of sites)for(let j=0;j<res;j++){const m=makeMol(s.i,false);setSlot(m,s,per+j);mols.push(m)}
-  nMax=Math.max(14,sites.length*11);
-  if(tctx){tctx.globalCompositeOperation='source-over';tctx.fillStyle='#000';tctx.fillRect(0,0,W,H)}
-}
-function makeMol(site,born){
-  const atoms=[],bonds=[],bl=7.6*S;
-  if(R()<.24){const k=R()<.45?5:6,rad=bl/(2*Math.sin(Math.PI/k));for(let j=0;j<k;j++){const a=j/k*TAU;atoms.push({lx:Math.cos(a)*rad,ly:Math.sin(a)*rad});bonds.push(j,(j+1)%k)}
-    if(R()<.65){atoms.push({lx:rad+bl,ly:0});bonds.push(0,k)}}
-  else{const n=2+Math.floor(R()*R()*5.2);atoms.push({lx:0,ly:0});let dir=R()*TAU;
-    for(let j=1;j<n;j++){const from=R()<.78?j-1:Math.floor(R()*j);dir+=(R()<.5?1:-1)*TAU/6*(R()<.25?2:1);atoms.push({lx:atoms[from].lx+Math.cos(dir)*bl,ly:atoms[from].ly+Math.sin(dir)*bl});bonds.push(from,j)}}
-  let mx=0,my=0;for(const a of atoms){mx+=a.lx;my+=a.ly}mx/=atoms.length;my/=atoms.length;
-  for(const a of atoms){a.lx-=mx;a.ly-=my;const q=R();a.type=q<.45?0:q<.7?1:q<.85?2:3;const sa=R()*TAU,sd=lerp(16,58,R())*S;a.sx=Math.cos(sa)*sd;a.sy=Math.sin(sa)*sd;a.ph=R()*TAU}
-  const x=R()*W;
-  return{x,y:lerp(H*.06,gAt(x)-18,R()),vx:0,vy:0,ang:R()*TAU,spin:(R()-.5)*.9,atoms,bonds,w:new Float32Array(atoms.length*2),
-    a:0,tA:T0[1]+.3+R()*DUR[1]*.72,tG:T0[2]+R()*4.2,site,ox:0,oy:0,born,act:false,actT:0,bornT:0};
-}
-function setSlot(m,s,idx){const rr=Math.sqrt((idx+.5)/cat.total),a=idx*2.39996+s.i,ax=(W<620?92:128)*S,ay=80*S;m.site=s.i;m.ox=clamp(s.x+Math.cos(a)*rr*ax,16,W-16)-s.x;m.oy=Math.sin(a)*rr*ay-12*S}
-function activate(m,t){m.act=true;m.actT=t;sites[m.site].active++;ripples.push({x:m.x,y:m.y,r:5*S,vr:46*S,life:1,rgb:P.accentRgb})}
-
-function stepMol(m,dt,t){
-  if(!m.born)return;
-  if(m.a<1&&t>=m.tA)m.a=Math.min(1,m.a+dt/1.8);
-  if(m.site<0&&t>=m.tG){let best=null,bd=1e18;for(const s of sites){if(s.slots>=cat.per)continue;const d=(s.x-m.x)**2+(s.y-m.y)**2;if(d<bd){bd=d;best=s}}if(!best)best=sites[0];setSlot(m,best,best.slots++)}
-  flow(m.x,m.y,t);
-  const k=m.site<0?0:smooth(0,1,(t-m.tG)/3.2);
-  let tvx=F.u*lerp(.7,.16,k),tvy=F.v*lerp(.7,.16,k);
-  if(k>0){const s=sites[m.site],dx=s.x+m.ox-m.x,dy=s.y+m.oy-m.y,d=Math.hypot(dx,dy)+1e-6,sp=Math.min(d*1.2,150*S)*k;tvx+=dx/d*sp;tvy+=dy/d*sp}
-  m.vx+=(tvx-m.vx)*.07;m.vy+=(tvy-m.vy)*.07;m.x+=m.vx*dt;m.y+=m.vy*dt;
-  if(k<=0){if(m.x<-30)m.x+=W+60;else if(m.x>W+30)m.x-=W+60;if(m.y<18){m.y=18;m.vy=Math.abs(m.vy)}}
-  const gy=gAt(m.x)-11*S;if(m.y>gy){m.y=gy;m.vy=-Math.abs(m.vy)*.3}
-  m.ang+=m.spin*dt;
-}
-function stepCatalysis(dt,t){
-  if(!cat.seeded&&t>=T0[3]+.7){cat.seeded=true;for(const s of sites){let best=null,bd=1e18;for(const m of mols){if(!m.born||m.site!==s.i||m.a<1)continue;const d=(m.x-s.x)**2+(m.y-s.y)**2;if(d<bd){bd=d;best=m}}if(best)activate(best,t)}}
-  if(!cat.seeded||t>T0[4]+3)return;
-  const u=(t-T0[3])/DUR[3],r2=(40*S)**2;
-  for(const m of mols){
-    if(!m.born){const s=sites[m.site];if(s.active>2&&R()<dt*.5*Math.min(1,s.active/cat.per)){let par=null,tries=0;while(!par&&tries++<12){const c=mols[R()*mols.length|0];if(c.born&&c.act&&c.site===m.site)par=c}
-        if(par){m.born=true;m.bornT=t;m.x=par.x;m.y=par.y;m.a=0;m.tA=t;m.tG=t-4;activate(m,t)}}continue}
-    if(m.act||m.a<1||m.site<0)continue;
-    if(u>.84&&R()<.02){activate(m,t);continue}
-    for(const o of mols){if(!o.act||o.site!==m.site||t-o.actT<.4)continue;const dx=o.x-m.x,dy=o.y-m.y;if(dx*dx+dy*dy<r2&&R()<.0085){activate(m,t);break}}
-  }
-}
-
-/* strands */
-const LMAX=18,PX=new Float32Array(LMAX*2),NX=new Float32Array(LMAX*2);
-function makeStrand(site,x,y,seq,hue,rate){
-  return{x,y,vx:0,vy:0,phi:R()*TAU,spin:(R()-.5)*.5,seq,L:seq.length,len:seq.length,comp:0,split:0,state:'rest',restT:.5+R()*.5,site,kappa:(R()-.5)*.02/S,kT:null,wph:R()*TAU,wsp:1.4+R(),hue,rate,enc:R()<.7,encD:R(),alpha:1,cell:null,born:simT};
-}
-function copySeq(s,complement){let mut=false;const seq=s.seq.map(v=>{let c=complement?v^1:v;if(R()<.045){c=R()*4|0;mut=true}return c});return{seq,mut}}
-function strandPts(s,t,cx,cy){
-  const sp=5.6*S,L=s.L,amp=(s.cell?.9:2.6)*S,k=s.kappa,c=Math.cos(s.phi),sn=Math.sin(s.phi);let mx=0,my=0;
-  for(let i=0;i<L;i++){const d=(i-(L-1)/2)*sp,th=k*d;let lx,ly;if(Math.abs(k)>1e-4){lx=Math.sin(th)/k;ly=(1-Math.cos(th))/k}else{lx=d;ly=0}
-    const nx=-Math.sin(th),ny=Math.cos(th),w=amp*Math.sin(i*.62+t*s.wsp+s.wph);PX[2*i]=lx+nx*w;PX[2*i+1]=ly+ny*w;NX[2*i]=nx;NX[2*i+1]=ny;mx+=PX[2*i];my+=PX[2*i+1]}
-  mx/=L;my/=L;
-  for(let i=0;i<L;i++){const lx=PX[2*i]-mx,ly=PX[2*i+1]-my,nx=NX[2*i],ny=NX[2*i+1];PX[2*i]=cx+lx*c-ly*sn;PX[2*i+1]=cy+lx*sn+ly*c;NX[2*i]=nx*c-ny*sn;NX[2*i+1]=nx*sn+ny*c}
-}
-function tether(o,s,reach,dt){const dx=s.x-o.x,dy=s.y-8*S-o.y,d=Math.hypot(dx,dy);if(d>reach){const q=(d-reach)*1.4*dt;o.vx+=dx/d*q;o.vy+=dy/d*q}}
-function stepStrand(s,dt,t){
-  s.phi+=s.spin*dt;
-  if(s.kT!==null)s.kappa+=(s.kT-s.kappa)*Math.min(1,dt*1.4);
-  if(s.cell)return;
-  const site=sites[s.site];
-  flow(s.x,s.y,t);s.vx+=(F.u*.22-s.vx)*.04;s.vy+=(F.v*.22-s.vy)*.04;
-  tether(s,site,(W<620?70:105)*S,dt);
-  for(const o of strands){if(o===s||o.cell)continue;const dx=s.x-o.x,dy=s.y-o.y,d2=dx*dx+dy*dy,rr=50*S;if(d2<rr*rr&&d2>.01){const d=Math.sqrt(d2),q=(rr-d)*.9*dt;s.vx+=dx/d*q;s.vy+=dy/d*q}}
-  s.x+=s.vx*dt;s.y+=s.vy*dt;const gy=gAt(s.x)-16*S;if(s.y>gy){s.y=gy;s.vy=-Math.abs(s.vy)*.3}s.x=clamp(s.x,20,W-20);
-  const rate=6.6*s.rate;
-  if(s.state==='grow'){s.len=Math.min(s.L,s.len+rate*dt);if(s.len>=s.L){s.state='rest';s.restT=.35}}
-  else if(s.state==='rest'){s.restT-=dt;
-    if(s.restT<=0){
-      if(t<T0[5]-1.2&&site.count<9){site.count++;s.state='pair';s.comp=0}
-      else if(s.enc&&t>=T0[5]+.4+s.encD*5.2){makeCell(s)}
-    }}
-  else if(s.state==='pair'){s.comp=Math.min(s.L,s.comp+rate*dt);if(s.comp>=s.L){s.state='split';s.split=0}}
-  else if(s.state==='split'){s.split+=dt/1.15;if(s.split>=1){
-    const off=(5.6+40)*S,nx=-Math.sin(s.phi),ny=Math.cos(s.phi),cp=copySeq(s,true);
-    const c=makeStrand(s.site,s.x+nx*off,s.y+ny*off,cp.seq,s.hue,clamp(s.rate*(1+(R()-.5)*.24),.6,2.4));
-    c.phi=s.phi;c.kappa=s.kappa;c.wph=s.wph;c.wsp=s.wsp;c.vx=s.vx+nx*14;c.vy=s.vy+ny*14;
-    if(cp.mut){c.hue+=(R()<.5?-1:1)*(10+R()*16);ripples.push({x:c.x,y:c.y,r:6*S,vr:60*S,life:1,rgb:[255,255,255]})}
-    strands.push(c);s.comp=0;s.split=0;s.state='rest';s.restT=.4+R()*.5}}
-  if(!s.enc)s.alpha=1-smooth(T0[5]+4,T0[6]-.5,t);
-}
-
-/* cells */
-function makeCell(s,parent){
-  const c={s,s2:null,x:s.x,y:s.y,vx:s.vx,vy:s.vy,Rt:parent?parent.Rt:(24+R()*6)*S,m:parent?1:0,mDir:1,lip:[],
-    k1:parent?parent.k1:2+(R()*3|0),k2:parent?parent.k2:3+(R()*4|0),amp:parent?parent.amp:.045+R()*.035,p1:R()*TAU,p2:R()*TAU,w:.6+R()*.8,
-    fringe:parent?parent.fringe:0,dots:3+(R()*3|0),grow:parent?0:R()*.35,div:-1,axis:0,age:parent?0:9,dying:false,site:s.site};
-  if(parent){if(R()<.12)c.k1=clamp(c.k1+(R()<.5?-1:1),2,5);if(R()<.1)c.fringe=c.fringe?0:.16+R()*.14;c.amp=clamp(c.amp*(1+(R()-.5)*.3),.03,.1)}
-  const n=Math.floor(TAU*c.Rt/(4.4*S));for(let j=0;j<n;j++)c.lip.push({a:j/n*TAU,d:(40+R()*120)*S,da:(R()-.5)*2.6,st:R()*.6});
-  s.cell=c;s.state='enclosed';s.comp=0;s.kT=(s.kappa<0?-1:1)/(.5*c.Rt);s.alpha=1;
-  if(!parent)cells.push(c);return c;
-}
-function stepCell(c,dt,t,alive,active){
-  c.age+=dt;c.m=clamp(c.m+c.mDir*dt/(c.dying?1.5:2.8),0,1);
-  flow(c.x,c.y,t);const fk=active?.5:.2;c.vx+=(F.u*fk-c.vx)*.03;c.vy+=(F.v*fk-c.vy)*.03;
-  if(!active)tether(c,sites[c.site],(W<620?80:125)*S,dt);
-  const Rd=c.Rt*(.8+.25*c.grow)*(c.div>=0?1.5:1);
-  for(const o of cells){if(o===c)continue;const dx=c.x-o.x,dy=c.y-o.y,d2=dx*dx+dy*dy,rr=Rd+o.Rt*(.8+.25*o.grow)*(o.div>=0?1.5:1)+7*S;if(d2<rr*rr&&d2>.01){const d=Math.sqrt(d2),q=(rr-d)*2.2*dt;c.vx+=dx/d*q;c.vy+=dy/d*q}}
-  const mgn=Rd+12,topM=Rd+64;
-  if(c.x<mgn)c.vx+=(mgn-c.x)*2*dt;else if(c.x>W-mgn)c.vx-=(c.x-(W-mgn))*2*dt;
-  if(c.y<topM)c.vy+=(topM-c.y)*2*dt;const gy=gAt(c.x)-Rd-8;if(c.y>gy)c.vy-=(c.y-gy)*3*dt;
-  c.x+=c.vx*dt;c.y+=c.vy*dt;c.s.x=c.x;c.s.y=c.y;
-  if(!active||c.dying||c.m<1)return;
-  if(c.div<0){c.grow+=.1*c.s.rate*Math.max(.1,1-.86*alive/nMax)*dt;
-    if(c.grow>=1){c.grow=1;if(alive<nMax+4){c.div=0;c.axis=R()*TAU;const cp=copySeq(c.s,false);const s2=makeStrand(c.site,c.x,c.y,cp.seq,c.s.hue,clamp(c.s.rate*(1+(R()-.5)*.26),.6,2.6));
-        s2.cell=c;s2.state='enclosed';s2.kappa=c.s.kappa;s2.kT=c.s.kT;s2.phi=c.s.phi+1.4;if(cp.mut)s2.hue+=(R()<.5?-1:1)*(8+R()*18);c.s2=s2;strands.push(s2)}}}
-  else{c.div+=dt/2.5;if(c.div>=1){
-    const r=c.Rt*.8,ax=Math.cos(c.axis),ay=Math.sin(c.axis),cx=c.x,cy=c.y,s2=c.s2;c.s2=null;
-    const b=makeCell(s2,c);b.x=cx+ax*r;b.y=cy+ay*r;b.vx=c.vx+ax*16;b.vy=c.vy+ay*16;s2.x=b.x;s2.y=b.y;
-    c.x=cx-ax*r;c.y=cy-ay*r;c.vx-=ax*16;c.vy-=ay*16;c.grow=0;c.div=-1;c.age=0;cells.push(b);
-    if(s2.hue!==c.s.hue)ripples.push({x:b.x,y:b.y,r:r,vr:50*S,life:1,rgb:[255,255,255]})}}
-}
-function cull(){
-  let alive=0;for(const c of cells)if(!c.dying)alive++;
-  while(alive>nMax){let pick=null;for(let i=0;i<3;i++){const c=cells[R()*cells.length|0];if(c.dying||c.div>=0)continue;if(!pick||c.s.rate<pick.s.rate)pick=c}if(!pick)break;pick.dying=true;pick.mDir=-1;alive--}
-}
-
-function stepSim(dt,fast){
-  simT+=dt;const t=simT;
-  for(let i=0;i<mols.length;i++)stepMol(mols[i],dt,t);
-  if(t>=T0[3])stepCatalysis(dt,t);
-  if(t>=T0[4]){for(const s of sites){if(!s.founded&&t>=T0[4]+.5+s.i*.55){s.founded=true;s.count=1;const L=12+(R()*5|0),seq=[];for(let j=0;j<L;j++)seq.push(R()*4|0);
-      const st=makeStrand(s.i,s.x+(R()-.5)*30*S,s.y-10*S,seq,s.hue,.92+R()*.2);st.len=0;st.state='grow';st.enc=true;strands.push(st)}}}
-  for(let i=0;i<strands.length;i++)stepStrand(strands[i],dt,t);
-  const active=t>=T0[6];
-  if(cells.length){let alive=0;for(const c of cells)if(!c.dying)alive++;
-    for(let i=cells.length-1;i>=0;i--){const c=cells[i];stepCell(c,dt,t,alive,active);if(c.dying&&c.m<=0){c.s.dead=true;cells.splice(i,1)}}
-    if(active)cull()}
-  if(active||strands.some(s=>s.dead))strands=strands.filter(s=>!s.dead&&(s.cell||t<T0[6]));
-  for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.r+=r.vr*dt;r.life-=dt*1.1;if(r.life<=0)ripples.splice(i,1)}
-  if(!fast){stepDust(dt,t);paintTrail()}
-}
-function seek(t){resetSim();const n=Math.round(t/DT);for(let i=0;i<n;i++)stepSim(DT,true);ripples=[];for(const p of dust)spawnDust(p);dirty=true}
-
-/* ---------- drawing ---------- */
-function molPos(m,t){const e=ease(m.a),c=Math.cos(m.ang),s=Math.sin(m.ang),at=m.atoms;
-  for(let i=0;i<at.length;i++){const a=at[i],q=t*.25+a.ph,cs=Math.cos(q),sn=Math.sin(q);m.w[2*i]=m.x+(a.lx*c-a.ly*s)*e+(a.sx*cs-a.sy*sn)*(1-e);m.w[2*i+1]=m.y+(a.lx*s+a.ly*c)*e+(a.sx*sn+a.sy*cs)*(1-e)}return e}
-function drawStrand(s,t,cx,cy,alpha){
-  if(alpha<=.01)return;strandPts(s,t,cx,cy);
-  const n=Math.floor(s.len),fr=s.len-n,br=2.1*S;
-  ctx.globalAlpha=alpha;
-  if(n>1){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(PX[0],PX[1]);for(let i=1;i<n;i++)ctx.lineTo(PX[2*i],PX[2*i+1]);ctx.stroke()}
-  for(let i=0;i<n;i++){ctx.fillStyle=P.atoms[s.seq[i]];ctx.beginPath();ctx.arc(PX[2*i],PX[2*i+1],br,0,TAU);ctx.fill()}
-  if(n<s.L&&fr>0){const a=s.wph+n*2.4,d=(1-ease(fr))*30*S;ctx.globalAlpha=alpha*fr;ctx.fillStyle=P.atoms[s.seq[n]];ctx.beginPath();ctx.arc(PX[2*n]+Math.cos(a)*d,PX[2*n+1]+Math.sin(a)*d,br,0,TAU);ctx.fill();ctx.globalAlpha=alpha}
-  if(s.comp>0){const m=Math.floor(s.comp),cf=s.comp-m,d0=5.6*S,so=smooth(0,1,s.split)*40*S,gx=-Math.sin(s.phi)*so,gy=Math.cos(s.phi)*so;
-    if(s.split<1){ctx.strokeStyle=`rgba(255,255,255,${.3*(1-s.split)})`;ctx.lineWidth=.7;ctx.beginPath();for(let i=0;i<m;i++){ctx.moveTo(PX[2*i],PX[2*i+1]);ctx.lineTo(PX[2*i]+NX[2*i]*d0+gx,PX[2*i+1]+NX[2*i+1]*d0+gy)}ctx.stroke()}
-    if(m>1){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=.9;ctx.beginPath();for(let i=0;i<m;i++){const x=PX[2*i]+NX[2*i]*d0+gx,y=PX[2*i+1]+NX[2*i+1]*d0+gy;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
-    for(let i=0;i<m;i++){ctx.fillStyle=P.atoms[s.seq[i]^1];ctx.beginPath();ctx.arc(PX[2*i]+NX[2*i]*d0+gx,PX[2*i+1]+NX[2*i+1]*d0+gy,br,0,TAU);ctx.fill()}
-    if(m<s.L&&cf>0){const d=d0+(1-ease(cf))*28*S;ctx.globalAlpha=alpha*cf;ctx.fillStyle=P.atoms[s.seq[m]^1];ctx.beginPath();ctx.arc(PX[2*m]+NX[2*m]*d,PX[2*m+1]+NX[2*m+1]*d,br,0,TAU);ctx.fill()}}
-  ctx.globalAlpha=1;
-}
-const OX=new Float32Array(240),ON=new Float32Array(240);let OC=0;
-function cellGeom(c){const Rd=c.Rt*(.8+.25*c.grow);if(c.div<0)return{Rd,r:Rd,d:0};const dd=smooth(0,1,c.div),r=c.Rt*lerp(1.05,.8,dd);return{Rd,r,d:dd*2*r}}
-function outline(c,t,g){
-  if(c.div<0){const n=48,wr=c.amp*Math.min(1,c.age/1.5)*(1-smooth(.82,1,c.grow));
-    for(let i=0;i<n;i++){const a=i/n*TAU,ca=Math.cos(a),sa=Math.sin(a),r=g.Rd*(1+wr*(Math.sin(c.k1*a+c.p1+t*c.w)+.5*Math.sin(c.k2*a+c.p2-t*c.w*1.3)));OX[2*i]=c.x+ca*r;OX[2*i+1]=c.y+sa*r;ON[2*i]=ca;ON[2*i+1]=sa}OC=n}
-  else{const ax=Math.cos(c.axis),ay=Math.sin(c.axis),h=g.d/2,be=Math.acos(clamp(g.d/(2*g.r),0,1)),n=28;let k=0;
-    for(let j=0;j<2;j++){const cx=c.x+(j?h:-h)*ax,cy=c.y+(j?h:-h)*ay,a0=c.axis+(j?Math.PI:0)+be,span=TAU-2*be;
-      for(let i=0;i<n;i++){const a=a0+span*i/(n-1),ca=Math.cos(a),sa=Math.sin(a);OX[2*k]=cx+ca*g.r;OX[2*k+1]=cy+sa*g.r;ON[2*k]=ca;ON[2*k+1]=sa;k++}}OC=k}
-}
-function drawCell(c,t){
-  const g=cellGeom(c),vis=smooth(.7,1,c.m),h=c.s.hue,col=a=>`hsla(${h},82%,76%,${a})`,tk=3.3*S;
-  if(c.m<1){ctx.globalAlpha=(1-vis)*Math.min(1,c.m*5+.15);ctx.strokeStyle=col(.85);ctx.lineWidth=1;ctx.beginPath();
-    for(const l of c.lip){const e=ease(c.m*1.6-l.st),rr=g.Rd+l.d*(1-e),a=l.a+l.da*(1-e),ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(c.x+ca*(rr-tk/2),c.y+sa*(rr-tk/2));ctx.lineTo(c.x+ca*(rr+tk/2),c.y+sa*(rr+tk/2))}ctx.stroke()}
-  if(vis>0){outline(c,t,g);ctx.globalAlpha=vis;
-    ctx.beginPath();for(let i=0;i<OC;i++)i?ctx.lineTo(OX[2*i],OX[2*i+1]):ctx.moveTo(OX[2*i],OX[2*i+1]);ctx.closePath();
-    ctx.fillStyle=`hsla(${h},75%,58%,.15)`;ctx.fill();ctx.strokeStyle=col(.95);ctx.lineWidth=1.15;ctx.stroke();
-    ctx.beginPath();for(let i=0;i<OC;i++){const x=OX[2*i]-ON[2*i]*tk,y=OX[2*i+1]-ON[2*i+1]*tk;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.strokeStyle=col(.45);ctx.lineWidth=.7;ctx.stroke();
-    ctx.beginPath();for(let i=0;i<OC;i++){ctx.moveTo(OX[2*i],OX[2*i+1]);ctx.lineTo(OX[2*i]-ON[2*i]*tk,OX[2*i+1]-ON[2*i+1]*tk)}ctx.strokeStyle=col(.3);ctx.lineWidth=.6;ctx.stroke();
-    if(c.fringe>0){const fl=c.fringe*c.Rt;ctx.beginPath();for(let i=0;i<OC;i+=2){const q=fl*(1+.3*Math.sin(t*3+i));ctx.moveTo(OX[2*i],OX[2*i+1]);ctx.lineTo(OX[2*i]+ON[2*i]*q,OX[2*i+1]+ON[2*i+1]*q)}ctx.strokeStyle=col(.4);ctx.lineWidth=.7;ctx.stroke()}
-    ctx.fillStyle=P.accent;const rn=clamp((c.s.rate-.7)/1.3,0,1);
-    for(let k=0;k<c.dots;k++){const a=t*(.5+rn*1.4)*(k%2?1:-1)+k*2.1+c.p1,rr=g.r*(.28+.14*(k%3));const lx=c.x+(c.div>=0?(k%2?1:-1)*g.d/2*Math.cos(c.axis):0),ly=c.y+(c.div>=0?(k%2?1:-1)*g.d/2*Math.sin(c.axis):0);ctx.globalAlpha=vis*.8;ctx.beginPath();ctx.arc(lx+Math.cos(a)*rr,ly+Math.sin(a)*rr,1.25*S,0,TAU);ctx.fill()}
-  }
-  const sa=c.dying?c.m:1;
-  if(c.div>=0&&c.s2){const ax=Math.cos(c.axis)*g.d/2,ay=Math.sin(c.axis)*g.d/2;drawStrand(c.s,t,c.x-ax,c.y-ay,sa);drawStrand(c.s2,t,c.x+ax,c.y+ay,smooth(0,.5,c.div))}
-  else drawStrand(c.s,t,c.x,c.y,sa);
-}
-
-function render(){
-  const t=simT;
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  ctx.drawImage(bg.c,0,0,W,H);
-  ctx.globalCompositeOperation='lighter';
-  const hh=H*.9;
-  for(const s of shafts){const a=P.shaft*s.k*(.2+.09*Math.sin(t*s.sp+s.ph));if(a<=0)continue;ctx.globalAlpha=a;ctx.save();ctx.transform(1,0,s.slant,1,s.x+Math.sin(t*.05+s.ph)*26,0);ctx.drawImage(shaftSprite,0,0,s.w,hh);ctx.restore()}
-  const actK=smooth(T0[3],T0[3]+6,t);
-  for(const s of sites){glow(P.warm,s.x,s.top,150*S,.2+.05*Math.sin(t*.9+s.i));if(actK>0)glow(P.accentRgb,s.x,s.y,230*S,actK*Math.min(1,s.active/cat.per)*(.2+.04*Math.sin(t*1.7+s.i*2)))}
-  ctx.globalAlpha=lerp(1,.6,smooth(T0[4],T0[5],t));ctx.drawImage(trail.c,0,0,W,H);
-  const dim=lerp(1,.3,smooth(T0[4]+2,T0[5]+2,t))*smooth(0,1.5,t);
-  for(const m of mols){if(!m.born)continue;const e=molPos(m,t);m.e=e;const ag=m.act?smooth(0,.6,t-m.actT):0;m.ag=ag;
-    if(ag>0)glow(P.accentRgb,m.x,m.y,(26+5*Math.sin(t*3+m.ang))*S,.5*ag*dim);else if(e>.5)glow(P.cool,m.x,m.y,18*S,.14*e*dim)}
-  for(const s of strands){if(s.cell)continue;glow(hueRgb(s.hue),s.x,s.y,44*S,.26*s.alpha*Math.min(1,s.len/4))}
-  for(const c of cells){const g=cellGeom(c),rgb=hueRgb(c.s.hue),a=(.2+.16*clamp((c.s.rate-.7)/1.3,0,1))*c.m;
-    if(c.div>=0){const ax=Math.cos(c.axis)*g.d/2,ay=Math.sin(c.axis)*g.d/2;glow(rgb,c.x-ax,c.y-ay,g.r*2.3,a);glow(rgb,c.x+ax,c.y+ay,g.r*2.3,a)}else glow(rgb,c.x,c.y,g.Rd*2.4,a)}
-  ctx.globalCompositeOperation='source-over';
-  for(const m of mols){if(!m.born)continue;const at=m.atoms,e=m.e,al=dim*(m.bornT?smooth(0,.8,t-m.bornT):1);
-    if(e>.05){ctx.globalAlpha=al*e*e*.6;ctx.strokeStyle='#fff';ctx.lineWidth=.9;ctx.beginPath();for(let i=0;i<m.bonds.length;i+=2){const a=m.bonds[i],b=m.bonds[i+1];ctx.moveTo(m.w[2*a],m.w[2*a+1]);ctx.lineTo(m.w[2*b],m.w[2*b+1])}ctx.stroke()}
-    ctx.globalAlpha=al*lerp(.55,1,e);
-    for(let i=0;i<at.length;i++){ctx.fillStyle=m.ag>.5?P.atomAct[at[i].type]:P.atoms[at[i].type];ctx.beginPath();ctx.arc(m.w[2*i],m.w[2*i+1],AR[at[i].type]*S,0,TAU);ctx.fill()}}
-  ctx.globalAlpha=1;
-  for(const s of strands)if(!s.cell)drawStrand(s,t,s.x,s.y,s.alpha);
-  for(const c of cells)drawCell(c,t);
-  ctx.lineWidth=1;for(const r of ripples){ctx.globalAlpha=r.life*r.life*.6;ctx.strokeStyle=`rgb(${r.rgb})`;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke()}
-  ctx.globalAlpha=1;ctx.drawImage(fg.c,0,0,W,H);
-}
-
-/* ---------- interface ---------- */
-const tl=[...$('timeline').children],legend=$('legend');
-function stageAt(t){let i=6;while(i>0&&T0[i]>t)i--;return i}
-function showStage(i,instant){
-  shownStage=i;tl.forEach((b,k)=>{k===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
-  const put=()=>{$('num').textContent=i+1;$('name').textContent=STAGES[i][0];$('cap').textContent=STAGES[i][1];legend.classList.remove('swap')};
-  if(instant){put();return}legend.classList.add('swap');setTimeout(put,420);
-}
-function updateUI(instant){
-  const i=stageAt(simT);if(i!==shownStage)showStage(i,instant);
-  for(let k=0;k<7;k++)tl[k].firstElementChild.style.setProperty('--p',clamp((simT-T0[k])/DUR[k],0,1).toFixed(3));
-}
-function setPlaying(v){playing=v;$('play').textContent=v?'Pause':'Play';last=performance.now()}
-function setHash(){try{history.replaceState(null,'','#s-'+seed+'-'+setKey)}catch(e){try{location.hash='s-'+seed+'-'+setKey}catch(e2){}}}
-function generate(newSeed){
-  seed=newSeed||10000+Math.floor(Math.random()*90000);$('seedno').textContent=seed;setHash();
-  buildWorld();resetSim();setPlaying(true);updateUI(true);dirty=true;
-}
-$('gen').addEventListener('click',()=>generate());
-$('setting').addEventListener('change',e=>{setKey=e.target.value;setHash();const t=Math.min(simT,T0[6]+6);buildWorld();seek(t);updateUI(true)});
-$('play').addEventListener('click',()=>setPlaying(!playing));
-tl.forEach((b,i)=>b.addEventListener('click',()=>{seek(T0[i]+.02);setPlaying(true);updateUI(true)}));
-window.addEventListener('keydown',e=>{
-  if(e.target.tagName==='SELECT')return;
-  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();setPlaying(!playing)}
-  else if(e.key==='g'||e.key==='G')generate();
-  else if(e.key==='ArrowRight'){const i=Math.min(6,stageAt(simT)+1);seek(T0[i]+.02);updateUI(true)}
-  else if(e.key==='ArrowLeft'){const i=Math.max(0,stageAt(simT)-1);seek(T0[i]+.02);updateUI(true)}
-});
-let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(window.innerWidth-W)<2&&Math.abs(window.innerHeight-H)<2)return;const t=Math.min(simT,T0[6]+6);buildWorld();seek(t);updateUI(true)},260)});
-
-function frame(now){
-  requestAnimationFrame(frame);
-  const real=Math.min(.05,(now-last)/1000);last=now;
-  if(playing){acc+=real;let n=0;while(acc>=DT&&n<3){stepSim(DT,false);acc-=DT;n++}if(n===3)acc=0;dirty=true}
-  if(!dirty)return;dirty=false;render();updateUI(false);
-}
-
-{const m=/^#s-(\d{1,9})-(vent|pool|ice)$/.exec(location.hash||'');
- if(m){seed=+m[1];setKey=m[2]}else{seed=10000+Math.floor(Math.random()*90000);setKey=['vent','pool','ice'][Math.random()*3|0]}
- $('setting').value=setKey;$('seedno').textContent=seed;
- buildWorld();resetSim();
- if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){seek(T0[6]+5);for(let i=0;i<90;i++){stepDust(DT,simT);paintTrail()}setPlaying(false)}
- else{for(let i=0;i<70;i++){stepDust(DT,0);paintTrail()}}
- updateUI(true);last=performance.now();requestAnimationFrame(frame);
-}
-})();
+/* The setup screen never scrolls. It is made more compact step by step (f1: the sliders two by two, f2: no small print,
+   f3: no introduction, f4: two columns side by side) until the card fits the window, and scaled down if even that is not
+   enough. It is measured with the longest forecast there is, so the step does not change while a slider is dragged. It is
+   here and not in game.js so that it is done before the page is first shown; game.js calls it again when the screen
+   comes back, when the window changes and when the fonts have arrived. */
+function fitSetup(){
+ const su=document.getElementById('setup'),c=su.firstElementChild,f=document.getElementById('fore'),t=f.textContent;if(su.hidden)return;
+ f.textContent='A cold world of broad continents and enclosed seas, restless with volcanoes and deep vents. Strong tides wash wide shores.';
+ c.style.zoom='';let i=0;
+ for(;i<=4;i++){for(let j=1;j<=4;j++)su.classList.toggle('f'+j,j<=i);if(c.offsetHeight<=innerHeight)break}
+ if(i>4)c.style.zoom=Math.max(.4,innerHeight/c.offsetHeight*.985).toFixed(3);
+ f.textContent=t}
+fitSetup();
+</script>
+<div id="nogl" hidden>This painting needs WebGL 2, which this browser does not offer.</div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script type="module">
+/* a world under way is simply there again (game.js): do not show the setup screen for the moment it takes to load */
+try{if(localStorage.getItem('firstlife.game.v1'))document.getElementById('setup').hidden=true}catch(e){}
+if(document.createElement('canvas').getContext('webgl2'))import('./game.js');
+else{document.getElementById('nogl').hidden=false;document.getElementById('setup').hidden=true}
 </script>
 </body>
 </html>
