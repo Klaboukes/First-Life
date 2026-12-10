@@ -12,8 +12,8 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | --- | --- | --- | --- | --- |
 | 5 | [The game on the front page](#5-the-game-on-the-front-page) | small | | done |
 | 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | done |
-| 1 | [Fewer captions](#1-fewer-captions) | small | | to do |
-| 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | to do |
+| 1 | [Fewer captions](#1-fewer-captions) | small | | look |
+| 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | look |
 | 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | to do |
 | 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
 | 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
@@ -56,7 +56,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Measure | On 10 December 2026 | Goal |
 | --- | --- | --- |
 | Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9 | middle under 0.7 |
-| Captions an hour | 35.9, of which 52% lineages that are gone | 8 at most |
+| Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
 | Worlds with a mass dying in the last hour | 1 of 10 | 0 |
 | Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
 | Kinds that nearly every world has at the end | 29 | 8 at most |
@@ -387,3 +387,5 @@ Each finished increment gets a line here: its number and name, the date, and its
 
 - **5, The game on the front page** (10 December 2026). The plain address opens the game and `game.html` sends people on; tried in the pane, with everything loading. The prototype, the three studies and `vendor/oilpaint` are gone, 240 KB.
 - **16, A shorter CLAUDE.md** (10 December 2026). From 70 KB to 8: the code is described in `ARCHITECTURE.md`, the record is in `docs/checks.md`, how to test is in `/check`. The code kept for worlds saved by older versions went out with it.
+- **1, Fewer captions** (10 December 2026). `day` gives 4.7 captions an hour where there were 35.9, chapters' legends now counted, none about a lineage that is gone; the chronicle keeps every line. The rule is in `story.js`. Single hours can still pass 8: the busiest has 11, mostly the chemistry's stages in the first hour.
+- **2, The world waits for you** (10 December 2026). A save sixteen hours old opens at its tick; a tab hidden twenty minutes catches up (840 of 848 ticks); eight hours made to look like sleep are not caught up. Tried in the pane with clocks moved by hand, not with a real night.
