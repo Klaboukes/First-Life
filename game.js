@@ -12,6 +12,26 @@ const rolled=(seed,old)=>Object.assign({seed,nature:old?old.nature!==false:true,
 let P=rolled(newNo());
 let S=null,mode='setup',paused=false,speed=1,tickAcc=0,clock=300+Math.random()*90,lastT=performance.now(),lastSync=-9,lastHud=0,lastSave=0,frameNo=0;
 const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second; above 12 the world runs fast: the 15-minute story, or a longer one hurried along */
+/* How long the eye stays. In a story of four or eight hours a shot holds LONG times as long as in a fast one and turns as much slower,
+   and what waits to be shown keeps as much longer (stale). In between (the story of an hour, a long one in time-lapse) it goes with the
+   pace of the world: nothing of it at six ticks a second and up */
+const LONG=2.6,LONGEST=180,calm=()=>1-smooth(1.5,6,rate()*speed),linger=()=>1+(LONG-1)*calm();   /* LONGEST: no shot is made longer than three minutes by it */
+/* Under water. The eye goes under only for a first of this weight or more whose subject cannot be seen from above: one that is more than
+   DIVE_DEEP under the surface, where from the air it has faded to a third (SUBMERGE in brush.js). All other life of the sea is met from
+   just over the water, and nothing wanders under. DIVE_W=0 lets it dive freely again, as it did before: wandering, and to any swimmer
+   that has room (increment 12 of the roadmap, under water, is to lift this) */
+const DIVE_W=3,DIVE_DEEP=6;
+/* Through the surface. The sea is dark and the sky is bright, and the picture went from one to the other in under a second: the one thing
+   that flashed. Now the eye waits WASH_AT off the surface while the water's colour washes over the picture (drift.wash, handed to the
+   painter as cam.wash: the veil of its last pass), goes through under that, and the wash clears again on the other side, WASH seconds each way */
+const WASH=9,WASH_AT=2.5;
+/* The tilt of the eye in a long story, radians a second (1.7 degrees), however far it has to go: the sky is bright and the ground is dark, and where
+   the horizon went through the picture faster the whole of it changed by more than 25 of 255 in two seconds. For the same reason the lens changes
+   at a quarter of its speed there, the eye rises and sinks at a third of it (3 units a second: from higher up there is more haze between
+   the eye and the ground, so in a young world the picture grows paler with every unit), travels at three fifths and pans at two thirds
+   (5.2 degrees a second, 4 on its way to a shot: water is dark from close by and bright where it mirrors the sky on the sun's side). The speeds it may travel at
+   toward rising ground follow from the climb (cl in auto). In a fast story all of it stays as quick as it was */
+const TILT=.03;
 
 /* ---------- camera ----------
    Left alone, the camera works like a patient film crew. It holds one shot at a time: a place, a distance, a height
@@ -25,7 +45,7 @@ const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second
    What it shows follows the story (the story, below): every first is owed a scene, which ends by drawing back into a
    panorama of the place, and between scenes the eye goes round three things in turn: a lineage of the story's
    present chapter, a panorama, a place worth a look. */
-const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[]};
+const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[],wash:0};
 const wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 let SUNSIDE=0;   /* the bearing from a subject to an eye that sees it against the sun; each world has its own sun (worldChanged) */
 /* move cur toward tgt like a damped spring: the speed (kept in o[key]) never jumps and never passes top */
@@ -38,7 +58,7 @@ function shoot(kind,x,z,time,o={}){
  x=clamp(x,-225,225);z=clamp(z,-225,225);
  const W=S.W,sea=S.sea,g=hAt(W,x,z),top=Math.max(g,sea),r=Math.random;
  if(kind==='dive'&&g>sea-4.5)kind='close';
- const sh={kind,x,z,y:top+1,hx:x,hz:z,still:false,floor:false,pin:null,rad:60,up:18,h:0,can:-1e9,fov:FOV,dur:70,w:.024,ang:0,under:kind==='dive',id:0,who:null,seek:0,start:time,until:0,hold:0,hurry:false,vx:0,vy:0,vz:0,yaw:0,fit:true,beat:null,said:false,last:0};
+ const sh={kind,x,z,y:top+1,hx:x,hz:z,still:false,floor:false,pin:null,rad:60,up:18,h:0,can:-1e9,fov:FOV,dur:70,w:.024,ang:0,under:kind==='dive',id:0,who:null,seek:0,start:time,until:0,hold:0,hurry:false,vx:0,vy:0,vz:0,yaw:0,fit:true,beat:null,said:false,last:0,wet:false,fixed:false,k:1};
  if(kind==='dive'){sh.y=g+(sea-g)*.35;sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3);sh.rad=18+r()*14;sh.dur=55+r()*20;sh.w=.02}
  else if(kind==='vista'){sh.y=top;sh.rad=115+r()*55;sh.up=50+r()*40;sh.dur=50+r()*25;sh.w=.012}
  else if(kind==='pano'){sh.y=top;sh.rad=140+r()*45;sh.up=24+r()*18;sh.fov=58;sh.dur=34+r()*14;sh.w=.008}
@@ -47,6 +67,8 @@ function shoot(kind,x,z,time,o={}){
  else if(kind==='sky'){sh.x=sh.hx=cam.x;sh.z=sh.hz=cam.z;sh.rad=0;sh.h=cam.y;sh.w=0;sh.dur=26;sh.until=time+26;sh.yaw=cam.yaw+clamp(wrap(SUNAZ+Math.PI-cam.yaw),-1.9,1.9)*.75}
  else{sh.rad=45+r()*40;sh.up=10+r()*16;sh.dur=60+r()*35;sh.w=.018+r()*.012}
  Object.assign(sh,o);
+ /* in a long story it stays as much longer and turns as much slower (linger). Not on the setup screen, and not a shot that has a length of its own (fixed: an event, the close) */
+ if(mode==='run'&&!sh.fixed&&kind!=='sky'){const k=sh.k=linger();sh.dur=Math.min(sh.dur*k,Math.max(sh.dur,LONGEST));sh.hold*=k;sh.w/=k}
  const here=Math.atan2(cam.z-sh.z,cam.x-sh.x),ring=a=>[clamp(sh.x+Math.cos(a)*sh.rad,-232,232),clamp(sh.z+Math.sin(a)*sh.rad,-232,232)];
  if(sh.under){
   for(let n=0;n<4;n++){let ok=true;for(let i=0;i<8&&ok;i++){const p=ring(i*TAU/8);ok=hAt(W,p[0],p[1])<sea-3}if(ok)break;sh.rad*=.72}
@@ -101,28 +123,30 @@ function wander(time){const was=drift.shot;
   else if(step===1)return pano(time)}
  const k=bestRegion(true),x=rcx(k)+(Math.random()-.5)*14,z=rcz(k)+(Math.random()-.5)*14,e=hAt(S.W,x,z)-S.sea,r=Math.random();
  let walk=false,swim=false;if(S.alive)for(const s of S.sp)if(s.pop[k]>.6){const v=vis(s);if(!v.sess&&v.mv){if(v.mv[0]>=4)walk=true;else if(v.mv[0]>=1)swim=true}}
- const kind=mode==='setup'?(r<.3?'vista':'orbit'):e<-6?(r<(swim?.45:.3)?'dive':r<.62?'low':r<.86?'orbit':'vista'):e<4?(r<.3?'low':r<.46&&walk?'close':r<.86?'orbit':'vista'):(r<.32&&walk?'close':r<.8?'orbit':'vista');
- return shoot(kind,x,z,time)}
+ /* over deep water it went under now and then; while DIVE_W holds, it looks at the swimmers there from just over the water instead (wet), or at the water against the light */
+ const sub=DIVE_W?(swim?'close':'low'):'dive',kind=mode==='setup'?(r<.3?'vista':'orbit'):e<-6?(r<(swim?.45:.3)?sub:r<.62?'low':r<.86?'orbit':'vista'):e<4?(r<.3?'low':r<.46&&walk?'close':r<.86?'orbit':'vista'):(r<.32&&walk?'close':r<.8?'orbit':'vista');
+ return shoot(kind,x,z,time,e<-6&&kind==='close'?{wet:true}:{})}
 /* something happened: go and look. Returns false when there is nothing left to see there. */
 function startVisit(v,time){
  if(v.t==='vista'){pano(time,null,{dur:40,hold:16});return 1}
  /* the story's close: the world's best panorama (endView), held long, the eye moving sideways a third as fast as in other panoramas, so that it stays the view that was chosen */
- if(v.t==='end'){const b=endView(),sh=shoot('pano',b.x,b.z,time,{ang:b.ang,rad:b.rad,up:b.up,y:b.y+b.rad*.06,dur:END_SHOT,hold:END_SHOT,late:60,beat:v});sh.w=.003*(Math.sign(wrap(SUNSIDE-sh.ang))||1);return 1}
+ if(v.t==='end'){const b=endView(),sh=shoot('pano',b.x,b.z,time,{ang:b.ang,rad:b.rad,up:b.up,y:b.y+b.rad*.06,dur:END_SHOT,hold:END_SHOT,late:60,beat:v,fixed:true});sh.w=.003*(Math.sign(wrap(SUNSIDE-sh.ang))||1);return 1}
  if(v.t==='sky'){if(cam.y<S.sea)return 0;shoot('sky',cam.x,cam.z,time,{hold:10});return 1}
- if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8});return 1}
+ if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8,fixed:true});return 1}
  /* the first cell is a speck; the picture is the place where it happened, and the sparks going out from it */
- if(v.t==='life'){const x=rcx(v.k),z=rcz(v.k);shoot(hAt(S.W,x,z)<S.sea-4.5?'dive':'close',x,z,time,{fov:44,rad:17,up:7,dur:36,hold:22,fit:false,still:true});return 1}
+ if(v.t==='life'){const x=rcx(v.k),z=rcz(v.k);shoot(hAt(S.W,x,z)<S.sea-Math.max(4.5,DIVE_W?DIVE_DEEP:0)?'dive':'close',x,z,time,{fov:44,rad:17,up:7,dur:36,hold:22,fit:false,still:true,fixed:true});return 1}   /* the greatest first of all: where it lies deep, the eye goes under for it */
  let s=S.sp.find(q=>q.id===v.id);
  /* the lineage that took the step is gone, or there is nothing of it to see where the painter looks: its kind carries the story on */
  if(v.w&&v.kind&&(!s||whereToSee(s,cam.x,cam.z)<0)){let b=null;for(const q of S.sp)if(q.est&&q.kind===v.kind&&q.born>=v.tick-30&&(!b||q.tot>b.tot)&&whereToSee(q,cam.x,cam.z)>=0)b=q;
   if(b)s=b;else if(!s&&S.sp.some(q=>q.kind===v.kind))return-1}
  if(!s)return 0;
- return cast(s,time,{fov:40,dur:34,hold:20,beat:v.w?v:null},v)}
+ return cast(s,time,{fov:40,dur:34+10*calm(),hold:20,beat:v.w?v:null},v)}
 /* a shot of a lineage, where most of it is to be seen. 1: on its way; 0: nothing there; -1: nothing to see of it yet */
 function cast(s,time,o,v){const prey=v&&v.q?S.sp.find(p=>p.id===v.q):null;let k=whereToSee(s,cam.x,cam.z,prey);
  if(k<0){if(!v||v.t!=='user')return-1;k=s.kmax|0;if(!(s.pop[k]>.3))k=v.k}
  const vv=vis(s),sea=!(s.inn&I.LAND)&&(!vv.mv||vv.mv[0]<4);
- shoot(sea?'dive':'close',rcx(k),rcz(k),time,Object.assign({id:s.id,fit:true},o));
+ /* a lineage of the sea: the eye sets out over the water, and goes under only when it has found its subject and may (DIVE_W, in auto) */
+ shoot(sea&&!DIVE_W?'dive':'close',rcx(k),rcz(k),time,Object.assign({id:s.id,fit:true,wet:sea},o));
  drift.cast.push(s.id);if(drift.cast.length>3)drift.cast.shift();return 1}
 function visit(v,now){v.at=clock;if(now){if(v.t==='user')drift.queue=drift.queue.filter(o=>o.w>=3);drift.manual=-99;return startVisit(v,clock)>0}
  /* more waiting than there will be time for: the least of them goes, of equals the oldest */
@@ -142,7 +166,16 @@ function trail(what,v,time=clock){const t=drift.trail;t.push([Math.round(time*10
 /* What a first weighs (weigh, kindW) is in story.js, with the rule for which lines of news go on the picture. */
 const kindN=k=>KIND[k]?KIND[k][0]:k;
 /* how long a beat is worth going to: seconds, and for as long again as the story has not moved on from it */
-const stale=(v,time,fast)=>{const w=v.w||1;return time-v.at>(w>=3?(fast?200:300):w>=2?(fast?80:150):100)&&!(S.tick-v.tick<=(w>=3?1600:w>=2?600:200))};
+const stale=(v,time,fast)=>{const w=v.w||1;return time-v.at>(w>=3?(fast?200:300):w>=2?(fast?80:150):100)*linger()&&!(S.tick-v.tick<=(w>=3?1600:w>=2?600:200))};
+/* May a beat that waits take the eye from the shot it has? In a fast story as soon as the shot's hold is over, and from a shot without
+   one at once. In a long story the eye is in no hurry. A big first (weight 3) waits for the hold, and where the shot has none, for two
+   fifths of its time; it does turn round an eye that is on its way to a place nobody asked for. A lesser one waits until the shot is
+   over, or has had its two minutes. The close of the story waits twenty seconds at most, as it did */
+function mayCut(sh,v,time,fast){if(!sh)return true;const held=sh.until?time-sh.until+sh.dur:-1,w=v.w||1;   /* held: seconds since it arrived */
+ if(v.t==='end')return!sh.hold||held>Math.min(sh.hold,20);
+ if(fast||sh.k<1.05)return!sh.hold||sh.until>0&&held>sh.hold+(fast?9:0);
+ if(held<0)return w>=3&&!sh.hold;
+ return held>(w>=3?sh.hold||.4*sh.dur:Math.max(sh.hold,Math.min(sh.dur,45*sh.k)))}
 /* the shot is going, for whatever reason, before its beat was seen: the beat is owed again */
 function owe(sh,time,wait=15){const v=sh&&sh.beat;if(!v)return;sh.beat=null;if(v.seen>=SEEN)return;trail(sh.who?'cut short':'not found',v,time);if(v.tries<3){v.tries++;v.next=time+wait;drift.queue.push(v)}}
 /* the story's present chapter: of the lineages that make a picture, those whose kind is new in the world come round most often */
@@ -165,7 +198,7 @@ function pano(time,at,o={}){const W=S.W,sea=S.sea,r=Math.random;let best=null,bs
    const lo=Math.max(hAt(W,ex,ez),sea)+up,climb=sightH(probe,ex,ez,lo)-lo,short=rad-Math.hypot(ex-x,ez-z),
     sc=Math.min(land,9-land)*.5+(1-Math.abs(wrap(a-SUNSIDE))/Math.PI)*1.5-climb*.07-short*.03-Math.abs(off)*(at?2.5:.5)-Math.hypot(ex-cam.x,ez-cam.z)*(at?0:.006)+r()*.6;
    if(sc>bs){bs=sc;best={x,y,z,ang:a,rad,up}}}}
- return shoot('pano',best.x,best.z,time,Object.assign({ang:best.ang,rad:best.rad,up:best.up,y:best.y+best.rad*.06},at?{dur:22+r()*6,hold:6,fov:56}:{},o))}
+ return shoot('pano',best.x,best.z,time,Object.assign({ang:best.ang,rad:best.rad,up:best.up,y:best.y+best.rad*.06},at?{dur:22+r()*6+14*calm(),hold:6,fov:56}:{},o))}
 const drifting=()=>drift.on&&clock-drift.manual>=22;
 /* on its way to a new kind of life, or just arrived there: nature's fireworks do not call it away */
 const busy=time=>{const sh=drift.shot;return!!(sh&&sh.hold&&sh.id&&(!sh.until||time<sh.until-sh.dur+sh.hold))};
@@ -174,9 +207,12 @@ function watch(e,time){
  if(!drifting()||mode!=='run')return 0;
  if(e.t==='life'){const x=rcx(e.k),z=rcz(e.k),s=S.sp[S.sp.length-1];if(!s)return 0;drift.lastEv=time;
   if(!visit({t:'life',k:e.k,id:s.id,text:''},true))return 0;return clamp(Math.hypot(x-cam.x,z-cam.z)/20+4,5,16)}
- if(e.t==='solar'){if(time-drift.lastEv>40&&!(drift.shot&&drift.shot.hurry)&&!busy(time))visit({t:'sky'},true);return 0}
+ /* In a long story the eye is not called away from a shot it has only just begun: all but a great event wait their turn as the story's beats do
+    (mayCut: a middling one as a big first would, a small one as a lesser), and what cannot wait happens where it happens */
+ const k=linger(),held=m=>k>1.05&&!mayCut(drift.shot,{w:m<.3?2:3},time,false);
+ if(e.t==='solar'){if(time-drift.lastEv>40*k&&!(drift.shot&&drift.shot.hurry)&&!busy(time)&&!held(.5))visit({t:'sky'},true);return 0}
  /* small ones that come one upon the other are left to happen where they happen, and so is all but a great one while a step of the story waits to be shown */
- if(time-drift.lastEv<(e.m>.3?20:75)||busy(time)||e.m<.6&&drift.queue.some(v=>v.w>=3&&!(v.next>time)))return 0;drift.lastEv=time;
+ if(time-drift.lastEv<(e.m>=.6?20:(e.m>.3?20:75)*k)||busy(time)||e.m<.6&&(held(e.m)||drift.queue.some(v=>v.w>=3&&!(v.next>time))))return 0;drift.lastEv=time;
  const p=e.t==='volcano'?S.W.volc[e.vi]:e,turn=Math.abs(wrap(Math.atan2(p.x-cam.x,-(p.z-cam.z))-cam.yaw)),delay=clamp(turn/.24+4.5,5,16);
  visit({t:'witness',x:p.x,z:p.z,dur:delay+(e.t==='volcano'?24+16*e.m:30)},true);return delay}
 function auto(dt,time){
@@ -186,26 +222,29 @@ function auto(dt,time){
     before a far one */
  const fast=hurried();for(let i=q.length-1;i>=0;i--)if(stale(q[i],time,fast)){trail('too late',q[i],time);q.splice(i,1)}
  /* it has come for a lineage and nothing of it has shown for nine seconds: no use looking at the empty place. A beat is tried again later */
- if(sh&&sh.id&&(sh.beat||!sh.hold)&&sh.until&&!sh.who&&!sh.still&&time>Math.max(sh.until-sh.dur,sh.last)+9&&time<sh.until){owe(sh,time,45);sh.hold=0;sh.until=time-.01}
- if(q.length&&!drift.keep&&(!sh||!sh.hold||sh.until&&time>sh.until-sh.dur+sh.hold+(fast?9:0))){let bi=-1,bs=-1e9;   /* keep: let go by the viewer, it first takes up what it was left looking at (wander) */
+ if(sh&&sh.id&&(sh.beat||!sh.hold)&&sh.until&&!sh.who&&!sh.still&&time>Math.max(sh.until-sh.dur,sh.last)+9&&time<sh.until){owe(sh,time,45*sh.k);sh.hold=0;sh.until=time-.01}
+ if(q.length&&!drift.keep){let bi=-1,bs=-1e9;   /* keep: let go by the viewer, it first takes up what it was left looking at (wander) */
   for(let j=0;j<q.length;j++){const v=q[j];if(v.next>time)continue;const sc=(v.w||1)*1e4+(time-v.at)*6-(fast&&v.k!==undefined?Math.hypot(rcx(v.k)-cam.x,rcz(v.k)-cam.z):0);if(sc>bs){bs=sc;bi=j}}
-  if(bi>=0){const v=q.splice(bi,1)[0],go=startVisit(v,time);if(go>0){sh=drift.shot;trail('go',v,time)}else if(go<0){if(!v.hid){v.hid=1;trail('nothing to see yet',v,time)}v.next=time+12;q.push(v)}else trail('gone',v,time)}}
+  if(bi>=0&&mayCut(sh,q[bi],time,fast)){const v=q.splice(bi,1)[0],go=startVisit(v,time);if(go>0){sh=drift.shot;trail('go',v,time)}else if(go<0){if(!v.hid){v.hid=1;trail('nothing to see yet',v,time)}v.next=time+12;q.push(v)}else trail('gone',v,time)}}
  if(!sh||sh.until&&time>sh.until)sh=wander(time);
  /* a beat counts as shown once its subject has been in the picture for a while. Its line of news comes with the subject, if it is one for
     the picture (v.cap) and there is room for a caption while the subject is in it (caps, the rule in story.js); otherwise it is left to the field notes */
  if(sh.who)sh.last=time;
- if(sh.beat&&(sh.who||sh.beat.t==='end')&&sh.until){const v=sh.beat;v.seen+=dt;if(!sh.said){sh.said=true;trail('shown',v,time)}
+ /* in the picture: the eye has turned to it, too (it turns slowly, and may arrive before it looks) */
+ const inPic=()=>{const dx=sh.x-cam.x,dz=sh.z-cam.z;return Math.abs(wrap(Math.atan2(dx,-dz)-cam.yaw))<.4&&Math.abs(Math.atan2(sh.y-cam.y,Math.hypot(dx,dz))-cam.pitch)<.28};
+ if(sh.beat&&(sh.beat.t==='end'||sh.who&&inPic())&&sh.until){const v=sh.beat;v.seen+=dt;if(!sh.said){sh.said=true;trail('shown',v,time)}
   if(v.t!=='end'&&v.cap&&!v.told&&caps.now(v.cap,time)){v.told=true;showNews(v.text,24)}}
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
-  const a=subject(sh.id,sh.hx,sh.hz,sh.under,sh.id?70:42,sh.who);
+  const a=subject(sh.id,sh.hx,sh.hz,sh.under||sh.wet,sh.id?70:42,sh.who);
   if(a&&a!==sh.who){sh.who=a;if(a.flock)a.t0=time;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4;
     sh.rad=a.flock?clamp(10+L*6,16,34):sh.id?clamp(5+L*7.5,9,34):clamp(9+L*6,12,sh.rad);
     if(swims&&a.spd>1.2){sh.rad=Math.max(sh.rad,Math.min(40,a.spd*11));sh.fov=Math.max(sh.fov,46)}   /* a fast swimmer from further off and a little wider: it then crosses the picture slowly enough to be followed */
     if(sh.id&&swims){
      /* a swimmer: stand on the side where the water is deepest. With room there for the eye it is met under water, in the shallows it is seen from just above */
      let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*sh.rad,-232,232),clamp(a.z+Math.sin(an)*sh.rad,-232,232)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
-     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5;sh.under=room;sh.kind=room?'dive':'close';sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
+     /* ...but under only for a big first that cannot be seen from above (DIVE_W) */
+     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!DIVE_W||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
     if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*.3);
      /* a walker among trees: from above there would be nothing but leaves. Look for a gap to stand in, with nothing but air between the eye and the animal,
         or with the crowns high enough to look in under them, between the trunks. The eye then stays in its gap and only turns */
@@ -221,6 +260,7 @@ function auto(dt,time){
  if(sh.who){const a=sh.who,fast=a.spd>1.2&&a.m!==4&&!a.rooted,ld=fast?(a.flock?time-a.t0:0)+2.5:0,ax=a.x+(fast?a.hx*a.spd*ld:0),az=a.z+(fast?a.hz*a.spd*ld:0),tf=fast?1.5:2.5,tp=fast?8:5;
   sh.x=ease(sh.x,ax,sh,'vx',tf,dt,tp);sh.y=ease(sh.y,a.y+(a.rooted?0:.2),sh,'vy',2.5,dt,5);sh.z=ease(sh.z,az,sh,'vz',tf,dt,tp)}
  /* where to stand */
+ const sl=sh.hurry||sh.fixed?0:calm();   /* 1 in a long story, where the eye travels, rises, turns and changes its lens slowly (TILT); not to an event, the first cell or the close, which do not wait */
  sh.ang+=sh.w*dt;
  const tx=sh.pin?sh.pin[0]:clamp(sh.x+Math.cos(sh.ang)*sh.rad,-232,232),tz=sh.pin?sh.pin[1]:clamp(sh.z+Math.sin(sh.ang)*sh.rad,-232,232),dist=Math.hypot(tx-cam.x,tz-cam.z),gc=hAt(W,cam.x,cam.z),below=cam.y<sea;
  let hh,fin=1e9;   /* fin: the height it will end at, once it is there */
@@ -234,27 +274,34 @@ function auto(dt,time){
   if(!sh.under&&dist<70)hh=Math.max(hh,sightH(sh,cam.x,cam.z,gc+3.5));                                                      /* and the subject is in sight from where the eye is now, too */
   /* and never into a hillside: the ground under the eye and on the way ahead */
   const n=dist>1?Math.min(1,30/dist):0;hh=Math.max(hh,gc+3.5,hAt(W,cam.x+(tx-cam.x)*n*.4,cam.z+(tz-cam.z)*n*.4)+3.5,hAt(W,cam.x+(tx-cam.x)*n,cam.z+(tz-cam.z)*n)+3.5)}
+ /* on its way through the surface: the wash comes first (WASH). Meanwhile it stays about where it is (wait), or a rising sea bed would lift it through too soon */
+ let wait=false;
+ if((hh<sea)!==below&&Math.abs(cam.y-sea)<WASH_AT+3){drift.wash=Math.min(1,drift.wash+dt/WASH);if(drift.wash<1){wait=true;hh=below?Math.min(hh,sea-WASH_AT):Math.max(hh,sea+WASH_AT)}}
+ else drift.wash=Math.max(0,drift.wash-dt/WASH);
  /* it has arrived, and the shot's time begins, when it is near its place and no longer high above it: a scene is not spent on the way down */
- if(!sh.until&&(dist<24&&(below||cam.y-hh<14)||time-sh.start>(sh.late||30)))sh.until=time+sh.dur;
+ if(!sh.until&&(dist<24&&(below||cam.y-hh<14)||time-sh.start>(sh.late||30+20*sl)))sh.until=time+sh.dur;
  /* the ground it is heading for, a few seconds on: start the climb in time, and where a slope is too steep to climb at this pace, go slower */
- let slow=1e9;{const sp=Math.hypot(cam.vx,cam.vz),cl=below?2.5:6,rw=smooth(below?1.5:2,below?4.5:7,sp);   /* rw: only an eye that is going somewhere keeps to the roof; one that has arrived comes down to its subject */
+ let slow=1e9;{const sp=Math.hypot(cam.vx,cam.vz),cl=below?2.5:6-4*sl,rw=smooth(below?1.5:2,below?4.5:7,sp);   /* rw: only an eye that is going somewhere keeps to the roof; one that has arrived comes down to its subject */
   if(sp>.5)for(let i=0;i<5;i++){const t=i*.9,x=clamp(cam.x+cam.vx*t,-236,236),z=clamp(cam.z+cam.vz*t,-236,236),h0=hAt(W,x,z),g=h0+(roofAt(x,z)-h0)*rw+3.5;
    if(g>hh&&(!sh.under||hh>sea||g<sea-1.3))hh=g;if(i&&g>cam.y+.5)slow=Math.min(slow,cl*sp*t/(g-cam.y))}
   /* a wall close ahead (the upper cone of a volcano stands at 70 degrees): the spring that lifts the eye is too soft for it, so it goes
      no faster than it can climb, down to a creep. Without this the ground pushed the eye up with a jolt */
   let ux=cam.vx,uz=cam.vz,l=sp;if(sp<1){ux=tx-cam.x;uz=tz-cam.z;l=dist}
   if(l>.01)for(const d of[1.5,3.5,7]){const g=hAt(W,clamp(cam.x+ux/l*d,-236,236),clamp(cam.z+uz/l*d,-236,236)),rise=(g+2.6-cam.y)/d;
-   if(rise>0){slow=Math.min(slow,(below?1.5:3)/rise);if(g+3.5>hh&&(!sh.under||hh>sea||g+3.5<sea-1.3))hh=g+3.5}}}
+   if(rise>0){slow=Math.min(slow,(below?1.5:3-2*sl)/rise);if(g+3.5>hh&&(!sh.under||hh>sea||g+3.5<sea-1.3))hh=g+3.5}}}
  /* the higher, the faster it may go: the ground then passes at the same quiet pace */
- {let top=Math.min(Math.max(.6,slow),below?5.5:clamp(7+(cam.y-Math.max(gc,sea))*.32,8,sh.hurry?34:26));const tau=5,w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x);
+ {let top=Math.min(Math.max(.6,slow),below?5.5:clamp(7+(cam.y-Math.max(gc,sea))*.32,8,sh.hurry?34:26)*(1-.4*sl));   /* in a long story at three fifths of that: what passes under the eye changes the picture's brightness too */const tau=5,w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x);
+  /* past a volcano slower still: its smoke is pale and its cone is dark, and close by either one fills the picture in two seconds */
+  if(sl>0){let v2=1e9;for(const v of W.volc)v2=Math.min(v2,Math.hypot(v.x-cam.x,v.z-cam.z));top*=1-.6*sl*(1-smooth(25,65,v2))}
+  if(wait)top=Math.min(top,1.2);
   /* a glide, not a plunge: coming in high, it goes no faster forward than the way down allows, or it would end up above the subject looking straight down */
   if(fin<1e8){const need=Math.max(0,cam.y-Math.max(fin,sea+3))/8+(fin<sea?Math.max(0,Math.min(cam.y,sea+3)-fin)/3.2:0);   /* seconds the way down will take: through the air, then through the water */
    if(need>1.5)top=Math.min(top,Math.max(3,dist/(need*.8)))}
   let cx=cam.x-tx,cz=cam.z-tz;const l=Math.hypot(cx,cz),mc=top*tau;if(l>mc){cx*=mc/l;cz*=mc/l}
   const ax=(cam.vx+w*cx)*dt,az=(cam.vz+w*cz)*dt;cam.vx=(cam.vx-w*ax)*e;cam.vz=(cam.vz-w*az)*e;cam.x+=-cx+(cx+ax)*e;cam.z+=-cz+(cz+az)*e}
- cam.y=ease(cam.y,hh,cam,'vy',3.2,dt,below?3.5:hh<sea?3.5+5.5*smooth(sea+1,sea+12,cam.y):9);
+ cam.y=ease(cam.y,hh,cam,'vy',3.2,dt,below?3.5:(hh<sea?3.5+5.5*smooth(sea+1,sea+12,cam.y):9)*(1-.67*sl));
  /* where to look: at the subject, a little left of it and a little low, so that it sits clear of the words */
- const dx=sh.x-cam.x,dy=sh.y-cam.y,dz=sh.z-cam.z,d=Math.hypot(dx,dz),tw=sh.hurry?.26:.135;
+ const dx=sh.x-cam.x,dy=sh.y-cam.y,dz=sh.z-cam.z,d=Math.hypot(dx,dz),tw=sh.hurry?.26:.135-(sh.until?.045:.065)*sl;   /* in a long story it turns slower, and slowest on its way to a shot: once there it has to keep up with what it follows */
  let ty=cam.yaw,tp=cam.pitch;
  if(sh.kind==='sky'){ty=sh.yaw;tp=.2}else if(d>2){ty=Math.atan2(dx,-dz)-(mode==='setup'?.2:.035);tp=clamp(Math.atan2(dy,d)-.03,-1.25,.9);
   if(sh.under&&!below)tp=Math.max(tp,-.5)}   /* on the way to something under water there is nothing to see straight down: look ahead at the sea, and the eye goes under looking almost level */
@@ -263,8 +310,9 @@ function auto(dt,time){
  /* ...but pan and tilt together stay under 18 degrees a second (.29 rad/s here, the rest is room for the spring): the tilt gets what the pan leaves.
     Without this an event that began while the eye looked far up swung it round at 23 */
  const pan=drift.wy*Math.cos(cam.pitch);
- cam.pitch=ease(cam.pitch,tp,drift,'wp',2.6,dt,Math.min(tw*(.7+1.1*smooth(.25,.7,Math.abs(tp-cam.pitch))),Math.sqrt(Math.max(.01,.0841-pan*pan))));
- cam.fov=ease(cam.fov,sh.until?sh.fov:FOV,drift,'wf',3,dt,4);
+ const tilt=tw*(.7+1.1*smooth(.25,.7,Math.abs(tp-cam.pitch)));
+ cam.pitch=ease(cam.pitch,tp,drift,'wp',2.6,dt,Math.min(tilt+(TILT-tilt)*sl,Math.sqrt(Math.max(.01,.0841-pan*pan))));
+ cam.fov=ease(cam.fov,sh.until?sh.fov:FOV,drift,'wf',3,dt,4-3*sl);
  return hh-sea}
 function steer(dt,time){
  let want=0;
@@ -276,9 +324,9 @@ function steer(dt,time){
   cam.vx+=((cF[0]*f+cR[0]*r)*sp-cam.vx)*k;cam.vy+=((cF[1]*f+u)*sp-cam.vy)*k;cam.vz+=((cF[2]*f+cR[2]*r)*sp-cam.vz)*k;
   cam.x+=cam.vx*dt;cam.y+=cam.vy*dt;cam.z+=cam.vz*dt;want=cam.vy;
   /* when the camera is let go again it takes up what it was left looking at, from where it was left */
-  drift.wy=drift.wp=0;cam.fov=ease(cam.fov,FOV,drift,'wf',2,dt,8);
+  drift.wy=drift.wp=0;cam.fov=ease(cam.fov,FOV,drift,'wf',2,dt,8);drift.wash=Math.max(0,drift.wash-dt/WASH);
   if(drift.shot){owe(drift.shot,time);drift.shot=null;drift.queue=drift.queue.filter(v=>v.w>=3)}if(drift.on){const p=aimPoint();drift.keep=p?[p[0],p[1]]:null}}
- cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
+ cam.wash=drift.wash;cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
  const g=hAt(S.W,cam.x,cam.z)+1.3;if(cam.y<g){cam.y=g;if(cam.vy<0)cam.vy=0}if(cam.y>190)cam.y=190;
  if(Math.abs(cam.y-S.sea)<.35)cam.y=S.sea+((Math.abs(want)>.3?want<0:cam.y<S.sea)?-.35:.35)}
 function touchCam(){drift.manual=clock}
@@ -442,7 +490,7 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
   if(l.k!==undefined&&(l.c==='mile'||l.c==='kind')){const kind=kindAt(S,l),w=weigh(S,l,kind);   /* its lineage may be gone already: the kind that was new at that tick */
    if(w>=least){const v={t:l.c,k:l.k,id:l.id,kind,text:l.s,w,cap:capWorth(S,l),tick:l.t,next:0,tries:0,seen:0};visit(v);if(quiet)v.at-=1e3}}
   /* a lineage finds a new quarry: the eye goes to see the hunt, but not every time (HUNT_GAP seconds at least between two) */
-  else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
+  else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP*linger()){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
   else if(l.c==='air'&&!quiet&&drifting())visit({t:'vista',text:l.s,w:2,tick:l.t})}}
 function updateHud(now){
  $('clock').textContent=yearsText(S.tick);

@@ -22,7 +22,7 @@ function fbm(x,y,o){let a=.5,s=0,n=0;for(let k=0;k<o;k++){s+=a*vn(x,y);n+=a;x=x*
 const hr=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 
 export const cv=document.getElementById('gl');
-export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52};
+export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52,wash:0};
 export const cR=[1,0,0],cU=[0,1,0],cF=[0,0,-1];
 export function camBasis(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  cF[0]=sy*cp;cF[1]=sp;cF[2]=-cy*cp;cR[0]=cy;cR[1]=0;cR[2]=sy;cU[0]=cR[1]*cF[2]-cR[2]*cF[1];cU[1]=cR[2]*cF[0]-cR[0]*cF[2];cU[2]=cR[0]*cF[1]-cR[1]*cF[0]}
@@ -768,13 +768,15 @@ export function canopy(x,z,out){const ci=clamp(Math.floor((x+WS/2)/RS),0,RG-1),c
 /* With id: one of that lineage near (x,z), an animal in view or else a rooted plant. Without: the most watchable animal
    there, a swimmer if water is set, a walker or flyer if not. An animal is returned as it is, so its x, y, z keep moving. */
 export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STAR=id;
+ /* an eye over the water sees what is under it the less the deeper it is (SUBMERGE in brush.js), so from there the ones near the surface are the ones to watch */
+ const air=cam.y>SEA,dim=y=>air&&y<SEA?.25+.75*Math.exp((y-SEA)*.17):1;
  for(const a of actors){if(a.dying||a.sc<.3)continue;if(id?a.s.id!==id:(a.m<1||(water?a.m>3:a.m<4)))continue;const d=Math.hypot(a.x-x,a.z-z);if(d>rad)continue;
-  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1)*(a.hunt&&id?1.5:1);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
+  let sc=(id?1:Math.min(a.L,4)*(a.m===5?.5:1))*(1.3-d/rad)*(a===prev?1.25:1)*(a.hunt&&id?1.5:1)*dim(a.y);if(sc<=bs)continue;   /* it stays with the one it has, unless another is clearly better */
   /* a walker in the open can be seen, one under the trees is leaves from above; and with open sky near by, a clearing or a shore, there is room for the eye to come down */
   if(a.m===4){let open=0;for(let i=0;i<6;i++)if(canopy(a.x+Math.cos(i*TAU/6)*13,a.z+Math.sin(i*TAU/6)*13)<-1e8)open++;sc*=(canopy(a.x,a.z)>-1e8?.3:1)*(.45+.55*open/6)}
   if(sc>bs){bs=sc;best=a}}
  for(const h of SHOALS){if(h.dying||h.sc<.3||(id?h.s.id!==id:(water?h.m>3:h.m<4)))continue;const d=Math.hypot(h.x-x,h.z-z);if(d>rad)continue;
-  const sc=2.4*(1.3-d/rad)*(h===prev?1.25:1)*(h.m===4&&canopy(h.x,h.z)>-1e8?.4:1);if(sc>bs){bs=sc;best=h}}
+  const sc=2.4*(1.3-d/rad)*(h===prev?1.25:1)*(h.m===4&&canopy(h.x,h.z)>-1e8?.4:1)*dim(h.y);if(sc>bs){bs=sc;best=h}}
  /* a fast one cannot be followed closely without swinging the camera about. A school keeps together round one point, and its
     middle is steady where one fish is not; it stays with the school it has. A fast loner is returned as it is: the eye stands further back */
  if(best&&best.school&&best.spd>1.2){const T=new Map();
@@ -782,7 +784,7 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
   let pick=prev&&prev.flock?T.get(prev.key):null;if(!pick||pick.n<2){let bn=-1;for(const t of T.values()){const sc=t.n*(1.3-Math.hypot(t.x/t.n-x,t.z/t.n-z)/(rad+25));if(sc>bn){bn=sc;pick=t}}}
   if(pick)return{x:pick.x/pick.n,y:pick.y/pick.n,z:pick.z/pick.n,L:best.L,m:best.m,spd:best.spd,hx:pick.vx/pick.n/best.spd,hz:pick.vz/pick.n/best.spd,flock:true,key:pick.key,n:pick.n}}   /* hx, hz: the way the school is heading, shorter than one where its fish disagree */
  if(best||!id)return best;
- for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);if(d<rad*2&&-d>bs){bs=-d;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}
+ for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);const ds=air?d+Math.max(0,SEA-slotY[i]-slotH[i])*3:d;if(d<rad*2&&-ds>bs){bs=-ds;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}   /* of rooted things in the sea, from the air: one in the shallows before a nearer one in the deep */
  return best}
 /* How many animals of a lineage a region shows next to the eye: more where more live, and of swimmers as many as the region
    has water for (its full number where half of it is deep enough). A lineage too thin to show anywhere, as every new one is,
@@ -1415,12 +1417,12 @@ function fluff(time){if(time<fluffT)return;fluffT=time+.3;
   part(fx+(Math.random()-.5),fy,fz+(Math.random()-.5),.5+Math.random()*.6,.22+Math.random()*.3,.2+Math.random()*.4,7+Math.random()*6,.09+Math.random()*.06,lit(FLUFF,UPN,shadeAt(fx,fz),fy,1.1),2,-.03);return}}
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts[i]=parts[parts.length-1];parts.pop();continue}
-  p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const f=p.life/p.max;
-  if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f);
+  p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const f=p.life/p.max,ed=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z);   /* ed: how far from the eye. What is right before it thins out: one puff or glow there was all there was to see, and the picture went pale in two seconds */
+  if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f*smooth(p.size*.5,p.size*5+4,ed));
   else if(p.type===2){const r=p.size,sw=Math.sin(p.sd*40+p.life*1.3)*.15;put(MOVING,p.x+sw-cU[0]*r,p.y-cU[1]*r,p.z-cU[2]*r,p.x+sw+cR[0]*r*.1,p.y,p.z+cR[2]*r*.1,p.x+sw+cU[0]*r,p.y+cU[1]*r,p.z+cU[2]*r,r*2,p.c,p.c,3,0,.6,Math.min(1,(1-f)*6)*Math.min(1,f*4)*.8,p.sd)}
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
-   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92,rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
-   for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
+   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.5+2,r*2+10,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
+   if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
     C1[0]=p.c[0]*k*1.5;C1[1]=p.c[1]*k*1.1;C1[2]=p.c[2]*k*.9;C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
     put(MOVING,p.x+cR[0]*ca+cU[0]*sa,p.y+cR[1]*ca+cU[1]*sa,p.z+cR[2]*ca+cU[2]*sa,p.x+cR[0]*cm+cU[0]*sm,p.y+cR[1]*cm+cU[1]*sm,p.z+cR[2]*cm+cU[2]*sm,
@@ -1605,7 +1607,7 @@ export function render(time,dt){
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
  const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
- uVeil.value=.92*(1-smooth(.35,1.6,Math.abs(ey-SEA)));
+ uVeil.value=.92*Math.max(1-smooth(.35,1.6,Math.abs(ey-SEA)),cam.wash||0);   /* cam.wash: the drifting eye lets the veil come before it goes through, and clear slowly after (WASH in game.js) */
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
