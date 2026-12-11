@@ -202,7 +202,7 @@ function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1
  /* The forms that came later are thrown last, so that the dice above stay what they were. A world has each of them or has it not (maybe): two worlds in five
     know a given one, the others never bring it forth, so that no world holds everything there is */
  const maybe=(p,k)=>r()<p?g(.8)*k:0;
- for(let i=0;i<4;i++)a.habit.push(maybe(.42,1));a.foot=maybe(.42,.25);a.crown=[0,maybe(.38,.12),maybe(.38,.12)];a.bloom=[0,1.3,.8,.8,maybe(.42,.5),maybe(.42,.5)];a.curl=maybe(.45,1);a.plume=maybe(.45,1);a.hop=maybe(.45,1);a.neck=maybe(.45,1);a.broad=maybe(.45,1);a.lantern=maybe(.45,1);a.roll=maybe(.45,1);a.dig=maybe(.45,1);a.sail=r()<.45;return a}
+ for(let i=0;i<4;i++)a.habit.push(maybe(.42,1));a.foot=maybe(.42,.25);a.crown=[0,maybe(.38,.12),maybe(.38,.12)];a.bloom=[0,1.3,.8,.8,maybe(.42,.5),maybe(.42,.5)];a.curl=maybe(.45,1);a.plume=maybe(.45,1);a.hop=maybe(.45,1);a.neck=maybe(.45,1);a.broad=maybe(.45,1);a.lantern=maybe(.45,1);a.roll=maybe(.45,1);a.dig=maybe(.45,1);a.sail=r()<.45;if(a.sail)a.lift=Math.max(a.lift,1.6);return a}
 function newSim(P){
  const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
@@ -240,7 +240,7 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
  if(g<2)return air?'sunsail':'sunswim';
  if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
- if(air){if(i&I.GAS)return s.size>.62?'skywhale':pl===1||pl===4?'skyjelly':'blimp';return s.b[7]===5?'moth':(i&I.GLOW)&&s.size<.5?'lanternfly':!land?'skimmer':pl===3||!(i&I.SKEL)?'winged':s.b[7]===3?'glider':s.v[5]>.75&&s.size<.6?'liner':'bird'}
+ if(air){if(i&I.GAS)return s.size>.62?'skywhale':pl===1||pl===4?'skyjelly':'blimp';return s.b[7]===5?'moth':(i&I.GLOW)&&s.size<.5?'lanternfly':!land?'skimmer':pl===3||!(i&I.SKEL)?'winged':s.b[7]===3?'glider':s.v[5]>.6&&s.size<.6?'liner':'bird'}
  if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1)return'hopper';if(s.b[7]===3&&(i&I.SHELL)&&pl!==1)return'roller';if(s.b[7]===4&&s.size<.55)return'lookout';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
  if(!(i&I.SENSE))return pl===1?((i&I.GLOW)?'comb':'jelly'):pl===4?'chain':'worm';
  if(pl===1)return(i&I.SHELL)?(s.b[3]===4?'urchin':s.b[3]===2?'nautilus':'star'):s.b[6]===6?'featherstar':'squid';
@@ -413,7 +413,7 @@ function radiate(S,d){const R=S.R,b=d.b,i=d.inn,W=S.aff,opt=[],is=f=>!!(i&f),min
   if(is(I.MOTILE)){can(.6,()=>other(4,[.6,1,1,1,1,1,W.curl]));can(.7,()=>other(6,[.6,1,1,1,is(I.GLOW)?1.5:0,1,W.plume]))}
   if(is(I.FLIGHT)&&!is(I.GAS))can(.7,()=>other(7,[0,1,1,1,0,W.broad]));
   /* a walker's build: seldom, and the seldomer the more walkers have one already */
-  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind){const ws=[0,W.hop,is(I.SKEL)&&b[0]===2&&d.size>.45?W.neck:0,is(I.SHELL)&&b[0]!==1?W.roll:0,d.size<.52?W.dig:0],t=ws[1]+ws[2]+ws[3]+ws[4];let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
+  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind){const ws=[0,W.hop,is(I.SKEL)&&b[0]===2&&d.size>.45?W.neck*2:0,is(I.SHELL)&&b[0]!==1?W.roll:0,d.size<.52?W.dig:0],t=ws[1]+ws[2]+ws[3]+ws[4];let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
    if(b[7]||t>0)can(b[7]?.15:.6*t/(1+c),()=>{b[7]=b[7]?0:pickW(ws,R)})}
   can(.4,()=>{b[1]=countOf(b[0],R);if(b[0]===1&&b[2])b[2]=legCount(S,d)})}
  else{can(is(I.VASC)?1.6:1,()=>other(0,W.habit));can(.4,()=>{b[1]=R()*4|0});if(is(I.SEED))can(.7,()=>other(6,W.bloom));
@@ -448,7 +448,7 @@ function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w
  case'flight':b[7]=b[0]===3||!(d.inn&I.SKEL)?2:1+2*pick(W.wing.slice(1));if(W.broad>0&&R()<.3)b[7]=5;break;
  case'lift':b[7]=4;d.size+=.08;
   /* in some worlds a light-eater that takes to the air hoists a sail and goes where it likes, as one that roams the sea does */
-  if(d.guild===1&&W.sail&&!(d.inn&I.MOTILE)&&R()<.6){d.inn|=I.MOTILE;b[0]=2;b[1]=1;b[4]=R()*6|0;b[6]=1}break;
+  if(d.guild===1&&W.sail&&!(d.inn&I.MOTILE)&&R()<.75){d.inn|=I.MOTILE;b[0]=2;b[1]=1;b[4]=R()*6|0;b[6]=1}break;
  case'warm':if(!b[3])b[3]=5;break;
  case'sea':d.inn&=~(I.LAND|I.LIMBS);b[2]=0;d.hab=-.3;d.size+=.15;break;
  case'land':case'crust':case'rotland':
