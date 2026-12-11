@@ -22,7 +22,7 @@ function fbm(x,y,o){let a=.5,s=0,n=0;for(let k=0;k<o;k++){s+=a*vn(x,y);n+=a;x=x*
 const hr=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 
 export const cv=document.getElementById('gl');
-export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52,wash:0};
+export const cam={x:0,y:46,z:215,yaw:0,pitch:-.2,vx:0,vy:0,vz:0,fov:52,soft:false};
 export const cR=[1,0,0],cU=[0,1,0],cF=[0,0,-1];
 export function camBasis(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),sy=Math.sin(cam.yaw),cy=Math.cos(cam.yaw);
  cF[0]=sy*cp;cF[1]=sp;cF[2]=-cy*cp;cR[0]=cy;cR[1]=0;cR[2]=sy;cU[0]=cR[1]*cF[2]-cR[2]*cF[1];cU[1]=cR[2]*cF[0]-cR[0]*cF[2];cU[2]=cR[0]*cF[1]-cR[1]*cF[0]}
@@ -1699,18 +1699,34 @@ export function sync(time){
 /* the picture is painted into a buffer, the mirror image into a smaller one, and the last pass puts it on canvas */
 const rtOpt={type:THREE.HalfFloatType,samples:4,depthBuffer:true,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true};
 const picture=new THREE.WebGLRenderTarget(4,4,rtOpt),mirror=new THREE.WebGLRenderTarget(4,4,rtOpt);U.tRefl.value=mirror.texture;
-const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),uVeil={value:0};
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,uVeil,uDeep:U.uDeep,uLit:U.uLit},depthTest:false,depthWrite:false,
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+/* THE WATERLINE. Over the water and under it are two pictures with nothing in common, and where the eye goes through the surface the one must not cut to the other. So the last
+   picture before that is kept (before), and for SWEEP seconds the line of the water goes across the new one, up where the eye goes down and down where it comes up: below the line
+   is what one sees in the water, above it what one sees in the air. The kept picture stands still but for the turning of the eye, which it follows (uTurn) */
+const before=new THREE.WebGLRenderTarget(4,4,{...rtOpt,samples:0,depthBuffer:false}),uLine={value:9},uTurn={value:new THREE.Matrix3()},SWEEP=[1.7,3],LN0={t:-99,sec:1,under:null,x:0,y:0,z:0,p:new THREE.Matrix3(),w:new THREE.Matrix3()};   /* SWEEP: where the hand steers, and where the eye drifts */
+const keepScene=new THREE.Scene();keepScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture}},depthTest:false,depthWrite:false,
+ vertexShader:`out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`layout(location=0) out highp vec4 oCol;in vec2 vUv;uniform sampler2D tPic;void main(){oCol=textureLod(tPic,vUv,0.);}`})));
+const M3A=new THREE.Matrix3(),M3B=new THREE.Matrix3();
+/* called for every frame when the eye stands where it will be painted from; the picture still holds the frame before */
+function waterline(under,time){const c=LN0,far=Math.hypot(cam.x-c.x,cam.y-c.y,cam.z-c.z)>4;c.x=cam.x;c.y=cam.y;c.z=cam.z;
+ const t=Math.tan(camera.fov*Math.PI/360),e=camera.matrixWorld.elements,lens=M3A.set(t*camera.aspect,0,0,0,t,0,0,0,-1),turn=M3B.set(e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]);   /* a point of the window as a direction before the eye, and that as one in the world */
+ if(far)c.t=-99;   /* a cut to somewhere else */
+ else if(c.under!==null&&under!==c.under){before.setSize(picture.width,picture.height);renderer.setRenderTarget(before);renderer.render(keepScene,postCam);c.t=time;c.sec=SWEEP[cam.soft?1:0];c.w.copy(c.p)}
+ c.under=under;turn.multiply(lens);c.p.copy(turn).invert();
+ const k=(time-c.t)/c.sec;if(k<0||k>=1){uLine.value=9;return}
+ const l=(k+smooth(0,1,k))*.75-.25;uLine.value=under?l:1-l;uTurn.value.copy(c.w).multiply(turn)}
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,tWas:{value:before.texture},uLine,uTurn,uDeep:U.uDeep,uLit:U.uLit},depthTest:false,depthWrite:false,
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uVeil;uniform vec3 uDeep,uLit;
- void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes;
-  if(uUnder>.5)uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014;
-  vec3 c=textureLod(tPic,uv,0.).rgb;
-  /* light spreads a little in the varnish: the brightest paint glows into what is next to it */
-  vec3 g=(textureLod(tPic,uv,3.).rgb+textureLod(tPic,uv,4.).rgb+textureLod(tPic,uv,5.).rgb+textureLod(tPic,uv,6.5).rgb)*.25;
-  c+=max(g-.42,0.)*uGlow;
-  /* going through the surface, the water washes over the eye: the two views never cut from one to the other */
-  c=mix(c,mix(uDeep,uLit,.35+.45*uv.y)*(1.+.18*min(g,vec3(1.2))),uVeil);   /* nearly the same wash seen from the air and from the water, or the picture darkens at a step */
+ fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise,tWas;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uLine;uniform vec3 uDeep,uLit;uniform mat3 uTurn;float sq(float x){return x*x;}
+ /* a picture, and the light that spreads a little in its varnish: the brightest paint glows into what is next to it */
+ vec3 look(sampler2D t,vec2 uv){vec3 g=(textureLod(t,uv,3.).rgb+textureLod(t,uv,4.).rgb+textureLod(t,uv,5.).rgb+textureLod(t,uv,6.5).rgb)*.25;return textureLod(t,uv,0.).rgb+max(g-.42,0.)*uGlow;}
+ void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes;float wet=uUnder,y=0.;
+  /* how far this point is under the line of the water (THE WATERLINE): a long swell, with the edge of a brush */
+  if(uLine<5.){y=uLine-uv.y+.03*sin(uv.x*5.+uTime*1.1)+.014*sin(uv.x*13.-uTime*1.7)+(texture(tNoise,vec2(uv.x*.9,uv.y*2.4)).r-.5)*.1;wet=smoothstep(-.07,.07,y);}
+  uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014*wet;
+  vec3 c=look(tPic,uv);
+  if(uLine<5.){vec3 d=uTurn*vec3(uv*2.-1.,1.);vec3 was=look(tWas,clamp(d.xy/max(d.z,.1)*.5+.5,vec2(.001),vec2(.999)));c=mix(was,c,uUnder>.5?wet:1.-wet);
+   c=mix(c,mix(uDeep,uLit,.55),.5*wet*exp(-sq(max(y,0.)/.16)));}   /* the water is thickest along its edge */
   c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
@@ -1833,9 +1849,8 @@ export function render(time,dt){
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
  const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
- uVeil.value=.97*Math.max(1-smooth(.35,1.6,Math.abs(ey-SEA)),cam.wash||0);   /* cam.wash: the drifting eye lets the veil come before it goes through, and clear slowly after (WASH in game.js) */
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
- const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;dayLight(dt);air(1-Math.exp(-dt*.5));
+ const under=ey<SEA;waterline(under,time);U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;dayLight(dt);air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
  MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);fluff(time);stepHunts(dt,time);stepRaids(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));

@@ -20,10 +20,6 @@ const LONG=2.6,LONGEST=180,calm=()=>1-smooth(1.5,6,rate()*speed),linger=()=>1+(L
    a dive is a moment of the hour. In between the life of the sea is met from just over the water, but for a first of weight DIVE_W or more
    whose subject is more than DIVE_DEEP under the surface, where from the air it has faded to a third (SUBMERGE in brush.js) */
 const DIVE_GAP=1500,DIVE_W=3,DIVE_DEEP=6,noDive=()=>cam.y>=S.sea&&clock-drift.dived<DIVE_GAP*calm();
-/* Through the surface. The sea is dark and the sky is bright, and the picture went from one to the other in under a second: the one thing
-   that flashed. Now the eye waits WASH_AT off the surface while the water's colour washes over the picture (drift.wash, handed to the
-   painter as cam.wash: the veil of its last pass), goes through under that, and the wash clears again on the other side, WASH seconds each way */
-const WASH=9,WASH_AT=2.5;
 /* The tilt of the eye in a long story, radians a second (1.7 degrees), however far it has to go: the sky is bright and the ground is dark, and where
    the horizon went through the picture faster the whole of it changed by more than 25 of 255 in two seconds. For the same reason the lens changes
    at a quarter of its speed there, the eye rises and sinks at a third of it (3 units a second: from higher up there is more haze between
@@ -48,7 +44,7 @@ function outward(ex,ez,x,z){const dx=x-ex,dz=z-ez,l=Math.hypot(dx,dz)||1;return 
    What it shows follows the story (the story, below): every first is owed a scene, which ends by drawing back into a
    panorama of the place, and between scenes the eye goes round three things in turn: a lineage of the story's
    present chapter, a panorama, a place worth a look. */
-const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[],wash:0,dived:-1e9};
+const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[],dived:-1e9};
 const wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 let SUNSIDE=0;   /* the bearing from a subject to an eye that sees it against the sun; each world has its own sun (worldChanged) */
 /* move cur toward tgt like a damped spring: the speed (kept in o[key]) never jumps and never passes top */
@@ -283,11 +279,7 @@ function auto(dt,time){
   if(!sh.under&&dist<70)hh=Math.max(hh,sightH(sh,cam.x,cam.z,gc+3.5));                                                      /* and the subject is in sight from where the eye is now, too */
   /* and never into a hillside: the ground under the eye and on the way ahead */
   const n=dist>1?Math.min(1,30/dist):0;hh=Math.max(hh,gc+3.5,hAt(W,cam.x+(tx-cam.x)*n*.4,cam.z+(tz-cam.z)*n*.4)+3.5,hAt(W,cam.x+(tx-cam.x)*n,cam.z+(tz-cam.z)*n)+3.5)}
- /* on its way through the surface: the wash comes first (WASH). Meanwhile it stays about where it is (wait), or a rising sea bed would lift it through too soon */
- let wait=false;
  if(below)drift.dived=time;
- if((hh<sea)!==below&&Math.abs(cam.y-sea)<WASH_AT+3){drift.wash=Math.min(1,drift.wash+dt/WASH);if(drift.wash<1){wait=true;hh=below?Math.min(hh,sea-WASH_AT):Math.max(hh,sea+WASH_AT)}}
- else drift.wash=Math.max(0,drift.wash-dt/WASH);
  /* it has arrived, and the shot's time begins, when it is near its place and no longer high above it: a scene is not spent on the way down */
  if(!sh.until&&(dist<24&&(below||cam.y-hh<14)||time-sh.start>(sh.late||30+20*sl)))sh.until=time+sh.dur;
  /* the ground it is heading for, a few seconds on: start the climb in time, and where a slope is too steep to climb at this pace, go slower */
@@ -303,7 +295,6 @@ function auto(dt,time){
  {let top=Math.min(Math.max(.6,slow),below?5.5:clamp(7+(cam.y-Math.max(gc,sea))*.32,8,sh.hurry?34:26)*(1-.4*sl));   /* in a long story at three fifths of that: what passes under the eye changes the picture's brightness too */const tau=5,w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x);
   /* past a volcano slower still: its smoke is pale and its cone is dark, and close by either one fills the picture in two seconds */
   if(sl>0){let v2=1e9;for(const v of W.volc)v2=Math.min(v2,Math.hypot(v.x-cam.x,v.z-cam.z));top*=1-.6*sl*(1-smooth(25,65,v2))}
-  if(wait)top=Math.min(top,1.2);
   /* a glide, not a plunge: coming in high, it goes no faster forward than the way down allows, or it would end up above the subject looking straight down */
   if(fin<1e8){const need=Math.max(0,cam.y-Math.max(fin,sea+3))/8+(fin<sea?Math.max(0,Math.min(cam.y,sea+3)-fin)/3.2:0);   /* seconds the way down will take: through the air, then through the water */
    if(need>1.5)top=Math.min(top,Math.max(3,dist/(need*.8)))}
@@ -334,10 +325,10 @@ function auto(dt,time){
    of the distance to it (reach); a drag with the right button, or with two fingers, owes the way by which the land follows it (slide); a
    double click flies there in an arc (flyTo). On its way the eye sees the ground coming and rises over it in time, slower toward a steep
    slope, comes to rest softly at the edge of the world, and keeps HOLD off the surface of the water until it is asked through (pass): then
-   it waits there for the wash (WASHED seconds) and goes through at one steady pace (PASS) under it.
+   it goes through at one steady pace (PASS), and the painter takes the line of the water across the picture (THE WATERLINE in paint.js).
    Its speeds are the drift's own (cam.vx, vy, vz and drift.wy, wp), so the hand takes over, and hands back, at the speed the eye has. One that
    is still going fast when it is let go to the drift (the F key) is first slowed down here (loose in steer). */
-const TURN=.2,FLY=.4,HOLD=2,PASS=.9,WASHED=3.7;
+const TURN=.2,FLY=.4,HOLD=2,PASS=2.2;
 const H={on:false,t0:0,ax:0,ay:0,az:0,yaw:0,pitch:0,ry:0,rp:0,gy:0,gp:0,kr:0,kv:0,ox:0,oy:0,oz:0,sx:0,sz:0,fly:null,pass:0,dip:0,dipT:-9};
 const part=(dt,tau)=>1-Math.exp(-dt/tau);
 /* where the ray through a point of the window (pixels) goes, and what it meets: the ground, or the water from above. [x, y, z, how far], or null for the sky */
@@ -392,8 +383,8 @@ function byHand(dt,time){const W=S.W,sea=S.sea,under=cam.y<sea,free=!drifting();
  if(!H.pass){if(!under&&ask<0&&off<HOLD+.6&&g0<sea-HOLD-.4)H.pass=-1;else if(under&&(ask>0&&off>-HOLD-.6||Math.max(g0,gMax)>sea-HOLD&&off>-HOLD-1.5&&va+wa>.5||g0>sea-HOLD))H.pass=1}
  if(H.pass<0&&g0>sea-HOLD)H.pass=1;
  if(H.pass&&H.pass*off>=HOLD)H.pass=0;
- if(H.pass){vy=H.pass*PASS*(H.pass*off<0&&drift.wash<.95?smooth(.9,1.7,-H.pass*off):1);if(H.pass>0)vy=Math.max(vy,Math.min(lift,PASS*2));slow=Math.min(slow,6);drift.wash=Math.min(1,drift.wash+dt/WASHED)}
- else{drift.wash=Math.max(0,drift.wash-dt/(WASHED*1.6));vy=Math.max(vy,lift);if(under)vy=Math.min(vy,(-HOLD-off)/.6);else vy=Math.max(vy,(HOLD-off)/.6)}
+ if(H.pass){vy=H.pass*PASS;if(H.pass>0)vy=Math.max(vy,Math.min(lift,PASS*2));slow=Math.min(slow,6)}
+ else{vy=Math.max(vy,lift);if(under)vy=Math.min(vy,(-HOLD-off)/.6);else vy=Math.max(vy,(HOLD-off)/.6)}
  vy=Math.min(vy,(186-cam.y)/.8);
  {const l=Math.hypot(vx,vz),m=Math.min(60,Math.max(slow,.8));if(l>m){vx*=m/l;vz*=m/l}
   /* toward the edge of the map slower and slower, to a stop; let go out there, it floats back a little */
@@ -408,7 +399,7 @@ function byHand(dt,time){const W=S.W,sea=S.sea,under=cam.y<sea,free=!drifting();
 function steer(dt,time){
  if(keys.size||ptrs.size&&H.drag)touchCam();
  const loose=H.on&&drifting()&&(Math.hypot(cam.vx,cam.vy,cam.vz)>14||Math.hypot(drift.wy,drift.wp)>.15),want=drifting()&&!loose?(H.on=false,auto(dt,time)):byHand(dt,time);
- cam.wash=drift.wash;cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
+ cam.soft=drifting();cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
  const g=hAt(S.W,cam.x,cam.z)+1.3;if(cam.y<g){cam.y=g;if(cam.vy<0)cam.vy=0}if(cam.y>190)cam.y=190;
  if(Math.abs(cam.y-S.sea)<.35)cam.y=S.sea+((Math.abs(want)>.3?want<0:cam.y<S.sea)?-.35:.35)}
 function touchCam(){drift.manual=clock}
