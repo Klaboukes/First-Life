@@ -17,6 +17,7 @@
      node tools/harness.js day [n]                n worlds (10) as an 8-hour day: when life begins and shows, chapters, firsts and events by hour, captions an hour (the rule in story.js), mass dyings, the closing sentence, news after the end
      node tools/harness.js alike [n]              how much n worlds (12) have in common: kinds they share, kinds that nearly all have
      node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
+     node tools/harness.js land [n]               the ground of n worlds (40) as they begin: the shape of their land, how much land, shallow and deep water, how steep
      node tools/harness.js rolled [n]             n planets (100) as Shuffle rolls them, sliders and all: does each get life, plants on land, animals on land
 
    [json] overrides starting parameters, each 0..1, for example
@@ -233,18 +234,34 @@ if (MODE === 'sum') {
     pair.sort((a, b) => a - b); const com = Object.entries(c).filter(e => e[1] >= n * .83).map(e => e[0]);
     console.log(t ? 'at the end    ' : 'at 70%        ', 'kinds in each', W.map(w => w[t].size).join(' '), '| in common, least / middle / most', [0, pair.length >> 1, pair.length - 1].map(q => Math.round(100 * pair[q]) + '%').join(' / '), '| kinds that nearly every world has:', com.length, com.join(' '));
   }
+} else if (MODE === 'land') {
+  /* The ground as genWorld makes it, on the height grid: shares of the map that are land, shallow water (down to 8 units) and deep (below 20), the share of the land
+     steeper than 27 degrees, and the slope of the shore (the middle of the cells within a unit of the sea). By shape of land (outline in sim.js), and of all. */
+  const n = +ARG1 || 40, c = WS / (HN - 1), by = {};
+  for (let i = 0; i < n; i++) {
+    const seed = 1000 + i * 7919 % 90000, W = genWorld(Object.assign({ seed }, DEFAULTS, ARG2 ? JSON.parse(ARG2) : null)), h = W.h, v = { land: 0, shallow: 0, deep: 0, steep: 0, shore: [] };
+    for (let o = 0; o < h.length; o++) {
+      const x = o % HN, z = o / HN | 0, e = h[o] - W.sea0, x0 = Math.max(0, x - 1), x1 = Math.min(HN - 1, x + 1), z0 = Math.max(0, z - 1), z1 = Math.min(HN - 1, z + 1);
+      const deg = Math.atan(Math.hypot((h[z * HN + x1] - h[z * HN + x0]) / ((x1 - x0) * c), (h[z1 * HN + x] - h[z0 * HN + x]) / ((z1 - z0) * c))) * 180 / Math.PI;
+      if (e > 0) { v.land++; if (deg > 27) v.steep++; } else if (e > -8) v.shallow++; else if (e < -20) v.deep++;
+      if (Math.abs(e) < 1) v.shore.push(deg);
+    }
+    v.steep *= 100 / v.land; for (const k of ['land', 'shallow', 'deep']) v[k] *= 100 / h.length; v.shore = v.shore.sort((a, b) => a - b)[v.shore.length >> 1];
+    for (const k of [W.shape, 'all']) (by[k] = by[k] || []).push(v);
+  }
+  for (const k in by) console.log(k.padEnd(10), by[k].length, 'worlds |', ['land', 'shallow', 'deep', 'steep', 'shore'].map(q => { const a = by[k].map(v => v[q]).sort((x, y) => x - y); return q + ' ' + [a[0], a[a.length >> 1], a[a.length - 1]].map(x => x.toFixed(1)).join(' / ') + (q === 'shore' ? ' degrees' : '%'); }).join(' | '));
 } else if (MODE === 'rolled') {
   /* Planets as Shuffle makes them: a number, and the sun, water, inner heat and moon that the number rolls (roll in sim.js, the one the game
      uses). Every one of them has to get life and to get it ashore; the ones that do not are listed with their sliders, to show which corner fails. */
   const n = +ARG1 || 100, bad = [], got = { life: 0, plants: 0, animals: 0, green: 0, walk: 0 }, when = { life: [], plants: [], animals: [] }, spread = { warm: [0, 0, 0, 0, 0], ocean: [0, 0, 0, 0, 0], geo: [0, 0, 0, 0, 0], tide: [0, 0, 0, 0, 0] };
   for (let i = 0; i < n; i++) {
-    const seed = 10000 + (4321 + i * 7919) % 90000, P = Object.assign({ seed, nature: true }, roll(seed)), S = newSim(P);
+    const seed = 10000 + (4321 + i * 7919) % 90000, P = Object.assign({ seed, nature: true }, roll(seed)), S = newSim(P), tag = (S.W.shape || '').padEnd(9);
     for (let j = 0; j < TOTAL; j++) simTick(S);
     const life = S.lifeT >= 0, pl = S.innFirst.crust, an = S.innFirst.land, green = Math.round(S.stats.photoLand), walk = Math.round(S.stats.landAnimal), set = ['warm', 'ocean', 'geo', 'tide'].map(k => k + ' ' + P[k].toFixed(2)).join(' ');
     for (const k in spread) spread[k][Math.min(4, P[k] * 5 | 0)]++;
     if (life) { got.life++; when.life.push(S.lifeT); } if (pl !== undefined) { got.plants++; when.plants.push(pl); } if (an !== undefined) { got.animals++; when.animals.push(an); } if (green > 0) got.green++; if (walk > 0) got.walk++;
     if (!life || pl === undefined || an === undefined || !green) bad.push(seed + ' (' + set + '): ' + [!life && 'no life', life && pl === undefined && 'no plants on land', life && an === undefined && 'no animals on land', pl !== undefined && !green && 'no plants on land at the end'].filter(Boolean).join(', '));
-    console.log(String(seed).padEnd(6), set, '| life@' + (life ? frac(S.lifeT) : '--'), S.origin || '', '| plants on land@' + (pl === undefined ? '--' : frac(pl)), '| animals on land@' + (an === undefined ? '--' : frac(an)), '| at the end: alive', S.sp.length, 'land plants', green, 'land animals', walk, '| o2', S.o2.toFixed(2), 'ch4', S.ch4.toFixed(2), '| T', S.Tg.toFixed(0), '| steps', Object.keys(S.innFirst).length);
+    console.log(String(seed).padEnd(6), tag, set, '| life@' + (life ? frac(S.lifeT) : '--'), S.origin || '', '| plants on land@' + (pl === undefined ? '--' : frac(pl)), '| animals on land@' + (an === undefined ? '--' : frac(an)), '| at the end: alive', S.sp.length, 'land plants', green, 'land animals', walk, '| o2', S.o2.toFixed(2), 'ch4', S.ch4.toFixed(2), '| T', S.Tg.toFixed(0), '| steps', Object.keys(S.innFirst).length);
   }
   const mid = a => { const v = a.slice().sort((x, y) => x - y); return v.length ? frac(v[0]) + ' / ' + frac(v[v.length >> 1]) + ' / ' + frac(v[v.length - 1]) : 'never'; };
   console.log('of', n, 'rolled planets: life', got.life, '| plants on land', got.plants, '| animals on land', got.animals, '| plants on land at the end', got.green, '| animals on land at the end', got.walk);
@@ -252,7 +269,7 @@ if (MODE === 'sum') {
   console.log('the sliders, how many in each fifth from low to high:', Object.entries(spread).map(([k, v]) => k + ' ' + v.join(' ')).join(' | '));
   console.log(bad.length ? 'short of life on land:\n  ' + bad.join('\n  ') : 'every one has life, plants on land and animals on land');
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order, day, alike, rolled.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order, day, alike, land, rolled.');
 }
 `;
 

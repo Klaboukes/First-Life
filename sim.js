@@ -30,7 +30,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    like another (unlike, makeRoom); and whatever is common in a place suffers for it there (OWN in popStep).
    Lineages also meet: hunters each have a quarry (hunting), and minds can hunt one out of the world, or learn to spare it.
    ===================================================================== */
-const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=7;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
+const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=8;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
 const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144,WOOD:524288};
 
 /* ---------- content ---------- */
@@ -141,10 +141,31 @@ function stamp(W,x,z,R,fn){const h=W.h,c=WS/(HN-1),i0=Math.max(0,Math.floor((x-R
 function applyEdit(W,e){
  if(e.t==='c')stamp(W,e.x,e.z,e.r*1.6,d=>{const q=d*1.6;return(q<1?-e.d*(1-q*q):0)+e.d*.3*Math.exp(-Math.pow((q-1.08)/.22,2))});
  else stamp(W,e.x,e.z,e.r,d=>e.d*Math.pow(1-d,e.p)*(1-.55*Math.exp(-d*d*40)))}
+/* The outline of a world's land, one of five, from the number (by a generator of its own): one continent, islands scattered over the sea, two lands with
+   a strait between them, a ring round an inland sea that is open to the sea outside in one place or two, a long coast that winds right across the map.
+   outline gives back a function of a place (nx, nz, from -1 to 1 across the map): how much that place belongs to the land, in the units of the noise
+   that roughens it; n: how strong that noise is. Where the shore then runs, that is how much land there is, genWorld decides */
+const SHAPES={continent:.26,isles:.2,strait:.18,ring:.18,coast:.18};
+function shapeOf(P){let x=mkRng(P.seed*1307+83)();for(const k in SHAPES){x-=SHAPES[k];if(x<0)return k}return'continent'}
+function outline(P){const r=mkRng(P.seed*1307+83);r();const kind=shapeOf(P),a=r()*TAU,ca=Math.cos(a),sa=Math.sin(a),p1=r()*TAU,p2=r()*TAU,
+  m1=noise2(P.seed+613),m2=noise2(P.seed+719),bend=k=>(x,z,f)=>f(x+k*(fbm(m1,x*1.9+20,z*1.9+20,3)-.5),z+k*(fbm(m2,x*1.9+20,z*1.9+20,3)-.5)),   /* nothing is drawn with a ruler: the place is moved about a little first */
+  rim=(x,z)=>smooth(.72,1.12,Math.pow(x*x*x*x+z*z*z*z,.25))*85;   /* no land at the edge of the map */
+ if(kind==='isles'){/* seven to ten of them, the large ones first, each clear of the others */
+  const c=[],m=7+(r()*4|0),w=bend(.5);for(let t=0;t<600&&c.length<m;t++){const R=c.length<2?.24+.07*r():.09+.12*r(),b=r()*TAU,d=Math.sqrt(r())*.78,x=Math.cos(b)*d,z=Math.sin(b)*d,q=r()*TAU;if(c.every(o=>Math.hypot(o.x-x,o.z-z)>(o.R+R)*1.34))c.push({x,z,R,c:Math.cos(q),s:Math.sin(q),f:1+.8*r()})}
+  return{kind,n:34,at:(x0,z0)=>w(x0,z0,(x,z)=>{let v=0;for(const o of c){const dx=x-o.x,dz=z-o.z,u=(dx*o.c+dz*o.s)/Math.sqrt(o.f),t=(dz*o.c-dx*o.s)*Math.sqrt(o.f);v=Math.max(v,Math.exp(-(u*u+t*t)/(o.R*o.R)*1.1))}return 42*v-rim(x0,z0)*.6})}}
+ if(kind==='strait'){const off=(r()-.5)*.24,w=.12+.04*r(),wp=bend(.35);
+  return{kind,n:88,at:(x0,z0)=>wp(x0,z0,(x,z)=>{const u=x*ca+z*sa,v=-x*sa+z*ca,q=(u-off-.13*Math.sin(v*2.6+p1)-.05*Math.sin(v*6+p2))/w;return-smooth(.5,1.1,Math.hypot(x,z))*52-62*Math.exp(-q*q)-rim(x0,z0)*.6})}}
+ if(kind==='ring'){const cx=(r()-.5)*.16,cz=(r()-.5)*.16,R=.5+.06*r(),sq=.8+.15*r(),gaps=[p2];if(r()<.3)gaps.push(p2+2+r()*2.2);const wp=bend(.4);
+  return{kind,n:42,at:(x0,z0)=>wp(x0,z0,(x,z)=>{const u=((x-cx)*ca+(z-cz)*sa)/sq*.9,v=(-(x-cx)*sa+(z-cz)*ca),d=Math.hypot(u,v),b=Math.atan2(v,u);let g=0;for(const o of gaps){const w=Math.atan2(Math.sin(b-o),Math.cos(b-o))*Math.max(d,.2)/.15;g=Math.max(g,Math.exp(-w*w)*smooth(.15,.3,d))}
+   return-95*Math.max(0,Math.abs(d-R)-.1)-42*g-rim(x0,z0)})}}
+ if(kind==='coast'){const k=.4+.1*r(),wp=bend(.4);
+  return{kind,n:72,at:(x0,z0)=>wp(x0,z0,(x,z)=>{const u=x*ca+z*sa,v=-x*sa+z*ca,d=v-k*Math.sin(u*3.3+p1);return-110*Math.max(0,Math.abs(d)/Math.hypot(1,k*3.3*Math.cos(u*3.3+p1)*.8)-.1-.04*Math.sin(u*4+p2))-rim(x0,z0)*.7-smooth(.85,1.2,Math.abs(u))*25})}}
+ return{kind,n:110,at:(x,z)=>-smooth(.45,1.08,Math.hypot(x,z))*58}}
 function genWorld(P){
  const r=mkRng(P.seed*7919+13),n1=noise2(P.seed+1),n2=noise2(P.seed+77),n3=noise2(P.seed+191);
  const h=new Float32Array(HN*HN),ox=r()*40,oz=r()*40,sea=lerp(-13,11,P.ocean);
- /* The outline of the land is the raw noise cut at sea level (e0). Its profile is made apart from that:
+ /* The outline of the land is noise over one of the shapes (outline), cut at sea level (e0), and cut there where the planet's water leaves it the land it
+    should have: 40% of the map on a dry planet, 16 on a wet one, 5 and a half more or less. Its profile is made apart from that:
     e0 goes through a curve that is nearly flat around the waterline, which gives a shelf, a beach and low ground
     behind it. How far a place lies inside the land (m, the land mask blurred over some 35 units) then lifts the
     plain, lets uplands roll, and lets hills rise in belts. So height is gained inland, not at the shore.
@@ -154,10 +175,10 @@ function genWorld(P){
     shore the small crinkle of the outline's noise is left out of the height (ES), which is what makes a plain lie flat. */
  const n4=noise2(P.seed+313),n5=noise2(P.seed+419),r2=mkRng(P.seed*31+7),rel=clamp(.1+.7*P.geo+(r2()-.5)*.6,0,1),mA=8+14*rel,bx=r2()*40,bz=r2()*40;
  const up=e=>.18*e+.15*(e<12?0:e>40?e-26:28*Math.pow((e-12)/28,3)*(1-(e-12)/56)),dn=d=>.22*d+.95*(d<1?0:d>17?d-9:16*Math.pow((d-1)/16,3)*(1-(d-1)/32));
- const N=HN*HN,E=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),B=new Float32Array(N),ES=new Float32Array(N),bw=13,bs=[];
+ const N=HN*HN,E=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),B=new Float32Array(N),ES=new Float32Array(N),bw=13,bs=[],SH=outline(P),lie=x=>{const v=x.slice().sort();return v[v.length*(1-clamp(lerp(.405,.163,P.ocean)+(r2()-.5)*.11,.1,.5))|0]};
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1,o=j*HN+i;
-  E[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,5)-.5)*110-smooth(.45,1.08,Math.hypot(nx,nz))*58+9.5-sea;M[o]=E[o]>0?1:0;
-  ES[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,2)-.5)*110-smooth(.45,1.08,Math.hypot(nx,nz))*58+9.5-sea}
+  const g=SH.at(nx,nz);E[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,5)-.5)*SH.n+g;ES[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,2)-.5)*SH.n+g}
+ {const c=lie(E);for(let o=0;o<N;o++){E[o]-=c;ES[o]-=c;M[o]=E[o]>0?1:0}}
  for(let p=0;p<3;p++){
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,i-bw),d1=Math.min(HN-1,i+bw);d<=d1;d++)q+=M[j*HN+d];T[j*HN+i]=q/(2*bw+1)}
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,j-bw),d1=Math.min(HN-1,j+bw);d<=d1;d++)q+=T[d*HN+i];M[j*HN+i]=q/(2*bw+1)}}
@@ -169,7 +190,7 @@ function genWorld(P){
    e=up(es)+smooth(.58,.98,m)*(4+8*upl*upl)+smooth(.82,.995,m)*smooth(bq-.17,bq+.21,B[o])*mA*(.45+.55*Math.pow(rid,1.4))}
   else e=-dn(-e0);
   h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*smooth(3,16,Math.abs(e0)))}
- const W={P,h,sea0:sea,volc:[],vents:[],edits:[]};
+ const W={P,h,shape:SH.kind,sea0:sea,volc:[],vents:[],edits:[]};
  const nv=1+(P.geo>.4?1:0)+(P.geo>.8?1:0);
  for(let v=0;v<nv;v++){let x=0,z=0;for(let t=0;t<40;t++){x=(r()-.5)*WS*.62;z=(r()-.5)*WS*.62;if(W.volc.every(o=>Math.hypot(o.x-x,o.z-z)>120))break}
   /* a low cone with a long foot, 33 degrees under its top and 20 half way down. One that stands in the sea is as much wider as it has further to rise,
