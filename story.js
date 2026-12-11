@@ -54,7 +54,7 @@ function closing(S){
  /* of the living that fit, the kind there is most of, in the plural */
  const most=f=>{const t={};let b='',bt=0;for(const s of L)if(KIND[s.kind]&&f(KIND[s.kind],s)){const v=t[s.kind]=(t[s.kind]||0)+s.tot;if(v>bt){bt=v;b=s.kind}}return b},nm=k=>KIND[k][0];
  const mind=most(k=>k[1]===8),air=most(k=>k[1]===7),walk=most(k=>k[1]===6),green=most(k=>k[1]===3||k[3]===2||k[3]===5),beast=most(k=>(k[1]===4||k[1]===5)&&k[2]>1),weed=most(k=>(k[1]===2||k[1]===0)&&k[2]>1);
- const far=mind?(mind==='thinker'?'thinkers that '+(S.o2>.08?'keep fires burning at night':'hang out lights against the dark'):mind==='seamind'?'reef minds that tend gardens of light on the sea floor':'sky minds that signal to their kind with lights')
+ const far=mind?'thinkers that '+(S.o2>.08?'keep fires burning at night':'hang out lights against the dark')
   :air?`the sky, home now to ${nm(air)}`
   :walk?`the land, home now to ${nm(walk)}${green?' among the '+nm(green):''}`
   :green?`the land, where ${nm(green)} grow and no animal has followed yet`

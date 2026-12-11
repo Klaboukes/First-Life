@@ -448,10 +448,10 @@ cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();hideCard();flownT=
    happen, also for a world that was saved after its end). It waits its turn like any beat, so the eye first finishes the scene it is
    holding, and comes back when the viewer was steering. Where the eye does not drift, the caption comes at once (updateHud).
    endView is the panorama: of every place and every side to see it from, the one with the most of the world's life in the picture, open
-   water before the eye and land beyond it, the light from the side or ahead and little to climb. Under a haze it stands nearer. It is
+   water before the eye and land beyond it, the light from the side or ahead and little to climb. It is
    worked out from the world alone, without dice, so it is the same view whenever it is asked for (FL.finale goes there again). */
 const END_SEC=45,END_SHOT=90;let endV=null;
-function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165-45*smooth(.04,.22,S.ch4),up=26;let top=.01,best=null,bs=-1e9;
+function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165,up=26;let top=.01,best=null,bs=-1e9;
  for(let k=0;k<NR;k++){life[k]=score(k);if(life[k]>top)top=life[k]}
  for(let k=0;k<NR;k++){const x=rcx(k),z=rcz(k);if(Math.abs(x)>200||Math.abs(z)>200)continue;
   const y=Math.max(hAt(W,x,z),sea),probe={x,y,z};
@@ -794,8 +794,8 @@ window.addEventListener('pagehide',save);
 const FAM=[['Vent and rot life','#a19577'],['Hunting cells','#8975c3'],['Sea plants','#098281'],['Land plants','#7ecb4c'],
  ['Simple animals','#f29bb7'],['Sea animals','#1bb2fb'],['Land animals','#ec6108'],
  ['Life of the air','#f9e847'],['Minds','#fcf3e9']],famOf=k=>KIND[k]?KIND[k][1]:0;
-const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',rot:'Living on the dead',breath:'Breathing',rebr:'Another breath',nuc:'Complex cells',hunt:'Hunting',weed:'Plants of the sea',mat:'Mats and moulds',multi:'Animals',motile:'Muscle',roam:'Plants that swim',
- shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',crust:'Plants on land',rotland:'Moulds on land',land:'Animals on land',vasc:'Stems',wood:'Trees',limbs:'Legs',lift:'Afloat in the air',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
+const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',rot:'Living on the dead',breath:'Breathing',rebr:'Another breath',nuc:'Complex cells',hunt:'Hunting',weed:'Plants of the sea',mat:'Mats and moulds',multi:'Animals',motile:'Muscle',
+ shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',crust:'Plants on land',rotland:'Moulds on land',land:'Animals on land',vasc:'Stems',wood:'Trees',limbs:'Legs',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
 const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
 const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
 /* the tree is painted on a canvas, so it asks the hand (hand/*.css) for its letters and colours: the tokens of :root there */
