@@ -59,6 +59,7 @@ body.awake .era{transition-duration:.3s}
 .timeline{position:fixed;left:20px;right:20px;bottom:14px}
 .bar{position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0}
+#marks{position:absolute;inset:0}
 #marks b{position:absolute}
 .ends{display:flex;justify-content:space-between}
 
@@ -96,6 +97,12 @@ body.awake .era{transition-duration:.3s}
 .who{position:fixed;z-index:4;left:0;top:0;max-width:calc(100vw - 16px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
 .who.on{opacity:1;visibility:visible;transition:opacity .25s}
 .who h3,.who p{margin:0}
+/* a hint: what a control does or what a mark on the timeline was (tipShow in game.js), where game.js puts it; it never takes the pointer */
+#tip{position:fixed;z-index:8;left:0;top:0;width:max-content;max-width:min(21rem,calc(100vw - 16px));pointer-events:none;opacity:0;visibility:hidden;transition:opacity .18s,translate .18s,visibility 0s .18s}
+#tip.on{opacity:1;visibility:visible;transition:opacity .22s,translate .3s ease-out}
+#tip.on.glide{transition:opacity .22s,translate .3s ease-out,transform .16s ease-out}
+#tip small,#tip b,#tip span{display:block}
+body.bare #tip{opacity:0}
 .who div{display:flex}
 
 .setup{position:fixed;inset:0;display:flex;align-items:stretch;overflow:auto}
@@ -157,7 +164,7 @@ body.awake .era{transition-duration:.3s}
         <button class="ev" id="evSolar" type="button" aria-keyshortcuts="3"><i class="sign" data-s="sun"></i><u>Solar storm</u></button>
       </div>
       <div class="grp">
-        <button id="btnBack" type="button" title="Leave yesterday's world" hidden><i class="sign" data-s="back"></i><u>Back to today</u></button>
+        <button id="btnBack" type="button" data-tip="Leave yesterday's world" hidden><i class="sign" data-s="back"></i><u>Back to today</u></button>
         <button id="fast" type="button" hidden><i class="sign" data-s="fast"></i><u>Time-lapse</u></button>
         <button id="btnNotes" type="button" aria-pressed="false" aria-keyshortcuts="N"><i class="sign" data-s="book"></i><u>Field notes</u></button>
         <button id="play" type="button" aria-keyshortcuts="Space"><i class="sign" data-s="pause"></i><u>Pause</u></button>
@@ -167,7 +174,7 @@ body.awake .era{transition-duration:.3s}
   </header>
 
   <div class="menu frame" id="menu" hidden>
-    <button class="row" id="btnDrift" type="button" aria-pressed="true" title="Let the camera wander by itself (F)">Camera drifts by itself</button>
+    <button class="row" id="btnDrift" type="button" aria-pressed="true" data-tip="Let the camera wander by itself (F)">Camera drifts by itself</button>
     <label class="row" id="lapse">Time-lapse
       <select id="speed">
         <option value="1">1×</option>
@@ -182,7 +189,7 @@ body.awake .era{transition-duration:.3s}
         <option value="2">Finest</option>
       </select>
     </label>
-    <label class="row" title="30 a second is easy on the machine and enough for a slow picture. Auto: every frame while you are here, 30 a second while you work in another window. Smooth: every frame, always">Frame rate
+    <label class="row" data-tip="30 a second is easy on the machine and enough for a slow picture. Auto: every frame while you are here, 30 a second while you work in another window. Smooth: every frame, always">Frame rate
       <select id="rate">
         <option value="30" selected>30 fps</option>
         <option value="-1">Auto</option>
@@ -191,8 +198,8 @@ body.awake .era{transition-duration:.3s}
     </label>
     <hr>
     <button class="row" id="btnPast" type="button" hidden>Yesterday's world</button>
-    <button class="row" id="btnBook" type="button" title="The worlds whose stories you have seen to the end" hidden>Album of worlds</button>
-    <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
+    <button class="row" id="btnBook" type="button" data-tip="The worlds whose stories you have seen to the end" hidden>Album of worlds</button>
+    <button class="row" id="btnNew" type="button" data-tip="Shape a new planet. This world is kept until the new one begins">New world…</button>
     <hr>
     <p class="keys"><kbd>Drag</kbd> to look · <kbd>click</kbd> a creature or a plant to ask what it is · <kbd>wheel</kbd> to go nearer · <kbd>right drag</kbd> to slide over the land · <kbd>double click</kbd> to fly there · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>1 2 3</kbd> meteor, eruption, solar storm · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
   </div>
@@ -236,7 +243,7 @@ body.awake .era{transition-duration:.3s}
     <div class="pane" id="pBook" hidden>
       <div class="page" id="bookOne"><img id="bookPic" alt="" width="400" height="250"><div>
         <h3 id="bookNo"></h3><p class="day" id="bookDay"></p><p id="bookText"></p>
-        <button type="button" id="bookGo" title="To the setup screen, with the number and the settings of this world. The world that is under way is kept until you begin"><i class="sign" data-s="sprout"></i><u>Begin it again…</u></button>
+        <button type="button" id="bookGo" data-tip="To the setup screen, with the number and the settings of this world. The world that is under way is kept until you begin"><i class="sign" data-s="sprout"></i><u>Begin it again…</u></button>
       </div></div>
       <div class="wall" id="bookWall" role="group" aria-label="Worlds whose stories were told, the newest first"></div>
     </div>
@@ -248,8 +255,9 @@ body.awake .era{transition-duration:.3s}
   <p id="whoAge"></p>
   <p id="whoFood"></p>
   <p id="whoMany"></p>
-  <div><button type="button" id="whoTree" title="Where it came from: its line in the tree of life"><i class="sign" data-s="tree"></i><u>Lineage</u></button><button type="button" id="whoGo" title="Let the camera stay with it"><i class="sign" data-s="eye"></i><u>Follow</u></button></div>
+  <div><button type="button" id="whoTree" data-tip="Where it came from: its line in the tree of life"><i class="sign" data-s="tree"></i><u>Lineage</u></button><button type="button" id="whoGo" data-tip="Let the camera stay with it"><i class="sign" data-s="eye"></i><u>Follow</u></button></div>
 </section>
+<div id="tip" role="tooltip"></div>
 <div id="curtain"></div>
 
 <div class="setup" id="setup">
