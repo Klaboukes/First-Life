@@ -575,6 +575,8 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
   /* a lineage finds a new quarry: the eye goes to see the hunt, but not every time (HUNT_GAP seconds at least between two) */
   else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP*linger()){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
   else if(l.c==='air'&&!quiet&&drifting())visit({t:'vista',text:l.s,w:2,tick:l.t})}}
+/* a chapter's name is written onto the picture: for some seconds the legend has the class write, and the hand (hand/*.css) says what that looks like */
+let writeT=0;function written(L){clearTimeout(writeT);L.classList.remove('write');void L.offsetWidth;L.classList.add('write');writeT=setTimeout(()=>L.classList.remove('write'),6000)}
 function updateHud(now){
  $('clock').textContent=yearsText(S.tick);
  /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
@@ -585,7 +587,7 @@ function updateHud(now){
     and it is what the frame shows from then on. A finished world that is opened again shows no chapter first: it waits for that caption */
  const end=endV&&endV.told?endV.text:'',key=end?-9:S.era*10+(S.alive||S.era>0?9:S.chem),L=$('legend');
  if(key!==shownEra){const first=shownEra===-2,wait=!!endV&&!end;shownEra=key;const put=()=>{const c=S.era?CHAP[S.chap[S.chap.length-1].k]:null;$('num').textContent=end?`After ${+(S.tick/TOTAL*GYR).toFixed(1)} billion years`:c?'Chapter '+S.era:'Before life';
-   $('name').textContent=end?'The story is told':c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=end||(c?c[1]:CHEM[Math.min(5,S.chem)]);L.classList.remove('swap');eraT=wait?0:performance.now()+(end?END_SEC:ERA_SEC)*1000;lastHud=0};
+   $('name').textContent=end?'The story is told':c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=end||(c?c[1]:CHEM[Math.min(5,S.chem)]);L.classList.remove('swap');if(!wait)written(L);eraT=wait?0:performance.now()+(end?END_SEC:ERA_SEC)*1000;lastHud=0};
   if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
  L.classList.toggle('show',paused||now<eraT);
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
@@ -675,7 +677,9 @@ const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',ro
  shell:'Shells',sense:'Eyes',skel:'A spine',gas:'Gas bladders',glow:'A light of its own',crust:'Plants on land',rotland:'Moulds on land',land:'Animals on land',vasc:'Stems',wood:'Trees',limbs:'Legs',lift:'Afloat in the air',seed:'Seeds',flight:'Wings',warm:'Warm blood',sea:'Back to the sea',mind:'Minds'};
 const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
 const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
-const TFONT='"Hanken Grotesk",system-ui,sans-serif';
+/* the tree is painted on a canvas, so it asks the hand (hand/*.css) for its letters and colours: the tokens of :root there */
+const tok=(css=>n=>css.getPropertyValue('--'+n).trim())(getComputedStyle(document.documentElement)),
+ TH={f:tok('tree')+' '+tok('ui'),b:tok('treeb')+' '+tok('ui'),ink:tok('text'),soft:tok('muted'),ground:tok('ink'),ev:tok('event'),mark:tok('mark'),px:parseFloat(tok('tree'))||11};
 let TR=null,trHold=null,trHov=0,trEv=-1,trFam=-1,trPin=-1,trFams='';
 function buildTree(){
  const c=$('treeC'),w=c.clientWidth,h=c.clientHeight;TR=null;if(w<20||h<20)return;
@@ -706,7 +710,7 @@ function buildTree(){
  T.dy=Math.min(16,(h-top-6)/byRow.length);T.off=Math.min(2.8,T.dy*.36);T.lab=w>=420?Math.min(132,Math.round(w*.24)):0;
  T.x=t=>8+t/now*(w-16-T.lab);T.y=r=>top+(r+.5)*T.dy;
  /* names at the right for the living, the most numerous first, as far as there is room for them */
- const put=[];for(const n of rows.filter(n=>n.d<0).sort((a,b)=>b.tot-a.tot)){const yy=T.y(n.row);if(put.every(q=>Math.abs(q-yy)>=11.5)){put.push(yy);n.lbl=1}}
+ const put=[];for(const n of rows.filter(n=>n.d<0).sort((a,b)=>b.tot-a.tot)){const yy=T.y(n.row);if(put.every(q=>Math.abs(q-yy)>=TH.px+.5)){put.push(yy);n.lbl=1}}
  for(const l of S.log)if(l.c==='event')T.evs.push({t:l.t,name:evName(l.s),text:l.s});
  const fs=[...new Set(rows.map(n=>n.fam))].sort((a,b)=>a-b),key=fs.join();
  if(key!==trFams){trFams=key;if(!fs.includes(trPin))trPin=trFam=-1;
@@ -715,18 +719,18 @@ function paintTree(){
  const c=$('treeC'),T=TR;if(!T)return;const{w,h,now,rows,all,top,dy}=T,d=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);
  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineJoin='round';
- const INK='#ecf2ef',line=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
- if(!rows.length){g.fillStyle='#a9bab7';g.font='13px '+TFONT;g.fillText('The tree starts with the first cell.',10,24);return}
+ const INK=TH.ink,line=(x0,y0,x1,y1)=>{g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+ if(!rows.length){g.fillStyle=TH.soft;g.font=TH.f;g.fillText('The tree starts with the first cell.',10,24);return}
  const x=T.x,y=T.y;
  /* the years */
- g.font='11px '+TFONT;g.fillStyle='#a9bab7';g.strokeStyle='rgba(236,242,239,.1)';g.lineWidth=1;
+ g.font=TH.f;g.fillStyle=TH.soft;g.strokeStyle='rgba(236,242,239,.1)';g.lineWidth=1;
  const span=now/TOTAL*GYR,step=span>2?1:span>.8?.5:span>.3?.2:span>.12?.1:.05;
  for(let i=0;i*step<=span;i++){const q=i*step,xx=x(q/GYR*TOTAL);line(xx,top-4,xx,h);g.fillText(q?(step<.1?q.toFixed(2):+q.toFixed(1))+' bn':'0',xx+3,11)}
  /* the events: a line down the tree, a wedge at its head and its name where there is room */
  let right=-9;T.evs.forEach((e,i)=>{const xx=x(e.t),on=trEv===i;g.strokeStyle=`rgba(255,138,106,${on?.85:.26})`;line(xx,top-4,xx,h);
-  g.fillStyle=on?'#ffd9cc':'#ffb39c';g.beginPath();g.moveTo(xx-3.5,top-10);g.lineTo(xx+3.5,top-10);g.lineTo(xx,top-4);g.fill();
+  g.fillStyle=on?'#ffd9cc':TH.ev;g.beginPath();g.moveTo(xx-3.5,top-10);g.lineTo(xx+3.5,top-10);g.lineTo(xx,top-4);g.fill();
   const tw=g.measureText(e.name).width,tx=clamp(xx-tw/2,2,w-tw-2);e.tx=tx;e.shown=tx>right+8;if(e.shown){right=tx+tw;if(!on)g.fillText(e.name,tx,26)}});
- if(trEv>=0&&T.evs[trEv]){const e=T.evs[trEv];g.strokeStyle='rgba(2,7,11,.9)';g.lineWidth=4;g.strokeText(e.name,e.tx,26);g.fillStyle='#ffd9cc';g.fillText(e.name,e.tx,26);g.lineWidth=1}
+ if(trEv>=0&&T.evs[trEv]){const e=T.evs[trEv];g.strokeStyle=TH.ground;g.lineWidth=4;g.strokeText(e.name,e.tx,26);g.fillStyle='#ffd9cc';g.fillText(e.name,e.tx,26);g.lineWidth=1}
  /* the lineages. With the pointer on one, its descent is lit: its own line, and of each ancestor the stretch up to the branch */
  const hov=all.get(trHov)||trHold&&all.get(trHold.id),seg=new Map();if(hov){seg.set(hov.id,Infinity);for(let n=hov,p;(p=all.get(n.par));n=p)seg.set(p.id,n.b)}
  const hy=hov&&(hov.d<0||now-hov.d<now*.2)?y(hov.row):-99;
@@ -738,17 +742,17 @@ function paintTree(){
   g.strokeStyle=col;
   if(hov){const xs=on?(s===Infinity?1e9:x(s)):-1e9;part(x0,xm,yy,lw+(on?.8:0),xs,1,.14);part(xm,x1,yy+T.off,1,xs,.9,.1)}
   else{part(x0,xm,yy,lw,1e9,lit?(live?1:.66):.14,0);part(xm,x1,yy+T.off,1,1e9,lit?.42:.1,0)}
-  if(T.lab&&live&&(n===hov||(n.lbl&&Math.abs(yy-hy)>=11.5))){g.globalAlpha=lit?(n===hov?1:.86):.25;g.fillStyle=INK;g.fillText(n.name,x1+7,yy+3.5)}
-  else if(n===hov&&!live){/* one that is gone, held: its name by the end of its line */const tw=g.measureText(n.name).width,tx=x1+7+tw<w-2?x1+7:Math.max(2,x0-tw-7);g.globalAlpha=1;g.strokeStyle='rgba(2,7,11,.9)';g.lineWidth=3.5;g.strokeText(n.name,tx,yy+3.5);g.fillStyle=INK;g.fillText(n.name,tx,yy+3.5)}}
+  if(T.lab&&live&&(n===hov||(n.lbl&&Math.abs(yy-hy)>=TH.px+.5))){g.globalAlpha=lit?(n===hov?1:.86):.25;g.fillStyle=INK;g.fillText(n.name,x1+7,yy+3.5)}
+  else if(n===hov&&!live){/* one that is gone, held: its name by the end of its line */const tw=g.measureText(n.name).width,tx=x1+7+tw<w-2?x1+7:Math.max(2,x0-tw-7);g.globalAlpha=1;g.strokeStyle=TH.ground;g.lineWidth=3.5;g.strokeText(n.name,tx,yy+3.5);g.fillStyle=INK;g.fillText(n.name,tx,yy+3.5)}}
  g.globalAlpha=1;
  /* the firsts: a dot on the branch, and the word beside it where it is in nobody's way */
- g.font='600 10.5px '+TFONT;const ms=T.miles.filter(m=>{const n=all.get(m.id);return n&&n.row!==undefined}),boxes=ms.map((m,i)=>[x(m.t)-5,y(all.get(m.id).row)+5,10,i]);
+ g.font=TH.b;const ms=T.miles.filter(m=>{const n=all.get(m.id);return n&&n.row!==undefined}),boxes=ms.map((m,i)=>[x(m.t)-5,y(all.get(m.id).row)+5,10,i]);
  ms.forEach((m,i)=>{const n=all.get(m.id),mx=x(m.t),my=y(n.row),s=seg.get(n.id),lit=hov?s!==undefined&&m.t<=s:trFam<0||trFam===n.fam,tw=g.measureText(m.text).width;
   let at=null;for(const[tx,ty]of[[mx+7,my-5],[mx-7-tw,my-5],[mx+7,my+12],[mx-7-tw,my+12]]){
    if(tx<2||tx+tw>w-T.lab-2||ty-9<top-2||ty+2>h)continue;if(boxes.some(b=>b[3]!==i&&tx<b[0]+b[2]+4&&tx+tw+4>b[0]&&ty-10<b[1]+2&&ty+2>b[1]-10))continue;at=[tx,ty,tw,-1];break}
   if(at)boxes.push(at);
-  g.globalAlpha=lit?1:.22;g.fillStyle='#02070b';g.beginPath();g.arc(mx,my,4.2,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(mx,my,2.7,0,TAU);g.fill();
-  if(at){g.strokeStyle='rgba(2,7,11,.88)';g.lineWidth=3.5;g.strokeText(m.text,at[0],at[1]);g.fillStyle=INK;g.fillText(m.text,at[0],at[1])}});
+  g.globalAlpha=lit?1:.22;g.fillStyle=TH.ground;g.beginPath();g.arc(mx,my,4.2,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(mx,my,2.7,0,TAU);g.fill();
+  if(at){g.strokeStyle=TH.ground;g.lineWidth=3.5;g.strokeText(m.text,at[0],at[1]);g.fillStyle=INK;g.fillText(m.text,at[0],at[1])}});
  g.globalAlpha=1}
 function drawTree(){buildTree();if(TR&&trHov&&!TR.all.has(trHov)){trHov=0;treeNote(null)}paintTree()}
 /* what lies under the pointer: an event at the head of the tree, a lineage in it */
