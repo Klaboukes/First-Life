@@ -1101,11 +1101,11 @@ const parts=[],FIRE1=[1.9,.6,.12],FIRE2=[2.4,1.5,.45];
 function part(x,y,z,vx,vy,vz,life,size,c,type,grav,al){if(parts.length<2600)parts.push({x,y,z,vx,vy,vz,life,max:life,size,c,type,grav,al:al||1,sd:Math.random()})}
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts[i]=parts[parts.length-1];parts.pop();continue}
-  p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const f=p.life/p.max;
-  if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f);
+  p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const f=p.life/p.max,ed=Math.hypot(p.x-cam.x,p.y-cam.y,p.z-cam.z);   /* ed: how far from the eye. What is right before it thins out: one puff or glow there was all there was to see, and the picture went pale in two seconds */
+  if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f*smooth(p.size*.5,p.size*5+4,ed));
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
-   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92,rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
-   for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
+   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.5+2,r*2+10,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
+   if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
     C1[0]=p.c[0]*k*1.5;C1[1]=p.c[1]*k*1.1;C1[2]=p.c[2]*k*.9;C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
     put(MOVING,p.x+cR[0]*ca+cU[0]*sa,p.y+cR[1]*ca+cU[1]*sa,p.z+cR[2]*ca+cU[2]*sa,p.x+cR[0]*cm+cU[0]*sm,p.y+cR[1]*cm+cU[1]*sm,p.z+cR[2]*cm+cU[2]*sm,
