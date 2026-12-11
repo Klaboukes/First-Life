@@ -20,7 +20,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 7 | [Life sooner](#7-life-sooner) | medium | | look |
 | 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | look |
 | 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
-| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | busy |
+| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | look |
 | 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | look |
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
@@ -409,3 +409,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **15, An album of worlds** (11 December 2026). Twenty pages take 285 KB beside two whole worlds of 530 KB; a full browser loses only the oldest pages, one that blocks storage only the album. Not tried in Firefox.
 - **11, Nothing in front of the lens** (11 December 2026). What lives and smoke fade before the eye; ten minutes among sky jellies change the brightness by 11 at most (13 before), a late No. 11211 by 25 (26).
 - **12, Under water, without an edge** (11 December 2026). Light, distance and a bed that goes on, no edge seen; going in or out changes the brightness by 25 at most (66 before increment 6), for about the same frame time. The eye dives about twice an hour again, 5.4 trips through the surface, which is over increment 6's goal of 2.
+- **19, An interface that belongs in the painting** (11 December 2026). The hand the owner chose from three trial pages: scratched letters, brushed signs for buttons, dark patches of paint under text, a chapter's name written on and dried away. The worst word stands 5.5 to 1 against the picture behind it; the setup screen fits at 640x280; nothing loads from outside. Not tried on a touch screen.
