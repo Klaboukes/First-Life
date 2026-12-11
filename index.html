@@ -119,6 +119,17 @@ body.awake .era{transition-duration:.3s}
 .tnote i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
 .tnote p{margin:5px 0 0}
 .tnote em{display:block;margin-top:5px;font-style:normal;color:var(--accent)}
+/* the card: what the living thing is that was clicked (the card in game.js). It comes and goes by itself */
+#gl.on:not(.drag){cursor:pointer}
+.who{position:fixed;z-index:4;left:0;top:0;width:15.5rem;max-width:calc(100vw - 16px);padding:11px 13px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(4,14,20,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12.5px;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.who.on{opacity:1;visibility:visible;transition:opacity .25s}
+.who h3{margin:0;font:italic 500 21px/1.1 var(--display)}
+.who p{margin:3px 0 0}
+.who .kind{color:var(--muted)}
+.who .kind i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+.who div{display:flex;gap:6px;margin-top:9px}
+.who button{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:none;font-size:12.5px;cursor:pointer}
+.who button:hover{border-color:rgba(236,242,239,.6)}
 .fams{display:flex;flex-wrap:wrap;gap:2px 4px}
 .fam{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:none;color:var(--muted);font-size:11.5px;cursor:pointer}
 .fam:hover{color:var(--text);background:rgba(236,242,239,.07)}
@@ -238,7 +249,7 @@ body.awake .era{transition-duration:.3s}
     <button class="row" id="btnPast" type="button" hidden>Yesterday's world</button>
     <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
     <hr>
-    <p class="keys">Drag to look · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
+    <p class="keys"><kbd>Drag</kbd> to look · <kbd>click</kbd> a creature or a plant to ask what it is · <kbd>wheel</kbd> to go nearer · <kbd>right drag</kbd> to slide over the land · <kbd>double click</kbd> to fly there · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
   </div>
 
   <section class="legend" id="legend" aria-live="polite">
@@ -277,8 +288,15 @@ body.awake .era{transition-duration:.3s}
       <div class="fams" id="fams" role="group" aria-label="Families of life. Choose one to show it alone in the tree."></div>
     </div>
   </aside>
-
 </div>
+<section class="who" id="who" aria-live="polite" aria-label="About this living thing">
+  <h3 id="whoName"></h3>
+  <p class="kind"><i id="whoDot"></i><span id="whoKind"></span></p>
+  <p id="whoAge"></p>
+  <p id="whoFood"></p>
+  <p id="whoMany"></p>
+  <div><button type="button" id="whoTree" title="Where it came from: its line in the tree of life">Lineage</button><button type="button" id="whoGo" title="Let the camera stay with it">Follow</button></div>
+</section>
 <div id="curtain"></div>
 
 <div class="setup" id="setup">

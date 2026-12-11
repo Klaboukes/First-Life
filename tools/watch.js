@@ -14,6 +14,10 @@
      WATCH.limits(180)          the camera's top speed, acceleration and turn over so many seconds of the world that is open, from frame to
                                 frame (limits: 27 units/s, 30 units/s², 18°/s); the step through the water's surface is left out and counted
                                 (more than a minute or two: in pieces, or the console gives up waiting)
+     await WATCH.hands()        steering by hand at 60 frames a second, with made-up mouse, keys, wheel and fingers: for each thing one can do the
+                                largest change of speed (units/s) and of turn (degrees/s) from one frame to the next, the top speed,
+                                acceleration and turn, and whether the frame came up; hands(['dive', 'drag']) does only those
+     await WATCH.clicks(20)     so many clicks on living things in the picture as it is, and how often the card named the right lineage
      WATCH.world(11211, 5)      goes to a world at an hour of its story (with sliders if wanted: {pOcean: 80})
      WATCH.sheet(2, 2); WATCH.add('a label'); ...; WATCH.hide()      a sheet of pictures over the page, for one screenshot
      await WATCH.form(pick, change)   a form to look at: the commonest lineage that pick accepts, remade by change (see form below)
@@ -80,6 +84,110 @@
       last = n; lim.seconds += .05;
     }
     return JSON.stringify(lim, (k, v) => typeof v === 'number' ? +v.toFixed(1) : v);
+  }
+  /* Steering by hand (increment 17 of the roadmap). Each of TRY is a thing to do with mouse, keys or fingers: a place to start from, and what
+     the hand does at which second; the eye is stepped at 60 frames a second without drawing anything. drift: the camera drifts by itself
+     when it begins (taking over), or takes the eye back at the end (handing back); quiet: the seconds from which the eye is measured */
+  async function hands(only) {
+    const { camBasis, cv } = await import('./paint.js'), S = FL.S, V = S.W.volc, H = FL.hAt, out = {}; cv.setPointerCapture = () => {};
+    const key = (t, k) => window.dispatchEvent(new KeyboardEvent(t ? 'keydown' : 'keyup', { key: k, bubbles: true }));
+    const ptr = (type, x, y, o = {}) => cv.dispatchEvent(new PointerEvent('pointer' + type, { clientX: x, clientY: y, pointerId: o.id || 1, pointerType: o.touch ? 'touch' : 'mouse', button: type === 'move' ? -1 : o.button || 0, buttons: type === 'up' ? 0 : o.button === 2 ? 2 : 1, bubbles: true }));
+    const wheel = (n, x = innerWidth / 2, y = innerHeight * .6) => cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 * n, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+    const cx = innerWidth / 2, cy = innerHeight * .6, held = (k, a, b) => [[a, () => key(1, k)], [b, () => key(0, k)]];
+    /* a drag from a to b seconds, by (dx, dy) pixels in all, that speeds up and, with flick, is let go at full speed */
+    const drag = (a, b, dx, dy, o = {}) => { const n = Math.round((b - a) * 60), l = [[a, () => ptr('down', cx, cy, o)]], f = t => o.flick ? t * t : t * t * (3 - 2 * t); for (let i = 1; i <= n; i++) l.push([a + i / 60, () => ptr('move', cx + dx * f(i / n), cy + dy * f(i / n), o)]); l.push([b + .005, () => ptr('up', cx + dx, cy + dy, o)]); return l; };
+    const pinch = (a, b, from, to, o = {}) => { const n = Math.round((b - a) * 60), l = [[a, () => { ptr('down', cx - from / 2, cy, { touch: true, id: 1 }); ptr('down', cx + from / 2, cy, { touch: true, id: 2 }); }]]; for (let i = 1; i <= n; i++) l.push([a + i / 60, () => { const t = i / n, w = from + (to - from) * t * t * (3 - 2 * t), x = cx + (o.dx || 0) * t * t * (3 - 2 * t); ptr('move', x - w / 2, cy, { touch: true, id: 1 }); ptr('move', x + w / 2, cy, { touch: true, id: 2 }); }]); l.push([b + .005, () => { ptr('up', cx, cy, { touch: true, id: 1 }); ptr('up', cx, cy, { touch: true, id: 2 }); }]); return l; };
+    const twice = (a, x, y, o = {}) => [0, .12].map(d => [a + d, () => { ptr('down', x, y, o); ptr('up', x, y, o); }]);
+    /* places: an open shore with the land ahead, deep water, before the tallest volcano */
+    const v = V.slice().sort((a, b) => H(b.x, b.z) - H(a.x, a.z))[0]; let deep = [0, 0, 1e9]; for (let x = -180; x <= 180; x += 10) for (let z = -180; z <= 180; z += 10) { const h = Math.max(...[[0, 0], [20, 0], [-20, 0], [0, 20], [0, -20]].map(p => H(x + p[0], z + p[1]))); if (h < deep[2]) deep = [x, z, h]; }
+    const at = (x, z, up, dx, dz, dy = 0) => () => { const y = Math.max(H(x, z), S.sea) + up; FL.look(x, y, z, x + dx, y + dy, z + dz); };
+    const far = v.x > 0 ? -1 : 1, home = at(v.x + far * 70, v.z, 14, -far * 60, 8, -14), sea = at(deep[0], deep[1], 8, 30, 0, -4), low = at(v.x + far * 60, v.z, 3, -far * 40, 0, 0), edge = at(150, deep[1], 30, 80, 0, 0);
+    const begin = () => { home(); FL.drift.on = true; FL.drift.manual = -99; FL.shoot('orbit', -v.x * .6, -v.z * .6); };
+    const TRY = {
+      'keys': [home, 5, [...held('w', .2, 2), ...held('d', 1, 2.5)]],
+      'hurry': [home, 6, [...held('shift', .1, 3), ...held('w', .2, 3)]],
+      'arrows': [home, 4, [...held('arrowright', .2, 1.4), ...held('arrowleft', 1.6, 2.2)]],
+      'drag': [home, 3, drag(.2, 1.4, 420, 60)],
+      'flick': [home, 3, drag(.2, .7, 260, -30, { flick: true })],
+      'finger': [home, 3, drag(.2, 1.2, -320, 40, { touch: true, flick: true })],
+      'wheel in': [home, 4, [0, .12, .24, .36, .48, .6].map(t => [.2 + t, () => wheel(1)])],
+      'wheel out': [home, 4, [0, .12, .24, .36].map(t => [.2 + t, () => wheel(-1)])],
+      'slide': [home, 4, drag(.2, 1.4, 300, 160, { button: 2 })],
+      'pinch': [home, 4, pinch(.2, 1.2, 120, 360)],
+      'two fingers': [home, 4, pinch(.2, 1.2, 200, 205, { dx: 260 })],
+      'double click': [home, 14, twice(.2, cx + 120, cy + 40)],
+      'double tap': [home, 14, twice(.2, cx - 120, cy + 60, { touch: true })],
+      'dive': [sea, 14, [...held('q', .2, 5), ...held('e', 7, 12)]],
+      'under way into the sea': [at(deep[0], deep[1], 14, 30, 0, -30), 10, held('w', .2, 6)],
+      'up the volcano': [low, 12, held('w', .2, 9)],
+      'up the volcano in a hurry': [low, 8, [...held('shift', .1, 6), ...held('w', .2, 6)]],
+      'over the edge': [edge, 9, [...held('shift', .1, 6), ...held('w', .2, 6)]],
+      'taking over, keys': [begin, 14, held('w', 10, 13), 1],
+      'taking over, wheel': [begin, 14, [10, 10.15, 10.3].map(t => [t, () => wheel(1)]), 1],
+      'taking over, a touch': [begin, 14, drag(10, 10.2, 8, 0), 1],
+      'handing back': [home, 60, [...held('w', .2, 2), [4, () => { FL.drift.on = true; FL.drift.manual = FL.clock - 22; }]], 1, 2.8],
+      'handing back at speed': [home, 40, [...held('shift', .1, 4), ...held('w', .2, 4), [4, () => { FL.drift.on = true; FL.drift.manual = FL.clock - 22; }]], 1, 4],
+    };
+    for (const name in TRY) {
+      if (only && !only.includes(name)) continue;
+      const [start, sec, list, drift, quiet = 0] = TRY[name]; start(); camBasis(); FL.drift.keep = null; let p = null, i = 0, woke = false, snaps = 0; const ev = list.slice().sort((a, b) => a[0] - b[0]);
+      const m = { speedJump: 0, turnJump: 0, speed: 0, acceleration: 0, turn: 0 }, big = (k, x, t) => { if (x > m[k]) { m[k] = x; if (k === 'speedJump') m.at = t; } }; document.body.classList.remove('awake');
+      for (let n = 0; n < sec * 60; n++) {
+        const t = n / 60; while (i < ev.length && ev[i][0] <= t) ev[i++][1]();
+        FL.clock += 1 / 60; FL.steer(1 / 60, FL.clock); camBasis(); if (document.body.classList.contains('awake')) woke = true;
+        const c = FL.cam, e = Math.cos(c.pitch), q = { x: c.x, y: c.y, z: c.z, d: [Math.sin(c.yaw) * e, Math.sin(c.pitch), -Math.cos(c.yaw) * e], under: c.y < S.sea, v: null, w: null };
+        if (p) {
+          if (p.under !== q.under) snaps++;
+          else {
+            q.v = [(q.x - p.x) * 60, (q.y - p.y) * 60, (q.z - p.z) * 60];
+            q.w = [p.d[1] * q.d[2] - p.d[2] * q.d[1], p.d[2] * q.d[0] - p.d[0] * q.d[2], p.d[0] * q.d[1] - p.d[1] * q.d[0]].map(x => x * 60 * 180 / Math.PI);
+            if (t >= quiet) {
+              big('speed', Math.hypot(...q.v)); big('turn', Math.hypot(...q.w));
+              if (p.v) { const j = Math.hypot(q.v[0] - p.v[0], q.v[1] - p.v[1], q.v[2] - p.v[2]); big('speedJump', j, t); big('acceleration', j * 60); big('turnJump', Math.hypot(q.w[0] - p.w[0], q.w[1] - p.w[1], q.w[2] - p.w[2])); }
+            }
+          }
+        }
+        p = q;
+      }
+      for (const k in m) m[k] = +m[k].toFixed(2); out[name] = Object.assign(m, snaps ? { snaps } : {}, woke ? { frame: 'came' } : {}, { end: [FL.cam.x, FL.cam.y - Math.max(H(FL.cam.x, FL.cam.z), S.sea), FL.cam.z].map(x => Math.round(x)).join() });
+      for (const k of ['w', 'a', 's', 'd', 'q', 'e', 'shift', 'arrowleft', 'arrowright']) key(0, k);
+    }
+    FL.drift.on = true; return out;
+  }
+  /* Clicks on living things (increment 18 of the roadmap). In the picture as it is, n times: a thing that is painted (an animal, a crowd, a
+     plant, a low plant, as many of each as there are), a point on one of its strokes, and whether it can be seen there, which the picture itself
+     says: it is painted once with the thing and once without, and the point has to change. Then a click there; right when the card names its
+     lineage. shift moves the click so many pixels off the point, any way */
+  async function clicks(n = 20, shift = 0, kinds = ['animal', 'crowd', 'plant', 'low']) {
+    const { render, actors, cam, camBasis, cF, cR, cU, cv } = await import('./paint.js'), P = FL.paint, r = P.renderer, gl = r.getContext(), out = { right: 0, wrong: [], tried: 0, of: {} }; cv.setPointerCapture = () => {};
+    const px = new Uint8Array(25 * 4), bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight, pickOne = l => l[Math.random() * l.length | 0];
+    const look = (x, y) => { render(FL.clock, 0); gl.readPixels(Math.round(x / innerWidth * bw) - 2, Math.round(bh - y / innerHeight * bh) - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px); return Array.from(px); };
+    const change = (a, b) => { let s = 0; for (let i = 0; i < 100; i++) s += Math.abs(a[i] - b[i]); return s / 75; };
+    /* a thing: its lineage, where one of its strokes is, and how to leave it out and put it back */
+    const at = (a, i) => [0, 1, 2].map(k => a[i * 32 + k] * .25 + a[i * 32 + 4 + k] * .5 + a[i * 32 + 8 + k] * .25);
+    const thing = kind => {
+      if (kind === 'animal' || kind === 'crowd') {
+        const a = pickOne((kind === 'animal' ? actors : P.SHOALS).filter(a => a.mt === FL.clock && a.m1 > a.m0 && !a.dying && a.sc > .6)); if (!a) return null; const sc = a.sc;
+        return { s: a.s, speck: a.m === 0, p: at(P.moving.a, a.m0 + (Math.random() * (a.m1 - a.m0) | 0)), off: () => { a.sc = 0; }, on: () => { a.sc = sc; } };
+      }
+      const g = pickOne(P.reg.filter(g => { const l = kind === 'plant' ? g.pl : g.lw; return l && l.L.n && g.d < (kind === 'plant' ? 170 : 55); })); if (!g) return null;
+      const l = kind === 'plant' ? g.pl : g.lw, a = l.L.a, i = Math.random() * l.L.n | 0, who = kind === 'plant' ? l.who : l.S; let j = who.length - 1; while (j > 0 && (l.at[j] > i || !who[j])) j--; let e = j + 1; while (e < who.length && l.at[e] <= l.at[j]) e++;
+      const from = l.at[j], to = e < who.length ? l.at[e] : l.L.n, keep = []; if (!who[j] || a[i * 32 + 28] > 0 || kind === 'low' && a[i * 32 + 15] < .5 && a[i * 32 + 21]) return null;   /* not the earth under a low plant */
+      return { s: who[j], p: at(a, i), off: () => { for (let q = from; q < to; q++) { keep.push(a[q * 32 + 23]); a[q * 32 + 23] = 0; } l.M.sync(); }, on: () => { for (let q = from; q < to; q++) a[q * 32 + 23] = keep[q - from]; l.M.sync(); } };
+    };
+    for (let tries = 0; tries < n * 60 && out.tried < n; tries++) {
+      render(FL.clock, 0); camBasis(); const kind = kinds[tries % kinds.length], t = thing(kind); if (!t || !t.s) continue;
+      const d = [t.p[0] - cam.x, t.p[1] - cam.y, t.p[2] - cam.z], z = d[0] * cF[0] + d[1] * cF[1] + d[2] * cF[2], f = innerHeight / 2 / Math.tan(cam.fov * Math.PI / 360); if (z < 1.5) continue;
+      const x = innerWidth / 2 + (d[0] * cR[0] + d[1] * cR[1] + d[2] * cR[2]) / z * f, y = innerHeight / 2 - (d[0] * cU[0] + d[1] * cU[1] + d[2] * cU[2]) / z * f; if (x < 30 || x > innerWidth - 30 || y < 30 || y > innerHeight - 30) continue;
+      const with_ = look(x, y); t.off(); const without = look(x, y); t.on(); const c = change(with_, without); if (c < 18) continue;
+      const an = Math.random() * 6.3, X = x + Math.cos(an) * shift, Y = y + Math.sin(an) * shift; render(FL.clock, 0);
+      const t0 = performance.now(), hit = P.pick(X, Y), ms = performance.now() - t0; out.ms = Math.max(out.ms || 0, ms);
+      /* first one in a far corner, so that two clicks near each other are not taken for a double one */
+      for (const [x, y] of [[X < innerWidth / 2 ? innerWidth - 3 : 3, 3], [X, Y]]) for (const type of ['down', 'up']) cv.dispatchEvent(new PointerEvent('pointer' + type, { clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }));
+      out.tried++; const name = t.speck ? 'speck' : kind, o = out.of[name] = out.of[name] || [0, 0]; o[1]++;
+      if (FL.card && FL.card.id === t.s.id) { out.right++; o[0]++; } else  out.wrong.push(`${kind} ${t.s.kind} at ${Math.round(x)},${Math.round(y)}, ${Math.round(z)} away, change ${Math.round(c)}: named ${FL.card ? FL.card.kind + (hit ? ' (' + hit.what + ' ' + Math.round(Math.hypot(hit.x - cam.x, hit.y - cam.y, hit.z - cam.z)) + ' away)' : '') : 'nothing'}`);
+    }
+    return out;
   }
   const R = { done: true };
   function go(jobs) {
@@ -196,5 +304,5 @@
     }
     return d.kind + ' ' + d.b.join('') + (a ? ' seen' : mv ? ' none there' : '');
   }
-  window.WATCH = { world, run, sums, limits, go, get log() { return log; }, get pics() { return pics; }, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green, form, plot, at };
+  window.WATCH = { world, run, hands, clicks, sums, limits, go, get log() { return log; }, get pics() { return pics; }, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green, form, plot, at };
 })();

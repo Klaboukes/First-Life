@@ -61,6 +61,7 @@ WATCH.report()
 
 - `limits`: under 27 units/s, 30 units/s², 18°/s. The step through the water's surface is counted apart.
 - `go`: calm over a longer time (shots an hour, trips through the surface, changes of brightness). Ten minutes a world at least: just after a jump in time the eye is busier than usual. In a story of four or eight hours: 25 to 30 shots an hour, a trip through the surface only for a first of weight 3 that lies deep, and no change of brightness over 25 of the camera's doing (`ofTheCameraAlone`; `changes` says what each one was, `WATCH.pics` shows it, and a meteor's own light still goes over). `firstsOfWeight3` lists the big firsts that were never shown. The page has to be in view while it watches (`show_pane` and `tabs_select`): hidden, it all but stands still.
+- `await WATCH.clicks(12)` after a change to a stroke's form, to the plants, the low growth or the animals: the card has to name what was clicked, 19 times in 20 (`pick` in `paint.js`). More than some 16 at a time takes too long for one call.
 - `FL.drift.trail` says what became of each big moment of the story.
 
 Nothing is saved from the moment `watch.js` is loaded until the page is reloaded.

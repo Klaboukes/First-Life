@@ -599,9 +599,9 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
   case 6:low((a,b,c,d)=>fanT(a,b,c,d,v,s,0,false));break;case 7:low((a,b,c,d)=>coilT(a,b,c,d,v,s,0));break;case 8:low((a,b,c,d)=>globeT(a,b,c,d,v,s,0));break;case 9:vineT(x,y,z,h,v,s,0);break;case 10:low((a,b,c,d)=>ribT(a,b,c,d*.7,v,s,0));break;case 11:low((a,b,c,d)=>sailT(a,b,c,d,v,s,0));break;case 12:caneT(x,y,z,h,v,s,0);break;default:fan(x,y,z,.3+sz*.5,1.2+sz*3,v,true,false)}
  return null}
 function plantRegion(r){
- if(!r.pl){const L=layer(96);r.pl={L,M:hang(strokeMesh(L,lifeMat),7)}}
- const L=r.pl.L;L.n=0;PL=L;
- for(let j=0;j<SLOTS;j++){const i=r.k*SLOTS+j,s=slotS[i],o=i*NF;if(!s){SHADE.a[o+23]=0;continue}
+ if(!r.pl){const L=layer(96);r.pl={L,M:hang(strokeMesh(L,lifeMat),7),at:new Array(SLOTS).fill(0),who:new Array(SLOTS).fill(null)}}
+ const L=r.pl.L;L.n=0;PL=L;r.pl.ball=null;
+ for(let j=0;j<SLOTS;j++){const i=r.k*SLOTS+j,s=slotS[i],o=i*NF;r.pl.at[j]=L.n;r.pl.who[j]=s;if(!s){SHADE.a[o+23]=0;continue}
   const v=vis(s),x=slotX[i],z=slotZ[i],y=slotY[i];pr=mkRng(i*7919+s.id*31);PB=slotT[i];PN=0;PD=slotD[i];
   const sh=plant(s,v,x,y,z,SEA-.6-y);
   if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8),P=k=>{const ax=x-SUNH[0]*sh[0]*SHK*k,az=z-SUNH[2]*sh[0]*SHK*k;return[ax,H(ax,az)+.4,az]},p0=P(.02),pm=P(.5),p2=P(1);
@@ -748,11 +748,11 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
   w.T[i]=young?Math.max(time,T0+4.5)+Math.random()*2.5:time+Math.random()*(fresh?.3:2.5);w.dirty=true}}
 /* a region's low growth as strokes: always the same gestures for the same site and lineage, so it can be laid out again at any time */
 function lowRegion(r){const w=r.lw,L=w.L;L.n=0;PL=L;
- for(let i=0;i<LN;i++){const s=w.S[i];if(!s)continue;N3[0]=w.NX[i];N3[1]=w.NY[i];N3[2]=w.NZ[i];pr=mkRng(r.k*7919+i*131+s.id*31);PB=w.T[i];PN=0;PD=w.D[i];
+ for(let i=0;i<LN;i++){const s=w.S[i];w.at[i]=L.n;if(!s)continue;N3[0]=w.NX[i];N3[1]=w.NY[i];N3[2]=w.NZ[i];pr=mkRng(r.k*7919+i*131+s.id*31);PB=w.T[i];PN=0;PD=w.D[i];
   lowPlant(s,w.V[i],w.X[i],w.Y[i],w.Z[i],w.Zn[i],w.SV[i],N3,w.TP[i])}
  w.M.sync();w.dirty=false}
 function lowLayer(r,time){const L=layer(1100),f=()=>new Float32Array(LN);
- r.lw={L,M:hang(strokeMesh(L,lowMat,4),8.5),S:new Array(LN).fill(null),V:new Array(LN).fill(null),Zn:new Uint8Array(LN),T:f(),D:f(),X:f(),Z:f(),Y:f(),NX:f(),NY:f(),NZ:f(),N1:f(),P:f(),E:f(),A:f(),K:f(),SV:f(),TP:f(),dirty:false,wipe:0};
+ r.lw={L,M:hang(strokeMesh(L,lowMat,4),8.5),S:new Array(LN).fill(null),V:new Array(LN).fill(null),Zn:new Uint8Array(LN),T:f(),D:f(),X:f(),Z:f(),Y:f(),NX:f(),NY:f(),NZ:f(),N1:f(),P:f(),E:f(),A:f(),K:f(),SV:f(),TP:f(),at:new Uint16Array(LN),dirty:false,wipe:0};
  nLow++;lowSites(r);lowSync(r,time,true);lowRegion(r)}
 function lowDrop(r){scene.remove(r.lw.M);r.lw.M.geometry.dispose();r.lw=null;nLow--}
 /* the ground under a region moved: its low growth fades, and is laid out again on the new ground */
@@ -1620,11 +1620,11 @@ export function render(time,dt){
   if(dx*cF[0]+dy*cF[1]+dz*cF[2]<Math.sqrt(d2)*cosView-a.L*2.5-4){
    /* one above the water may still show as a reflection in it */
    const my=2*SEA-a.y-cam.y;if(a.y<SEA||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.sqrt(dx*dx+my*my+dz*dz)*cosView-a.L*2.5-4)continue}
-  if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);continue}
-  drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));
+  if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);a.m0=a.m1=0;a.mt=time;continue}
+  a.m0=MOVING.n;drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));a.m1=MOVING.n;a.mt=time;
   if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
- for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}drawShoal(h,time,cosView,under)}
+ for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}h.m0=MOVING.n;drawShoal(h,time,cosView,under);h.m1=MOVING.n;h.mt=time}
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
  {const t0=performance.now(),lowR=lowReach()+30;   /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
@@ -1657,8 +1657,65 @@ export function render(time,dt){
  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
+/* =====================================================================
+   PICKING: what living thing is under a point of the window
+   ===================================================================== */
+/* Nothing is kept for this but which strokes are whose: a plant's place in its region's layer (r.pl.at, who), a site's in the low growth
+   (w.at), and an animal's or a crowd's among the moving strokes of the last frame (m0 to m1, as long as mt is that frame's time). pick
+   (px, py in the window, reach in pixels) lays the strokes near that point on the window as the shader would and measures how far outside
+   each one the point is. What lies behind a plant or an animal that is right under the point is out (an animal may have some low growth before it); of the rest the nearest to the
+   point wins, with a few pixels' start for an animal over a plant and for a plant over the low growth, and never one behind a hill.
+   Returns {s the lineage, x, y, z, what: 'animal' | 'crowd' | 'plant' | 'low' | 'speck', it: the animal or the crowd}, or null */
+const START={animal:0,crowd:0,speck:2,plant:4,low:4.5};
+/* the profile of a stroke along its length (prof in brush.js); a dab is a disc */
+const wide=(t,sh)=>sh>2.5?Math.sqrt(Math.max(0,1-(2*t-1)**2)):sh<.5?1:sh<1.5?1-.9*t*t:Math.pow(Math.max(0,Math.sin(Math.PI*t)),.62);
+/* a ball round all the strokes of each plant of a region (rafts drift far above their place): made at the first click after it was painted */
+function balls(L,at){const B=new Float32Array(SLOTS*4),a=L.a;for(let j=0;j<SLOTS;j++){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],n=j+1<SLOTS?at[j+1]:L.n;if(at[j]>=n)continue;
+  for(let i=at[j];i<n;i++)for(const p of[0,4,8])for(let k=0;k<3;k++){const v=a[i*NF+p+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
+  for(let k=0;k<3;k++)B[j*4+k]=(lo[k]+hi[k])/2;B[j*4+3]=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2+1.5}return B}
+/* the land stands between the eye and (x,y,z) */
+function behind(x,y,z){const dx=x-cam.x,dy=y-cam.y,dz=z-cam.z,l=Math.hypot(dx,dz),n=clamp(l/1.3|0,4,240),end=1-3/Math.max(l,3);for(let i=1;i<n&&i/n<end;i++){const f=i/n;if(H(cam.x+dx*f,cam.z+dz*f)>cam.y+dy*f+.3)return true}return false}
+export function pick(px,py,reach=12){
+ const W=innerWidth,Hh=innerHeight,f=Hh/2/Math.tan(cam.fov*Math.PI/360),under=cam.y<SEA,far=lowMat.uniforms.uLod.value,found=[],P={e:0,z:0,x:0,y:0,z3:0,full:false,mid:0};
+ const X=(x,y,z,d)=>W/2+((x-cam.x)*cR[0]+(y-cam.y)*cR[1]+(z-cam.z)*cR[2])/d*f,Y=(x,y,z,d)=>Hh/2-((x-cam.x)*cU[0]+(y-cam.y)*cU[1]+(z-cam.z)*cU[2])/d*f,D=(x,y,z)=>(x-cam.x)*cF[0]+(y-cam.y)*cF[1]+(z-cam.z)*cF[2];
+ const dir=norm([0,1,2].map(i=>cF[i]*f+cR[i]*(px-W/2)-cU[i]*(py-Hh/2)));
+ /* is the point within reach of stroke o of a layer? Then P is how far outside it (e) and where on it */
+ const near=(a,o,low)=>{const ax=a[o],ay=a[o+1],az=a[o+2],bx=a[o+8],by=a[o+9],bz=a[o+10],cx=a[o+4],cy=a[o+5],cz=a[o+6],w=a[o+3];
+  const mx=ax*.25+cx*.5+bx*.25,my=ay*.25+cy*.5+by*.25,mz=az*.25+cz*.5+bz*.25,d=D(mx,my,mz),L=(Math.hypot(cx-ax,cy-ay,cz-az)+Math.hypot(bx-cx,by-cy,bz-cz)+Math.hypot(bx-ax,by-ay,bz-az))*.5;
+  if(d<-L||d>L*2&&Math.hypot(X(mx,my,mz,d)-px,Y(mx,my,mz,d)-py)>(L*.55+w*.5+.3)*f/d*1.1+reach)return false;
+  /* what cannot be seen: not yet there or on its way out, thinned out, sunk out of sight */
+  if(a[o+11]>NOW-.6||a[o+28]>0&&NOW-a[o+28]>1.5)return false;
+  const r=Math.hypot(mx-cam.x,my-cam.y,mz-cam.z);let op=a[o+23]*Math.min(1,w*f/Math.max(r,.1)/1.5);
+  if(low)op*=1-smooth(far.x,far.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.4||r>120)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);if(op<.16)return false;
+  const ph=ax*.031+az*.023,g=.55+.45*Math.sin(NOW*.19+ph*.5),u=Math.sin(NOW*.7+ph)*g,v=Math.cos(NOW*.53+ph*1.3)*g,s0=Math.max(0,a[o+24]),s2=a[o+25],sh=a[o+15],nl=a[o+20]*a[o+20]+a[o+21]*a[o+21]+a[o+22]*a[o+22]>.01;
+  let best=1e9,x0=0,y0=0,h0=-1,in0=0;
+  for(let i=0;i<=8;i++){const t=i/8,q=1-t,k0=q*q,k1=2*q*t,k2=t*t,sw=s0*(k0+k1*.5)+s2*(k2+k1*.5),x=ax*k0+cx*k1+bx*k2+u*sw,y=ay*k0+cy*k1+by*k2,z=az*k0+cz*k1+bz*k2+v*sw,d=D(x,y,z);if(d<.25){h0=-1;continue}
+   /* toward its end the brush runs out of paint; its edge is ragged, and thinner than its width */
+   const load=sh>2.5?1:1-a[o+19]*(.2+.8*smooth(.1,1,t)),xx=X(x,y,z,d),yy=Y(x,y,z,d);if(load<.22){h0=-1;continue}
+   let hw=w*.43*wide(t,sh)*f/d*Math.min(1,load*1.6);
+   if(nl){/* it lies on the ground, or is a leaf with a side of its own: as wide as that side shows across the mark */const tx=(cx-ax)*q+(bx-cx)*t+1e-5,ty=(cy-ay)*q+(by-cy)*t,tz=(cz-az)*q+(bz-cz)*t,sx=ty*a[o+22]-tz*a[o+21],sy=tz*a[o+20]-tx*a[o+22],sz=tx*a[o+21]-ty*a[o+20],l=Math.hypot(sx,sy,sz)||1,e=.01,
+     ux=X(x+tx*e,y+ty*e,z+tz*e,D(x+tx*e,y+ty*e,z+tz*e))-xx,uy=Y(x+tx*e,y+ty*e,z+tz*e,D(x+tx*e,y+ty*e,z+tz*e))-yy,vx=X(x+sx/l*e,y+sy/l*e,z+sz/l*e,D(x+sx/l*e,y+sy/l*e,z+sz/l*e))-xx,vy=Y(x+sx/l*e,y+sy/l*e,z+sz/l*e,D(x+sx/l*e,y+sy/l*e,z+sz/l*e))-yy;hw*=Math.abs(ux*vy-uy*vx)/(Math.hypot(ux,uy)+1e-9)/(e*f/d)}
+   let e=1e9,hh=hw;
+   if(h0>=0){const dx=xx-x0,dy=yy-y0,c=clamp(((px-x0)*dx+(py-y0)*dy)/(dx*dx+dy*dy+1e-6),0,1);hh=h0+(hw-h0)*c;e=Math.hypot(px-x0-dx*c,py-y0-dy*c)-hh}
+   if(e<best){best=e;in0=e/Math.max(hh,.5);P.z=d;P.x=x;P.y=y;P.z3=z}x0=xx;y0=yy;h0=hw}
+  P.full=in0<-.4&&op>.5&&sh<3.5&&!(low&&nl&&sh<.5);P.mid=Math.max(-1,Math.min(0,in0))*(low&&nl?1:2);
+  P.e=best;return best<reach};
+ /* does a ball of radius R round (x,y,z) come within reach of the point? */
+ const round=(x,y,z,R)=>{const d=D(x,y,z);return d>-R&&(d<R*1.5||Math.hypot(X(x,y,z,d)-px,Y(x,y,z,d)-py)<R*f/d*1.2+reach)};
+ const note=(s,what,it)=>{if(s)found.push({s,what,it,e:Math.max(0,P.e),d:P.z,x:P.x,y:P.y,z:P.z3,full:P.full,mid:P.mid})};
+ for(const list of[actors,SHOALS])for(const a of list){if(a.mt!==NOW||a.dying&&a.sc<.4)continue;const what=list===SHOALS?'crowd':'animal';
+  for(let i=a.m0;i<a.m1;i++)if(near(MOVING.a,i*NF,false))note(a.s,a.m===0?'speck':what,a);
+  if(a.m0===a.m1&&what==='animal'&&a.m<2){/* a speck far off is a light */const d=D(a.x,a.y,a.z);if(d>1){P.e=Math.hypot(X(a.x,a.y,a.z,d)-px,Y(a.x,a.y,a.z,d)-py)-.4*f/d;if(P.e<Math.min(reach,6)){P.z=d;P.x=a.x;P.y=a.y;P.z3=a.z;found.push({s:a.s,what:'speck',it:a,e:Math.max(0,P.e),d,x:a.x,y:a.y,z:a.z,full:false,mid:0})}}}}
+ for(const r of reg){const vx=r.cx-cam.x,vy=r.cy-cam.y,vz=r.cz-cam.z,al=vx*dir[0]+vy*dir[1]+vz*dir[2],dd=Math.hypot(vx,vy,vz);
+  if(r.pl&&(!under||dd<330)){const L=r.pl.L,at=r.pl.at,b=r.pl.ball||(r.pl.ball=balls(L,at));for(let j=0;j<SLOTS;j++){const s=r.pl.who[j];if(!s||!round(b[j*4],b[j*4+1],b[j*4+2],b[j*4+3]))continue;for(let i=at[j],n=j+1<SLOTS?at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,false))note(s,'plant',null)}}
+  if(al>-r.rad&&r.lw&&LOWON&&dd<lowReach()+22&&Math.hypot(vx-dir[0]*al,vy-dir[1]*al,vz-dir[2]*al)<r.rad+6+Math.max(0,al)*reach/f){const w=r.lw,L=w.L;for(let j=0;j<LN;j++){const s=w.S[j];if(!s||!round(w.X[j],w.Y[j]+1,w.Z[j],3+(s.kind==='beard'?w.TP[j]:0)))continue;for(let i=w.at[j],n=j+1<LN?w.at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,true))note(s,'low',null)}}}
+ let front=1e9,grass=1e9;for(const h of found)if(h.full){if(h.what==='low')grass=Math.min(grass,h.d);else if(h.what!=='speck')front=Math.min(front,h.d)}
+ const sc=h=>h.e+START[h.what]+h.mid+h.d*.004;   /* the middle of a mark counts for a little more than its edge */
+ for(const h of found.filter(h=>h.d<=front+.8&&h.d<=(h.what==='plant'||h.what==='low'?grass+.8:grass*2)).sort((a,b)=>sc(a)-sc(b)))if(!behind(h.x,h.y,h.z))return{s:h.s,x:h.x,y:h.y,z:h.z,what:h.what,it:h.it};
+ return null}
+
 /* for the console, through FL in game.js */
-export const debug={U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
+export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
  rooted:s=>vis(s).sess?(s.inn&I.LAND?2:1):0,
  /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
