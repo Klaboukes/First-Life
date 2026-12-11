@@ -1737,9 +1737,13 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
   c=mix(c/m*tm,vec3(tm),smoothstep(1.2,5.,m)*.55);
   /* no weave of a canvas and no tooth here: whatever is laid on the window stays where it is while the world turns under it, and reads
-     as dust on a glass (the owner's recording). The strokes carry their own grain (bristles, in the stroke shader) */
+     as dust on a glass (the owner's recording). The strokes carry their own grain (bristles, in the stroke shader). What the tooth also
+     did, by the way, was to hide the steps of 256 levels in smooth dark water: those come back as faint lines that follow the depth.
+     A nudge of half a level, another for every pixel and the same in every frame, breaks them up and is far too small and too fine to
+     be seen (interleaved gradient noise: no blob, no pattern a hand's width across, no shimmer) */
   vec2 d=uv-.5;c*=1.-.3*pow(dot(d,d)*2.,1.4);
-  oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`})));
+  float dz=fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))))-.5;
+  oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+dz/255.,1.);}`})));
 
 let detail=1;const size=new THREE.Vector2();
 /* THE GOVERNOR. On a graphics card that cannot keep up the picture is made smaller by itself, a step at a time (gov.q is the
@@ -1994,7 +1998,7 @@ export function pick(px,py,reach=12){
  return null}
 
 /* for the console, through FL in game.js */
-export const debug={pick,under:()=>LU.out,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
+export const debug={pick,under:()=>Object.fromEntries([...LU.parts].map(([k,p])=>[k,p.out])),moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
  rooted:s=>vis(s).sess?(s.inn&I.LAND?2:1):0,
  /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
