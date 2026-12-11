@@ -88,7 +88,7 @@ function bakeShade(){const W=S.W,c=WS/(HN-1);for(let j=0;j<HN;j++)for(let i=0;i<
 function shadeAt(x,z){const fx=clamp((x/WS+.5)*(HN-1),0,HN-1.001),fz=clamp((z/WS+.5)*(HN-1),0,HN-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,o=j*HN+i;return(shade[o]*(1-u)+shade[o+1]*u)*(1-v)+(shade[o+HN]*(1-u)+shade[o+HN+1]*u)*v}
 /* Paint for a surface: its own colour under this light. Light wraps a little round the form. Under water the
    sun is spread and filtered: no hard shade, less red, dimmer with depth. */
-function lit(alb,n,vis,y,k=1){let d=Math.max((n[0]*SUN[0]+n[1]*SUN[1]+n[2]*SUN[2]+.38)/1.38,0)*vis;const up=.5+.5*n[1];
+function lit(alb,n,vis,y,k=1){let d=Math.max((n[0]*SUN[0]+n[1]*SUN[1]+n[2]*SUN[2]+.38)/1.38,0);const up=.5+.5*n[1];d*=y<SEA?.6+.4*vis:vis;
  if(y<SEA){const att=Math.exp(-(SEA-y)*.05),a=.45+.55*att;d=(d*.4+.3)*att;return[alb[0]*(SUNC[0]*d*.55+AMB[0]*.5*a)*k,alb[1]*(SUNC[1]*d*1.05+AMB[1]*a)*k,alb[2]*(SUNC[2]*d*1.5+AMB[2]*.95*a)*k]}
  return[alb[0]*(SUNC[0]*d+AMB[0]*up+BNC[0])*k,alb[1]*(SUNC[1]*d+AMB[1]*up+BNC[1])*k,alb[2]*(SUNC[2]*d+AMB[2]*up+BNC[2])*k]}
 /* the height of the ground; outside the map the sea bed goes on (bedH): from the height at the edge it goes over to BED, the middle of what lies along the edges, and down in
