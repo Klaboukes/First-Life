@@ -291,6 +291,8 @@ function auto(dt,time){
    if(rise>0){slow=Math.min(slow,(below?1.5:3-2*sl)/rise);if(g+3.5>hh&&(!sh.under||hh>sea||g+3.5<sea-1.3))hh=g+3.5}}}
  /* the higher, the faster it may go: the ground then passes at the same quiet pace */
  {let top=Math.min(Math.max(.6,slow),below?5.5:clamp(7+(cam.y-Math.max(gc,sea))*.32,8,sh.hurry?34:26)*(1-.4*sl));   /* in a long story at three fifths of that: what passes under the eye changes the picture's brightness too */const tau=5,w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x);
+  /* past a volcano slower still: its smoke is pale and its cone is dark, and close by either one fills the picture in two seconds */
+  if(sl>0){let v2=1e9;for(const v of W.volc)v2=Math.min(v2,Math.hypot(v.x-cam.x,v.z-cam.z));top*=1-.6*sl*(1-smooth(25,65,v2))}
   if(wait)top=Math.min(top,1.2);
   /* a glide, not a plunge: coming in high, it goes no faster forward than the way down allows, or it would end up above the subject looking straight down */
   if(fin<1e8){const need=Math.max(0,cam.y-Math.max(fin,sea+3))/8+(fin<sea?Math.max(0,Math.min(cam.y,sea+3)-fin)/3.2:0);   /* seconds the way down will take: through the air, then through the water */
