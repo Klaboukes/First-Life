@@ -85,7 +85,7 @@ function colours(sky){const at=i=>[sky[i*3],sky[i*3+1],sky[i*3+2]],add=(a,b,k)=>
  return{gold:bright(core).map((v,i)=>i===2?v*.86:v),sh:dark(add(top,side,.36),24,.8),deep:dark(add(top,at(1),.5),74,1)}}
 async function dress(sky){const me=++job,c=colours(sky),n3=c=>c.map(v=>Math.round(v)).join();
  ROOT.setProperty('--gold',css(c.gold));ROOT.setProperty('--sh',n3(c.sh));
- const jobs=[['--card',680,640,41,(g,W,H)=>patch(g,W,H,c.sh,mix(c.sh,c.deep,.5),7)],['--notes',900,640,43,(g,W,H)=>patch(g,W,H,lum(c.sh,.5),lum(c.sh,.95),7)],
+ const jobs=[['--card',680,640,41,(g,W,H)=>patch(g,W,H,c.sh,mix(c.sh,c.deep,.5),7)],['--notes',900,640,43,(g,W,H)=>patch(g,W,H,lum(c.sh,.45),lum(c.sh,.9),7)],
   line('--rule2',c.gold,'#fff0c4',.1),line('--under',c.gold,'#fff0c4',.3,220),['--knob',60,60,5,g=>dab(g,60,c.gold,'#fff2cf')],...GOLDEN.map(n=>sign(n,c.gold,'#fff0cf'))];
  if(!creamed)jobs.unshift(...Object.keys(SIGN).filter(n=>!GOLDEN.includes(n)).map(n=>sign(n,...CREAM)),line('--rule','#f7efdc','#e8dcc0',.35),line('--line','#f7efdc','#e8dcc0',.35,160),
   ['--ring',72,72,9,g=>{let d='';for(let i=0;i<=30;i++){const u=-1.9+i/30*5.75,q=26*(1+.03*Math.sin(u*2));d+=(i?'L':'M')+(36+Math.cos(u)*q).toFixed(2)+' '+(36+Math.sin(u)*q).toFixed(2)}along(g,d,6,...CREAM,1,.75)}]);
