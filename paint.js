@@ -11,7 +11,7 @@
 // EVENTS      impacts, eruptions, storms
 // THE EASEL   the passes, the camera, what game.js calls
 import * as THREE from 'three';
-import {WS,HN,RG,NR,RS,TAU,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter,over} from './sim.js';
+import {WS,HN,RG,NR,RS,TAU,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter,over,hilltop} from './sim.js';
 import {NF,layer,room,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat} from './brush.js';
 
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -1593,9 +1593,9 @@ function stepLava(dt,time){const E=S.W.edits,soon=time>=lavaT||lavaT-time>1,done
   if(!done)for(let i=E.length-1;i>=0&&i>E.length-24;i--){const e=E[i];if(e.t!=='c'&&S.tick<e.at+e.dur*2&&!LAVA.some(l=>l.e===e))LAVA.push({e,f:(S.tick-e.at)/e.dur})}}
  for(let i=LAVA.length-1;i>=0;i--){const l=LAVA[i],e=l.e;l.f=done?l.f+dt/90:l.f+(Math.min(2.1,(S.tick-e.at)/e.dur)-l.f)*(1-Math.exp(-dt/2.5));if(l.f>=2){LAVA.splice(i,1);continue}
   if(Math.hypot(e.x-cam.x,e.z-cam.z)>340)continue;const f=l.f;
-  if(e.t==='i'){const k=clamp(Math.min(f*6,(1.15-f)*5),0,1),g=H(e.x,e.z);if(k<=0)continue;
-   if(g>SEA-5)for(let n=dt*1.5*k;n>Math.random();n--)steam(e.x,e.z,e.r*.7,1.15);
-   if(g>SEA+.4){const b=k*smooth(SEA+.4,SEA+1.6,g);glow(e.x,g+1.5,e.z,11,FIRE1,.4*b);if(soon)stampFx(e.x,e.z,e.r*.4,0,.75*b)}
+  if(e.t==='i'){const k=clamp(Math.min(f*6,(1.15-f)*5),0,1),[x,z]=hilltop(e),g=H(x,z);if(k<=0)continue;
+   if(g>SEA-5)for(let n=dt*1.5*k;n>Math.random();n--)steam(x,z,e.r*.7,1.15);
+   if(g>SEA+.4){const b=k*smooth(SEA+.4,SEA+1.6,g);glow(x,g+1.5,z,11,FIRE1,.4*b);if(soon)stampFx(x,z,e.r*.4,0,.75*b)}
    continue}
   const p=e.p,n=p.length/2;
   for(let j=0;j<n;j++){const t=f-.7*j/n;if(t<=0)break;const ag=clamp((t-.08)/.75,0,1);if(ag>=1)continue;

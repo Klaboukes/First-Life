@@ -163,6 +163,7 @@ function lava(W,e,a,b){const h=W.h,raw=W.raw,n=e.p.length/2,full=(i,f)=>clamp((f
    s from s0 to s1 */
 function isleShape(e,n,x,z){const dx=x-e.x,dz=z-e.z,c=Math.cos(e.a),sn=Math.sin(e.a),u=(dx*c+dz*sn)/e.f,v=(dz*c-dx*sn)*e.f,d=Math.hypot(u,v),q=d/(e.r*(.6+.6*n(u/(d+2)*1.5+40,v/(d+2)*1.5+40)+.3*n(u/(d+6)*4+70,v/(d+6)*4+70))),o=q-1,hu=u/e.r-.22,hv=v/e.r;
  return q<1?1.6*smooth(0,.55,-o)*(.75+.5*n(x*.2+90,z*.2))+(e.top-1.6)*Math.exp(-(hu*hu+hv*hv)/.11)*smooth(0,.4,-o):-e.r*(.12*Math.min(o,.35)+.32*Math.max(0,o-.35))}
+const hilltop=e=>[e.x+Math.cos(e.a)*.22*e.r*e.f,e.z+Math.sin(e.a)*.22*e.r*e.f];   /* where its hill stands, and its crater */
 function isle(W,e,a,b){const h=W.h,raw=W.raw,n=noise2(e.g),s=lerp(e.s0,e.s1,b),low=e.sea-(1-s)*(e.dep+e.top);
  cells(e.x,e.z,e.r*1.8+e.dep*3,(o,x,z,d)=>{const t=low+isleShape(e,n,x,z);if(t>h[o]){h[o]=t;raw[o]=1}});
  if(e.last&&b>=1)isleReefs(W,e)}
@@ -872,7 +873,7 @@ function evSolar(S,m,user){
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+120,ext:S.extinct,n:n0});
  S.fx.push({t:'solar',m})}
 /* ---------- islands ----------
-   Once or twice in a story, and before its last hour, a vent in the sea builds a low island, 24 to 46 units across, over four to six eruptions of 200 ticks with quiet between them: the first
+   Once or twice in a story, and before its last hour, a vent in the sea builds a low island, 28 to 47 units across, over four to six eruptions of 200 ticks with quiet between them: the first
    comes to just under the water, the second over it. S.isle: at, the ticks at which one is to begin; cur, the one that is being built (k its region, j how many eruptions it has had, next the tick
    of the next, up when it came over the water, end when it was done, li, fe, tr when lichens or mosses, stems and trees first stood on it); old, those that are done. The wind brings plants to
    them (settle), and the new rock (S.raw) sees to the order. */
@@ -891,14 +892,14 @@ function isles(S){const L=S.isle,W=S.W,R=S.R,t=S.tick;let c=L.cur;
  if(c&&c.j<c.n&&t>=c.next){const b=c.dep/(c.dep+c.top),at=j=>j<1?0:j<2?b*.94:b+(1-b)*(j-1)/(c.n-1),e={t:'i',at:t,dur:200,x:c.x,z:c.z,r:c.r,top:c.top,f:c.f,a:c.a,g:c.g,sea:c.sea,dep:c.dep,s0:at(c.j),s1:at(c.j+1)};
   c.j++;c.next=t+300+GT*(R()*26|0);if(c.j===c.n)e.last=1;W.edits.push(e);S.fx.push({t:'isle',x:c.x,z:c.z,m:c.j===2?.65:.3});
   for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-c.x,rcz(k)-c.z);S.nutB[k]+=.6*Math.exp(-d*d/5000)}}
- if(c&&!c.up&&hAt(W,c.x,c.z)>S.sea+.4){c.up=t;say(S,'event',`An island breaks the surface of the ${dirName(c.k)} sea, black and steaming.`).m=.7;if(S.alive)chapter(S,'isle')}
+ if(c&&!c.up&&hAt(W,...hilltop(c))>S.sea+.4){c.up=t;say(S,'event',`An island breaks the surface of the ${dirName(c.k)} sea, black and steaming.`).m=.7;if(S.alive)chapter(S,'isle')}
  if(c&&c.j>=c.n&&t>c.next-60){c.end=t;L.old.push(c);L.cur=null;say(S,'event','The fire under the new island dies down. Its rock cools in the wind.').m=.2}
  if(S.alive&&t%20===0)for(const o of L.cur?L.old.concat(L.cur):L.old)if(o.up)settle(S,o)}
 /* What the wind and the waves bring to an island: now and then a few of some land plant that can live there by now. And what is told of it */
-function settle(S,o){const R=S.R,k=o.k,fit=S.sp.filter(s=>s.est&&s.guild===1&&(s.inn&I.LAND)&&(s.inn&I.MULTI)&&!(s.inn&I.FLIGHT)&&s.suit[k]>.04),x=R();
+function settle(S,o){const R=S.R,k=o.k,fit=S.sp.filter(s=>s.est&&s.guild===1&&(s.inn&I.LAND)&&(s.inn&I.MULTI)&&!(s.inn&I.FLIGHT)&&s.suit[k]>.04),x=R(),w=hAt({h:S.W.raw},o.x,o.z);   /* w: how new the rock still is. Its region can have a corner of old land, so what grows there is no news of the island yet */
  if(x<.16&&fit.length){const s=fit[R()*fit.length|0];if(s.pop[k]<.6)s.pop[k]=.6}
- for(const[key,f,what]of[['li',s=>!(s.inn&I.VASC),'The first green on the new island: ${n} takes hold on the bare rock.'],['fe',s=>(s.inn&I.VASC)&&!(s.inn&I.WOOD),''],['tr',s=>s.inn&I.WOOD,'Trees on the new island. ${n} has found the soil deep enough.']]){
-  if(o[key])continue;const s=fit.find(s=>f(s)&&s.pop[k]>4);if(!s)continue;o[key]=S.tick;if(what)say(S,'mile',what.replace('${n}',s.name),k,s.id)}}
+ for(const[key,top,f,what]of[['li',.95,s=>!(s.inn&I.VASC),'The first green on the new island: ${n} takes hold on the bare rock.'],['fe',.3,s=>(s.inn&I.VASC)&&!(s.inn&I.WOOD),''],['tr',.16,s=>s.inn&I.WOOD,'Trees on the new island. ${n} has found the soil deep enough.']]){
+  if(o[key]||w>top)continue;const s=fit.find(s=>f(s)&&s.pop[k]>4);if(!s)continue;o[key]=S.tick;if(what)say(S,'mile',what.replace('${n}',s.name),k,s.id)}}
 /* the ground, at the head of a tick */
 function ground(S){const t=S.tick,W=S.W;if(t%GT)return;isles(S);let sea=0;if(t%ET===0)W.seas.push(sea=r3(S.sea));
  if(!groundStep(W,t,sea))return;regionElev(S);
@@ -944,4 +945,4 @@ function loadSim(o){
  regionElev(S);updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
-export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,stamp,GT,kindOf,derive,breath,eats,hunter,over,roll};
+export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,stamp,GT,kindOf,derive,breath,eats,hunter,over,hilltop,roll};
