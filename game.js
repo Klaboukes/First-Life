@@ -1,6 +1,6 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
 import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over,roll} from './sim.js';
-import {cv,cam,cF,cR,cU,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
+import {cv,cam,cF,cR,cU,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace,pick} from './paint.js';
 import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -222,7 +222,7 @@ function auto(dt,time){
     before a far one */
  const fast=hurried();for(let i=q.length-1;i>=0;i--)if(stale(q[i],time,fast)){trail('too late',q[i],time);q.splice(i,1)}
  /* it has come for a lineage and nothing of it has shown for nine seconds: no use looking at the empty place. A beat is tried again later */
- if(sh&&sh.id&&(sh.beat||!sh.hold)&&sh.until&&!sh.who&&!sh.still&&time>Math.max(sh.until-sh.dur,sh.last)+9&&time<sh.until){owe(sh,time,45*sh.k);sh.hold=0;sh.until=time-.01}
+ if(sh&&sh.id&&(sh.beat||!sh.hold||sh.follow)&&sh.until&&!sh.who&&!sh.still&&time>Math.max(sh.until-sh.dur,sh.last)+9&&time<sh.until){owe(sh,time,45*sh.k);sh.hold=0;sh.until=time-.01}
  if(q.length&&!drift.keep){let bi=-1,bs=-1e9;   /* keep: let go by the viewer, it first takes up what it was left looking at (wander) */
   for(let j=0;j<q.length;j++){const v=q[j];if(v.next>time)continue;const sc=(v.w||1)*1e4+(time-v.at)*6-(fast&&v.k!==undefined?Math.hypot(rcx(v.k)-cam.x,rcz(v.k)-cam.z):0);if(sc>bs){bs=sc;bi=j}}
   if(bi>=0&&mayCut(sh,q[bi],time,fast)){const v=q.splice(bi,1)[0],go=startVisit(v,time);if(go>0){sh=drift.shot;trail('go',v,time)}else if(go<0){if(!v.hid){v.hid=1;trail('nothing to see yet',v,time)}v.next=time+12;q.push(v)}else trail('gone',v,time)}}
@@ -236,7 +236,9 @@ function auto(dt,time){
   if(v.t!=='end'&&v.cap&&!v.told&&caps.now(v.cap,time)){v.told=true;showNews(v.text,24)}}
  /* the subject: once a second, look for something alive to follow; the shot closes in to suit its size */
  if(time>sh.seek&&!sh.still&&sh.kind!=='sky'&&(sh.id||sh.kind==='close'||sh.kind==='dive')){sh.seek=time+1.1;
-  const a=subject(sh.id,sh.hx,sh.hz,sh.under||sh.wet,sh.id?70:42,sh.who);
+  /* one that is followed (the card) may go where it likes, and it stays the same one for as long as that one is there; of a fast school it is the middle */
+  const one=sh.one,a=one&&!one.dying&&!(one.sc<.3)&&!(one.school&&one.spd>1.2)?one:subject(sh.id,sh.hx,sh.hz,sh.under||sh.wet,sh.id?70:42,sh.who);
+  if(a&&sh.follow){sh.hx=a.x;sh.hz=a.z;if(sh.pin&&Math.hypot(a.x-sh.pin[0],a.z-sh.pin[1])>Math.max(26,sh.rad*1.7)){sh.pin=null;sh.floor=false;sh.who=null;sh.fit=true}}   /* it has walked out of the gap in the trees the eye stands in */
   if(a&&a!==sh.who){sh.who=a;if(a.flock)a.t0=time;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4;
     sh.rad=a.flock?clamp(10+L*6,16,34):sh.id?clamp(5+L*7.5,9,34):clamp(9+L*6,12,sh.rad);
     if(swims&&a.spd>1.2){sh.rad=Math.max(sh.rad,Math.min(40,a.spd*11));sh.fov=Math.max(sh.fov,46)}   /* a fast swimmer from further off and a little wider: it then crosses the picture slowly enough to be followed */
@@ -244,7 +246,7 @@ function auto(dt,time){
      /* a swimmer: stand on the side where the water is deepest. With room there for the eye it is met under water, in the shallows it is seen from just above */
      let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*sh.rad,-232,232),clamp(a.z+Math.sin(an)*sh.rad,-232,232)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
      /* ...but under only for a big first that cannot be seen from above (DIVE_W) */
-     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!DIVE_W||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
+     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!DIVE_W||sh.follow&&cam.y<sea||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
     if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*.3);
      /* a walker among trees: from above there would be nothing but leaves. Look for a gap to stand in, with nothing but air between the eye and the animal,
         or with the crowns high enough to look in under them, between the trunks. The eye then stays in its gap and only turns */
@@ -348,7 +350,7 @@ function slide(px,py,dx,dy){if(!grab){const d=ray(px,py),h=hitRay(d);grab={far:c
  const k=grab.far*2*Math.tan(cam.fov*Math.PI/360)/innerHeight,l=Math.hypot(cF[0],cF[2])||1,fx=cF[0]/l,fz=cF[2]/l,f=dy*k/grab.steep;H.fly=null;
  H.sx+=fx*f-cR[0]*dx*k;H.sz+=fz*f-cR[2]*dx*k;const m=26,o=Math.hypot(H.sx,H.sz);if(o>m){H.sx*=m/o;H.sz*=m/o}}
 /* to the place under that point of the window: the eye comes to stand before it, on the side it is on already */
-function flyTo(px,py){const h=hitRay(ray(px,py));if(!h)return false;const W=S.W,sea=S.sea,under=cam.y<sea,[x,y,z,far]=h,a=Math.atan2(cam.z-z,cam.x-x),rad=clamp(far*.3,9,36),tx=clamp(x+Math.cos(a)*rad,-230,230),tz=clamp(z+Math.sin(a)*rad,-230,230),g=hAt(W,tx,tz);
+function flyTo(px,py,at){const h=at?[at.x,at.y,at.z,Math.hypot(at.x-cam.x,at.y-cam.y,at.z-cam.z)]:hitRay(ray(px,py));if(!h)return false;const W=S.W,sea=S.sea,under=cam.y<sea,[x,y,z,far]=h,a=Math.atan2(cam.z-z,cam.x-x),rad=clamp(far*.3,9,36),tx=clamp(x+Math.cos(a)*rad,-230,230),tz=clamp(z+Math.sin(a)*rad,-230,230),g=hAt(W,tx,tz);
  const ty=under?Math.min(Math.max(g+rad*.3,g+2.5),sea-HOLD-.3):sightH({x,y:y+1,z},tx,tz,Math.max(g,sea)+clamp(rad*.42,4.5,14));
  if(under&&g+2.5>sea-HOLD)return false;
  touchCam();H.fly={x,y:y+1,z,tx,ty,tz,t:clock};H.ox=H.oy=H.oz=H.sx=H.sz=0;return true}
@@ -403,11 +405,11 @@ function steer(dt,time){
 function touchCam(){drift.manual=clock}
 /* Pointers on the picture: where each is, how far it went (under 5 pixels it is a click or a tap), whether it slides (the right button).
    One finger looks, two together slide over the land and pinch. A second click (or tap) close by within TWICE ms flies there */
-const ptrs=new Map(),TWICE=380;let pinch=null,tap={t:-1e4,x:0,y:0},flownT=-1e4,tapT=0;
+const ptrs=new Map(),TWICE=380;let pinch=null,tap={t:-1e4,x:0,y:0},flownT=-1e4,tapT=0,tap0=null;
 const mid=()=>{const[a,b]=[...ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
 cv.addEventListener('pointerdown',e=>{if(e.button===1)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,far:0,slide:e.button===2});cv.classList.add('drag');grab=null;pinch=ptrs.size>1?mid():null});
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.far+=Math.hypot(dx,dy);if(p.far<5&&ptrs.size<2)return;touchCam();H.drag=true;
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.far+=Math.hypot(dx,dy);if(p.far<5&&ptrs.size<2)return;touchCam();H.drag=true;hideCard();
  if(ptrs.size>1){const m=mid(),o=pinch||m;pinch=m;slide(m.x,m.y,m.x-o.x,m.y-o.y);if(o.d>20&&m.d>20)reach(m.x,m.y,clamp(Math.log(m.d/o.d),-.5,.5)*7.5)}
  else if(p.slide)slide(p.x,p.y,dx,dy);
  else{const k=.0035*cam.fov/FOV;H.ry-=dx*k;H.rp+=dy*k}});
@@ -415,12 +417,13 @@ const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;const was=ptrs.size;p
  if(p.far>=5||was>1){flownT=performance.now();return}
  if(e.type!=='pointerup'||p.slide)return;
  const t=performance.now(),twice=t-tap.t<TWICE&&Math.hypot(p.x-tap.x,p.y-tap.y)<24;tap=twice?{t:-1e4,x:0,y:0}:{t,x:p.x,y:p.y};
- clearTimeout(tapT);if(twice&&mode==='run'&&flyTo(p.x,p.y)){flownT=t;return}
+ clearTimeout(tapT);if(twice&&mode==='run'&&flyTo(p.x,p.y,tap0)){flownT=t;hideCard();return}
+ tap0=mode==='run'&&!twice?pick(p.x,p.y,e.pointerType==='mouse'?12:18):null;if(tap0){card(tap0.s.id,p.x,p.y,tap0);return}
  /* no mouse to move: a tap on the picture that was not a drag brings the frame, a second one sends it away; it waits a moment for a second tap close by, which flies there and shows nothing */
  if(e.pointerType!=='mouse'&&!twice)tapT=setTimeout(()=>{if(document.body.classList.contains('awake'))rest(true);else wake(6000)},TWICE)};
 cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* a notch of the wheel is 100 pixels, or three lines; a pinch on a touchpad comes as small turns of the wheel with Ctrl */
-cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();flownT=performance.now();reach(e.clientX,e.clientY,clamp(-e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1)*(e.ctrlKey?5:1)/100,-3,3))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();hideCard();flownT=performance.now();reach(e.clientX,e.clientY,clamp(-e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1)*(e.ctrlKey?5:1)/100,-3,3))},{passive:false});
 
 /* ---------- the close ----------
    When the story is over (over in sim.js) the eye goes to the world's best panorama, and when it has arrived one caption closes the
@@ -453,7 +456,7 @@ function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){hideCard();trHold=null;setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 /* A save is the world and how it was left. end: the wall time at which the close of its story was told (0 until then), text: the closing sentence.
    A world whose story was told is not opened again as today's world: it makes way for a new one (the morning, below) */
 let endAt=0;
@@ -506,7 +509,7 @@ function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seed
  document.body.classList.add('run');lastHud=0;wake(5000)}
 function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
-function toSetup(){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();showP();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
+function toSetup(){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();showP();hideCard();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
 function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
@@ -597,6 +600,7 @@ function updateHud(now){
  const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
  $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'The story is told';
  if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" title="${l.s.replace(/"/g,'&quot;')}"></b>`;$('marks').innerHTML=h}
+ if(cardOn())fillCard();
  if($('side').hidden)return;
  if(tab==='life'){
   let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;$('sO').textContent=(g*100).toFixed(g<.1?1:0)+'%';$('sOl').textContent=(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air'}$('sT').textContent=Math.round(S.Tg)+' °C';
@@ -605,7 +609,7 @@ function updateHud(now){
  else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=(endV?`<li class="era"><time>${yearsText(S.tick)}</time>${endV.text}</li>`:'')+S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
  else if(now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
- drift.on=true;$('btnDrift').setAttribute('aria-pressed','true');visit({t:'user',k:s.kmax|0,id:s.id},true)});
+ goSee(s);const r=b.getBoundingClientRect();card(s.id,r.left,r.top+r.height/2)});
 /* what a lineage hunts, or who keeps it, for the Life list */
 function preyName(s){const id=s.prey||s.kept,q=id&&S.sp.find(o=>o.id===id);return q?(s.prey?' · hunts ':' · kept by ')+q.name:''}
 function setTab(t){tab=t;for(const[k,b,p]of[['life','tLife','pLife'],['log','tLog','pLog'],['tree','tTree','pTree']]){$(b).setAttribute('aria-selected',k===t);$(p).hidden=k!==t}$('side').classList.toggle('wide',t==='tree');logN=-1;treeT=0;lastHud=0}
@@ -631,7 +635,7 @@ function rest(now){clearTimeout(awakeT);
    moves a little while one flies (the keys, the wheel, just after a drag) does not bring the frame either */
 const flying=()=>keys.size>0||performance.now()-flownT<700;
 window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first&&!e.buttons&&!person()&&!flying())wake()});
-window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(person())return;if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
+window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(person())return;if(!e.target.closest('#who'))hideCard();if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
 $('hud').addEventListener('focusin',()=>{if(kbd)wake()});$('hud').addEventListener('change',()=>wake());
 $('btnMore').addEventListener('click',()=>{showMenu($('menu').hidden);wake()});
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
@@ -645,9 +649,9 @@ $('detail').addEventListener('change',e=>{setDetail(+e.target.value);keepPrefs()
 $('rate').addEventListener('change',e=>{fps=+e.target.value;fpsChosen=true;keepPrefs()});
 window.addEventListener('keydown',e=>{
  if(person())return;if(e.key==='Tab')kbd=true;if(kbd&&$('hud').contains(e.target))wake();
- if(e.key==='Escape'&&mode==='run'){if(!$('menu').hidden){showMenu(false);$('btnMore').focus()}else if(!$('side').hidden)toggleNotes();return}
+ if(e.key==='Escape'&&mode==='run'){if(cardOn())hideCard();else if(!$('menu').hidden){showMenu(false);$('btnMore').focus()}else if(!$('side').hidden)toggleNotes();return}
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
- if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();if(k.startsWith('arrow'))e.preventDefault();return}
+ if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();hideCard();if(k.startsWith('arrow'))e.preventDefault();return}
  if(mode!=='run')return;
  if(k===' '&&tg!=='BUTTON'){e.preventDefault();if(!endV)setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
  else if(k==='n')toggleNotes();else if(k==='f')toggleDrift();else if(k==='h')document.body.classList.toggle('bare')});
@@ -672,12 +676,14 @@ const MILE={photo:'Light as food',meth:'Making methane',graze:'Eating others',ro
 const evName=s=>/solar storm/i.test(s)?'Solar storm':/ strikes /.test(s)?'Meteor':'Eruption';
 const ageText=t=>{const y=t/TOTAL*GYR*1e9;return y<1e9?Math.max(1,Math.round(y/1e6))+' million':(y/1e9).toFixed(2)+' billion'};
 const TFONT='"Hanken Grotesk",system-ui,sans-serif';
-let TR=null,trHov=0,trEv=-1,trFam=-1,trPin=-1,trFams='';
+let TR=null,trHold=null,trHov=0,trEv=-1,trFam=-1,trPin=-1,trFams='';
 function buildTree(){
  const c=$('treeC'),w=c.clientWidth,h=c.clientHeight;TR=null;if(w<20||h<20)return;
  const all=new Map(),now=Math.max(1,S.tick),top=38,T={w,h,now,top,rows:[],all,miles:[],evs:[],dy:8,lab:0};TR=T;
  for(const s of S.dead)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:s.died,fam:famOf(s.kind),kind:s.kind,name:s.name,gain:s.gain||'',kids:[]});
- for(const s of S.sp)if(s.est)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,fam:famOf(s.kind),kind:s.kind,name:s.name,gain:s.gain||'',tot:s.tot,kmax:s.kmax|0,kids:[]});
+ for(const s of S.sp)if(s.est||trHold&&s.id===trHold.id)all.set(s.id,{id:s.id,par:s.parent,b:s.born,d:-1,fam:famOf(s.kind),kind:s.kind,name:s.name,gain:s.gain||'',tot:s.tot,kmax:s.kmax|0,kids:[]});
+ /* the lineage that was asked for (the card) always has a row, also one that died before it counted as established */
+ if(trHold&&!all.has(trHold.id)){if(!(trHold.died>=0))trHold.died=S.tick;all.set(trHold.id,{id:trHold.id,par:trHold.parent,b:trHold.born,d:trHold.died,fam:famOf(trHold.kind),kind:trHold.kind,name:trHold.name,gain:'',kids:[]})}
  if(!all.size)return;
  const link=()=>{const roots=[];for(const n of all.values())n.kids=[];for(const n of all.values()){const p=all.get(n.par);if(p)p.kids.push(n);else roots.push(n)}return roots};
  let roots=link();
@@ -689,8 +695,8 @@ function buildTree(){
  T.miles.sort((a,b)=>a.t-b.t);
  /* no more rows than can be told apart. A lineage that died is followed on its row by its last-born heir, so a row is a line
     of descent and there are as many rows as there are ends. If that is still too many, short-lived twigs that left no heirs
-    go, the shortest first; a lineage with a first to its name stays */
- const keep=new Set(T.miles.map(m=>m.id)),maxRows=Math.max(10,Math.floor((h-top-6)/7)),ends=()=>{let c=0;for(const n of all.values())if(n.d<0||!n.kids.length)c++;return c};let thr=40;
+    go, the shortest first; a lineage with a first to its name stays, and the one that is held */
+ const keep=new Set(T.miles.map(m=>m.id).concat(trHold?trHold.id:[])),maxRows=Math.max(10,Math.floor((h-top-6)/7)),ends=()=>{let c=0;for(const n of all.values())if(n.d<0||!n.kids.length)c++;return c};let thr=40;
  while(ends()>maxRows&&thr<now*2){for(const n of[...all.values()])if(!n.kids.length&&n.d>=0&&n.d-n.b<thr&&!keep.has(n.id))all.delete(n.id);roots=link();thr*=1.6}
  const rows=T.rows,byRow=T.byRow=[];
  const walk=n=>{const chain=[n],sides=[];for(let c=n;c.d>=0&&c.kids.length;){let hr=c.kids[0];for(const k of c.kids)if(k.b>hr.b)hr=k;c.heir=hr;chain.push(hr);c=hr}
@@ -722,8 +728,8 @@ function paintTree(){
   const tw=g.measureText(e.name).width,tx=clamp(xx-tw/2,2,w-tw-2);e.tx=tx;e.shown=tx>right+8;if(e.shown){right=tx+tw;if(!on)g.fillText(e.name,tx,26)}});
  if(trEv>=0&&T.evs[trEv]){const e=T.evs[trEv];g.strokeStyle='rgba(2,7,11,.9)';g.lineWidth=4;g.strokeText(e.name,e.tx,26);g.fillStyle='#ffd9cc';g.fillText(e.name,e.tx,26);g.lineWidth=1}
  /* the lineages. With the pointer on one, its descent is lit: its own line, and of each ancestor the stretch up to the branch */
- const hov=all.get(trHov),seg=new Map();if(hov){seg.set(hov.id,Infinity);for(let n=hov,p;(p=all.get(n.par));n=p)seg.set(p.id,n.b)}
- const hy=hov&&hov.d<0?y(hov.row):-99;
+ const hov=all.get(trHov)||trHold&&all.get(trHold.id),seg=new Map();if(hov){seg.set(hov.id,Infinity);for(let n=hov,p;(p=all.get(n.par));n=p)seg.set(p.id,n.b)}
+ const hy=hov&&(hov.d<0||now-hov.d<now*.2)?y(hov.row):-99;
  /* of a lineage with an heir on its row the line runs to the heir's birth; the rest of its life is a thin line just under the heir's */
  const part=(xa,xb,yy,lw,xs,a1,a0)=>{if(xb<=xa)return;const xm=clamp(xs,xa,xb);g.lineWidth=lw;if(xm>xa){g.globalAlpha=a1;line(xa,yy,xm,yy)}if(xb>xm){g.globalAlpha=a0;line(xm,yy,xb,yy)}};
  for(const n of rows){const p=all.get(n.par),col=FAM[n.fam][1],live=n.d<0,x0=x(n.b),x1=x(live?now:n.d),xm=n.heir?x(n.heir.b):x1,yy=y(n.row),s=seg.get(n.id),on=s!==undefined;
@@ -732,7 +738,8 @@ function paintTree(){
   g.strokeStyle=col;
   if(hov){const xs=on?(s===Infinity?1e9:x(s)):-1e9;part(x0,xm,yy,lw+(on?.8:0),xs,1,.14);part(xm,x1,yy+T.off,1,xs,.9,.1)}
   else{part(x0,xm,yy,lw,1e9,lit?(live?1:.66):.14,0);part(xm,x1,yy+T.off,1,1e9,lit?.42:.1,0)}
-  if(T.lab&&live&&(n===hov||(n.lbl&&Math.abs(yy-hy)>=11.5))){g.globalAlpha=lit?(n===hov?1:.86):.25;g.fillStyle=INK;g.fillText(n.name,x1+7,yy+3.5)}}
+  if(T.lab&&live&&(n===hov||(n.lbl&&Math.abs(yy-hy)>=11.5))){g.globalAlpha=lit?(n===hov?1:.86):.25;g.fillStyle=INK;g.fillText(n.name,x1+7,yy+3.5)}
+  else if(n===hov&&!live){/* one that is gone, held: its name by the end of its line */const tw=g.measureText(n.name).width,tx=x1+7+tw<w-2?x1+7:Math.max(2,x0-tw-7);g.globalAlpha=1;g.strokeStyle='rgba(2,7,11,.9)';g.lineWidth=3.5;g.strokeText(n.name,tx,yy+3.5);g.fillStyle=INK;g.fillText(n.name,tx,yy+3.5)}}
  g.globalAlpha=1;
  /* the firsts: a dot on the branch, and the word beside it where it is in nobody's way */
  g.font='600 10.5px '+TFONT;const ms=T.miles.filter(m=>{const n=all.get(m.id);return n&&n.row!==undefined}),boxes=ms.map((m,i)=>[x(m.t)-5,y(all.get(m.id).row)+5,10,i]);
@@ -765,18 +772,58 @@ function treeNote(hit,mx,my){const o=$('tnote');if(!hit||!TR){o.classList.remove
  o.style.left=clamp(mx+14,2,Math.max(2,TR.w-ow-2))+'px';o.style.top=(my+18+oh>TR.h?Math.max(2,my-oh-10):my+18)+'px'}
 {const c=$('treeC'),F=$('fams');
  const point=e=>{const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,hit=treeHit(mx,my),id=hit&&hit.n?hit.n.id:0,ev=hit&&hit.ev!==undefined?hit.ev:-1;
-  c.classList.toggle('go',!!(hit&&hit.n&&hit.n.d<0));if(id!==trHov||ev!==trEv){trHov=id;trEv=ev;paintTree()}treeNote(hit,mx,my);return hit};
+  c.classList.toggle('go',!!(hit&&hit.n));if(id!==trHov||ev!==trEv){trHov=id;trEv=ev;paintTree()}treeNote(hit,mx,my);return hit};
  const clear=()=>{c.classList.remove('go');if(trHov||trEv>=0){trHov=0;trEv=-1;paintTree()}treeNote(null)};
  c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')point(e)});
  c.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')clear()});
  /* the mouse is on the line already when it clicks; a finger first asks what the line is and goes there with a second tap */
- c.addEventListener('click',e=>{const was=trHov,hit=point(e);if(!hit||!hit.n||hit.n.d>=0||(lastPT!=='mouse'&&was!==hit.n.id))return;
-  const s=S.sp.find(q=>q.id===hit.n.id);if(!s)return;drift.on=true;$('btnDrift').setAttribute('aria-pressed','true');visit({t:'user',k:s.kmax|0,id:s.id},true)});
+ c.addEventListener('click',e=>{const was=trHov,hit=point(e);if(!hit||!hit.n){trHold=null;paintTree();return}if(lastPT!=='mouse'&&was!==hit.n.id)return;
+  hold(hit.n.id);const s=S.sp.find(q=>q.id===hit.n.id);if(s)goSee(s);treeNote(null);card(hit.n.id,e.clientX,e.clientY)});
  /* the key: pointing at a family (or the keyboard on it) shows that family alone, a click holds it */
  const fam=v=>{if(v!==trFam){trFam=v;paintTree()}},of=e=>{const b=e.target.closest('.fam');return b?+b.dataset.f:-1};
  F.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'){const i=of(e);if(i>=0)fam(i)}});F.addEventListener('pointerleave',()=>fam(trPin));
  F.addEventListener('focusin',e=>{const i=of(e);if(i>=0&&kbd)fam(i)});F.addEventListener('focusout',()=>fam(trPin));
- F.addEventListener('click',e=>{const i=of(e);if(i<0)return;trPin=trPin===i?-1:i;for(const b of F.children)b.setAttribute('aria-pressed',+b.dataset.f===trPin);fam(trPin)})}
+ F.addEventListener('click',e=>{const i=of(e);if(i<0)return;trPin=trPin===i?-1:i;trHold=null;for(const b of F.children)b.setAttribute('aria-pressed',+b.dataset.f===trPin);fam(trPin)})}
+
+/* ---------- the card ----------
+   A click on anything alive (pick in paint.js) brings a small card beside it: its name, what kind it is, how long it has lived, what it
+   lives on, how many there are. The same card comes with a click on a lineage in the Life list or in the tree. It goes after CARD seconds
+   (not while the pointer or the keyboard is in it), with a click elsewhere, with Escape, and as soon as one flies. cardOf is what it is
+   about, kept apart from the world so that it outlives a lineage that dies while its card is open. Lineage opens the tree with that
+   descent lit, and held there (trHold) until another line, a family or an empty place in the tree is clicked; Follow lets the drifting
+   camera stay with it, up to FOLLOW seconds. Nothing looks for anything between clicks but the pointer's hand, while the mouse moves. */
+const CARD=10,FOLLOW=600;let cardOf=null,cardT=0,cardS='';
+const cardOn=()=>$('who').classList.contains('on');
+function hideCard(){if(!cardOn())return;clearTimeout(cardT);const o=$('who');o.classList.remove('on');if(o.contains(document.activeElement))document.activeElement.blur()}
+function cardWait(ms=CARD*1e3){clearTimeout(cardT);cardT=setTimeout(()=>{const o=$('who');if(o.matches(':hover')&&lastPT==='mouse'||kbd&&o.contains(document.activeElement))cardWait(1500);else hideCard()},ms)}
+/* a lineage by its number, living or dead: what the card and the tree need of it */
+function lineage(id){const s=S.sp.find(q=>q.id===id),d=s||S.dead.find(q=>q.id===id);return d?{id,live:s||null,parent:d.parent,born:d.born,died:s?-1:d.died,kind:d.kind,name:d.name,inn:s?s.inn:0}:null}
+const nameOf=id=>{const l=lineage(id);return l&&l.name||''};
+/* what it lives on */
+function food(s){const i=s.inn,keeps=s.herd&&S.sp.some(q=>q.id===s.herd&&q.kept===s.id)?nameOf(s.herd):'',prey=s.prey&&S.sp.some(q=>q.id===s.prey)?nameOf(s.prey):'';
+ return s.guild===0?i&I.ROT?'Lives on what the dead leave behind':i&I.METH?'Lives on hydrogen':'Lives on the chemistry of the vents':s.guild===1?s.ph===2?'Lives on light and sulphur':'Lives on light':
+  keeps?`Keeps ${keeps} as its herd`:prey?`Hunts ${prey}`:s.guild===3?i&I.MULTI?'A hunter':'Hunts other cells':i&I.MULTI?i&I.MOTILE?'Eats plants':'Sifts its food from the water':'Eats smaller cells'}
+function fillCard(){const c=cardOf,s=S.sp.find(q=>q.id===c.id),now=lineage(c.id);if(now)Object.assign(c,now);else if(!s&&c.died<0){c.died=S.tick;c.live=null}
+ const f=FAM[famOf(c.kind)],many=s?s.tot:0,n=many<1e3?many<10?Math.max(1,Math.round(many)):Math.round(many/10)*10:Math.round(many/100)*100,
+  t=[c.name||'A new lineage',`${f[0]} · ${kindN(c.kind)}`,s?S.tick-c.born<30?'New in the world':`Has lived for ${ageText(S.tick-c.born)} years`:`Died out after ${ageText(c.died-c.born)} years`,
+   s?food(s)+(s.kept?`. Kept by ${nameOf(s.kept)}`:''):ageText(c.born)!==ageText(c.died)?`Lived from ${ageText(c.born)} to ${ageText(c.died)}`:'',s?(many<4?'Only a handful are left':`About ${n.toLocaleString('en')}`)+`, most of them near ${placeName(S,s.kmax|0)}`:''],k=t.join('|');
+ if(k===cardS)return;cardS=k;['whoName','whoKind','whoAge','whoFood','whoMany'].forEach((id,i)=>{$(id).textContent=t[i];$(id).hidden=!t[i]});$('whoDot').style.background=f[1];$('whoGo').hidden=!s}
+/* the card of a lineage, beside the point (x,y) of the window, on the side where there is room. at: what was clicked in the picture */
+function card(id,x,y,at){const l=lineage(id);if(!l||mode!=='run')return;cardOf=Object.assign(l,{at});cardS='';fillCard();
+ const o=$('who'),w=o.offsetWidth,h=o.offsetHeight,side=$('side').hidden?null:$('side').getBoundingClientRect(),low=side&&side.top>innerHeight*.3;
+ let right=innerWidth-8,bottom=innerHeight-8;if(side&&!low&&side.left-16>=w)right=side.left-8;else if(low&&side.top-16>=h)bottom=side.top-8;   /* not over the field notes, where there is room beside them */
+ x=Math.min(x,right);o.style.left=clamp(x+26+w<=right?x+26:x-26-w>=8?x-26-w:right-w,8,Math.max(8,right-w))+'px';o.style.top=clamp(y-h/2,8,Math.max(8,bottom-h))+'px';
+ o.classList.add('on');cardWait()}
+const driftOn=()=>{drift.on=true;$('btnDrift').setAttribute('aria-pressed','true')};
+function goSee(s){driftOn();visit({t:'user',k:s.kmax|0,id:s.id},true)}
+function follow(){const s=cardOf&&S.sp.find(q=>q.id===cardOf.id),p=cardOf&&cardOf.at;if(!s)return;hideCard();goSee(s);
+ if(p){const it=p.it||{x:p.x,y:p.y,z:p.z,L:p.what==='low'?1:2.2,m:p.y<S.sea?3:4,rooted:true},m=vis(s).mv,{x,z}=it;shoot('close',x,z,clock,{id:s.id,one:it,fit:true,wet:!(s.inn&I.LAND)&&(!m||m[0]<4),fov:42})}
+ const sh=drift.shot;if(sh&&sh.id===s.id){sh.follow=true;sh.dur=sh.hold=FOLLOW}}
+function hold(id){const l=lineage(id)||cardOf&&cardOf.id===id&&cardOf;trHold=l||null;trPin=trFam=-1;for(const b of $('fams').children)b.setAttribute('aria-pressed','false');treeT=0}
+$('whoGo').addEventListener('click',follow);
+$('whoTree').addEventListener('click',()=>{if(!cardOf)return;const id=cardOf.id;hold(id);if(!lineage(id))trHold=cardOf;document.body.classList.remove('bare');if($('side').hidden)toggleNotes();setTab('tree');hideCard()});
+/* over a creature the pointer is a hand: looked for at most eight times a second, and only while the mouse moves over the picture */
+let handT=0;cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||mode!=='run'||flying())return;const n=performance.now();if(n-handT<125)return;handT=n;cv.classList.toggle('on',!!pick(e.clientX,e.clientY))});
 
 /* ---------- main loop ---------- */
 /* The world lives while the computer is on, also in a tab behind other work, and waits while the computer sleeps. A hidden tab gets no
@@ -827,7 +874,7 @@ window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v}
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;cam.vx=cam.vy=cam.vz=drift.wy=drift.wp=0;H.on=false;H.fly=null;H.ry=H.rp=0;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
  bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},
  /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
- morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,get card(){return cardOn()?cardOf:null},about:id=>card(id,innerWidth/2,innerHeight/2),trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);

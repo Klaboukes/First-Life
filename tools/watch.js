@@ -17,6 +17,7 @@
      await WATCH.hands()        steering by hand at 60 frames a second, with made-up mouse, keys, wheel and fingers: for each thing one can do the
                                 largest change of speed (units/s) and of turn (degrees/s) from one frame to the next, the top speed,
                                 acceleration and turn, and whether the frame came up; hands(['dive', 'drag']) does only those
+     await WATCH.clicks(20)     so many clicks on living things in the picture as it is, and how often the card named the right lineage
      WATCH.world(11211, 5)      goes to a world at an hour of its story (with sliders if wanted: {pOcean: 80})
      WATCH.sheet(2, 2); WATCH.add('a label'); ...; WATCH.hide()      a sheet of pictures over the page, for one screenshot
      await WATCH.form(pick, change)   a form to look at: the commonest lineage that pick accepts, remade by change (see form below)
@@ -153,6 +154,41 @@
     }
     FL.drift.on = true; return out;
   }
+  /* Clicks on living things (increment 18 of the roadmap). In the picture as it is, n times: a thing that is painted (an animal, a crowd, a
+     plant, a low plant, as many of each as there are), a point on one of its strokes, and whether it can be seen there, which the picture itself
+     says: it is painted once with the thing and once without, and the point has to change. Then a click there; right when the card names its
+     lineage. shift moves the click so many pixels off the point, any way */
+  async function clicks(n = 20, shift = 0, kinds = ['animal', 'crowd', 'plant', 'low']) {
+    const { render, actors, cam, camBasis, cF, cR, cU, cv } = await import('./paint.js'), P = FL.paint, r = P.renderer, gl = r.getContext(), out = { right: 0, wrong: [], tried: 0, of: {} }; cv.setPointerCapture = () => {};
+    const px = new Uint8Array(25 * 4), bw = gl.drawingBufferWidth, bh = gl.drawingBufferHeight, pickOne = l => l[Math.random() * l.length | 0];
+    const look = (x, y) => { render(FL.clock, 0); gl.readPixels(Math.round(x / innerWidth * bw) - 2, Math.round(bh - y / innerHeight * bh) - 2, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, px); return Array.from(px); };
+    const change = (a, b) => { let s = 0; for (let i = 0; i < 100; i++) s += Math.abs(a[i] - b[i]); return s / 75; };
+    /* a thing: its lineage, where one of its strokes is, and how to leave it out and put it back */
+    const at = (a, i) => [0, 1, 2].map(k => a[i * 32 + k] * .25 + a[i * 32 + 4 + k] * .5 + a[i * 32 + 8 + k] * .25);
+    const thing = kind => {
+      if (kind === 'animal' || kind === 'crowd') {
+        const a = pickOne((kind === 'animal' ? actors : P.SHOALS).filter(a => a.mt === FL.clock && a.m1 > a.m0 && !a.dying && a.sc > .6)); if (!a) return null; const sc = a.sc;
+        return { s: a.s, speck: a.m === 0, p: at(P.moving.a, a.m0 + (Math.random() * (a.m1 - a.m0) | 0)), off: () => { a.sc = 0; }, on: () => { a.sc = sc; } };
+      }
+      const g = pickOne(P.reg.filter(g => { const l = kind === 'plant' ? g.pl : g.lw; return l && l.L.n && g.d < (kind === 'plant' ? 170 : 55); })); if (!g) return null;
+      const l = kind === 'plant' ? g.pl : g.lw, a = l.L.a, i = Math.random() * l.L.n | 0, who = kind === 'plant' ? l.who : l.S; let j = who.length - 1; while (j > 0 && (l.at[j] > i || !who[j])) j--; let e = j + 1; while (e < who.length && l.at[e] <= l.at[j]) e++;
+      const from = l.at[j], to = e < who.length ? l.at[e] : l.L.n, keep = []; if (!who[j] || a[i * 32 + 28] > 0 || kind === 'low' && a[i * 32 + 15] < .5 && a[i * 32 + 21]) return null;   /* not the earth under a low plant */
+      return { s: who[j], p: at(a, i), off: () => { for (let q = from; q < to; q++) { keep.push(a[q * 32 + 23]); a[q * 32 + 23] = 0; } l.M.sync(); }, on: () => { for (let q = from; q < to; q++) a[q * 32 + 23] = keep[q - from]; l.M.sync(); } };
+    };
+    for (let tries = 0; tries < n * 60 && out.tried < n; tries++) {
+      render(FL.clock, 0); camBasis(); const kind = kinds[tries % kinds.length], t = thing(kind); if (!t || !t.s) continue;
+      const d = [t.p[0] - cam.x, t.p[1] - cam.y, t.p[2] - cam.z], z = d[0] * cF[0] + d[1] * cF[1] + d[2] * cF[2], f = innerHeight / 2 / Math.tan(cam.fov * Math.PI / 360); if (z < 1.5) continue;
+      const x = innerWidth / 2 + (d[0] * cR[0] + d[1] * cR[1] + d[2] * cR[2]) / z * f, y = innerHeight / 2 - (d[0] * cU[0] + d[1] * cU[1] + d[2] * cU[2]) / z * f; if (x < 30 || x > innerWidth - 30 || y < 30 || y > innerHeight - 30) continue;
+      const with_ = look(x, y); t.off(); const without = look(x, y); t.on(); const c = change(with_, without); if (c < 18) continue;
+      const an = Math.random() * 6.3, X = x + Math.cos(an) * shift, Y = y + Math.sin(an) * shift; render(FL.clock, 0);
+      const t0 = performance.now(), hit = P.pick(X, Y), ms = performance.now() - t0; out.ms = Math.max(out.ms || 0, ms);
+      /* first one in a far corner, so that two clicks near each other are not taken for a double one */
+      for (const [x, y] of [[X < innerWidth / 2 ? innerWidth - 3 : 3, 3], [X, Y]]) for (const type of ['down', 'up']) cv.dispatchEvent(new PointerEvent('pointer' + type, { clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }));
+      out.tried++; const name = t.speck ? 'speck' : kind, o = out.of[name] = out.of[name] || [0, 0]; o[1]++;
+      if (FL.card && FL.card.id === t.s.id) { out.right++; o[0]++; } else  out.wrong.push(`${kind} ${t.s.kind} at ${Math.round(x)},${Math.round(y)}, ${Math.round(z)} away, change ${Math.round(c)}: named ${FL.card ? FL.card.kind + (hit ? ' (' + hit.what + ' ' + Math.round(Math.hypot(hit.x - cam.x, hit.y - cam.y, hit.z - cam.z)) + ' away)' : '') : 'nothing'}`);
+    }
+    return out;
+  }
   const R = { done: true };
   function go(jobs) {
     R.done = false; let j = -1, left = 0;
@@ -268,5 +304,5 @@
     }
     return d.kind + ' ' + d.b.join('') + (a ? ' seen' : mv ? ' none there' : '');
   }
-  window.WATCH = { world, run, hands, sums, limits, go, get log() { return log; }, get pics() { return pics; }, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green, form, plot, at };
+  window.WATCH = { world, run, hands, clicks, sums, limits, go, get log() { return log; }, get pics() { return pics; }, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green, form, plot, at };
 })();
