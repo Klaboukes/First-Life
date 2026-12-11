@@ -159,6 +159,12 @@ void main(){
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31)));
  if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
 #endif
+#ifdef LENS
+ /* before the lens a living mark fades: from the eye to the nearest point of it is less than some three times its own size (the mean of its length and
+    its width), so that a wing, an arm of a jelly or a leaf that passes close by never hangs across the picture. pick in paint.js has the same rule */
+ {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab));op*=smoothstep(.35+.55*r,1.2+2.6*r,distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
+ if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
+#endif
 #ifdef FAR
  birth+=uT0;
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);

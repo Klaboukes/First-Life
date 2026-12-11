@@ -353,7 +353,7 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
 const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null);
 const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
-const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
+const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
 /* nothing roots on the upper cone of a volcano: none within .3 of its radius (the crater is .15), thinning in to there from .62 */
 function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);
@@ -647,7 +647,7 @@ let shadeDirty=false;
    site keeps its lineage for as long as that one lives there (w.S: who stands where can be read from it); a plant that goes fades,
    one that comes is drawn on. The marks thin out with their distance from the eye (THIN in the stroke shader, uLod of lowMat). */
 const LG=16,LN=LG*LG,covL=new Float32Array(NR),covS=new Float32Array(NR),lowAny=new Uint8Array(NR),UPN=[0,.92,.38],N3=[0,1,0];
-const lowMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(44,58)}}});
+const lowMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(44,58)}}});
 let LOWON=true,nLow=0;
 const lowReach=()=>lowMat.uniforms.uLod.value.y/.85;   /* beyond this no low mark shows */
 function covAt(c,x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/RS-.5,0,RG-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=j*RG+i;return(c[a]*(1-u)+c[a+1]*u)*(1-v)+(c[a+RG]*(1-u)+c[a+RG+1]*u)*v}
@@ -847,7 +847,7 @@ function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
 
 /* ---------- things that move: gathered again every frame ---------- */
 const MOVING=layer(16000),GLOW=layer(7000);
-const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
+const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','LENS','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
 export const actors=[];let MAXA=720,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
 /* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
@@ -1448,7 +1448,7 @@ function drawParts(dt){
   if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f*smooth(p.size*.5,p.size*5+4,ed));
   else if(p.type===2){const r=p.size,sw=Math.sin(p.sd*40+p.life*1.3)*.15;put(MOVING,p.x+sw-cU[0]*r,p.y-cU[1]*r,p.z-cU[2]*r,p.x+sw+cR[0]*r*.1,p.y,p.z+cR[2]*r*.1,p.x+sw+cU[0]*r,p.y+cU[1]*r,p.z+cU[2]*r,r*2,p.c,p.c,3,0,.6,Math.min(1,(1-f)*6)*Math.min(1,f*4)*.8,p.sd)}
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
-   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.5+2,r*2+10,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
+   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.6+3,r*2.4+16,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
    if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
     C1[0]=p.c[0]*k*1.5;C1[1]=p.c[1]*k*1.1;C1[2]=p.c[2]*k*.9;C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
@@ -1649,6 +1649,8 @@ export function render(time,dt){
    const my=2*SEA-a.y-cam.y;if(a.y<SEA||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.sqrt(dx*dx+my*my+dz*dz)*cosView-a.L*2.5-4)continue}
   if(a.m<2&&a.v.L<.5&&d2>95*95){glow(a.x,a.y,a.z,.9,a.v.c1,.35);a.m0=a.m1=0;a.mt=time;continue}
   a.m0=MOVING.n;drawActor(a,time,d2>(40+a.L*22)*(40+a.L*22));a.m1=MOVING.n;a.mt=time;
+  /* a large one right before the lens thins out as a whole (its marks one by one do so in the shader, LENS): an animal that flew past there was all the picture for two seconds */
+  if(a.L>1&&d2<(2.5+1.6*a.L)*(2.5+1.6*a.L)){const k=smooth(.8+.6*a.L,2.5+1.6*a.L,Math.sqrt(d2));for(let i=a.m0;i<a.m1;i++)MOVING.a[i*NF+23]*=k}
   if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
  for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}h.m0=MOVING.n;drawShoal(h,time,cosView,under);h.m1=MOVING.n;h.mt=time}
@@ -1713,7 +1715,9 @@ export function pick(px,py,reach=12){
   /* what cannot be seen: not yet there or on its way out, thinned out, sunk out of sight */
   if(a[o+11]>NOW-.6||a[o+28]>0&&NOW-a[o+28]>1.5)return false;
   const r=Math.hypot(mx-cam.x,my-cam.y,mz-cam.z);let op=a[o+23]*Math.min(1,w*f/Math.max(r,.1)/1.5);
-  if(low)op*=1-smooth(far.x,far.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.4||r>120)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);if(op<.16)return false;
+  if(low)op*=1-smooth(far.x,far.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.4||r>120)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);
+  {const ex=bx-ax,ey=by-ay,ez=bz-az,ux=cam.x-ax,uy=cam.y-ay,uz=cam.z-az,l=ex*ex+ey*ey+ez*ez,t=clamp((ux*ex+uy*ey+uz*ez)/Math.max(l,1e-6),0,1),q=Math.sqrt(w*Math.sqrt(l));op*=smooth(.35+.55*q,1.2+2.6*q,Math.hypot(ux-ex*t,uy-ey*t,uz-ez*t))}   /* faded before the lens (LENS) */
+  if(op<.16)return false;
   const ph=ax*.031+az*.023,g=.55+.45*Math.sin(NOW*.19+ph*.5),u=Math.sin(NOW*.7+ph)*g,v=Math.cos(NOW*.53+ph*1.3)*g,s0=Math.max(0,a[o+24]),s2=a[o+25],sh=a[o+15],nl=a[o+20]*a[o+20]+a[o+21]*a[o+21]+a[o+22]*a[o+22]>.01;
   let best=1e9,x0=0,y0=0,h0=-1,in0=0;
   for(let i=0;i<=8;i++){const t=i/8,q=1-t,k0=q*q,k1=2*q*t,k2=t*t,sw=s0*(k0+k1*.5)+s2*(k2+k1*.5),x=ax*k0+cx*k1+bx*k2+u*sw,y=ay*k0+cy*k1+by*k2,z=az*k0+cz*k1+bz*k2+v*sw,d=D(x,y,z);if(d<.25){h0=-1;continue}

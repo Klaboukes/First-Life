@@ -53,6 +53,8 @@ function ease(cur,tgt,o,key,tau,dt,top){const w=2/tau,x=w*dt,e=1/(1+x+.48*x*x+.2
 /* the lowest eye height at (tx,tz) from which the subject of a shot is not hidden behind the ground in between */
 function sightH(sh,tx,tz,hh){const W=S.W;hh=Math.max(hh,hAt(W,tx,tz)+4);for(let i=1;i<7;i++){const f=i/8;hh=Math.max(hh,Math.min(170,(hAt(W,tx+(sh.x-tx)*f,tz+(sh.z-tz)*f)+2.5*(1-f)-sh.y*f)/(1-f)))}return hh}
 function wet(x0,z0,x1,z1,room){const W=S.W;for(let i=0;i<=6;i++){const f=i/6;if(hAt(W,x0+(x1-x0)*f,z0+(z1-z0)*f)>S.sea-room)return false}return true}
+/* how much of a volcano's smoke a place to stand would be in, 0 to 1: the column rises over the top and leans a little with the wind */
+function plume(x,z){let p=0;for(const v of S.W.volc)p=Math.max(p,1-smooth(22,52,Math.hypot(x-v.x-4,z-v.z)));return p}
 /* a new shot of a place. o overrides anything; the eye starts on the side it is already on, so it never flies over its subject */
 function shoot(kind,x,z,time,o={}){
  x=clamp(x,-225,225);z=clamp(z,-225,225);
@@ -77,7 +79,7 @@ function shoot(kind,x,z,time,o={}){
   sh.w*=r()<.5?.6:-.6}
  else if(kind!=='sky'){
   /* of a few places to stand, the one that needs the least climbing to see the subject */
-  let bc=1e9;if(o.ang===undefined)for(const off of[0,.45,-.45,.9,-.9]){const a=(kind==='low'?SUNSIDE:here)+off+(r()-.5)*.2,p=ring(a),lo=Math.max(hAt(W,p[0],p[1]),sea)+sh.up,c=sightH(sh,p[0],p[1],lo)-lo+Math.abs(off)*4;if(c<bc){bc=c;sh.ang=a}}
+  let bc=1e9;if(o.ang===undefined)for(const off of[0,.45,-.45,.9,-.9]){const a=(kind==='low'?SUNSIDE:here)+off+(r()-.5)*.2,p=ring(a),lo=Math.max(hAt(W,p[0],p[1]),sea)+sh.up,c=sightH(sh,p[0],p[1],lo)-lo+Math.abs(off)*4+plume(p[0],p[1])*14;if(c<bc){bc=c;sh.ang=a}}
   /* it turns toward the side from which the sun is in the picture, most of the time */
   sh.w=Math.abs(sh.w)*(r()<.25?(r()<.5?1:-1):Math.sign(wrap(SUNSIDE-sh.ang))||1);
   overTrees(sh)}
@@ -196,7 +198,7 @@ function pano(time,at,o={}){const W=S.W,sea=S.sea,r=Math.random;let best=null,bs
   for(const off of at?[0,.35,-.35,.7,-.7]:[0,.6,-.6,1.2,-1.2,2,-2,3]){const a=here+off+(r()-.5)*.2,ex=clamp(x+Math.cos(a)*rad,-232,232),ez=clamp(z+Math.sin(a)*rad,-232,232);
    let land=0;for(let i=0;i<9;i++){const f=i/8*1.7;if(hAt(W,ex+(x-ex)*f,ez+(z-ez)*f)>sea)land++}
    const lo=Math.max(hAt(W,ex,ez),sea)+up,climb=sightH(probe,ex,ez,lo)-lo,short=rad-Math.hypot(ex-x,ez-z),
-    sc=Math.min(land,9-land)*.5+(1-Math.abs(wrap(a-SUNSIDE))/Math.PI)*1.5-climb*.07-short*.03-Math.abs(off)*(at?2.5:.5)-Math.hypot(ex-cam.x,ez-cam.z)*(at?0:.006)+r()*.6;
+    sc=Math.min(land,9-land)*.5+(1-Math.abs(wrap(a-SUNSIDE))/Math.PI)*1.5-climb*.07-short*.03-Math.abs(off)*(at?2.5:.5)-Math.hypot(ex-cam.x,ez-cam.z)*(at?0:.006)-plume(ex,ez)*4-Math.max(...[-.3,.3].map(q=>plume(x+Math.cos(a+q)*rad,z+Math.sin(a+q)*rad)))*1.5+r()*.6;
    if(sc>bs){bs=sc;best={x,y,z,ang:a,rad,up}}}}
  return shoot('pano',best.x,best.z,time,Object.assign({ang:best.ang,rad:best.rad,up:best.up,y:best.y+best.rad*.06},at?{dur:22+r()*6+14*calm(),hold:6,fov:56}:{},o))}
 const drifting=()=>drift.on&&clock-drift.manual>=22;
