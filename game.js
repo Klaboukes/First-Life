@@ -889,7 +889,7 @@ function frame(now){
  requestAnimationFrame(frame);
  /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
  const lim=fpsNow();if(lim&&now-lastDraw<1000/lim-4)return;lastDraw=now;
- const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=Math.min(real,.05);clock+=dt;
+ const real=Math.max(0,(now-lastT)/1000);lastT=now;const dt=clamp(real,.001,.05);clock+=dt;   /* never nothing: the hand divides by it (byHand), and a first frame can come with no time passed */
  {const want=fps===30?30:0;pace(real*1000,want,lim===want)}
  const run=lived(real);if(guest)owed+=run;
  if(mode==='run'&&!paused){
