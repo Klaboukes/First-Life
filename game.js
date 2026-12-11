@@ -556,7 +556,7 @@ function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo'
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
 /* p: the settings to show there, of a world in the album; without it those of the world that is open */
 function toSetup(p){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();if(p)P=Object.assign({},p);showP();hideCard();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview(!!p)}
-function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.querySelector('u').textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
+function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.querySelector('u').innerHTML=`Continue <span>No. ${+o.sim.P.seed} (${yearsText(o.sim.tick)})</span>`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
    number is another planet (planet): that one is shown at once in a panorama of its own, so that one sees what was rolled */

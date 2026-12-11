@@ -370,15 +370,17 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
    Each region has fixed places; a place holds whichever species its random number falls on. A plant is a
    handful of gestures, always the same ones for the same place and species, so a region can be rebuilt
    at any time without anything jumping. */
-const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null);
+const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null),slotG=new Float32Array(NS),slotR=new Float32Array(NS);   /* G: since when it gives way to the eye (giveWay), R: when it came back */
 const SHADE=layer(NS);SHADE.n=NS;
 const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
-const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS']),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
+/* how near the eye a mark of a plant comes before it goes, against what moves (1): a still leaf may be large in the picture, as long as one does not see through it */
+const LENSP=.4;
+const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS '+LENSP]),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
 function slotGround(){for(let i=0;i<NS;i++)slotY[i]=H(slotX[i],slotZ[i])}
 /* nothing roots on the upper cone of a volcano: none within .3 of its radius (the crater is .15), thinning in to there from .62 */
 function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(k)+(hr(i,1)-.5)*RS,-236,236);slotZ[i]=clamp(rcz(k)+(hr(i,2)-.5)*RS,-236,236);
   let grow=1;for(const v of S.W.volc)grow=Math.min(grow,smooth(.3,.62,Math.hypot(slotX[i]-v.x,slotZ[i]-v.z)/v.R));
-  slotA[i]=grow>0?hr(i,3)/grow:2;slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
+  slotA[i]=grow>0?hr(i,3)/grow:2;slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0;slotG[i]=0;slotR[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
 let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
 /* a flat-topped crown: while PWY is set, what a plant puts above that height is pressed down and spread out round (PWX,PWZ) */
@@ -649,13 +651,26 @@ function plantRegion(r){
  if(!r.pl){const L=layer(96);r.pl={L,M:hang(strokeMesh(L,lifeMat),7),at:new Array(SLOTS).fill(0),who:new Array(SLOTS).fill(null)}}
  const L=r.pl.L;L.n=0;PL=L;r.pl.ball=null;
  for(let j=0;j<SLOTS;j++){const i=r.k*SLOTS+j,s=slotS[i],o=i*NF;r.pl.at[j]=L.n;r.pl.who[j]=s;if(!s){SHADE.a[o+23]=0;continue}
-  const v=vis(s),x=slotX[i],z=slotZ[i],y=slotY[i];pr=mkRng(i*7919+s.id*31);PB=slotT[i];PN=0;PD=slotD[i];
+  const v=vis(s),x=slotX[i],z=slotZ[i],y=slotY[i];pr=mkRng(i*7919+s.id*31);PB=Math.max(slotT[i],slotR[i]);PN=0;PD=slotD[i]||slotG[i];
   const sh=plant(s,v,x,y,z,SEA-.6-y);
   if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8),P=k=>{const ax=x-SUNH[0]*sh[0]*SHK*k,az=z-SUNH[2]*sh[0]*SHK*k;return[ax,H(ax,az)+.4,az]},p0=P(.02),pm=P(.5),p2=P(1);
    SHADE.n=i;put(SHADE,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],sh[1],c,mul(c,.85),2,PB+.4,.5,.62,pr());lie(SHADE,i*NF,n);SHADE.a[o+28]=PD;SHADE.n=NS}
   else SHADE.a[o+23]=0}
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
 let shadeDirty=false;
+/* A plant that the eye comes too near (some leaf of it nearer than about 1.6 times that leaf's size) gives way: the whole of it fades, and once the eye is well clear of
+   it, sooner if it is behind the eye by then, it is painted on again. So none stays half gone, as a ghost that one sees the land through, nor hangs before the lens.
+   What an eye that flies fast runs into all the same, the shader takes away (LENS, LENSP). */
+let wayT=0;
+function giveWay(time){
+ if(time<wayT&&wayT-time<1)return;wayT=time+.3;
+ for(const r of reg){const p=r.pl;if(!p||!p.L.n||r.pdirty)continue;const b=r.k*SLOTS,a=p.L.a;
+  if(Math.abs(r.cx-cam.x)>RS*.5+40||Math.abs(r.cz-cam.z)>RS*.5+40){for(let j=0;j<SLOTS;j++)if(slotG[b+j]>0){slotG[b+j]=0;slotR[b+j]=time;r.pdirty=true}continue}
+  for(let j=0;j<SLOTS;j++){const i=b+j;if(!slotS[i]||slotD[i]>0)continue;const n=j+1<SLOTS?p.at[j+1]:p.L.n,gone=slotG[i]>0,f=(slotX[i]-cam.x)*cF[0]+(slotY[i]+slotH[i]*.5-cam.y)*cF[1]+(slotZ[i]-cam.z)*cF[2]<0?1.15:1.4;let near=false,clear=true;
+   for(let k=p.at[j];k<n&&!near;k++){const o=k*NF,ex=a[o+8]-a[o],ey=a[o+9]-a[o+1],ez=a[o+10]-a[o+2],l=ex*ex+ey*ey+ez*ez,q=Math.sqrt(a[o+3]*Math.sqrt(l));if(q<.7)continue;
+    const ux=cam.x-a[o],uy=cam.y-a[o+1],uz=cam.z-a[o+2],t=clamp((ux*ex+uy*ey+uz*ez)/Math.max(l,1e-6),0,1),d=Math.hypot(ux-ex*t,uy-ey*t,uz-ez*t);
+    if(!gone&&d<.8+1.6*q)near=true;if(d<f*(1.2+2.6*q)+1)clear=false}
+   if(near){slotG[i]=time;r.pdirty=true}else if(gone&&clear&&time-slotG[i]>3){slotG[i]=0;slotR[i]=time;r.pdirty=true}}}}
 
 /* ---------- low growth: what covers the ground between the places of the trees ----------
    A layer of its own, built only for the regions round the eye. A region has LG by LG sites on a loose grid, and a site holds one
@@ -667,7 +682,7 @@ let shadeDirty=false;
    site keeps its lineage for as long as that one lives there (w.S: who stands where can be read from it); a plant that goes fades,
    one that comes is drawn on. The marks thin out with their distance from the eye (THIN in the stroke shader, uLod of lowMat). */
 const LG=16,LN=LG*LG,covL=new Float32Array(NR),covS=new Float32Array(NR),lowAny=new Uint8Array(NR),UPN=[0,.92,.38],N3=[0,1,0];
-const lowMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(44,58)}}});
+const lowMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS 1.','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(44,58)}}});
 let LOWON=true,nLow=0;
 const lowReach=()=>lowMat.uniforms.uLod.value.y/.85;   /* beyond this no low mark shows */
 function covAt(c,x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/RS-.5,0,RG-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=j*RG+i;return(c[a]*(1-u)+c[a+1]*u)*(1-v)+(c[a+RG]*(1-u)+c[a+RG+1]*u)*v}
@@ -831,7 +846,7 @@ export function subject(id,x,z,water,rad=45,prev=null){let best=null,bs=-1e9;STA
   let pick=prev&&prev.flock?T.get(prev.key):null;if(!pick||pick.n<2){let bn=-1;for(const t of T.values()){const sc=t.n*(1.3-Math.hypot(t.x/t.n-x,t.z/t.n-z)/(rad+25));if(sc>bn){bn=sc;pick=t}}}
   if(pick)return{x:pick.x/pick.n,y:pick.y/pick.n,z:pick.z/pick.n,L:best.L,m:best.m,spd:best.spd,hx:pick.vx/pick.n/best.spd,hz:pick.vz/pick.n/best.spd,flock:true,key:pick.key,n:pick.n}}   /* hx, hz: the way the school is heading, shorter than one where its fish disagree */
  if(best||!id)return best;
- for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);const ds=air?d+Math.max(0,SEA-slotY[i]-slotH[i])*3:d;if(d<rad*2&&-ds>bs){bs=-ds;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}   /* of rooted things in the sea, from the air: one in the shallows before a nearer one in the deep */
+ for(let i=0;i<NS;i++){const s=slotS[i];if(!s||s.id!==id||slotD[i]>0||slotG[i]>0)continue;const d=Math.hypot(slotX[i]-x,slotZ[i]-z);const ds=air?d+Math.max(0,SEA-slotY[i]-slotH[i])*3:d;if(d<rad*2&&-ds>bs){bs=-ds;best={x:slotX[i],y:slotY[i]+slotH[i]*.55,z:slotZ[i],L:Math.max(1.5,slotH[i]*.8),m:slotY[i]<SEA?3:4,rooted:true}}}   /* of rooted things in the sea, from the air: one in the shallows before a nearer one in the deep */
  return best}
 /* How many animals of a lineage a region shows next to the eye: more where more live, and of swimmers as many as the region
    has water for (its full number where half of it is deep enough). A lineage too thin to show anywhere, as every new one is,
@@ -867,7 +882,7 @@ function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
 
 /* ---------- things that move: gathered again every frame ---------- */
 const MOVING=layer(16000),GLOW=layer(7000);
-const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','LENS','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
+const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','LENS 1.','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
 export const actors=[];let MAXA=720,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
 /* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
@@ -1543,7 +1558,7 @@ export function sync(time){
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
-   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
+   if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;slotG[i]=0;slotR[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
  for(let k=0;k<NR;k++){const i=k%RG,j=k/RG|0;let any=0;for(let b=Math.max(0,j-1);b<=Math.min(RG-1,j+1)&&!any;b++)for(let a=Math.max(0,i-1);a<=Math.min(RG-1,i+1);a++)if(covL[b*RG+a]>0||covS[b*RG+a]>0){any=1;break}lowAny[k]=any}
  for(const r of reg)if(r.lw)lowSync(r,time,false);
@@ -1683,6 +1698,7 @@ export function render(time,dt){
 }
  for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}h.m0=MOVING.n;drawShoal(h,time,cosView,under);h.m1=MOVING.n;h.mt=time}
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
+ giveWay(time);
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
  {const t0=performance.now(),lowR=lowReach()+30;   /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
   for(const r of reg){r.d=Math.hypot(r.cx-ex,r.cy-ey,r.cz-ez);if(r.l2){n2++;if(r.d>fd){fd=r.d;far2=r}}if(r.lw&&r.d>fl){fl=r.d;farL=r}}
@@ -1738,14 +1754,14 @@ export function pick(px,py,reach=12){
  const X=(x,y,z,d)=>W/2+((x-cam.x)*cR[0]+(y-cam.y)*cR[1]+(z-cam.z)*cR[2])/d*f,Y=(x,y,z,d)=>Hh/2-((x-cam.x)*cU[0]+(y-cam.y)*cU[1]+(z-cam.z)*cU[2])/d*f,D=(x,y,z)=>(x-cam.x)*cF[0]+(y-cam.y)*cF[1]+(z-cam.z)*cF[2];
  const dir=norm([0,1,2].map(i=>cF[i]*f+cR[i]*(px-W/2)-cU[i]*(py-Hh/2)));
  /* is the point within reach of stroke o of a layer? Then P is how far outside it (e) and where on it */
- const near=(a,o,low)=>{const ax=a[o],ay=a[o+1],az=a[o+2],bx=a[o+8],by=a[o+9],bz=a[o+10],cx=a[o+4],cy=a[o+5],cz=a[o+6],w=a[o+3];
+ const near=(a,o,low,lens=1)=>{const ax=a[o],ay=a[o+1],az=a[o+2],bx=a[o+8],by=a[o+9],bz=a[o+10],cx=a[o+4],cy=a[o+5],cz=a[o+6],w=a[o+3];
   const mx=ax*.25+cx*.5+bx*.25,my=ay*.25+cy*.5+by*.25,mz=az*.25+cz*.5+bz*.25,d=D(mx,my,mz),L=(Math.hypot(cx-ax,cy-ay,cz-az)+Math.hypot(bx-cx,by-cy,bz-cz)+Math.hypot(bx-ax,by-ay,bz-az))*.5;
   if(d<-L||d>L*2&&Math.hypot(X(mx,my,mz,d)-px,Y(mx,my,mz,d)-py)>(L*.55+w*.5+.3)*f/d*1.1+reach)return false;
   /* what cannot be seen: not yet there or on its way out, thinned out, sunk out of sight */
   if(a[o+11]>NOW-.6||a[o+28]>0&&NOW-a[o+28]>1.5)return false;
   const r=Math.hypot(mx-cam.x,my-cam.y,mz-cam.z);let op=a[o+23]*Math.min(1,w*f/Math.max(r,.1)/1.5);
   if(low)op*=1-smooth(far.x,far.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.3||r>70)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);
-  {const ex=bx-ax,ey=by-ay,ez=bz-az,ux=cam.x-ax,uy=cam.y-ay,uz=cam.z-az,l=ex*ex+ey*ey+ez*ez,t=clamp((ux*ex+uy*ey+uz*ez)/Math.max(l,1e-6),0,1),q=Math.sqrt(w*Math.sqrt(l));op*=smooth(.35+.55*q,1.2+2.6*q,Math.hypot(ux-ex*t,uy-ey*t,uz-ez*t))}   /* faded before the lens (LENS) */
+  {const ex=bx-ax,ey=by-ay,ez=bz-az,ux=cam.x-ax,uy=cam.y-ay,uz=cam.z-az,l=ex*ex+ey*ey+ez*ez,t=clamp((ux*ex+uy*ey+uz*ez)/Math.max(l,1e-6),0,1),q=Math.sqrt(w*Math.sqrt(l));op*=smooth(lens*(.35+.55*q),lens*(1.2+2.6*q),Math.hypot(ux-ex*t,uy-ey*t,uz-ez*t))}   /* faded before the lens (LENS) */
   if(op<.16)return false;
   const ph=ax*.031+az*.023,g=.55+.45*Math.sin(NOW*.19+ph*.5),u=Math.sin(NOW*.7+ph)*g,v=Math.cos(NOW*.53+ph*1.3)*g,s0=Math.max(0,a[o+24]),s2=a[o+25],sh=a[o+15],nl=a[o+20]*a[o+20]+a[o+21]*a[o+21]+a[o+22]*a[o+22]>.01;
   let best=1e9,x0=0,y0=0,h0=-1,in0=0;
@@ -1767,7 +1783,7 @@ export function pick(px,py,reach=12){
   for(let i=a.m0;i<a.m1;i++)if(near(MOVING.a,i*NF,false))note(a.s,a.m===0?'speck':what,a);
   if(a.m0===a.m1&&what==='animal'&&a.m<2){/* a speck far off is a light */const d=D(a.x,a.y,a.z);if(d>1){P.e=Math.hypot(X(a.x,a.y,a.z,d)-px,Y(a.x,a.y,a.z,d)-py)-.4*f/d;if(P.e<Math.min(reach,6)){P.z=d;P.x=a.x;P.y=a.y;P.z3=a.z;found.push({s:a.s,what:'speck',it:a,e:Math.max(0,P.e),d,x:a.x,y:a.y,z:a.z,full:false,mid:0})}}}}
  for(const r of reg){const vx=r.cx-cam.x,vy=r.cy-cam.y,vz=r.cz-cam.z,al=vx*dir[0]+vy*dir[1]+vz*dir[2],dd=Math.hypot(vx,vy,vz);
-  if(r.pl&&(!under||dd<68+r.rad)){const L=r.pl.L,at=r.pl.at,b=r.pl.ball||(r.pl.ball=balls(L,at));for(let j=0;j<SLOTS;j++){const s=r.pl.who[j];if(!s||!round(b[j*4],b[j*4+1],b[j*4+2],b[j*4+3]))continue;for(let i=at[j],n=j+1<SLOTS?at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,false))note(s,'plant',null)}}
+  if(r.pl&&(!under||dd<68+r.rad)){const L=r.pl.L,at=r.pl.at,b=r.pl.ball||(r.pl.ball=balls(L,at));for(let j=0;j<SLOTS;j++){const s=r.pl.who[j];if(!s||!round(b[j*4],b[j*4+1],b[j*4+2],b[j*4+3]))continue;for(let i=at[j],n=j+1<SLOTS?at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,false,LENSP))note(s,'plant',null)}}
   if(al>-r.rad&&r.lw&&LOWON&&dd<lowReach()+22&&Math.hypot(vx-dir[0]*al,vy-dir[1]*al,vz-dir[2]*al)<r.rad+6+Math.max(0,al)*reach/f){const w=r.lw,L=w.L;for(let j=0;j<LN;j++){const s=w.S[j];if(!s||!round(w.X[j],w.Y[j]+1,w.Z[j],3+(s.kind==='beard'?w.TP[j]:0)))continue;for(let i=w.at[j],n=j+1<LN?w.at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,true))note(s,'low',null)}}}
  let front=1e9,grass=1e9;for(const h of found)if(h.full){if(h.what==='low')grass=Math.min(grass,h.d);else if(h.what!=='speck')front=Math.min(front,h.d)}
  const sc=h=>h.e+START[h.what]+h.mid+h.d*.004;   /* the middle of a mark counts for a little more than its edge */

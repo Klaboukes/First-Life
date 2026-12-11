@@ -107,6 +107,9 @@ out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec
 #ifdef REPAINT
 flat out vec3 vOld2;
 #endif
+#ifdef LENS
+flat out float vLens;
+#endif
 #ifdef FORM
 out vec2 vF;
 #endif
@@ -195,9 +198,10 @@ void main(){
 #endif
 #ifdef LENS
  /* before the lens a living mark fades: from the eye to the nearest point of it is less than some three times its own size (the mean of its length and
-    its width), so that a wing, an arm of a jelly or a leaf that passes close by never hangs across the picture. pick in paint.js has the same rule */
- {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab));op*=smoothstep(.35+.55*r,1.2+2.6*r,distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
- if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
+    its width), so that a wing, an arm of a jelly or a leaf that passes close by never hangs across the picture. LENS is a factor on that (LENS .4: nearer). It does not turn
+    see-through but runs dry, in the fragment shader: a leaf that one saw the land through, for as long as the eye stayed there, looked like a ghost. pick in paint.js has the same rule */
+ {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab));vLens=smoothstep(LENS*(.35+.55*r),LENS*(1.2+2.6*r),distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
+ if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
 #endif
 #ifdef FAR
  birth+=uT0;
@@ -275,6 +279,9 @@ in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;
 #ifdef REPAINT
 flat in vec3 vOld2;
 #endif
+#ifdef LENS
+flat in float vLens;
+#endif
 #ifdef FORM
 in vec2 vF;
 #endif
@@ -309,7 +316,13 @@ void main(){
   /* the brush runs out of paint: toward the end only the fuller bristles still mark */
   float load=1.-dry*(.2+.8*smoothstep(.1,1.,v));
   if(shape<.5)load-=smoothstep(1.8,0.,de)*.55;
+#ifdef LENS
+  load=mix(-.3,load,vLens);   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through */
+#endif
   a*=smoothstep(nb.g-.09,nb.g+.09,load+.12);}
+#ifdef LENS
+ if(shape>2.5)a*=vLens;
+#endif
  /* the stroke being drawn: paint only behind the moving tip */
  float fr=smoothstep(.025,-.025,v+(nb.b-.5)*.07-front);
  vec3 col=mix(vC1,vC2,smoothstep(.34,.66,nw.a))*(.9+.2*nb.r);
@@ -361,7 +374,7 @@ export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometr
  bind();g.instanceCount=L.n;
  m.sync=(from=0,count=L.n)=>{if(m.userData.arr!==L.a){g.dispose();bind()}else if(count>0){const ib=m.userData.ib;ib.addUpdateRange(from*NF,count*NF);ib.needsUpdate=true}g.instanceCount=L.n};
  return m}
-export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>defines[k]=1);if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;
+export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;
  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+VS,fragmentShader:common+FS,defines,side:THREE.DoubleSide,transparent:true,depthTest,depthWrite});
  m.forceSinglePass=true;
  if(blend||add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor}
