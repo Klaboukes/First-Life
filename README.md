@@ -40,11 +40,13 @@ A story has an end. Its last hour is calm: nature sends only small events. When 
 
 A world whose story is told makes way for a new one: open the page again and a new planet is being painted, with a new number, rolled as Shuffle rolls it, its story as long as the last. A page that stays open overnight does the same when you first move the mouse the next day. The world that was told is kept: "Yesterday's world" in the More menu shows it once more, as it was left, and "Back to today" returns.
 
+Of every world whose story you have seen to the end a page stays in the album (a tab of the field notes, and in the More menu): a small painting, its number, and what became of it. The last 24 are kept, and any of them can be begun again.
+
 The world goes on while its tab is behind your other work. Close the page, or let the computer sleep, and it waits for you: it is saved in your browser and opens where you left it.
 
 ## What is in this repo
 
-- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter), [`story.js`](story.js) (which news goes on the picture, and the sentence that closes a story) and [`game.js`](game.js) (camera, interface, saving). No build step. It needs a browser with WebGL 2.
+- [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter), [`story.js`](story.js) (which news goes on the picture, and the sentence that closes a story) and [`game.js`](game.js) (camera, interface, saving); how the interface looks is in [`hand/`](hand/). No build step. It needs a browser with WebGL 2.
 - [`ROADMAP.md`](ROADMAP.md): what is to come.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
 - [`vendor/`](vendor/): three.js, see [`vendor/README.md`](vendor/README.md).

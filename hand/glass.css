@@ -69,6 +69,16 @@ button,select,input{font:500 13px/1 var(--ui);color:var(--text)}
 .tnote i,.who .kind i{width:9px;height:9px;margin-right:6px;border-radius:50%}
 .tnote p{margin:5px 0 0}
 .tnote em{margin-top:5px;font-style:normal;color:var(--accent)}
+.page h3{font:italic 500 24px/1.1 var(--display)}
+.page .day{margin:4px 0 10px;color:var(--muted);font-size:12px}
+.page p{font-size:13.5px;line-height:1.5}
+.page button{height:34px;margin-top:12px;padding:0 16px;border:1px solid var(--line);border-radius:17px;background:none}
+.page button:hover{border-color:rgba(236,242,239,.6)}
+.page img{border-radius:8px}
+.wall{margin-top:16px}
+.wall button{border:2px solid transparent;border-radius:6px;background:rgba(236,242,239,.08)}
+.wall button:hover{border-color:rgba(236,242,239,.6)}
+.wall button[aria-pressed="true"]{border-color:var(--accent)}
 .who{width:15.5rem;padding:11px 13px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(4,14,20,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12.5px;line-height:1.45}
 .who h3{font:italic 500 21px/1.1 var(--display)}
 .who p{margin-top:3px}
@@ -119,3 +129,4 @@ button,select,input{font:500 13px/1 var(--ui);color:var(--text)}
 #nogl{font-size:16px}
 @media (max-width:760px){.cap{font-size:14px}.card{padding:24px 20px}.brand.big{font-size:44px}}
 @media (max-height:440px){.menu .row{min-height:32px;padding-top:3px;padding-bottom:3px}.menu select{height:26px;background-position:calc(100% - 16px) 10px,calc(100% - 11px) 10px}}
+@media (max-height:600px){.wall{margin-top:10px}}

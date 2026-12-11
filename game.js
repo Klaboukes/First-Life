@@ -4,7 +4,7 @@ import {cv,cam,cF,cR,cU,camBasis,vis,setWorld,sync,render,startFx,resize,setDeta
 import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SAVE='firstlife.game.v1',PAST='firstlife.past.v1';   /* the world of today, and the worlds whose stories are told (the newest whole, to look at again) */
+const SAVE='firstlife.game.v1',PAST='firstlife.past.v1',ALBUM='firstlife.album.v1';   /* the world of today, yesterday's (whole, to look at again), and the album: a picture and a line of every world whose story was told */
 /* A new number, and the planet that number rolls for itself (roll in sim.js): sun, water, inner heat and moon. Whether nature sends its own
    events and how long the story takes are the viewer's and stay as they were (old). A first visit is rolled too */
 const newNo=()=>10000+Math.floor(Math.random()*90000);
@@ -452,17 +452,18 @@ function endView(){const W=S.W,sea=S.sea,life=new Float32Array(NR),rad=165-45*sm
  return best}
 function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,seen:0,told:false};tickAcc=0;document.body.classList.add('told');if(paused)setPaused(false);
  drift.queue.length=0;if(drift.on)visit(endV);lastHud=0;save()}
-function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){endAt=Date.now();save()}caps.now(2,clock);lastHud=0}
+function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){endAt=Date.now();save()}toAlbum();caps.now(2,clock);lastHud=0}
 
 /* ---------- worlds ---------- */
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){hideCard();trHold=null;setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){hideCard();trHold=null;setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;picAt=0;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 /* A save is the world and how it was left. end: the wall time at which the close of its story was told (0 until then), text: the closing sentence.
    A world whose story was told is not opened again as today's world: it makes way for a new one (the morning, below) */
 let endAt=0;
 const snap=()=>({sim:saveSim(S),wall:Date.now(),paused,acc:tickAcc,speed,end:endAt,text:endAt&&endV?endV.text:''});
-function save(){if(mode!=='run'||guest)return;let o;try{o=JSON.stringify(snap());localStorage.setItem(SAVE,o)}catch(e){
-  try{localStorage.removeItem(PAST);localStorage.setItem(SAVE,o)}catch(e){}}}   /* no room for both: today's world goes before yesterday's */
+function save(){if(mode!=='run'||guest)return;const o=JSON.stringify(snap());if(put(SAVE,o))return;try{localStorage.removeItem(PAST)}catch(e){}put(SAVE,o)}   /* no room: the album goes first, then yesterday's world */
+/* writes to the browser's storage. Where it is full the album gives way, its oldest pages first; false where there is no room even so, or no storage at all */
+function put(key,s){for(;;)try{localStorage.setItem(key,s);return true}catch(e){if(!thin())return false}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
 function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
 /* a new world takes the place of the saved one. If that one's story was told it is kept as yesterday's world (keepPast, after the new world's
@@ -479,14 +480,14 @@ function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter
    that a late evening is one day) and an hour in which nobody touched the page, and the picture goes dark between the two worlds (curtain).
 
    The world that was told is kept whole under PAST, as a list with one entry: its number, its settings, the tick and the moment it was told,
-   its closing sentence, and its save (sim). The list is there to grow into an album: older entries can stay without their sim. The More
+   its closing sentence, and its save (sim). What stays of the worlds before it is a page in the album, below. The More
    menu has "Yesterday's world" to look at it (toPast). It is looked at, not gone on with: it stands still as every told world does, nothing
    of it is saved (guest holds today's world as it was left, and save does nothing meanwhile), and today's world gets the time that passed
    when one goes back (toToday, owed), as it does for a tab behind other work. A page that is closed while it shows opens on today's world. */
 const HOUR=3600e3,dayOf=t=>{const d=new Date(t-4*HOUR);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()};
 let guest=null,owed=0,hand=Date.now(),swapping=false;
-function keepPast(o){const e={seed:o.sim.P.seed,P:o.sim.P,tick:o.sim.tick,end:o.end,text:o.text||'',sim:o.sim};let s;
- try{s=JSON.stringify({list:[e]});localStorage.setItem(PAST,s);return true}catch(x){try{localStorage.removeItem(PAST);localStorage.setItem(PAST,s);return true}catch(x){return false}}}
+function keepPast(o){const e={seed:o.sim.P.seed,P:o.sim.P,tick:o.sim.tick,end:o.end,text:o.text||'',sim:o.sim},s=JSON.stringify({list:[e]});
+ if(put(PAST,s))return true;try{localStorage.removeItem(PAST)}catch(x){}return put(PAST,s)}
 function readPast(){try{const o=JSON.parse(localStorage.getItem(PAST)||'null'),e=o&&o.list&&o.list[0];return e&&e.sim&&e.sim.v===SAVEV?e:null}catch(x){return null}}
 /* one world goes and another comes: the picture goes dark, the worlds change places behind it (swap), and it comes up again while the first strokes are laid */
 function curtain(swap){if(swapping)return;swapping=true;const c=$('curtain');c.classList.add('on');
@@ -505,11 +506,45 @@ function toPast(){const e=readPast();if(!e||guest||mode!=='run'||swapping)return
 function toToday(){if(!guest||swapping)return;showMenu(false);
  curtain(()=>{const o=guest;guest=null;resume(o);if(!paused)tickAcc=Math.min(tickAcc+owed*rate()*speed,TOTAL);guestUi();if(drift.on)cut(pano(clock))})}
 $('btnPast').addEventListener('click',()=>guest?toToday():toPast());$('btnBack').addEventListener('click',toToday);
+
+/* ---------- the album ----------
+   Of every world whose story was told a page stays: its number and settings (P), the moment it was told (end, which is also what it is known
+   by), the closing sentence, and a small picture of the closing panorama. tellEnd makes the page (toAlbum), and the picture is taken two
+   seconds later from the frame just painted (picAt, picture, in paint). The newest is first and there are ALBUM_MAX at most: 24 are some
+   0.35 MB, beside 0.5 for two whole worlds, of the 5 a browser gives. It is the first thing to go where that is not enough (put, thin): it is
+   never in the way of a world. The page in the field notes shows one world large and all of them small (drawBook); the world that is shown
+   can be begun again, by way of the setup screen, so that nothing under way is lost by one click. */
+const ALBUM_MAX=24,PICW=400,PICH=250;let picAt=0,bookOn=0;
+function readAlbum(){try{const o=JSON.parse(localStorage.getItem(ALBUM)||'null');return o&&Array.isArray(o.list)?o.list.filter(e=>e&&e.P&&e.end):[]}catch(x){return[]}}
+const anyAlbum=()=>{try{return!!localStorage.getItem(ALBUM)}catch(x){return false}};
+/* an album that does not fit loses its oldest pages until it does */
+function writeAlbum(l){for(l=l.slice(0,ALBUM_MAX);l.length;l.pop())try{localStorage.setItem(ALBUM,JSON.stringify({list:l}));return}catch(x){}}
+/* makes room for something that matters more: a third of the album, the oldest, or all that is left of it. False when there is none */
+function thin(){try{if(!anyAlbum())return false;const l=readAlbum(),k=l.length-Math.ceil(l.length/3);localStorage.removeItem(ALBUM);if(k>0)writeAlbum(l.slice(0,k));return true}catch(x){return false}}
+function toAlbum(pic){if(!endV||!(endAt>1))return;const l=readAlbum();let e=l.find(q=>q.end===endAt);
+ if(!e){e={seed:S.P.seed,P:Object.assign({},S.P),end:endAt,text:endV.text};l.unshift(e);l.sort((a,b)=>b.end-a.end)}
+ if(pic)e.pic=pic;else if(!e.pic)picAt=clock+2;
+ writeAlbum(l);bookUi()}
+/* the canvas as it was just painted, small: only in the task that painted it, afterwards the browser may have wiped it */
+function picture(){try{const c=document.createElement('canvas'),g=c.getContext('2d'),k=Math.max(PICW/cv.width,PICH/cv.height),w=cv.width*k,h=cv.height*k;c.width=PICW;c.height=PICH;
+  g.imageSmoothingQuality='high';g.drawImage(cv,(PICW-w)/2,(PICH-h)/2,w,h);const u=c.toDataURL('image/webp',.7);return u.startsWith('data:image/webp')?u:c.toDataURL('image/jpeg',.7)}catch(x){return''}}
+function paint(dt){render(clock,dt);if(picAt&&clock>=picAt){picAt=0;const p=picture();if(p)toAlbum(p)}}
+/* the page shows once there is something in it: a tab of the field notes, and a row in the More menu that opens it */
+function bookUi(){const none=!anyAlbum();$('tBook').hidden=none;$('btnBook').hidden=none;if(tab==='book')none?setTab('life'):drawBook()}
+const bookDay=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function drawBook(){if($('side').hidden||tab!=='book')return;const l=readAlbum(),w=$('bookWall');if(!l.some(e=>e.end===bookOn))bookOn=l.length?l[0].end:0;
+ w.replaceChildren(...l.map(e=>{const b=document.createElement('button');b.type='button';b.dataset.end=e.end;b.title=`World No. ${e.seed}, ${bookDay(e.end)}`;b.setAttribute("aria-label",b.title);if(e.pic){const i=new Image();i.alt='';i.src=e.pic;b.append(i)}return b}));showPage(l)}
+function showPage(l=readAlbum()){const e=l.find(q=>q.end===bookOn);$('bookOne').hidden=!e;for(const b of $('bookWall').children)b.setAttribute('aria-pressed',+b.dataset.end===bookOn);if(!e)return;
+ $('bookPic').hidden=!e.pic;if(e.pic)$('bookPic').src=e.pic;$('bookPic').alt=`World No. ${e.seed} at the close of its story`;$('bookNo').textContent=`World No. ${e.seed}`;$('bookDay').textContent=bookDay(e.end);$('bookText').textContent=e.text||''}
+$('bookWall').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bookOn=+b.dataset.end;showPage()}});
+$('bookGo').addEventListener('click',()=>{const e=readAlbum().find(q=>q.end===bookOn);if(e)toSetup(e.P)});
+$('btnBook').addEventListener('click',()=>{showMenu(false);if($('side').hidden)toggleNotes();setTab('book')});
 function enter(){mode='run';$('setup').hidden=true;$('hud').hidden=false;$('seedno').textContent=S.P.seed;drift.manual=-99;lastSave=performance.now();
  document.body.classList.add('run');lastHud=0;wake(5000)}
 function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo','geo'],['pTide','tide']])$(id).value=Math.round(P[key]*100);$('pSeed').value=P.seed;$('pNature').checked=P.nature!==false;
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
-function toSetup(){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();showP();hideCard();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview()}
+/* p: the settings to show there, of a world in the album; without it those of the world that is open */
+function toSetup(p){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();if(p)P=Object.assign({},p);showP();hideCard();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview(!!p)}
 function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
@@ -536,7 +571,7 @@ $('pSeed').addEventListener('change',e=>{const v=parseInt(e.target.value.replace
 $('shuffle').addEventListener('click',shuffle);
 $('begin').addEventListener('click',begin);
 $('cont').addEventListener('click',()=>{const o=readSave();if(o)resume(o)});
-$('btnNew').addEventListener('click',toSetup);
+$('btnNew').addEventListener('click',()=>toSetup());
 
 /* ---------- events ---------- */
 function trigger(t){
@@ -609,14 +644,14 @@ function updateHud(now){
   const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1;
   $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:${vis(s).dot}"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}${preyName(s)}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
  else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=(endV?`<li class="era"><time>${yearsText(S.tick)}</time>${endV.text}</li>`:'')+S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
- else if(now-treeT>1500){treeT=now;drawTree()}}
+ else if(tab==='tree'&&now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
  goSee(s);const r=b.getBoundingClientRect();card(s.id,r.left,r.top+r.height/2)});
 /* what a lineage hunts, or who keeps it, for the Life list */
 function preyName(s){const id=s.prey||s.kept,q=id&&S.sp.find(o=>o.id===id);return q?(s.prey?' · hunts ':' · kept by ')+q.name:''}
-function setTab(t){tab=t;for(const[k,b,p]of[['life','tLife','pLife'],['log','tLog','pLog'],['tree','tTree','pTree']]){$(b).setAttribute('aria-selected',k===t);$(p).hidden=k!==t}$('side').classList.toggle('wide',t==='tree');logN=-1;treeT=0;lastHud=0}
-$('tLife').addEventListener('click',()=>setTab('life'));$('tLog').addEventListener('click',()=>setTab('log'));$('tTree').addEventListener('click',()=>setTab('tree'));
-function toggleNotes(){const s=$('side');s.hidden=!s.hidden;$('btnNotes').setAttribute('aria-pressed',!s.hidden);lastHud=0;logN=-1;treeT=0}
+function setTab(t){tab=t;for(const[k,b,p]of[['life','tLife','pLife'],['log','tLog','pLog'],['tree','tTree','pTree'],['book','tBook','pBook']]){$(b).setAttribute('aria-selected',k===t);$(p).hidden=k!==t}$('side').classList.toggle('wide',t==='tree'||t==='book');logN=-1;treeT=0;lastHud=0;drawBook()}
+$('tLife').addEventListener('click',()=>setTab('life'));$('tLog').addEventListener('click',()=>setTab('log'));$('tTree').addEventListener('click',()=>setTab('tree'));$('tBook').addEventListener('click',()=>setTab('book'));
+function toggleNotes(){const s=$('side');s.hidden=!s.hidden;$('btnNotes').setAttribute('aria-pressed',!s.hidden);lastHud=0;logN=-1;treeT=0;bookUi()}
 $('btnNotes').addEventListener('click',toggleNotes);$('sideX').addEventListener('click',toggleNotes);
 function toggleDrift(){drift.on=!drift.on;drift.manual=-99;$('btnDrift').setAttribute('aria-pressed',drift.on)}
 $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('aria-pressed',drift.on);
@@ -627,7 +662,7 @@ $('speed').addEventListener('change',e=>{speed=+e.target.value});
    and go a few seconds after it rests, and the pointer goes with them. Looking round and flying (a drag, the keys) do not
    bring them. What holds them a little longer: the pointer lying on them, the keyboard being in them, the More menu open. */
 let awakeT=0,wokeT=0,lastPT='mouse',kbd=false,seenX=-1,seenY=-1;
-function showMenu(v){if(v)guestUi();$('menu').hidden=!v;$('btnMore').setAttribute('aria-expanded',v)}
+function showMenu(v){if(v){guestUi();bookUi()}$('menu').hidden=!v;$('btnMore').setAttribute('aria-expanded',v)}
 function wake(ms=3200){if(mode!=='run')return;wokeT=performance.now();document.body.classList.add('awake');clearTimeout(awakeT);awakeT=setTimeout(rest,ms)}
 function rest(now){clearTimeout(awakeT);
  if(now!==true){const idle=performance.now()-wokeT,H=$('hud');
@@ -857,7 +892,7 @@ function frame(now){
  else if(S.fx.length){for(const e of S.fx)startFx(e);S.fx.length=0}
  steer(dt,clock);
  if(clock-lastSync>1.1){sync(clock);lastSync=clock}
- frameNo++;render(clock,dt);
+ frameNo++;paint(dt);
  if(mode==='run'){if(now-lastHud>300){lastHud=now;updateHud(now)}if(now-lastSave>20000){lastSave=now;save()}}}
 
 $('pSeed').value=P.seed;forecast();resize();
@@ -874,11 +909,11 @@ camBasis();
    FL.endView() the closing panorama (place, side, distance), FL.finale() go there again (it returns the closing sentence), FL.bench(n) milliseconds a frame,
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
    the camera drift meanwhile), FL.counts() the strokes. */
-window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
+window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}paint(.05)}},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;cam.vx=cam.vy=cam.vz=drift.wy=drift.wp=0;H.on=false;H.fly=null;H.ry=H.rp=0;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
  bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},
  /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
- morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,get card(){return cardOn()?cardOf:null},about:id=>card(id,innerWidth/2,innerHeight/2),trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},get album(){return readAlbum()},picture,endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,get card(){return cardOn()?cardOf:null},about:id=>card(id,innerWidth/2,innerHeight/2),trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);
