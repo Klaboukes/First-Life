@@ -16,11 +16,10 @@ const rate=()=>TOTAL/(P.dur*60),hurried=()=>rate()*speed>12;   /* ticks a second
    and what waits to be shown keeps as much longer (stale). In between (the story of an hour, a long one in time-lapse) it goes with the
    pace of the world: nothing of it at six ticks a second and up */
 const LONG=2.6,LONGEST=180,calm=()=>1-smooth(1.5,6,rate()*speed),linger=()=>1+(LONG-1)*calm();   /* LONGEST: no shot is made longer than three minutes by it */
-/* Under water. The eye goes under only for a first of this weight or more whose subject cannot be seen from above: one that is more than
-   DIVE_DEEP under the surface, where from the air it has faded to a third (SUBMERGE in brush.js). All other life of the sea is met from
-   just over the water, and nothing wanders under. DIVE_W=0 lets it dive freely again, as it did before: wandering, and to any swimmer
-   that has room (increment 12 of the roadmap, under water, is to lift this) */
-const DIVE_W=3,DIVE_DEEP=6;
+/* Under water. The eye goes under to a swimmer that has room, and wandering, but then not again for DIVE_GAP seconds (in a long story; noDive):
+   a dive is a moment of the hour. In between the life of the sea is met from just over the water, but for a first of weight DIVE_W or more
+   whose subject is more than DIVE_DEEP under the surface, where from the air it has faded to a third (SUBMERGE in brush.js) */
+const DIVE_GAP=1500,DIVE_W=3,DIVE_DEEP=6,noDive=()=>cam.y>=S.sea&&clock-drift.dived<DIVE_GAP*calm();
 /* Through the surface. The sea is dark and the sky is bright, and the picture went from one to the other in under a second: the one thing
    that flashed. Now the eye waits WASH_AT off the surface while the water's colour washes over the picture (drift.wash, handed to the
    painter as cam.wash: the veil of its last pass), goes through under that, and the wash clears again on the other side, WASH seconds each way */
@@ -49,7 +48,7 @@ function outward(ex,ez,x,z){const dx=x-ex,dz=z-ez,l=Math.hypot(dx,dz)||1;return 
    What it shows follows the story (the story, below): every first is owed a scene, which ends by drawing back into a
    panorama of the place, and between scenes the eye goes round three things in turn: a lineage of the story's
    present chapter, a panorama, a place worth a look. */
-const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[],wash:0};
+const keys=new Set(),FOV=52,drift={on:!reduced,manual:-99,shot:null,wy:0,wp:0,wf:0,queue:[],recent:[],keep:null,lastEv:-99,seq:1,cast:[],trail:[],wash:0,dived:-1e9};
 const wrap=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
 let SUNSIDE=0;   /* the bearing from a subject to an eye that sees it against the sun; each world has its own sun (worldChanged) */
 /* move cur toward tgt like a damped spring: the speed (kept in o[key]) never jumps and never passes top */
@@ -129,8 +128,8 @@ function wander(time){const was=drift.shot;
   else if(step===1)return pano(time)}
  const k=bestRegion(true),x=rcx(k)+(Math.random()-.5)*14,z=rcz(k)+(Math.random()-.5)*14,e=hAt(S.W,x,z)-S.sea,r=Math.random();
  let walk=false,swim=false;if(S.alive)for(const s of S.sp)if(s.pop[k]>.6){const v=vis(s);if(!v.sess&&v.mv){if(v.mv[0]>=4)walk=true;else if(v.mv[0]>=1)swim=true}}
- /* over deep water it went under now and then; while DIVE_W holds, it looks at the swimmers there from just over the water instead (wet), or at the water against the light */
- const sub=DIVE_W?(swim?'close':'low'):'dive',kind=mode==='setup'?(r<.3?'vista':'orbit'):e<-6?(r<(swim?.45:.3)?sub:r<.62?'low':r<.86?'orbit':'vista'):e<4?(r<.3?'low':r<.46&&walk?'close':r<.86?'orbit':'vista'):(r<.32&&walk?'close':r<.8?'orbit':'vista');
+ /* over deep water it went under now and then; while noDive holds, it looks at the swimmers there from just over the water instead (wet), or at the water against the light */
+ const sub=noDive()?(swim?'close':'low'):'dive',kind=mode==='setup'?(r<.3?'vista':'orbit'):e<-6?(r<(swim?.45:.3)?sub:r<.62?'low':r<.86?'orbit':'vista'):e<4?(r<.3?'low':r<.46&&walk?'close':r<.86?'orbit':'vista'):(r<.32&&walk?'close':r<.8?'orbit':'vista');
  return shoot(kind,x,z,time,e<-6&&kind==='close'?{wet:true}:{})}
 /* something happened: go and look. Returns false when there is nothing left to see there. */
 function startVisit(v,time){
@@ -140,7 +139,7 @@ function startVisit(v,time){
  if(v.t==='sky'){if(cam.y<S.sea)return 0;shoot('sky',cam.x,cam.z,time,{hold:10});return 1}
  if(v.t==='witness'){shoot('witness',v.x,v.z,time,{rad:clamp(Math.hypot(cam.x-v.x,cam.z-v.z),95,150),up:24,w:.007,hurry:true,dur:v.dur,until:time+v.dur,hold:v.dur-8,fixed:true});return 1}
  /* the first cell is a speck; the picture is the place where it happened, and the sparks going out from it */
- if(v.t==='life'){const x=rcx(v.k),z=rcz(v.k);shoot(hAt(S.W,x,z)<S.sea-Math.max(4.5,DIVE_W?DIVE_DEEP:0)?'dive':'close',x,z,time,{fov:44,rad:17,up:7,dur:36,hold:22,fit:false,still:true,fixed:true});return 1}   /* the greatest first of all: where it lies deep, the eye goes under for it */
+ if(v.t==='life'){const x=rcx(v.k),z=rcz(v.k);shoot(hAt(S.W,x,z)<S.sea-Math.max(4.5,noDive()?DIVE_DEEP:0)?'dive':'close',x,z,time,{fov:44,rad:17,up:7,dur:36,hold:22,fit:false,still:true,fixed:true});return 1}   /* the greatest first of all: where it lies deep, the eye goes under for it */
  let s=S.sp.find(q=>q.id===v.id);
  /* the lineage that took the step is gone, or there is nothing of it to see where the painter looks: its kind carries the story on */
  if(v.w&&v.kind&&(!s||whereToSee(s,cam.x,cam.z)<0)){let b=null;for(const q of S.sp)if(q.est&&q.kind===v.kind&&q.born>=v.tick-30&&(!b||q.tot>b.tot)&&whereToSee(q,cam.x,cam.z)>=0)b=q;
@@ -151,8 +150,8 @@ function startVisit(v,time){
 function cast(s,time,o,v){const prey=v&&v.q?S.sp.find(p=>p.id===v.q):null;let k=whereToSee(s,cam.x,cam.z,prey);
  if(k<0){if(!v||v.t!=='user')return-1;k=s.kmax|0;if(!(s.pop[k]>.3))k=v.k}
  const vv=vis(s),sea=!(s.inn&I.LAND)&&(!vv.mv||vv.mv[0]<4);
- /* a lineage of the sea: the eye sets out over the water, and goes under only when it has found its subject and may (DIVE_W, in auto) */
- shoot(sea&&!DIVE_W?'dive':'close',rcx(k),rcz(k),time,Object.assign({id:s.id,fit:true,wet:sea},o));
+ /* a lineage of the sea: the eye sets out over the water, and goes under only when it has found its subject and may (noDive, in auto) */
+ shoot(sea&&!noDive()?'dive':'close',rcx(k),rcz(k),time,Object.assign({id:s.id,fit:true,wet:sea},o));
  drift.cast.push(s.id);if(drift.cast.length>3)drift.cast.shift();return 1}
 function visit(v,now){v.at=clock;if(now){if(v.t==='user')drift.queue=drift.queue.filter(o=>o.w>=3);drift.manual=-99;return startVisit(v,clock)>0}
  /* more waiting than there will be time for: the least of them goes, of equals the oldest */
@@ -251,8 +250,8 @@ function auto(dt,time){
     if(sh.id&&swims){
      /* a swimmer: stand on the side where the water is deepest. With room there for the eye it is met under water, in the shallows it is seen from just above */
      let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*sh.rad,-ROOM,ROOM),clamp(a.z+Math.sin(an)*sh.rad,-ROOM,ROOM)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
-     /* ...but under only for a big first that cannot be seen from above (DIVE_W) */
-     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!DIVE_W||sh.follow&&cam.y<sea||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
+     /* ...but soon after a dive under only for a big first that cannot be seen from above (DIVE_GAP) */
+     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!noDive()||sh.follow&&cam.y<sea||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
     if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*.3);
      /* a walker among trees: from above there would be nothing but leaves. Look for a gap to stand in, with nothing but air between the eye and the animal,
         or with the crowns high enough to look in under them, between the trunks. The eye then stays in its gap and only turns */
@@ -284,6 +283,7 @@ function auto(dt,time){
   const n=dist>1?Math.min(1,30/dist):0;hh=Math.max(hh,gc+3.5,hAt(W,cam.x+(tx-cam.x)*n*.4,cam.z+(tz-cam.z)*n*.4)+3.5,hAt(W,cam.x+(tx-cam.x)*n,cam.z+(tz-cam.z)*n)+3.5)}
  /* on its way through the surface: the wash comes first (WASH). Meanwhile it stays about where it is (wait), or a rising sea bed would lift it through too soon */
  let wait=false;
+ if(below)drift.dived=time;
  if((hh<sea)!==below&&Math.abs(cam.y-sea)<WASH_AT+3){drift.wash=Math.min(1,drift.wash+dt/WASH);if(drift.wash<1){wait=true;hh=below?Math.min(hh,sea-WASH_AT):Math.max(hh,sea+WASH_AT)}}
  else drift.wash=Math.max(0,drift.wash-dt/WASH);
  /* it has arrived, and the shot's time begins, when it is near its place and no longer high above it: a scene is not spent on the way down */

@@ -225,6 +225,8 @@ As built: "finished" is a story whose close was told, so a page closed in the se
 
 **Done when:** it has been looked at in all five looks, in a young world, under methane, deep down, and from each of the four sides and corners of the map, above the water and below it; no change of brightness over 25 in two seconds on the way in or out; a frame costs no more than it did. After that the limit on dives from increment 6 can go.
 
+(As built: the bed past the map asks only for the height at the edge (`bedH` in `paint.js`, `groundH` in `brush.js`), so increments 14 and 23 can put anything there. The limit on dives did not go altogether: with it gone the eye was under water a third of the time. `DIVE_GAP` in `game.js` lets 25 minutes pass between two dives, which is about two an hour; 0 is free diving.)
+
 ### 13. Light that moves through the day
 
 **What you will notice:** the painting has a morning and an evening, as your day has.
