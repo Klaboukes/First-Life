@@ -50,7 +50,7 @@ The world goes on while its tab is behind your other work. Close the page, or le
 - [`ROADMAP.md`](ROADMAP.md): what is to come.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
 - [`vendor/`](vendor/): three.js and the two faces of the interface, see [`vendor/README.md`](vendor/README.md).
-- [`logo.svg`](logo.svg) and [`favicon.svg`](favicon.svg): the mark, a double helix in two strokes of the brush. Both are written by [`tools/logo.js`](tools/logo.js).
+- [`logo.svg`](logo.svg) and [`favicon.svg`](favicon.svg): the mark, a young plant in three strokes of the brush. Both are written by [`tools/logo.js`](tools/logo.js).
 - [`tools/`](tools/): the development server, and scripts that measure the simulation (`node tools/harness.js sum`) and the camera.
 - [`CLAUDE.md`](CLAUDE.md), [`docs/`](docs/) and [`.claude/`](.claude/): notes and instructions for working on it with Claude.
 
