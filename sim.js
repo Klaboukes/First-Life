@@ -241,7 +241,7 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
  if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
  if(air){if(i&I.GAS)return s.size>.62?'skywhale':pl===1||pl===4?'skyjelly':'blimp';return s.b[7]===5?'moth':(i&I.GLOW)&&s.size<.5?'lanternfly':!land?'skimmer':pl===3||!(i&I.SKEL)?'winged':s.b[7]===3?'glider':s.v[5]>.6&&s.size<.6?'liner':'bird'}
- if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1)return'hopper';if(s.b[7]===3&&(i&I.SHELL)&&pl!==1)return'roller';if(s.b[7]===4&&s.size<.55)return'lookout';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
+ if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1&&pl!==1)return'hopper';if(s.b[7]===3&&(i&I.SHELL)&&pl!==1)return'roller';if(s.b[7]===4&&s.size<.55)return'lookout';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
  if(!(i&I.SENSE))return pl===1?((i&I.GLOW)?'comb':'jelly'):pl===4?'chain':'worm';
  if(pl===1)return(i&I.SHELL)?(s.b[3]===4?'urchin':s.b[3]===2?'nautilus':'star'):s.b[6]===6?'featherstar':'squid';
  if(pl===3)return(i&I.SHELL)?(s.b[6]===2?'claw':'trilo'):'shrimp';
@@ -413,7 +413,7 @@ function radiate(S,d){const R=S.R,b=d.b,i=d.inn,W=S.aff,opt=[],is=f=>!!(i&f),min
   if(is(I.MOTILE)){can(.6,()=>other(4,[.6,1,1,1,1,1,W.curl]));can(.7,()=>other(6,[.6,1,1,1,is(I.GLOW)?1.5:0,1,W.plume]))}
   if(is(I.FLIGHT)&&!is(I.GAS))can(.7,()=>other(7,[0,1,1,1,0,W.broad]));
   /* a walker's build: seldom, and the seldomer the more walkers have one already */
-  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind){const ws=[0,W.hop,is(I.SKEL)&&b[0]===2&&d.size>.45?W.neck*2:0,is(I.SHELL)&&b[0]!==1?W.roll:0,d.size<.52?W.dig:0],t=ws[1]+ws[2]+ws[3]+ws[4];let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
+  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind){const ws=[0,b[0]!==1?W.hop:0,is(I.SKEL)&&b[0]===2&&d.size>.45?W.neck*2:0,is(I.SHELL)&&b[0]!==1?W.roll:0,d.size<.52?W.dig:0],t=ws[1]+ws[2]+ws[3]+ws[4];let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
    if(b[7]||t>0)can(b[7]?.15:.6*t/(1+c),()=>{b[7]=b[7]?0:pickW(ws,R)})}
   can(.4,()=>{b[1]=countOf(b[0],R);if(b[0]===1&&b[2])b[2]=legCount(S,d)})}
  else{can(is(I.VASC)?1.6:1,()=>other(0,W.habit));can(.4,()=>{b[1]=R()*4|0});if(is(I.SEED))can(.7,()=>other(6,W.bloom));

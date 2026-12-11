@@ -1408,7 +1408,6 @@ function part(x,y,z,vx,vy,vz,life,size,c,type,grav,al){if(parts.length<2600)part
 let fluffT=0;
 function fluff(time){if(time<fluffT)return;fluffT=time+.3;
  for(let t=0;t<8;t++){const x=cam.x+(Math.random()-.5)*120,z=cam.z+(Math.random()-.5)*120;if(Math.abs(x)>236||Math.abs(z)>236)continue;
-  if(!(x===x&&z===z))return;
   const k=clamp(Math.floor((z+WS/2)/RS),0,RG-1)*RG+clamp(Math.floor((x+WS/2)/RS),0,RG-1),w=reg[k].lw;let s=null,fx=0,fy=0,fz=0;
   if((t&1)||!w){const i=k*SLOTS+(Math.random()*SLOTS|0);s=slotS[i];if(s&&!(slotD[i]>0)){fx=slotX[i];fz=slotZ[i];fy=slotY[i]+(s.size>.52?slotH[i]*.7:1)}}
   else{const i=Math.random()*LN|0;s=w.S[i];if(s&&!(w.D[i]>0)){fx=w.X[i];fz=w.Z[i];fy=w.Y[i]+.4}}
