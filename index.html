@@ -29,7 +29,6 @@ button:disabled{cursor:default}
 .frame{opacity:0;pointer-events:none;transition:opacity .9s}
 body.awake .frame{opacity:1;transition-duration:.25s}
 body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
-.shade{position:fixed;inset:0}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 20px}
 .top>div:first-child{flex:0 0 auto;white-space:nowrap}
 .brand,.plate,.name,.cap,.count,.news{margin:0}
@@ -146,13 +145,12 @@ body.awake .era{transition-duration:.3s}
 <body>
 <canvas id="gl" role="img" aria-label="A painted three-dimensional world where life slowly evolves"></canvas>
 <div id="hud" hidden>
-  <div class="shade frame"></div>
   <header class="top frame">
-    <div>
+    <div id="title">
       <h1 class="brand">First Life</h1>
       <p class="plate"><span id="what">World</span> No. <span id="seedno">00000</span> · <span id="clock">Year zero</span></p>
     </div>
-    <div class="controls">
+    <div class="controls" id="controls">
       <div class="grp" id="evs" role="group" aria-label="Set off an event">
         <button class="ev" id="evMeteor" type="button" aria-keyshortcuts="1"><i class="sign" data-s="meteor"></i><u>Meteor</u></button>
         <button class="ev" id="evVolcano" type="button" aria-keyshortcuts="2"><i class="sign" data-s="volcano"></i><u>Eruption</u></button>
@@ -208,7 +206,7 @@ body.awake .era{transition-duration:.3s}
     <p class="news" id="news"></p>
   </section>
 
-  <div class="timeline frame">
+  <div class="timeline frame" id="timeline">
     <div class="bar"><i id="fill"></i><div id="marks"></div></div>
     <div class="ends"><span>First spark</span><span id="pace"></span></div>
   </div>

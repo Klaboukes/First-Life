@@ -475,7 +475,7 @@ let worn=null;function dress(){const sky=debug.U.uSky.value;if(!worn||sky.reduce
 /* a button of the interface: its sign (data-s: a name in SIGN of the hand), its word */
 function sign(b,s,word){if(s)b.querySelector('.sign').dataset.s=s;b.querySelector('u').textContent=word}
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){hideCard();inkNow=true;trHold=null;setWorld(S,clock);dress();SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;picAt=0;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){hideCard();for(const I of inkers)I.now=true;trHold=null;setWorld(S,clock);dress();SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;picAt=0;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 /* A save is the world and how it was left. end: the wall time at which the close of its story was told (0 until then), text: the closing sentence.
    A world whose story was told is not opened again as today's world: it makes way for a new one (the morning, below) */
 let endAt=0;
@@ -630,15 +630,22 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
   else if(l.c==='hunt'&&l.q&&!quiet&&!fast&&clock-lastHunt>HUNT_GAP*linger()){const s=S.sp.find(q=>q.id===l.id);if(s){lastHunt=clock;visit({t:'hunt',k:l.k,id:l.id,q:l.q,kind:s.kind,text:l.s,w:2,tick:l.t,next:0,tries:2,seen:0})}}
   else if(l.c==='air'&&!quiet&&drifting())visit({t:'vista',text:l.s,w:2,tick:l.t})}}
 /* a chapter's name is written onto the picture: for some seconds the legend has the class write, and the hand (hand/*.css) says what that looks like */
-/* the caption is written in ink over all but dark ground and in cream over ground that is dark all through (lightUnder in paint.js, once a
-   second: lo and hi, the lightness a tenth of it is darker and lighter than). Where ink lies over some ground too dark for it, a faint pale
-   haze comes behind it (--veil, of .42 at most), just enough to lift that ground to the lightness of .21, against which ink stands 4.5 to 1; the hand says
-   what ink, cream and the haze look like. While the caption can be seen it changes over only when three readings in a row ask for it */
-let inked=false,inkAsk=0,inkV=null,inkNow=true;   /* inkNow: the first reading in a world that comes is taken at once, under the curtain */
-function inkUnder(L){const r=L.getBoundingClientRect(),m=24,v=lightUnder(r.left-m,r.top-m,r.width+2*m,r.height+2*m);if(!v||v===inkV)return;inkV=v;
- const want=inked?v.hi>.08:v.hi>.12,seen=L.classList.contains('show')||document.body.classList.contains('awake')||$('news').classList.contains('on');
- if(want!==inked){if(!seen||inkNow||++inkAsk>=3){inked=want;inkAsk=0;L.classList.toggle('ink',inked)}}else inkAsk=0;inkNow=false;
- L.style.setProperty('--veil',(clamp((INK21-enc(v.lo))/(.99-enc(v.lo)),0,.42)/.42).toFixed(2))}
+/* the caption, and the frame's title, signs and time line, are written in ink over all but dark ground and in cream over ground that is
+   dark all through (lightUnder in paint.js, once a second for each part: lo and hi, the lightness a tenth of it is darker and lighter than).
+   Where ink lies over some ground too dark for it, a faint pale haze comes behind it (--veil, of .42 at most), just enough to lift that ground
+   to the lightness of .21, against which ink stands 4.5 to 1; the hand says what ink, cream and the haze look like. There is no dark band
+   behind the frame: the owner did not want large parts of the picture darkened each time the mouse moves. While a part can be seen it
+   changes over only when three readings in a row ask for it; while it cannot, at once */
+const inkers=[];   /* a part's first reading in a world that comes is taken at once, under the curtain (now) */
+function inker(key,el,seen){const I={key,el,seen,inked:false,ask:0,v:null,now:true};inkers.push(I);return I}
+function inkUnder(I){const r=I.el.getBoundingClientRect();if(r.width<2||r.height<2)return;
+ const m=24,v=lightUnder(I.key,r.left-m,r.top-m,r.width+2*m,r.height+2*m);if(!v||v===I.v)return;I.v=v;
+ const want=I.inked?v.hi>.08:v.hi>.12;
+ if(want!==I.inked){if(!I.seen()||I.now||++I.ask>=3){I.inked=want;I.ask=0;I.el.classList.toggle('ink',I.inked)}}else I.ask=0;I.now=false;
+ I.el.style.setProperty('--veil',(clamp((INK21-enc(v.lo))/(.99-enc(v.lo)),0,.42)/.42).toFixed(2))}
+const awakeNow=()=>document.body.classList.contains('awake');
+inker('cap',$('legend'),()=>$('legend').classList.contains('show')||awakeNow()||$('news').classList.contains('on'));
+inker('title',$('title'),awakeNow);inker('signs',$('controls'),awakeNow);inker('line',$('timeline'),awakeNow);
 /* lightness to the value on the screen, where the haze is blended */
 const enc=l=>l<=.0031308?l*12.92:1.055*l**(1/2.4)-.055,INK21=enc(.21);
 let writeT=0;function written(L){clearTimeout(writeT);L.classList.remove('write');void L.offsetWidth;L.classList.add('write');writeT=setTimeout(()=>L.classList.remove('write'),6000)}
@@ -656,7 +663,7 @@ function updateHud(now){
    $('name').textContent=end?'The story is told':c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=end||(c?c[1]:CHEM[Math.min(5,S.chem)]);L.classList.remove('swap');if(!wait)written(L);eraT=wait?0:performance.now()+(end?END_SEC:ERA_SEC)*1000;lastHud=0};
   if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
  L.classList.toggle('show',paused||now<eraT);
- inkUnder(L);
+ for(const I of inkers)inkUnder(I);
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
  if(!paused&&tickAcc>=300){shownNews=S.news;showNews(AWAY,1.5)}
  else{
