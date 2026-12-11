@@ -150,6 +150,12 @@ void main(){
  vec2 sw=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5));
  A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
  vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
+#ifdef THIN
+ /* low growth thins out with the distance, each mark at a distance of its own (from its seed), so there is no ring where it stops;
+    what is gone is dropped here, before the work on its colour */
+ op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31)));
+ if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
+#endif
 #ifdef FAR
  birth+=uT0;
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
