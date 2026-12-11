@@ -109,9 +109,9 @@ figcaption b{color:#e9e6df}
 .controls .b:hover u,.controls .p6 u{opacity:1}
 .controls{gap:26px!important}.controls div{gap:4px!important}
 
-/* the card and the menu: no panel, only the picture a shade darker behind them */
-.ui .who,.ui .menu{padding:26px 26px}
-.ui .who::before,.ui .menu::before{inset:-80px -110px;background:radial-gradient(closest-side,rgba(var(--sh),.7),rgba(var(--sh),.6) 40%,rgba(var(--sh),.28) 70%,rgba(var(--sh),0));background-size:100% 100%}
+/* the card and the menu: a thin patch of dark paint the picture shows through, with the edge the brush left */
+.ui .who,.ui .menu{padding:26px 26px;text-shadow:0 0 3px rgba(var(--sh),.7)}.ui .menu{right:34px;top:100px}
+.ui .who::before,.ui .menu::before{inset:-6px -14px;background:var(--card) 0/100% 100% no-repeat;opacity:.74}
 .ui .who{width:300px}.ui .who h3{font-size:26px;line-height:1.3;white-space:nowrap}.ui .who .kind{color:var(--gold)}
 .ui .who div{gap:20px;margin:8px 0 0 -8px}.who .b,.go2 .b{display:flex;align-items:center}.who .b u,.go2 .b u{font-size:19px}.who .pi,.go2 .pi{width:44px;height:44px;background-size:29px 29px,100% 100%}
 .ui .row{font-size:17px}.ui .row em{color:var(--gold)}
@@ -256,6 +256,8 @@ const turn=(a,b,seed)=>cv(192,192,g=>{const t=R()*.8-2.2,r=38+R()*1.5;let d='';f
 const KIT={},WARM=new Set(['meteor','volcano','sun']);
 function kit(st,pc){const c=COL[pc],v={'--sh':c.sh,'--gold':c.gold},line=(a,b,w,h,o)=>cv(w,h,(g,W,H)=>flat(g,8,H/2,W-8,H/2,H*.5,a,b,Object.assign({dry:.35,hair:.8},o)),3);
  v['--rule']=line('#f7efdc','#e8dcc0',1200,22);v['--rule2']=line(c.gold,'#fff0c4',1200,22,{dry:.1});v['--knob']=cv(60,60,(g,s)=>dab(g,s,c.gold,'#fff2cf'),5);
+ /* the patch behind the card and the menu: flat strokes side by side in the darkest colour of the picture, laid twice */
+ v['--card']=cv(680,640,(g,W,H)=>{const a='#'+c.sh.split(',').map(x=>(+x).toString(16).padStart(2,'0')).join(''),n=7,w=H/n*1.45;for(let k=0;k<2;k++)for(let i=0;i<n;i++){const y=w*.5+8+(H-w-16)*i/(n-1),f=R()<.4,l=6+R()*9,r=W-6-R()*13;flat(g,f?r:l,y,f?l:r,y+(R()-.5)*8,w,a,blend(a,c.deep,.5),{dry:.04,a:.95,hair:.6})}},41);
  let s=11;for(const n in SIGN){s++;const hot=WARM.has(n),go=n==='sprout';
   if(st==='bare')v['--i-'+n]=hot?sign(n,c.gold,'#fff0cf',s):sign(n,'#fffaea','#efe4c8',s);
   if(st==='ring'){v['--i-'+n]=sign(n,'#fffaea','#efe4c8',s);v['--g-'+n]=hot||go?turn(c.gold,c.pale2,s):turn('#f7efdc',c.cool,s)}
