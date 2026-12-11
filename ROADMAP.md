@@ -24,7 +24,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
-| 21 | [Green ground](#21-green-ground) | medium | | to do |
+| 21 | [Green ground](#21-green-ground) | medium | | look |
 | 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | to do |
 | 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | to do |
 | 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | to do |
@@ -395,3 +395,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **7, Life sooner** (11 December 2026). A body to see after 0.6 hours in the middle world (was 2.65), twenty lineages after 1.4 (3.3); more than one hour without a chapter in 2 of 30 worlds (2 of 10), so that goal is not quite met. Worlds became more alike, 64% in common (60%) and 35 kinds nearly everywhere (29): increments 22 and 9 have that to mend. With the caption rule of increment 1, 5.0 captions an hour, but the first hour of a world has up to 14, its six chapters among them.
 - **8, Shuffle rolls the whole planet** (11 December 2026). Ten presses gave one forecast before and ten after, with ten different panoramas. Of 100 rolled planets (`node tools/harness.js rolled`, on the pacing of increment 7) 100 get life, 99 plants on land and 99 animals on land; No. 92003 stays in the sea. So "all reach life and land" is not quite met.
 - **4, A new world in the morning** (11 December 2026). The four cases and a browser that blocks storage were tried with made-up saves and clocks: a told story makes way for a new world, an untold one goes on, and "Yesterday's world" is in the More menu. Two worlds take about 0.4 MB of storage. Not tried over a real night.
+- **21, Green ground** (11 December 2026). Low growth of the region's own lineages between the trees: 3 to 8% of the ground near the eye had something low before, 51 to 75% now in six late worlds (62 to 70% in one nobody tuned on), and 4% to 16% in a young world with its first lichens, for 0.1 to 0.5 ms a frame. The far ground strokes were left as they were.
