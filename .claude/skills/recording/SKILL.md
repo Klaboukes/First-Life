@@ -101,7 +101,7 @@ for r in res[:5]: print('ratio %6.1f  scale %.3f  ncc %.3f  shift %s' % r)
 print('median ratio over all scales %.1f' % np.median([r[0] for r in res]))
 ```
 
-Reading it: `ratio` is the peak over the median of the correlation surface. Noise that does not match still gives 5 to 7 (the surface is smooth), so a match is a peak about 10x or more that **also** beats a control: the wrong channel, or scales far off. In the first trial (2026-12-11, the tooth in the last pass) channel `a` gave 18 at scale 1.14, channel `r` 6.6, and a single frame 14 at the same scale and shift. A real match keeps the same shift over neighbouring scales. The full sweep takes about 40 s.
+Reading it: `ratio` is the peak over the median of the correlation surface. Noise that does not match still gives 5 to 7 (the surface is smooth), so a match is a peak about 10x or more that **also** beats a control: the wrong channel, or scales far off. In the first trial (the 2026-12-11 22:54 recording, the tooth in the last pass, since removed) channel `a` gave 18 at scale 1.14, channel `r` 6.6, and a single frame 14 at the same scale and shift. A real match keeps the same shift over neighbouring scales. The full sweep takes about 40 s.
 
 A HUD piece or anything else with a known look can be matched the same way: draw it at canvas size, band-pass it, correlate.
 
@@ -109,7 +109,7 @@ A HUD piece or anything else with a known look can be matched the same way: draw
 
 Places to look when something stays on the glass:
 
-- **The last pass in `paint.js`** (`postScene`, the shader over `tPic`): the glow, the crossing through the water surface (`uMix`, noise in screen space), the tone curve, the canvas **weave** (`sin(q*2.094)`) and **tooth** (`tNoise` at `q/256.`, channel `a`), the vignette. `q` is `gl_FragCoord`, so these are fixed to the screen by design.
+- **The last pass in `paint.js`** (`postScene`, the shader over `tPic`): the glow, the crossing through the water surface (`uMix`, noise in screen space while it lasts), the tone curve, the vignette. `q` is `gl_FragCoord`: whatever it uses is fixed to the screen. The canvas weave and tooth (`tNoise` at `q/256.`, channel `a`) that used to be here were the smudges of the first recording and were taken out on 2026-12-11 (pull request 24); the rule since is that nothing is laid on the window, so a new fixed pattern there is a fault. To try section 4 against the old tooth, check out `36e87f9` in the scratchpad (`git show 36e87f9:brush.js`).
 - **The HUD** in `index.html` and `hand/brushed.css`: `.frame`, `.legend::before` (the pale haze behind the caption), `#title::before`, `.ends span::before`, `#controls button::after`. These fade with `body.awake`, so they appear and go with the mouse.
 - The mouse pointer itself, if the owner left it on the picture.
 
