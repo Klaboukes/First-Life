@@ -29,7 +29,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | look |
 | 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | look |
 | 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | look |
-| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | busy |
+| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | look |
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | look |
 | 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | look |
 | 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
@@ -415,3 +415,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **14, Planets of different shapes** (11 December 2026). Five outlines drawn from the number: islands, a strait, a ring, a long coast, one continent. Steep land under 12% at worst; life ashore on all of a hundred rolled planets.
 - **23, Reefs and shallows** (11 December 2026). Shallow water 27 to 32% of the map (9 to 17 before), reef builders on 79 planets of a hundred (40 before), reefs that stay pale when they die. One world in thirty (No. 9151) now takes 2.29 hours to twenty lineages, over increment 7's two.
 - **13, Light that moves through the day** (11 December 2026). A world goes from a clear morning to a red, low evening while its story runs; the sun sinks at a fixed bearing. Nothing to be seen to change within ten seconds, and no more than +0.24 ms a frame. The interface paints its signs anew 12 to 25 times a day, one frame of some 30 ms each.
+- **20, Volcanoes that make land** (11 December 2026). Lava runs to the sea, one or two islands rise in a story and turn green in order, rain and sea wear the land down. Land at the end 0.96 to 1.03 of the start, steep land 10.1% at worst, no cone higher than it was. Not fully shown: that nothing pops while an island grows (some jumps in the stepped picture were not traced to what made them).
