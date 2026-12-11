@@ -455,8 +455,12 @@ function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,s
 function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){endAt=Date.now();save()}toAlbum();caps.now(2,clock);lastHud=0}
 
 /* ---------- worlds ---------- */
+/* the interface wears the colours of the world's light: the hand (hand/*.js) hears of them when they change */
+let worn='';function dress(){const sky=debug.U.uSky.value,k=sky.join();if(k!==worn){worn=k;document.dispatchEvent(new CustomEvent('look',{detail:sky}))}}
+/* a button of the interface: its sign (data-s: a name in SIGN of the hand), its word */
+function sign(b,s,word){if(s)b.querySelector('.sign').dataset.s=s;b.querySelector('u').textContent=word}
 const fresh=()=>newSim(Object.assign({},P));
-function worldChanged(){hideCard();trHold=null;setWorld(S,clock);SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;picAt=0;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
+function worldChanged(){hideCard();trHold=null;setWorld(S,clock);dress();SUNSIDE=Math.atan2(Math.cos(SUNAZ),-Math.sin(SUNAZ));lastSync=-9;shownEra=-2;shownNews=-1;logN=-1;markN=-1;seenNews=S.news;caps=capGate();endV=null;picAt=0;document.body.classList.remove('told');drift.shot=null;drift.queue.length=0;drift.recent.length=0;drift.cast.length=0;drift.seq=1;drift.lastEv=-99;lastHunt=clock-HUNT_GAP+60}
 /* A save is the world and how it was left. end: the wall time at which the close of its story was told (0 until then), text: the closing sentence.
    A world whose story was told is not opened again as today's world: it makes way for a new one (the morning, below) */
 let endAt=0;
@@ -465,12 +469,12 @@ function save(){if(mode!=='run'||guest)return;const o=JSON.stringify(snap());if(
 /* writes to the browser's storage. Where it is full the album gives way, its oldest pages first; false where there is no room even so, or no storage at all */
 function put(key,s){for(;;)try{localStorage.setItem(key,s);return true}catch(e){if(!thin())return false}}
 function readSave(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');return o&&o.sim&&o.sim.v===SAVEV?o:null}catch(e){return null}}
-function setPaused(v){paused=v;$('play').textContent=v?'Play':'Pause';$('pz').hidden=!v;lastHud=0}
+function setPaused(v){paused=v;sign($('play'),v?'play':'pause',v?'Play':'Pause');$('pz').hidden=!v;lastHud=0}
 /* a new world takes the place of the saved one. If that one's story was told it is kept as yesterday's world (keepPast, after the new world's
    small save has made room); one that was under way is gone, as the menu says. Returns whether a world was kept */
 function begin(){const o=readSave();S=fresh();worldChanged();enter();tickAcc=0;endAt=0;setPaused(false);save();return!!(o&&o.end&&keepPast(o))}
 /* a saved world opens at the tick it was saved at, however long ago that was: it waits while the page is closed (acc is what the world still owed when it was saved) */
-function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();speed=o.speed||1;$('speed').value=String(speed);setPaused(!!o.paused&&!over(S));
+function resume(o){S=loadSim(o.sim);P=Object.assign({},S.P);worldChanged();enter();setSpeed(o.speed||1);setPaused(!!o.paused&&!over(S));
  tickAcc=o.acc||0;endAt=o.end||0}
 
 /* ---------- the morning ----------
@@ -492,7 +496,7 @@ function readPast(){try{const o=JSON.parse(localStorage.getItem(PAST)||'null'),e
 /* one world goes and another comes: the picture goes dark, the worlds change places behind it (swap), and it comes up again while the first strokes are laid */
 function curtain(swap){if(swapping)return;swapping=true;const c=$('curtain');c.classList.add('on');
  setTimeout(()=>{try{swap()}finally{setTimeout(()=>{c.classList.remove('on');swapping=false},600)}},reduced?60:950)}
-function renew(old){P=rolled(newNo(),old);speed=1;$('speed').value='1';const kept=begin();caps.now(2,clock);
+function renew(old){P=rolled(newNo(),old);setSpeed(1);const kept=begin();caps.now(2,clock);
  showNews(`A new world, No. ${P.seed}.`+(kept?" Yesterday's world is kept under More.":''),20)}
 function morning(){curtain(()=>{const old=guest?guest.sim.P:S.P;if(guest){guest=null;guestUi()}else save();renew(old);if(drift.on)cut(pano(clock))})}
 /* a sign of somebody at the page. True when it began a new world: the frame then waits for that one */
@@ -545,7 +549,7 @@ function showP(){for(const[id,key]of[['pWarm','warm'],['pOcean','ocean'],['pGeo'
  document.querySelectorAll('input[name=dur]').forEach(r=>{r.checked=+r.value===P.dur});forecast()}
 /* p: the settings to show there, of a world in the album; without it those of the world that is open */
 function toSetup(p){if(swapping)return;if(guest){P=Object.assign({},guest.sim.P);guest=null;guestUi()}else save();if(p)P=Object.assign({},p);showP();hideCard();mode='setup';rest(true);document.body.classList.remove('run');$('setup').hidden=false;$('hud').hidden=true;$('side').hidden=true;$('btnNotes').setAttribute('aria-pressed','false');showSave();fitSetup();preview(!!p)}
-function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
+function showSave(){const o=readSave(),b=$('cont');b.hidden=!o;if(o)b.querySelector('u').textContent=`Continue No. ${o.sim.P.seed} (${yearsText(o.sim.tick)})`}
 let pvT=0;
 /* the world on the setup screen changes under the camera, which stays with the place it was showing while a slider is moved. Another
    number is another planet (planet): that one is shown at once in a panorama of its own, so that one sees what was rolled */
@@ -613,6 +617,7 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
 /* a chapter's name is written onto the picture: for some seconds the legend has the class write, and the hand (hand/*.css) says what that looks like */
 let writeT=0;function written(L){clearTimeout(writeT);L.classList.remove('write');void L.offsetWidth;L.classList.add('write');writeT=setTimeout(()=>L.classList.remove('write'),6000)}
 function updateHud(now){
+ dress();
  $('clock').textContent=yearsText(S.tick);
  /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
     and go again; they are also there while the frame shows (CSS) and for as long as the world is paused */
@@ -656,7 +661,10 @@ $('btnNotes').addEventListener('click',toggleNotes);$('sideX').addEventListener(
 function toggleDrift(){drift.on=!drift.on;drift.manual=-99;$('btnDrift').setAttribute('aria-pressed',drift.on)}
 $('btnDrift').addEventListener('click',toggleDrift);$('btnDrift').setAttribute('aria-pressed',drift.on);
 $('play').addEventListener('click',()=>{setPaused(!paused);save()});
-$('speed').addEventListener('change',e=>{speed=+e.target.value});
+/* a time-lapse has a sign of its own in the frame, that puts an end to it */
+function setSpeed(v){speed=v;$('speed').value=String(v);const b=$('fast');b.hidden=v<=1;sign(b,'',`Time-lapse ${v}×`);b.setAttribute('aria-label',`Time-lapse ${v}×: back to the usual pace`)}
+$('speed').addEventListener('change',e=>setSpeed(+e.target.value));
+$('fast').addEventListener('click',()=>{setSpeed(1);if(kbd)$('btnMore').focus()});
 /* ---------- the frame ----------
    The picture is the whole of it. Title, buttons and timeline (.frame in index.html) are there while the hand is at the mouse
    and go a few seconds after it rests, and the pointer goes with them. Looking round and flying (a drag, the keys) do not
@@ -915,5 +923,5 @@ window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v}
  /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
  morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},get album(){return readAlbum()},picture,endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,get card(){return cardOn()?cardOf:null},about:id=>card(id,innerWidth/2,innerHeight/2),trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
- event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
+ event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){setSpeed(v)}};
 requestAnimationFrame(frame);

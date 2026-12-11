@@ -38,7 +38,7 @@ body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
 .grp{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .controls button{white-space:nowrap}
 /* a story that is told (body.told, game.js): the world stands still, so there is nothing to set off, to pause or to hurry */
-body.told #evs,body.told #play,body.told #lapse{display:none}
+body.told #evs,body.told #play,body.told #fast,body.told #lapse{display:none}
 /* the curtain: the picture goes dark while one world makes way for another (curtain in game.js), so that nothing pops */
 #curtain{position:fixed;inset:0;z-index:9;opacity:0;pointer-events:none;transition:opacity 1.8s}
 #curtain.on{opacity:1;transition-duration:.9s;pointer-events:auto}
@@ -120,7 +120,7 @@ body.awake .era{transition-duration:.3s}
 .setup.f2 .fine{display:none}
 .setup.f3 .lede{display:none}
 /* side by side only where there is the width for it: a window that is low and narrow goes straight on to being scaled */
-@media (min-width:700px){
+@media (min-width:600px){
 .setup.f4 .card{width:min(54rem,100%)}
 .setup.f4 .cols{display:flex;gap:32px;align-items:flex-start}
 .setup.f4 .cols>*{flex:1 1 0;min-width:0}
@@ -137,8 +137,11 @@ body.awake .era{transition-duration:.3s}
 @media (max-height:440px){.menu hr,#btnBook{display:none}}   /* the album is in the field notes as well */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<!-- the hand: how the interface looks. One file; another one here is another look -->
-<link rel="stylesheet" href="hand/glass.css">
+<!-- the hand: how the interface looks. Its letters, its look, and the brush that paints its strokes. Other files here are another look -->
+<link rel="preload" href="vendor/fonts/nothing-you-could-do.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/alegreya-sans-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hand/brushed.css">
+<script src="hand/brushed.js"></script>
 </head>
 <body>
 <canvas id="gl" role="img" aria-label="A painted three-dimensional world where life slowly evolves"></canvas>
@@ -151,15 +154,16 @@ body.awake .era{transition-duration:.3s}
     </div>
     <div class="controls">
       <div class="grp" id="evs" role="group" aria-label="Set off an event">
-        <button class="ev" id="evMeteor" type="button" title="Meteor impact where you are looking (1)">Meteor</button>
-        <button class="ev" id="evVolcano" type="button" title="Volcanic eruption (2)">Eruption</button>
-        <button class="ev" id="evSolar" type="button" title="Solar storm (3)">Solar storm</button>
+        <button class="ev" id="evMeteor" type="button" aria-keyshortcuts="1"><i class="sign" data-s="meteor"></i><u>Meteor</u></button>
+        <button class="ev" id="evVolcano" type="button" aria-keyshortcuts="2"><i class="sign" data-s="volcano"></i><u>Eruption</u></button>
+        <button class="ev" id="evSolar" type="button" aria-keyshortcuts="3"><i class="sign" data-s="sun"></i><u>Solar storm</u></button>
       </div>
       <div class="grp">
-        <button id="btnNotes" type="button" aria-pressed="false" title="Living things, chronicle and tree of life (N)">Field notes</button>
-        <button id="play" type="button" title="Pause or play (Space)">Pause</button>
-        <button id="btnBack" type="button" title="Leave yesterday's world and go back to the one of today" hidden>Back to today</button>
-        <button id="btnMore" type="button" aria-expanded="false" aria-controls="menu" title="Camera, time-lapse, picture, new world">More</button>
+        <button id="btnBack" type="button" title="Leave yesterday's world" hidden><i class="sign" data-s="back"></i><u>Back to today</u></button>
+        <button id="fast" type="button" hidden><i class="sign" data-s="fast"></i><u>Time-lapse</u></button>
+        <button id="btnNotes" type="button" aria-pressed="false" aria-keyshortcuts="N"><i class="sign" data-s="book"></i><u>Field notes</u></button>
+        <button id="play" type="button" aria-keyshortcuts="Space"><i class="sign" data-s="pause"></i><u>Pause</u></button>
+        <button id="btnMore" type="button" aria-expanded="false" aria-controls="menu"><i class="sign" data-s="more"></i><u>More</u></button>
       </div>
     </div>
   </header>
@@ -192,7 +196,7 @@ body.awake .era{transition-duration:.3s}
     <button class="row" id="btnBook" type="button" title="The worlds whose stories you have seen to the end" hidden>Album of worlds</button>
     <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
     <hr>
-    <p class="keys"><kbd>Drag</kbd> to look · <kbd>click</kbd> a creature or a plant to ask what it is · <kbd>wheel</kbd> to go nearer · <kbd>right drag</kbd> to slide over the land · <kbd>double click</kbd> to fly there · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
+    <p class="keys"><kbd>Drag</kbd> to look · <kbd>click</kbd> a creature or a plant to ask what it is · <kbd>wheel</kbd> to go nearer · <kbd>right drag</kbd> to slide over the land · <kbd>double click</kbd> to fly there · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>1 2 3</kbd> meteor, eruption, solar storm · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
   </div>
 
   <section class="legend" id="legend" aria-live="polite">
@@ -215,7 +219,7 @@ body.awake .era{transition-duration:.3s}
       <button type="button" role="tab" id="tLog" aria-selected="false">Chronicle</button>
       <button type="button" role="tab" id="tTree" aria-selected="false">Tree</button>
       <button type="button" role="tab" id="tBook" aria-selected="false" hidden>Album</button>
-      <button type="button" class="x" id="sideX" aria-label="Close field notes">×</button>
+      <button type="button" class="x" id="sideX" aria-label="Close field notes"><i class="sign" data-s="cross"></i></button>
     </div>
     <div class="pane" id="pLife">
       <div class="stats">
@@ -234,7 +238,7 @@ body.awake .era{transition-duration:.3s}
     <div class="pane" id="pBook" hidden>
       <div class="page" id="bookOne"><img id="bookPic" alt="" width="400" height="250"><div>
         <h3 id="bookNo"></h3><p class="day" id="bookDay"></p><p id="bookText"></p>
-        <button type="button" id="bookGo" title="To the setup screen, with the number and the settings of this world. The world that is under way is kept until you begin">Begin it again…</button>
+        <button type="button" id="bookGo" title="To the setup screen, with the number and the settings of this world. The world that is under way is kept until you begin"><i class="sign" data-s="sprout"></i><u>Begin it again…</u></button>
       </div></div>
       <div class="wall" id="bookWall" role="group" aria-label="Worlds whose stories were told, the newest first"></div>
     </div>
@@ -246,7 +250,7 @@ body.awake .era{transition-duration:.3s}
   <p id="whoAge"></p>
   <p id="whoFood"></p>
   <p id="whoMany"></p>
-  <div><button type="button" id="whoTree" title="Where it came from: its line in the tree of life">Lineage</button><button type="button" id="whoGo" title="Let the camera stay with it">Follow</button></div>
+  <div><button type="button" id="whoTree" title="Where it came from: its line in the tree of life"><i class="sign" data-s="tree"></i><u>Lineage</u></button><button type="button" id="whoGo" title="Let the camera stay with it"><i class="sign" data-s="eye"></i><u>Follow</u></button></div>
 </section>
 <div id="curtain"></div>
 
@@ -273,10 +277,10 @@ body.awake .era{transition-duration:.3s}
       </div>
     </fieldset>
     <label class="chk"><input type="checkbox" id="pNature" checked><span>Let nature send its own meteors, eruptions and storms</span></label>
-    <div class="seedrow"><label>World No.<input id="pSeed" inputmode="numeric" maxlength="5" autocomplete="off"></label><button type="button" id="shuffle">Shuffle</button></div>
+    <div class="seedrow"><label>World No.<input id="pSeed" inputmode="numeric" maxlength="5" autocomplete="off"></label><button type="button" id="shuffle"><i class="sign" data-s="shuffle"></i><u>Shuffle</u></button></div>
     <div class="go">
-      <button type="button" class="primary" id="begin">Begin</button>
-      <button type="button" id="cont" hidden>Continue</button>
+      <button type="button" class="primary" id="begin"><i class="sign" data-s="sprout"></i><u>Begin</u></button>
+      <button type="button" id="cont" hidden><i class="sign" data-s="on"></i><u>Continue</u></button>
     </div>
     </div>
     </div>
@@ -285,7 +289,7 @@ body.awake .era{transition-duration:.3s}
 </div>
 <script>
 /* The setup screen never scrolls. It is made more compact step by step (f1: the sliders two by two, f2: no small print,
-   f3: no introduction, f4: two columns side by side) until the card fits the window, and scaled down if even that is not
+   f3: no introduction, f4: two columns side by side, f5: everything closer and smaller) until the card fits the window, and scaled down if even that is not
    enough. It is measured with the longest forecast there is, so the step does not change while a slider is dragged. It is
    here and not in game.js so that it is done before the page is first shown; game.js calls it again when the screen
    comes back, when the window changes and when the fonts have arrived. */
@@ -293,8 +297,8 @@ function fitSetup(){
  const su=document.getElementById('setup'),c=su.firstElementChild,f=document.getElementById('fore'),t=f.textContent;if(su.hidden)return;
  f.textContent='A warm world of broad continents and enclosed seas, restless with volcanoes and deep vents. Strong tides wash wide shores.';
  c.style.zoom='';let i=0;
- for(;i<=4;i++){for(let j=1;j<=4;j++)su.classList.toggle('f'+j,j<=i);if(c.offsetHeight<=innerHeight)break}
- if(i>4)c.style.zoom=Math.max(.4,innerHeight/c.offsetHeight*.985).toFixed(3);
+ for(;i<=5;i++){for(let j=1;j<=5;j++)su.classList.toggle('f'+j,j<=i);if(c.offsetHeight<=innerHeight)break}
+ if(i>5)c.style.zoom=Math.max(.4,innerHeight/c.offsetHeight*.985).toFixed(3);
  f.textContent=t}
 fitSetup();
 </script>
