@@ -7,7 +7,7 @@
    index.html says where things are and when they show; game.js takes the tokens below for the tree.
 
    Every word stands at least 4.5 to 1 against what is behind it, measured over pale and dark pictures. On the picture itself that comes
-   from the shade (.shade, .legend::before) and from the dark round each letter (--halo); on a patch from how much of the picture it lets
+   from the shade (.shade), from the dark round each letter (--halo), and for the caption mostly from ink with a pale edge (--glow) and a pale haze (.legend::before); on a patch from how much of the picture it lets
    through (the opacity of the ::before). Change those and it has to be measured again. */
 @font-face{font-family:"Scratched";src:url(../vendor/fonts/nothing-you-could-do.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Quiet";src:url(../vendor/fonts/alegreya-sans-500.woff2) format("woff2");font-weight:100 900;font-display:block}
@@ -85,10 +85,16 @@ body:has(#side:not([hidden])) .who::before,body:has(#menu:not([hidden])) .who::b
 .menu .keys{margin:6px 0 0;font-size:14px;line-height:1.36}
 .menu kbd{font:inherit}
 
-/* ---- the caption: letters on the picture over a soft darkness that has no edge, and is there as long as they are ---- */
-.legend{left:30px;bottom:66px;width:min(500px,calc(100vw - 60px))}
-.legend::before{content:"";position:absolute;z-index:-1;left:-30px;bottom:-66px;width:820px;height:calc(100% + 190px);max-width:100vw;background:radial-gradient(farthest-side at 24% 52%,rgba(var(--sh),.68),rgba(var(--sh),.6) 48%,rgba(var(--sh),.3) 74%,rgba(var(--sh),0));opacity:0;transition:opacity 3s}
-.legend.show::before,.legend:has(.news.on)::before,body.awake .legend::before{opacity:1}
+/* ---- the caption: letters on the picture. Over all but dark ground they are ink, the world's darkest colour with a pale edge (--glow), and
+   where some of the ground under them is too dark for ink a faint pale haze with no edge lies behind them (--veil, from inkUnder in game.js:
+   0 none, 1 the most there is); over ground that is dark all through they are cream with the dark edge (--halo) and nothing behind them ---- */
+.legend{left:30px;bottom:66px;width:min(500px,calc(100vw - 60px));--wet:#fff0c4;--veil:0;
+ --glow:0 0 1px rgba(253,246,228,.95),0 0 3px rgba(253,246,228,.8),0 0 7px rgba(253,246,228,.5),0 0 14px rgba(253,246,228,.3);transition:color 1.6s,text-shadow 1.6s}
+.legend .count{transition:color 1.6s}
+.legend.ink{color:rgb(var(--sh));text-shadow:var(--glow);--wet:color-mix(in oklab,rgb(var(--sh)) 72%,var(--gold))}
+.legend.ink .count{color:rgb(var(--sh))}
+.legend::before{content:"";position:absolute;z-index:-1;left:-30px;bottom:-66px;width:820px;height:calc(100% + 190px);max-width:100vw;background:radial-gradient(farthest-side at 24% 52%,rgba(253,246,228,.42),rgba(253,246,228,.4) 50%,rgba(253,246,228,.22) 78%,rgba(253,246,228,0));opacity:0;transition:opacity 3s}
+.legend.ink.show::before,.legend.ink:has(.news.on)::before,body.awake .legend.ink::before{opacity:var(--veil)}
 .legend.show::before{transition-duration:1.4s}
 body.awake .legend::before{transition-duration:.3s}
 .count{font-size:18px;line-height:1.3;color:var(--gold)}
@@ -106,7 +112,7 @@ body.awake .legend::before{transition-duration:.3s}
 .legend.write .count{animation:come 1s both}
 .legend.write .cap{animation:come 1.6s 2s both}
 @keyframes write{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:50% 0;mask-position:50% 0}}
-@keyframes dry{from,45%{color:#fff0c4}}
+@keyframes dry{from,45%{color:var(--wet)}}
 @keyframes come{from{opacity:0}}
 
 /* ---- the field notes ---- */

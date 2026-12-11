@@ -1904,7 +1904,31 @@ export function render(time,dt){
   if(r.lw){r.lw.M.visible=v&&LOWON&&r.lw.L.n>0&&r.d<lowV;r.lw.M.coarse(r.d*zf<28*gov.q?0:r.d*zf<52*gov.q?1:2)}}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
- if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
+ if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}
+ readLight(gl,time)}
+
+/* LIGHT UNDER THE CAPTION: how light the finished picture is in one part of the window, for the interface, which writes its caption in
+   ink where the ground is pale and in cream where it is dark (game.js). The part asked for (lightUnder, in CSS pixels from the top left)
+   is copied into a buffer on the card once a second and read when the card is done with it, a frame or more later, so the frame never
+   waits for it. What it gives is the linear lightness (0 to 1, as contrast is reckoned) that a tenth of the part is darker than (lo) and
+   that a tenth is lighter than (hi), or null before the first reading */
+const LU={want:null,buf:null,fence:null,n:0,at:-9,out:null};
+export function lightUnder(x,y,w,h){LU.want=[x,y,w,h];return LU.out}
+const LIN=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+function readLight(gl,time){
+ if(LU.fence){const s=gl.clientWaitSync(LU.fence,0,0);if(s===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(LU.fence);LU.fence=null;
+  if(s===gl.WAIT_FAILED)return;
+  const px=new Uint8Array(LU.n);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LU.buf);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,px);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  const hist=new Uint32Array(512);let n=0;for(let i=0;i<px.length;i+=12){hist[Math.min(511,(.2126*LIN[px[i]]+.7152*LIN[px[i+1]]+.0722*LIN[px[i+2]])*512|0)]++;n++}
+  if(n>20){let c=0,lo=-1,hi=0;for(let b=0;b<512;b++){c+=hist[b];if(lo<0&&c>=n*.1)lo=b;if(c<n*.9)hi=b+1}LU.out={lo:lo/512,hi:(hi+1)/512}}
+  return}
+ if(!LU.want||time-LU.at<1)return;LU.at=time;
+ renderer.getDrawingBufferSize(size);const k=size.x/Math.max(1,cv.clientWidth),[x,y,w,h]=LU.want,
+  x0=clamp(Math.round(x*k),0,size.x-1),x1=clamp(Math.round((x+w)*k),x0+1,size.x),y1=clamp(Math.round(size.y-y*k),1,size.y),y0=clamp(Math.round(size.y-(y+h)*k),0,y1-1);
+ LU.n=(x1-x0)*(y1-y0)*4;if(!LU.buf)LU.buf=gl.createBuffer();
+ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LU.buf);gl.bufferData(gl.PIXEL_PACK_BUFFER,LU.n,gl.STREAM_READ);
+ gl.readPixels(x0,y0,x1-x0,y1-y0,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+ LU.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
 
 /* =====================================================================
    PICKING: what living thing is under a point of the window
@@ -1967,7 +1991,7 @@ export function pick(px,py,reach=12){
  return null}
 
 /* for the console, through FL in game.js */
-export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
+export const debug={pick,under:()=>LU.out,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
  rooted:s=>vis(s).sess?(s.inn&I.LAND?2:1):0,
  /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
