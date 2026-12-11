@@ -2,7 +2,7 @@
 /* Headless tuning harness for the game.
 
    Reads the simulation (sim.js, everything before its export line), runs
-   it under Node without a browser, and prints what happened. A full 20000-tick story takes about 4 seconds.
+   it under Node without a browser, and prints what happened. A full 20000-tick story takes some 8 to 12 seconds.
    story.js is read after it (without its import line and its export line): what the game puts on the picture.
 
    Usage, from the repo root:

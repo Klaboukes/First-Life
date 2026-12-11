@@ -407,7 +407,11 @@ export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometr
  m.coarse=n=>{n=Math.min(n,lod.length-1);if(n!==cur){cur=n;g.setDrawRange(lod[n][0],lod[n][1])}};
  const bind=()=>{const ib=new THREE.InstancedInterleavedBuffer(L.a,NF,1);ib.setUsage(THREE.DynamicDrawUsage);for(let k=0;k<8;k++)g.setAttribute('a'+k,new THREE.InterleavedBufferAttribute(ib,4,k*4));m.userData.ib=ib;m.userData.arr=L.a};
  bind();g.instanceCount=L.n;
- m.sync=(from=0,count=L.n)=>{if(m.userData.arr!==L.a){g.dispose();bind()}else if(count>0){const ib=m.userData.ib;ib.addUpdateRange(from*NF,count*NF);ib.needsUpdate=true}g.instanceCount=L.n};
+ /* three.js sends the ranges of a mesh only when it draws it, so a mesh that is not drawn for an hour (the reefs while none is near) would gather
+    ranges without end and sort them all in the frame it shows again: past 48 they become one range over all of them */
+ m.sync=(from=0,count=L.n)=>{if(m.userData.arr!==L.a){g.dispose();bind()}else if(count>0){const ib=m.userData.ib,r=ib.updateRanges;let lo=from*NF,hi=lo+count*NF;
+  if(r.length>=48){for(const q of r){if(q.start<lo)lo=q.start;if(q.start+q.count>hi)hi=q.start+q.count}ib.clearUpdateRanges()}
+  ib.addUpdateRange(lo,hi-lo);ib.needsUpdate=true}g.instanceCount=L.n};
  return m}
 export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;
  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+VS,fragmentShader:common+FS,defines,side:THREE.DoubleSide,transparent:true,depthTest,depthWrite});
