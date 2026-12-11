@@ -15,7 +15,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Action | Control |
 | --- | --- |
 | Look around | Drag |
-| Go nearer, or back off | The wheel, toward what the pointer is on (a pinch on a touch screen) |
+| Go nearer, or back off | The wheel, toward what the pointer is on (a pinch on a touch screen); toward the sea it takes you under |
 | Slide over the land | Drag with the right button (two fingers) |
 | Ask what something alive is | Click it (tap it): a small card says what it is, and shows its line in the tree of life or follows it |
 | Fly to a place | Double click it (tap it twice) |

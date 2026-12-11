@@ -325,24 +325,32 @@ function auto(dt,time){
    of the distance to it (reach); a drag with the right button, or with two fingers, owes the way by which the land follows it (slide); a
    double click flies there in an arc (flyTo). On its way the eye sees the ground coming and rises over it in time, slower toward a steep
    slope, comes to rest softly at the edge of the world, and keeps HOLD off the surface of the water until it is asked through (pass): then
-   it goes through at one steady pace (PASS), and the painter takes the line of the water across the picture (THE WATERLINE in paint.js).
+   it goes on the way it was asked, and the painter lays the other side over the picture (THROUGH THE SURFACE in paint.js). It never comes
+   to rest within BAND of the surface: through that it goes at least PASS a second.
    Its speeds are the drift's own (cam.vx, vy, vz and drift.wy, wp), so the hand takes over, and hands back, at the speed the eye has. One that
    is still going fast when it is let go to the drift (the F key) is first slowed down here (loose in steer). */
-const TURN=.2,FLY=.4,HOLD=2,PASS=2.2;
+const TURN=.2,FLY=.4,HOLD=2,BAND=.9,PASS=1.6;
 const H={on:false,t0:0,ax:0,ay:0,az:0,yaw:0,pitch:0,ry:0,rp:0,gy:0,gp:0,kr:0,kv:0,ox:0,oy:0,oz:0,sx:0,sz:0,fly:null,pass:0,dip:0,dipT:-9};
 const part=(dt,tau)=>1-Math.exp(-dt/tau);
-/* where the ray through a point of the window (pixels) goes, and what it meets: the ground, or the water from above. [x, y, z, how far], or null for the sky */
+/* where the ray through a point of the window (pixels) goes, and what it meets: the ground, or the water from above (unless deep: then the bed under it).
+   [x, y, z, how far], or null for the sky */
 function ray(px,py){const t=Math.tan(cam.fov*Math.PI/360),a=(px/innerWidth*2-1)*t*innerWidth/innerHeight,b=(1-py/innerHeight*2)*t,d=[0,1,2].map(i=>cF[i]+cR[i]*a+cU[i]*b),l=Math.hypot(d[0],d[1],d[2]);return d.map(v=>v/l)}
-function hitRay(d){const at=t=>cam.y+d[1]*t-Math.max(hAt(S.W,cam.x+d[0]*t,cam.z+d[2]*t),cam.y>S.sea?S.sea:-1e9);
+function hitRay(d,deep){const at=t=>cam.y+d[1]*t-Math.max(hAt(S.W,cam.x+d[0]*t,cam.z+d[2]*t),cam.y>S.sea&&!deep?S.sea:-1e9);
  for(let t=1,o=0;t<520;o=t,t+=1+t*.012){if(Math.abs(cam.x+d[0]*t)>236||Math.abs(cam.z+d[2]*t)>236)return null;
   if(at(t)<0){for(let i=0;i<8;i++){const m=(o+t)/2;if(at(m)<0)t=m;else o=m}return[cam.x+d[0]*t,cam.y+d[1]*t,cam.z+d[2]*t,t]}}
  return null}
 function aimPoint(){const h=hitRay(cF);return h?[h[0],h[2]]:null}
 function keyPace(){const g=hAt(S.W,cam.x,cam.z),h=cam.y-g;return(cam.y<S.sea?clamp(4+.5*h,5,11):clamp(6+.4*(cam.y-Math.max(g,S.sea)),6.5,36))*(keys.has('shift')?2.6:1)}
 /* toward what lies under that point of the window (n>0: so many notches of the wheel), or away from it */
-function reach(px,py,n){const d=ray(px,py),h=hitRay(d),far=clamp(h?h[3]-2:90,0,150),s=n>0?far*(1-Math.exp(-.13*n)):Math.max(far,8)*.15*n;H.fly=null;
+function reach(px,py,n){const d=ray(px,py),over=cam.y>S.sea,h0=hitRay(d),wet=over&&n>0&&h0&&h0[1]<S.sea+.05,h=wet?hitRay(d,true)||h0:h0;   /* on the water: toward the bed under it */
+ let far=clamp(h?h[3]-2:90,0,150);
+ if(!over&&n>0&&d[1]>.05)far=Math.min(far,Math.max(0,(S.sea+2*HOLD-cam.y-H.oy)/d[1]));   /* from under the water up at the sky: toward a point a little over the surface, not into the air */
+ const s=n>0?far*(1-Math.exp(-.13*n)):Math.max(far,8)*.15*n;H.fly=null;
  H.ox+=d[0]*s;H.oy+=d[1]*s;H.oz+=d[2]*s;const l=Math.hypot(H.ox,H.oy,H.oz),m=30;if(l>m){H.ox*=m/l;H.oy*=m/l;H.oz*=m/l}
- if(Math.abs(d[1])>.4&&Math.abs(cam.y-S.sea)<HOLD+1.5){H.dip=Math.sign(d[1]*n);H.dipT=clock}}   /* steeply at the water from close by: through it */
+ /* the way toward the other side asks through (byHand): down toward a point on the water (not on the land), or up toward the surface from under
+    it; a way back takes that back. A nearly level way, along the surface, does neither */
+ const go=Math.sign(d[1]*n);
+ if(Math.abs(d[1])>.1){if(over?wet&&go<0:go>0){H.dip=go;H.dipT=clock}else if(over?go>0:go<0)H.dip=0}}
 /* the land under the hand goes along with it */
 let grab=null;
 function slide(px,py,dx,dy){if(!grab){const d=ray(px,py),h=hitRay(d);grab={far:clamp(h?h[3]:60,4,130),steep:clamp(-d[1],.3,1)}}
@@ -378,13 +386,19 @@ function byHand(dt,time){const W=S.W,sea=S.sea,under=cam.y<sea,free=!drifting();
  if(va>.3||wa>.3){const s=va>.3?va:wa,ux=va>.3?cam.vx/va:vx/wa,uz=va>.3?cam.vz/va:vz/wa;
   for(const d of[1.5,4,8,.4*s,.8*s,1.2*s,1.6*s,2*s,2.5*s]){const x=clamp(cam.x+ux*d,-238,238),z=clamp(cam.z+uz*d,-238,238),g=hAt(W,x,z)+2.2,c=g-cam.y;gMax=Math.max(gMax,g);if(c<=0)continue;
    lift=Math.max(lift,c/Math.max(.3,d/Math.max(s,2)-.35,c/13));slow=Math.min(slow,7*d/c)}}   /* it climbs at 7 units a second */
- /* through the water's surface, when the keys (or the wheel, steeply) ask for it, or where the bed comes up to it */
- const ask=Math.abs(ky)>1.2?Math.sign(ky):time-H.dipT<.7?H.dip:0,off=cam.y-sea;
- if(!H.pass){if(!under&&ask<0&&off<HOLD+.6&&g0<sea-HOLD-.4)H.pass=-1;else if(under&&(ask>0&&off>-HOLD-.6||Math.max(g0,gMax)>sea-HOLD&&off>-HOLD-1.5&&va+wa>.5||g0>sea-HOLD))H.pass=1}
- if(H.pass<0&&g0>sea-HOLD)H.pass=1;
- if(H.pass&&H.pass*off>=HOLD)H.pass=0;
- if(H.pass){vy=H.pass*PASS;if(H.pass>0)vy=Math.max(vy,Math.min(lift,PASS*2));slow=Math.min(slow,6)}
- else{vy=Math.max(vy,lift);if(under)vy=Math.min(vy,(-HOLD-off)/.6);else vy=Math.max(vy,(HOLD-off)/.6)}
+ /* through the water's surface, when the keys (or the wheel, toward the water: reach) ask for it, or where the bed comes up to it */
+ const ask=Math.abs(ky)>1.2?Math.sign(ky):time-H.dipT<1.2?H.dip:0,off=cam.y-sea;
+ /* under water the eye needs BAND under the surface and its 2.2 over the bed; where the bed comes up to that, it is sent up through (forced) */
+ const room=sea-BAND-.4,forced=under&&(Math.max(g0,gMax)>room&&off>-HOLD-1.5&&va+wa>.5||g0>room);
+ if(!H.pass){if(!under&&ask<0&&off<HOLD+6&&g0<room)H.pass=-1;else if(under&&(ask>0&&off>-HOLD-6||forced))H.pass=1}
+ if(H.pass<0&&g0>room)H.pass=off>0?0:1;   /* no room under it here */
+ if(H.pass&&ask!==H.pass&&!forced&&H.pass*off<=-BAND)H.pass=0;   /* no longer asked, and still clear of the band on this side: it stays where the way it was asked ends */
+ if(H.pass&&H.pass*off>=BAND)H.pass=0;
+ /* going through, it keeps the way it was asked to go, and only in the band does it go at least PASS: nothing pulls it on to a depth or a height */
+ if(H.pass){vy=Math.max(vy,lift);if(H.pass*off>-BAND||forced)vy=H.pass<0?Math.min(vy,-PASS):Math.max(vy,PASS,Math.min(lift,8))}
+ else{vy=Math.max(vy,lift);
+  /* not asked through: it comes to rest HOLD off the surface, but where it already is nearer (just come through) it is not pushed away, only out of the band */
+  if(under)vy=Math.min(vy,Math.max(0,(-HOLD-off)/.6),off>-BAND?(-BAND-off)/.4:1e9);else vy=Math.max(vy,Math.min(0,(HOLD-off)/.6),off<BAND?(BAND-off)/.4:-1e9)}
  vy=Math.min(vy,(186-cam.y)/.8);
  {const l=Math.hypot(vx,vz),m=Math.min(60,Math.max(slow,.8));if(l>m){vx*=m/l;vz*=m/l}
   /* toward the edge of the map slower and slower, to a stop; let go out there, it floats back a little */
