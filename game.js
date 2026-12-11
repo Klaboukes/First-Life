@@ -464,8 +464,9 @@ function theEnd(){endV={t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:0,s
 function tellEnd(){if(!endV||endV.told)return;endV.told=true;if(!guest&&!endAt){endAt=Date.now();save()}toAlbum();caps.now(2,clock);lastHud=0}
 
 /* ---------- worlds ---------- */
-/* the interface wears the colours of the world's light: the hand (hand/*.js) hears of them when they change */
-let worn='';function dress(){const sky=debug.U.uSky.value,k=sky.join();if(k!==worn){worn=k;document.dispatchEvent(new CustomEvent('look',{detail:sky}))}}
+/* the interface wears the colours of the world's light: the hand (hand/*.js) hears of them when they have changed, which through a day is some two dozen times, by no more
+   at a time than can be seen. The hand paints all its signs anew for it */
+let worn=null;function dress(){const sky=debug.U.uSky.value;if(!worn||sky.reduce((t,v,i)=>t+Math.abs(v-worn[i]),0)>.3){worn=Array.from(sky);document.dispatchEvent(new CustomEvent('look',{detail:worn}))}}
 /* a button of the interface: its sign (data-s: a name in SIGN of the hand), its word */
 function sign(b,s,word){if(s)b.querySelector('.sign').dataset.s=s;b.querySelector('u').textContent=word}
 const fresh=()=>newSim(Object.assign({},P));
