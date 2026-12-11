@@ -22,7 +22,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Fly | W A S D (arrow keys move and turn): slow among the plants, brisk high up |
 | Sink and rise | Q and E, also through the surface of the sea |
 | Hurry | Shift |
-| Meteor, eruption, solar storm | 1, 2, 3 or the buttons |
+| Meteor, eruption, solar storm | 1, 2, 3 or the painted signs at the top, which show while the mouse moves (point at a sign and its word comes up) |
 | Field notes (species, chronicle, tree of life) | N |
 | Drifting camera on or off | F |
 | Pause | Space |
@@ -49,7 +49,7 @@ The world goes on while its tab is behind your other work. Close the page, or le
 - [`index.html`](index.html): the game. Every mark on screen is a brush stroke, painted with three.js. It loads [`sim.js`](sim.js) (the simulation), [`brush.js`](brush.js) (the brush), [`paint.js`](paint.js) (the painter), [`story.js`](story.js) (which news goes on the picture, and the sentence that closes a story) and [`game.js`](game.js) (camera, interface, saving); how the interface looks is in [`hand/`](hand/). No build step. It needs a browser with WebGL 2.
 - [`ROADMAP.md`](ROADMAP.md): what is to come.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code works.
-- [`vendor/`](vendor/): three.js, see [`vendor/README.md`](vendor/README.md).
+- [`vendor/`](vendor/): three.js and the two faces of the interface, see [`vendor/README.md`](vendor/README.md).
 - [`logo.svg`](logo.svg) and [`favicon.svg`](favicon.svg): the mark, a double helix in two strokes of the brush. Both are written by [`tools/logo.js`](tools/logo.js).
 - [`tools/`](tools/): the development server, and scripts that measure the simulation (`node tools/harness.js sum`) and the camera.
 - [`CLAUDE.md`](CLAUDE.md), [`docs/`](docs/) and [`.claude/`](.claude/): notes and instructions for working on it with Claude.
