@@ -32,7 +32,7 @@ Fly low and the ground between the trees is alive too: crusts, mosses, creepers,
 
 Nothing you do moves the picture with a jerk: it comes along softly and glides on a little. Let go, and after 22 seconds the camera drifts on by itself, beginning with what you were looking at.
 
-Left alone, the camera drifts like somebody in no hurry: in a story of four or eight hours it stays with one view for a couple of minutes. It watches the life of the sea from just over the water, and goes under only for a great first that cannot be seen from above.
+Left alone, the camera drifts like somebody in no hurry: in a story of four or eight hours it stays with one view for a couple of minutes. It watches the life of the sea from just over the water, and goes under for a while about twice an hour.
 
 A meteor lands where you are looking. Every event draws a random strength, so the same button can be a local nuisance or a mass extinction, and which lineages suffer depends on their size, habitat, shells and the ozone layer.
 
