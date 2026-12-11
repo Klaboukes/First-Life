@@ -71,7 +71,7 @@ button:hover>.sign{transform:scale(1.08)}
 .who::before,.menu::before,.side::before{content:"";position:absolute;z-index:-1;inset:-6px -14px;background:var(--card) 0/100% 100% no-repeat;opacity:.78;pointer-events:none}
 .side::before{background-image:var(--notes);opacity:.87}
 /* a card that lies over the field notes, where there is no room beside them */
-body:has(#side:not([hidden])) .who::before,body:has(#menu:not([hidden])) .who::before{opacity:.98}
+body:has(#side:not([hidden])) .who::before,body:has(#menu:not([hidden])) .who::before{opacity:.98;filter:brightness(1.8)}
 
 /* ---- More ---- */
 .menu{top:100px;right:34px;width:322px;padding:22px 24px 24px;text-shadow:0 0 3px rgba(var(--sh),.7)}
