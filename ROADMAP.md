@@ -26,8 +26,8 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
 | 21 | [Green ground](#21-green-ground) | medium | | look |
 | 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | look |
-| 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | to do |
-| 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | to do |
+| 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | look |
+| 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | look |
 | 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | to do |
 | 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
@@ -58,8 +58,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9; 0.57 / 0.62 / 0.65 after increment 7 | middle under 0.7 |
 | Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
 | Worlds with a mass dying in the last hour | 1 of 10; 0 of 20 after increment 3 | 0 |
-| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7; 57% after 22 | under 35% |
-| Kinds that nearly every world has at the end | 29; 35 after increment 7; 36 after 22 | 8 at most |
+| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7; 57% after 22; 22% after 9 | under 35% |
+| Kinds that nearly every world has at the end | 29; 35 after increment 7; 36 after 22; 1 after 9 | 8 at most |
 | Shots an hour | 80; 28 after increment 6 (25 to 32 in a watch) | 25 to 30 |
 | Times an hour through the water's surface | 24; none after increment 6 (1.7 in the hours of the first firsts, two dives in 2.4 hours) | 2 at most |
 | Largest change of brightness in two seconds (of 255) | 75; 24 of the camera's doing after increment 6, but more (42, 73) when an animal flies past right before the lens, which is for increment 11 | under 25 |
@@ -402,3 +402,5 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **6, Longer shots, fewer dives** (11 December 2026). 28 shots an hour where there were 80 (25 to 33 in a watch), hardly a trip through the surface where there were 24 (1.7 in the hours of the first firsts), all eleven big firsts of the watches shown. The camera itself changes the brightness by 24 at most; an animal flying past the lens still does more (42), which is for increment 11.
 - **17, Steering that feels good** (11 December 2026). The largest jump from one frame to the next: a notch of the wheel 5.5 units/s, now 0.4; a pinch 179, now 0.4; a drag 241°/s, now 3.6. With Shift and random other keys at once, 7 frames in 72,000 still pass 2 units/s. Not tried on a real touch screen.
 - **18, Click a creature** (11 December 2026). 92 of 94 clicks in two late worlds named the right one, 34 of 34 in the one nobody tuned on; the tree opens with the descent lit, also for a lineage that died meanwhile. A look takes 1.3 ms, up to eight a second while the mouse moves. Not tried on a real touch screen.
+- **9, Every world its own cast** (11 December 2026). Two worlds share 22% of their kinds (57% before), and one kind turns up nearly everywhere (36 before); all 105 were met in 24 worlds. A world's cast is 20 to 40 kinds, not the 15 to 20 that were meant. New things come slower late in the day: 1.3 firsts in the last hour, where there were 4.
+- **10, Every world its own colours** (11 December 2026). 79 to 95% of a world's plants are near its one colour (a third before), and animals keep out of it. Of six late worlds side by side two were both blue, and a teal one read as green.
