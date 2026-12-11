@@ -184,7 +184,7 @@ const GNAW=.004;
 /* what is due at tick t (a multiple of GT); sea: how high the sea stands, for a pass of the weather. Says whether anything moved */
 function groundStep(W,t,sea){let any=false;
  for(const e of W.edits){if(e.t==='c'||!(e.at<t)||t-GT>=e.at+e.dur)continue;const a=clamp((t-GT-e.at)/e.dur,0,1),b=Math.min(1,(t-e.at)/e.dur);(e.t==='l'?lava:isle)(W,e,a,b);any=true}
- // the weather comes with the next step
+ if(t%ET===0){weather(W,sea);any=true}
  if(any)W.hv++;return any}
 /* the ground of a world that was saved at this tick, from what had happened to it */
 function regrow(W,edits,seas,tick){let n=0;const due=t=>{while(n<edits.length&&edits[n].at<t){const e=edits[n++];W.edits.push(e);if(e.t==='c')crater(W,e)}};
