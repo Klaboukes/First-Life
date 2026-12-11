@@ -6,197 +6,139 @@
 <title>First Life</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="claude:search" content="A relaxing evolution game in a painted 3D world. Set the sun, oceans, inner heat and moon of a young planet, then fly freely through it while life arises and evolves over hours, from chemistry to cells, forests, swimmers and flyers. Set off meteor impacts, volcanic eruptions and solar storms and watch what survives. An ambient god game or idle life simulation with a paintbrush look.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* One full-bleed painted canvas, and as a rule nothing on it. A caption comes up at the lower left when the story has
+/* Where things are and when they show. How they look (colours, letters, the forms of buttons and panels) is the hand, a file of its own
+   in hand/ that is linked below: another hand is another file with the same selectors, and that one line.
+
+   One full-bleed painted canvas, and as a rule nothing on it. A caption comes up at the lower left when the story has
    something to say and goes again. The frame (title, buttons, timeline) shows only while the hand is at the mouse. */
-:root{--ink:#02070b;--text:#ecf2ef;--muted:#a9bab7;--line:rgba(236,242,239,.24);--accent:#ffd27a;--panel:rgba(4,14,20,.62);
---display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--ink);color:var(--text);font:400 14px/1.45 var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
-button,select,input{font:500 13px/1 var(--ui);color:var(--text)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body{overflow:hidden;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 body.run:not(.awake) #gl{cursor:none}
 #gl.drag{cursor:grabbing}
+#gl.on:not(.drag){cursor:pointer}
 #hud{transition:opacity .6s}
 body.bare #hud{opacity:0;pointer-events:none}
+button,select,.dur span,.chk,#treeC.go{cursor:pointer}
+button:disabled{cursor:default}
 
 /* the frame: there while the mouse moves (body.awake, set in game.js), gone a few seconds after it rests */
 .frame{opacity:0;pointer-events:none;transition:opacity .9s}
 body.awake .frame{opacity:1;transition-duration:.25s}
 body.awake .top>*,body.awake .timeline,body.awake .menu{pointer-events:auto}
-.shade{position:fixed;inset:0;background:linear-gradient(to top,rgba(1,5,8,.74),rgba(1,5,8,.36) 130px,rgba(1,5,8,0) 290px),linear-gradient(to bottom,rgba(1,5,8,.56),rgba(1,5,8,0) 120px)}
-
+.shade{position:fixed;inset:0}
 .top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 20px}
 .top>div:first-child{flex:0 0 auto;white-space:nowrap}
-.brand{margin:0;font:italic 500 26px/1 var(--display);letter-spacing:.01em}
-.plate{margin:6px 0 0;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.brand,.plate,.name,.cap,.count,.news{margin:0}
+.plate,.count,.ends,.stats b,.log time,.seedrow input{font-variant-numeric:lining-nums tabular-nums}
 .controls{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
-.grp{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.controls button,.menu select{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;white-space:nowrap}
-.controls button:hover,.menu select:hover{border-color:rgba(236,242,239,.6)}
-.controls button[aria-pressed="true"],.controls button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
-.controls button:disabled{opacity:.45;cursor:default}
-.controls .ev{border-color:rgba(255,210,122,.55)}
-.controls .ev:hover{background:rgba(255,210,122,.16);border-color:var(--accent)}
+.grp{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.controls button{white-space:nowrap}
 /* a story that is told (body.told, game.js): the world stands still, so there is nothing to set off, to pause or to hurry */
 body.told #evs,body.told #play,body.told #lapse{display:none}
-/* yesterday's world is being looked at (body.guest): the way back stands where Pause would */
-#btnBack{border-color:var(--accent);color:var(--accent)}
 /* the curtain: the picture goes dark while one world makes way for another (curtain in game.js), so that nothing pops */
-#curtain{position:fixed;inset:0;z-index:9;background:var(--ink);opacity:0;pointer-events:none;transition:opacity 1.8s}
+#curtain{position:fixed;inset:0;z-index:9;opacity:0;pointer-events:none;transition:opacity 1.8s}
 #curtain.on{opacity:1;transition-duration:.9s;pointer-events:auto}
-#play{min-width:72px}
 
 /* what is set once and then left alone lives behind More */
-.menu{position:fixed;z-index:3;top:62px;right:20px;width:18rem;padding:8px;border:1px solid var(--line);border-radius:14px;background:rgba(4,14,20,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.menu .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:4px 4px 4px 10px;font-size:13px;font-weight:500}
-.menu button.row{border:0;border-radius:8px;background:none;padding-right:14px;cursor:pointer;text-align:left}
-.menu button.row:hover{background:rgba(236,242,239,.08)}
-#btnDrift::after{content:"off";color:var(--muted)}
-#btnDrift[aria-pressed="true"]::after{content:"on";color:var(--accent)}
-.menu select{min-width:7rem;appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--text) 50%),linear-gradient(135deg,var(--text) 50%,transparent 50%);background-position:calc(100% - 16px) 14px,calc(100% - 11px) 14px;background-size:5px 5px;background-repeat:no-repeat}
-.menu option{background:#06141b;color:var(--text)}
-.menu hr{margin:6px 4px;border:0;border-top:1px solid rgba(236,242,239,.12)}
-.menu .keys{margin:8px 10px 6px;color:var(--muted);font-size:12px;line-height:1.65}
-.menu kbd{font:inherit;color:var(--text)}
+.menu{position:fixed;z-index:3;top:62px;right:20px;width:18rem}
+.menu .row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.menu button.row{text-align:left}
+#btnDrift::after{content:"off"}
+#btnDrift[aria-pressed="true"]::after{content:"on"}
 
-/* the caption needs no dark ground of its own: a close shadow for the edge of each letter and a wide soft one under the line */
-.legend{position:fixed;left:24px;bottom:56px;width:min(30rem,calc(100vw - 48px));pointer-events:none;text-shadow:0 0 2px rgba(1,5,8,.85),0 1px 5px rgba(1,5,8,.7),0 0 22px rgba(1,5,8,.6)}
+.legend{position:fixed;left:24px;bottom:56px;width:min(30rem,calc(100vw - 48px));pointer-events:none}
 .era{opacity:0;transition:opacity 1.6s}
 .legend.show .era,body.awake .era{opacity:1}
 body.awake .era{transition-duration:.3s}
 .legend.swap .era{opacity:0;transition-duration:.6s}
-.count{margin:0 0 4px;color:var(--accent);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
-.name{margin:0;font:italic 500 clamp(28px,3.5vw,40px)/1.05 var(--display);text-wrap:balance}
-.cap{margin:8px 0 0;font-size:15px;line-height:1.5;max-width:28rem}
-.news{margin:14px 0 0;padding-left:12px;border-left:2px solid var(--accent);font-size:14px;line-height:1.45;max-width:29rem;opacity:0;transition:opacity .8s}
+.news{opacity:0;transition:opacity .8s}
 .news.on{opacity:1}
 .timeline{position:fixed;left:20px;right:20px;bottom:14px}
-.bar{position:relative;height:2px;border-radius:2px;background:var(--line)}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:2px}
-#marks b{position:absolute;top:-3px;width:2px;height:8px;margin-left:-1px;background:var(--text);opacity:.75;border-radius:1px}
-#marks b.ev{background:#ff8a6a}
-.ends{display:flex;justify-content:space-between;margin-top:7px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.bar{position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0}
+#marks b{position:absolute}
+.ends{display:flex;justify-content:space-between}
 
-.side{position:fixed;top:66px;right:20px;bottom:74px;width:min(21rem,calc(100vw - 40px));display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden}
+.side{position:fixed;top:66px;right:20px;bottom:74px;width:min(21rem,calc(100vw - 40px));display:flex;flex-direction:column}
 .side.wide{width:min(46rem,calc(100vw - 40px))}
-.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;height:34px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);cursor:pointer}
-.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
-.tabs .x{flex:0 0 34px;font-size:18px}
-.pane{flex:1;min-height:0;overflow:auto;padding:12px 14px 14px;scrollbar-width:thin}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0 0 12px}
-.stats div{font-size:12px;color:var(--muted)}
-.stats b{display:block;font:500 17px/1.2 var(--ui);color:var(--text);font-variant-numeric:tabular-nums}
-.sp{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;padding:8px 6px;border:0;border-top:1px solid rgba(236,242,239,.1);background:none;text-align:left;cursor:pointer;border-radius:6px}
-.sp:hover{background:rgba(236,242,239,.07)}
-.sp i{grid-row:1/3;width:12px;height:12px;margin-top:3px;border-radius:50%}
-.sp b{font:italic 500 17px/1.15 var(--display)}
-.sp span{font-size:12px;color:var(--muted)}
-.sp u{grid-column:2;display:block;height:2px;margin-top:4px;border-radius:2px;background:var(--accent);opacity:.7;text-decoration:none}
-.empty{color:var(--muted);font-size:13px;margin:6px 0}
+.tabs{display:flex}
+.tabs button{flex:1}
+.tabs .x{flex:0 0 34px}
+.pane{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.stats b{display:block}
+.sp{display:grid;grid-template-columns:14px 1fr;gap:2px 10px;width:100%;text-align:left}
+.sp i{grid-row:1/3}
+.sp u{grid-column:2;display:block;text-decoration:none}
 .log{margin:0;padding:0;list-style:none}
-.log li{padding:8px 0;border-top:1px solid rgba(236,242,239,.1);font-size:13px;line-height:1.45}
-.log li:first-child{border-top:0}
-.log time{display:block;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
-.log .era{color:var(--accent);opacity:1}   /* opacity: the legend's .era, which hides while the frame rests, is another thing */
-.log .event{color:#ffb39c}
-#pTree{display:flex;flex-direction:column;gap:6px;padding:8px;overflow:hidden;background:rgba(2,7,11,.42)}
+.log time{display:block}
+.log .era{opacity:1}   /* the legend's .era, which hides while the frame rests, is another thing */
+#pTree{display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .twrap{position:relative;flex:1;min-height:0}
 #treeC{position:absolute;inset:0;display:block;width:100%;height:100%}
-#treeC.go{cursor:pointer}
-.tnote{position:absolute;left:0;top:0;z-index:1;width:max-content;max-width:min(17rem,calc(100% - 4px));padding:8px 11px 9px;border:1px solid var(--line);border-radius:9px;background:rgba(3,11,16,.94);font-size:12px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .14s}
+.tnote{position:absolute;left:0;top:0;z-index:1;width:max-content;max-width:min(17rem,calc(100% - 4px));pointer-events:none;opacity:0;transition:opacity .14s}
 .tnote.on{opacity:1}
-.tnote b{display:block;font:italic 500 18px/1.15 var(--display)}
-.tnote b.ev{font:600 13px/1.3 var(--ui);color:#ffb39c}
-.tnote span{display:block;color:var(--muted)}
-.tnote i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
-.tnote p{margin:5px 0 0}
-.tnote em{display:block;margin-top:5px;font-style:normal;color:var(--accent)}
-/* the card: what the living thing is that was clicked (the card in game.js). It comes and goes by itself */
-#gl.on:not(.drag){cursor:pointer}
-.who{position:fixed;z-index:4;left:0;top:0;width:15.5rem;max-width:calc(100vw - 16px);padding:11px 13px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(4,14,20,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12.5px;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
-.who.on{opacity:1;visibility:visible;transition:opacity .25s}
-.who h3{margin:0;font:italic 500 21px/1.1 var(--display)}
-.who p{margin:3px 0 0}
-.who .kind{color:var(--muted)}
-.who .kind i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
-.who div{display:flex;gap:6px;margin-top:9px}
-.who button{height:28px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:none;font-size:12.5px;cursor:pointer}
-.who button:hover{border-color:rgba(236,242,239,.6)}
+.tnote b,.tnote span,.tnote em{display:block}
+.tnote i,.who .kind i{display:inline-block}
 .fams{display:flex;flex-wrap:wrap;gap:2px 4px}
-.fam{display:flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid transparent;border-radius:12px;background:none;color:var(--muted);font-size:11.5px;cursor:pointer}
-.fam:hover{color:var(--text);background:rgba(236,242,239,.07)}
-.fam[aria-pressed="true"]{color:var(--text);border-color:var(--line)}
-.fam i{width:14px;height:4px;border-radius:2px}
+.fam{display:flex;align-items:center;gap:6px}
+/* the album: one world large, its sentence beside it, and all of them small below */
+.page{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.page img{display:block;width:100%;height:auto;max-height:40vh;aspect-ratio:8/5;object-fit:cover}
+.page h3,.page p{margin:0}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px}
+.wall button{padding:0;aspect-ratio:8/5;overflow:hidden}
+.wall img{display:block;width:100%;height:100%;object-fit:cover}
+/* the card: what the living thing is that was clicked (the card in game.js). It comes and goes by itself */
+.who{position:fixed;z-index:4;left:0;top:0;max-width:calc(100vw - 16px);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.who.on{opacity:1;visibility:visible;transition:opacity .25s}
+.who h3,.who p{margin:0}
+.who div{display:flex}
 
-.setup{position:fixed;inset:0;display:flex;align-items:stretch;background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.74) 24rem,rgba(1,6,9,0) 44rem);overflow:auto}
-.card{width:min(27rem,100%);padding:34px 28px 28px;margin:auto 0}
-.brand.big{display:flex;align-items:center;gap:.22em;font-size:54px}
+.setup{position:fixed;inset:0;display:flex;align-items:stretch;overflow:auto}
+.card{position:relative;width:min(27rem,100%);margin:auto 0}
 /* the mark stands taller than the letters without making the line any higher (logo.svg, painted by tools/logo.js) */
+.brand.big{display:flex;align-items:center;gap:.22em}
 .brand.big img{flex:none;width:1.36em;height:1.36em;margin:-.18em 0 -.18em -.06em}
-.lede{margin:14px 0 22px;font-size:15px;line-height:1.55;opacity:.9}
-.sl{display:block;margin:0 0 14px}
-.sl>span{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
-.sl em{font-style:normal;font-weight:400;color:var(--muted)}
-.sl input{width:100%;margin:8px 0 2px;accent-color:var(--accent)}
-.sl small{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px}
-.sl small i{font-style:normal}
-.fore{min-height:2.9em;margin:4px 0 18px;font:italic 500 18px/1.3 var(--display);color:var(--accent)}
-.dur{border:0;padding:0;margin:0 0 14px}
-.dur legend{padding:0;margin-bottom:8px;font-weight:600;font-size:13px}
-.dur div{display:flex;gap:6px;flex-wrap:wrap}
+.sl{display:block}
+.sl>span,.sl small{display:flex;justify-content:space-between}
+.sl input{width:100%}
+.dur{border:0;padding:0}
+.dur div{display:flex;flex-wrap:wrap}
 .dur label{position:relative}
 .dur input{position:absolute;opacity:0;inset:0}
-.dur span{display:block;padding:9px 13px;border:1px solid var(--line);border-radius:17px;background:var(--panel);font-size:13px;cursor:pointer}
-.dur input:checked+span{border-color:var(--accent);color:var(--accent)}
-.dur input:focus-visible+span{outline:2px solid var(--accent);outline-offset:3px}
-.chk{display:flex;gap:9px;align-items:flex-start;margin:0 0 14px;font-size:13px;cursor:pointer}
-.chk input{margin:2px 0 0;accent-color:var(--accent)}
-.seedrow{display:flex;gap:8px;align-items:center;margin:0 0 20px;font-size:13px}
-.seedrow input{width:5.2em;height:34px;margin-left:6px;padding:0 10px;border:1px solid var(--line);border-radius:17px;background:var(--panel);font-variant-numeric:tabular-nums}
-.go{display:flex;gap:8px;flex-wrap:wrap}
-.go button,.seedrow button{height:38px;padding:0 18px;border:1px solid var(--line);border-radius:19px;background:var(--panel);cursor:pointer}
-.go button:hover,.seedrow button:hover{border-color:rgba(236,242,239,.6)}
-.go .primary{background:var(--accent);border-color:var(--accent);color:#141005;font-weight:600;padding:0 26px}
-.go .primary:hover{filter:brightness(1.08)}
-.fine{margin:18px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
-/* steps of a more compact setup screen, for windows that are not high enough (fitSetup below) */
-.setup.f1 .card{padding-top:22px;padding-bottom:20px}
-.setup.f1 .lede{margin:10px 0 16px}
+.dur span{display:block}
+.chk{display:flex;align-items:flex-start}
+.seedrow,.go{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* steps of a more compact setup screen, for windows that are not high enough (fitSetup below); the hand takes its own margins in */
 .setup.f1 .shape{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
 .setup.f1 .fore{grid-column:1/-1}
 .setup.f2 .fine{display:none}
-.setup.f2 .brand.big{font-size:40px}
-.setup.f2 .card{padding-top:16px;padding-bottom:16px}
-.setup.f2 .lede{margin:8px 0 12px;font-size:14px}
-.setup.f2 .sl{margin-bottom:10px}
-.setup.f2 .fore{margin-bottom:12px}
-.setup.f2 .seedrow{margin-bottom:14px}
 .setup.f3 .lede{display:none}
-.setup.f3 .brand.big{font-size:32px;margin-bottom:12px}
-.setup.f3 .card{padding-top:14px;padding-bottom:14px}
 /* side by side only where there is the width for it: a window that is low and narrow goes straight on to being scaled */
 @media (min-width:700px){
-.setup.f4{background:linear-gradient(to right,rgba(1,6,9,.9) 0,rgba(1,6,9,.78) 48rem,rgba(1,6,9,0) 68rem)}
 .setup.f4 .card{width:min(54rem,100%)}
 .setup.f4 .cols{display:flex;gap:32px;align-items:flex-start}
 .setup.f4 .cols>*{flex:1 1 0;min-width:0}
 }
-#nogl{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-size:16px}
-@media (max-width:760px){.top{flex-wrap:wrap;gap:10px}.controls,.grp{justify-content:flex-start}.side{top:auto;height:52vh;bottom:74px}.menu{top:auto;bottom:74px;left:20px;right:20px;width:auto}.cap{font-size:14px}.card{padding:24px 20px}.brand.big{font-size:44px}.legend{left:20px;bottom:52px;transition:opacity .3s}body:has(#menu:not([hidden])) .legend,body:has(#side:not([hidden])) .legend{opacity:0}}
+#nogl{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center}
+@media (max-width:760px){.top{flex-wrap:wrap;gap:10px}.controls,.grp{justify-content:flex-start}.side{top:auto;height:52vh;bottom:74px}.menu{top:auto;bottom:74px;left:20px;right:20px;width:auto}.legend{left:20px;bottom:52px;transition:opacity .3s}body:has(#menu:not([hidden])) .legend,body:has(#side:not([hidden])) .legend{opacity:0}}
+@media (max-width:760px){.page{grid-template-columns:1fr;gap:10px}}
+@media (max-height:600px){.page img{max-height:31vh}.wall{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}}
+@media (max-height:600px) and (min-width:761px){.page{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
 @media (max-height:560px){.cap{display:none}}
 /* a low window: the menu without its reminder of the keys and with its rows closer, so that all of it is in the window */
 @media (max-height:440px) and (max-width:760px){.menu{bottom:52px}}
-@media (max-height:440px){.menu .keys,.menu hr{display:none}.menu .row{min-height:32px;padding-top:3px;padding-bottom:3px}.menu select{height:26px;background-position:calc(100% - 16px) 10px,calc(100% - 11px) 10px}}
+@media (max-height:540px){.menu .keys{display:none}}
+@media (max-height:440px){.menu hr,#btnBook{display:none}}   /* the album is in the field notes as well */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- the hand: how the interface looks. One file; another one here is another look -->
+<link rel="stylesheet" href="hand/glass.css">
 </head>
 <body>
 <canvas id="gl" role="img" aria-label="A painted three-dimensional world where life slowly evolves"></canvas>
@@ -247,6 +189,7 @@ body.awake .era{transition-duration:.3s}
     </label>
     <hr>
     <button class="row" id="btnPast" type="button" hidden>Yesterday's world</button>
+    <button class="row" id="btnBook" type="button" title="The worlds whose stories you have seen to the end" hidden>Album of worlds</button>
     <button class="row" id="btnNew" type="button" title="Shape a new planet. This world is kept until the new one begins">New world…</button>
     <hr>
     <p class="keys"><kbd>Drag</kbd> to look · <kbd>click</kbd> a creature or a plant to ask what it is · <kbd>wheel</kbd> to go nearer · <kbd>right drag</kbd> to slide over the land · <kbd>double click</kbd> to fly there · <kbd>W A S D</kbd> to fly · <kbd>Q E</kbd> to sink and rise · <kbd>Shift</kbd> to hurry · <kbd>Space</kbd> pauses · <kbd>N</kbd> field notes · <kbd>H</kbd> hides everything, captions too</p>
@@ -271,6 +214,7 @@ body.awake .era{transition-duration:.3s}
       <button type="button" role="tab" id="tLife" aria-selected="true">Life</button>
       <button type="button" role="tab" id="tLog" aria-selected="false">Chronicle</button>
       <button type="button" role="tab" id="tTree" aria-selected="false">Tree</button>
+      <button type="button" role="tab" id="tBook" aria-selected="false" hidden>Album</button>
       <button type="button" class="x" id="sideX" aria-label="Close field notes">×</button>
     </div>
     <div class="pane" id="pLife">
@@ -286,6 +230,13 @@ body.awake .era{transition-duration:.3s}
     <div class="pane" id="pTree" hidden>
       <div class="twrap"><canvas id="treeC" role="img" aria-label="Tree of life: every lineage from its origin to its extinction or the present, coloured by family. The Life tab lists the living ones by name."></canvas><div class="tnote" id="tnote"></div></div>
       <div class="fams" id="fams" role="group" aria-label="Families of life. Choose one to show it alone in the tree."></div>
+    </div>
+    <div class="pane" id="pBook" hidden>
+      <div class="page" id="bookOne"><img id="bookPic" alt="" width="400" height="250"><div>
+        <h3 id="bookNo"></h3><p class="day" id="bookDay"></p><p id="bookText"></p>
+        <button type="button" id="bookGo" title="To the setup screen, with the number and the settings of this world. The world that is under way is kept until you begin">Begin it again…</button>
+      </div></div>
+      <div class="wall" id="bookWall" role="group" aria-label="Worlds whose stories were told, the newest first"></div>
     </div>
   </aside>
 </div>
