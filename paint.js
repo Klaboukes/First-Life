@@ -68,6 +68,7 @@ const LOOKS=[GOLDEN,
 const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0],GK=.3/Math.hypot(.5,.81);export let SUNAZ=0;
 let LIGHT=GOLDEN,SHK=1,FORCE=null;
 function lightFor(P){
+ if(FORCE&&FORCE.sky)return FORCE;
  if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return L===GOLDEN?{...L,dir:norm(L.dir),size:1,desc:'golden (shown)'}:{...L,dir:aim(L.el,SUNAZ),size:1,desc:L.name+' (shown)'}}
  const r=mkRng(P.seed*53+19),w=clamp(P.warm,0,1),wt=[1.3,1,lerp(1.6,.5,w),lerp(.4,1.7,w),lerp(1.5,.6,w)];
  const pick=skip=>{let t=0;for(let i=0;i<wt.length;i++)if(i!==skip)t+=wt[i];let x=r()*t;for(let i=0;i<wt.length;i++){if(i===skip)continue;x-=wt[i];if(x<0)return i}return skip?0:1};
@@ -79,7 +80,7 @@ function lightFor(P){
 function aim(el,az){const e=el*Math.PI/180,c=Math.cos(e);return[Math.sin(az)*c,Math.sin(e),-Math.cos(az)*c]}
 function setLight(P){const L=LIGHT=lightFor(P),d=L.dir;
  for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i]}
- const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=Math.atan2(d[0],-d[2]);SHK=clamp(GK/(d[1]/hl),.6,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
+ const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=Math.atan2(d[0],-d[2]);SHK=clamp(GK/Math.max(.01,d[1]/hl),LIGHT.shk||.6,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
  U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);U.uHaze.value=L.haze;L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3))}
 const shade=new Float32Array(HN*HN);
 function sunVis(x,y,z){let v=1;const W=S.W;
@@ -1790,6 +1791,22 @@ export function pick(px,py,reach=12){
  for(const h of found.filter(h=>h.d<=front+.8&&h.d<=(h.what==='plant'||h.what==='low'?grass+.8:grass*2)).sort((a,b)=>sc(a)-sc(b)))if(!behind(h.x,h.y,h.z))return{s:h.s,x:h.x,y:h.y,z:h.z,what:h.what,it:h.it};
  return null}
 
+/* For the trial of a light that moves through the day (trials/light.html), from the console only: the world that is open, in one step in
+   another light. Nothing else changes: no plant, animal or stroke moves, and the clock does not run, so two pictures taken this way lie over each other.
+   o: a and b two looks by name (or whole ones, made with mkLook), t how much of b, el the sun's height in degrees, sun and amb factors on
+   their light, size of the disc, stars 0 to 1. It returns how long each part took, in milliseconds */
+function relight(o){const A=look(o.a),B=look(o.b||o.a),t=o.t||0,m=(a,b)=>mix3(a,b,t),T={},c=(n,f)=>{const a=performance.now();f();T[n]=+(performance.now()-a).toFixed(1)};
+ function look(n){return typeof n==='string'?LOOKS.find(l=>l.name===n):n}
+ const el=o.el===undefined?lerp(A.el,B.el,t):o.el,k3=k=>k===undefined?[1,1,1]:typeof k==='number'?[k,k,k]:k;
+ FORCE={name:A.name,dir:aim(el,SUNAZ),sun:mulc(m(A.sun,B.sun),k3(o.sun)),amb:mulc(m(A.amb,B.amb),k3(o.amb)),bnc:m(A.bnc,B.bnc),sky:A.sky.map((q,i)=>mulc(m(q,B.sky[i]),k3(o.sky))),disc:[m(A.disc[0],B.disc[0]),m(A.disc[1],B.disc[1])],
+  far:[m(A.far[0],B.far[0]),m(A.far[1],B.far[1])],tint:m(A.tint,B.tint),water:m(A.water,B.water),haze:lerp(A.haze,B.haze,t),size:o.size||1,shk:.25,desc:`${A.name} to ${B.name}, ${t}`};
+ setLight(S.P);c('shade',bakeShade);
+ c('sky',()=>{paintSky();if(o.stars){const R=mkRng(77),n=520;room(SKY,n);for(let i=0;i<n;i++){const y=.06+.94*Math.pow(R(),1.25),az=R()*TAU,h=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*h,y,-Math.cos(az)*h],f=norm(cross(d,[0,1,0])),u=cross(f,d),a=R()*TAU,w=.0032+.0055*Math.pow(R(),4),k=mad(mul(f,Math.cos(a)*w),u,Math.sin(a)*w),b=.7+1.8*Math.pow(R(),2),q=R()<.3?[1,.86,.66]:[.8,.9,1];
+   const p0=add(d,mul(k,-.7)),p2=add(d,mul(k,.7));put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],w*1.3,mul(q,b),mul(q,b*1.2),3,1+R()*3,.1,Math.min(1,o.stars*(.55+.6*R()))*smooth(.04,.3,y),R())}skyM.sync()}});
+ c('far',()=>{paintFar();paintRim();paintFixed()});c('ground',()=>{terrainShape();for(const r of reg)paintRegion(r,2,NOW)});
+ c('plants',()=>{for(const r of reg)if(r.pl)plantRegion(r)});
+ c('low',()=>{for(const r of reg)if(r.lw){const w=r.lw;for(let i=0;i<LN;i++)if(w.S[i])w.SV[i]=shadeAt(w.X[i],w.Z[i]);lowRegion(r)}});
+ air(1);return{...T,regions:NR,fine:reg.filter(r=>r.l2).length,low:nLow}}
 /* for the console, through FL in game.js */
 export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
@@ -1798,7 +1815,7 @@ export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,H
  low(on){if(on!==undefined)LOWON=!!on;return LOWON},
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
  leaf(n){if(n!==undefined){FORCEL=n;setWorld(S,NOW)}return GROW.name+', hue '+Math.round(GROW.h)+', against it '+Math.round((GROW.a+360)%360)},
- light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},relight,mkLook,LOOKS,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};

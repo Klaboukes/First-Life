@@ -235,6 +235,8 @@ As built: "finished" is a story whose close was told, so a page closed in the se
 
 **What to do:** first a trial, to be looked at before the rest is built. The light goes from the world's first look to its second over the story, ending low and warm, perhaps with stars for the closing. Keep the sun's bearing, so that shadows need not swing. Colours change the way a region's plants do now: repainted in place, stroke by stroke, a few regions at a time, so slowly that nobody sees it happen. The sun's height and the baked shade follow in a few steps during the day.
 
+**The trial** is `trials/light.html`: three ways a day could go, to be chosen from. What it taught: the way a region's plants change is itself to be seen (its wet paint shines), so the land has to be given its new colours in place without a brush stroke, in steps too small to see, every region once in half a minute; the sky, the water and the animals take the light anew with every frame as it is. The numbers are in `docs/checks.md`.
+
 **Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more.
 
 ### 14. Planets of different shapes
