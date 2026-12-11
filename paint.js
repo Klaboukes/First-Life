@@ -1736,9 +1736,8 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
   c=mix(c/m*tm,vec3(tm),smoothstep(1.2,5.,m)*.55);
-  /* the weave of the canvas, and the tooth it gives the paint */
-  float weave=sin(q.x*2.094)*sin(q.y*2.094)*.5+.5,tooth=texture(tNoise,q/256.).a;
-  c*=1.+(weave-.5)*.05+(tooth-.5)*.07;
+  /* no weave of a canvas and no tooth here: whatever is laid on the window stays where it is while the world turns under it, and reads
+     as dust on a glass (the owner's recording). The strokes carry their own grain (bristles, in the stroke shader) */
   vec2 d=uv-.5;c*=1.-.3*pow(dot(d,d)*2.,1.4);
   oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`})));
 
@@ -1907,23 +1906,27 @@ export function render(time,dt){
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}
  readLight(gl,time)}
 
-/* LIGHT UNDER THE CAPTION: how light the finished picture is in one part of the window, for the interface, which writes its caption in
-   ink where the ground is pale and in cream where it is dark (game.js). The part asked for (lightUnder, in CSS pixels from the top left)
-   is copied into a buffer on the card once a second and read when the card is done with it, a frame or more later, so the frame never
-   waits for it. What it gives is the linear lightness (0 to 1, as contrast is reckoned) that a tenth of the part is darker than (lo) and
-   that a tenth is lighter than (hi), or null before the first reading */
-const LU={want:null,buf:null,fence:null,n:0,at:-9,out:null};
-export function lightUnder(x,y,w,h){LU.want=[x,y,w,h];return LU.out}
+/* LIGHT UNDER THE LETTERS: how light the finished picture is in a part of the window, for the interface, which writes its caption and its
+   frame in ink where the ground is pale and in cream where it is dark (game.js). Each part has a name (lightUnder(key, x, y, w, h), in CSS
+   pixels from the top left) and is read once a second, one part at a time and at least a fifth of a second apart: it is copied into a buffer
+   on the card and read when the card is done with it, a frame or more later, so the frame never waits for it. What it gives is the linear
+   lightness (0 to 1, as contrast is reckoned) that a tenth of the part is darker than (lo) and that a tenth is lighter than (hi), or null
+   before the first reading */
+const LU={parts:new Map(),key:null,buf:null,fence:null,n:0,at:-9};
+export function lightUnder(key,x,y,w,h){let p=LU.parts.get(key);if(!p)LU.parts.set(key,p={want:null,at:-9,out:null});p.want=[x,y,w,h];return p.out}
 const LIN=new Float32Array(256).map((_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
 function readLight(gl,time){
  if(LU.fence){const s=gl.clientWaitSync(LU.fence,0,0);if(s===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(LU.fence);LU.fence=null;
   if(s===gl.WAIT_FAILED)return;
   const px=new Uint8Array(LU.n);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LU.buf);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,px);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   const hist=new Uint32Array(512);let n=0;for(let i=0;i<px.length;i+=12){hist[Math.min(511,(.2126*LIN[px[i]]+.7152*LIN[px[i+1]]+.0722*LIN[px[i+2]])*512|0)]++;n++}
-  if(n>20){let c=0,lo=-1,hi=0;for(let b=0;b<512;b++){c+=hist[b];if(lo<0&&c>=n*.1)lo=b;if(c<n*.9)hi=b+1}LU.out={lo:lo/512,hi:(hi+1)/512}}
+  const p=LU.parts.get(LU.key);
+  if(p&&n>20){let c=0,lo=-1,hi=0;for(let b=0;b<512;b++){c+=hist[b];if(lo<0&&c>=n*.1)lo=b;if(c<n*.9)hi=b+1}p.out={lo:lo/512,hi:(hi+1)/512}}
   return}
- if(!LU.want||time-LU.at<1)return;LU.at=time;
- renderer.getDrawingBufferSize(size);const k=size.x/Math.max(1,cv.clientWidth),[x,y,w,h]=LU.want,
+ if(time-LU.at<.2)return;
+ let key=null,p=null;for(const[k,q]of LU.parts)if(q.want&&time-q.at>=1&&(!p||q.at<p.at)){key=k;p=q}
+ if(!p)return;LU.at=p.at=time;LU.key=key;
+ renderer.getDrawingBufferSize(size);const k=size.x/Math.max(1,cv.clientWidth),[x,y,w,h]=p.want,
   x0=clamp(Math.round(x*k),0,size.x-1),x1=clamp(Math.round((x+w)*k),x0+1,size.x),y1=clamp(Math.round(size.y-y*k),1,size.y),y0=clamp(Math.round(size.y-(y+h)*k),0,y1-1);
  LU.n=(x1-x0)*(y1-y0)*4;if(!LU.buf)LU.buf=gl.createBuffer();
  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LU.buf);gl.bufferData(gl.PIXEL_PACK_BUFFER,LU.n,gl.STREAM_READ);

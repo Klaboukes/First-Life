@@ -6,14 +6,17 @@
    --card, --notes), with the gold and the dark of the world's own light (--gold, --sh: three numbers). This file is the rest of the look.
    index.html says where things are and when they show; game.js takes the tokens below for the tree.
 
-   Every word stands at least 4.5 to 1 against what is behind it, measured over pale and dark pictures. On the picture itself that comes
-   from the shade (.shade), from the dark round each letter (--halo), and for the caption mostly from ink with a pale edge (--glow) and a pale haze (.legend::before); on a patch from how much of the picture it lets
-   through (the opacity of the ::before). Change those and it has to be measured again. */
+   Every word stands at least 4.5 to 1 against what is behind it, measured over pale and dark pictures. On the picture itself (caption and
+   frame) that comes from ink with a pale edge (--glow) over all but dark ground, with a small pale haze behind the words where some of the
+   ground is too dark for ink (the ::before of .legend, #title and .ends span), and from cream with a dark edge (--halo) over dark ground;
+   which of the two is decided in game.js (inkUnder). There is no dark band behind the frame. On a patch from how much of the picture it
+   lets through (the opacity of the ::before). Change those and it has to be measured again. */
 @font-face{font-family:"Scratched";src:url(../vendor/fonts/nothing-you-could-do.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Quiet";src:url(../vendor/fonts/alegreya-sans-500.woff2) format("woff2");font-weight:100 900;font-display:block}
 :root{--ink:#0b0a08;--text:#fdf6e4;--muted:#e2dac6;--accent:var(--gold);--event:#ffb08a;--mark:#e8531f;--gold:#ffc869;--sh:20,18,14;
 --display:"Scratched","Segoe Print","Bradley Hand",cursive;--ui:"Quiet","Segoe UI",system-ui,sans-serif;
---halo:0 0 3px rgba(var(--sh),.95),0 0 9px rgba(var(--sh),.85),0 0 18px rgba(var(--sh),.6);--tree:13px;--treeb:13px;color-scheme:dark}
+--halo:0 0 3px rgba(var(--sh),.95),0 0 9px rgba(var(--sh),.85),0 0 18px rgba(var(--sh),.6);
+--glow:0 0 1px rgba(253,246,228,.95),0 0 3px rgba(253,246,228,.8),0 0 7px rgba(253,246,228,.5),0 0 14px rgba(253,246,228,.3);--tree:13px;--treeb:13px;color-scheme:dark}
 body{background:var(--ink);color:var(--text);font:500 15.5px/1.42 var(--ui)}
 button,select,input{font:500 15.5px/1.2 var(--ui);color:var(--text)}
 button{padding:0;border:0;background:none;text-align:left}
@@ -38,10 +41,22 @@ button:hover>.sign{transform:scale(1.08)}
 .who button u,.go button u,.seedrow button u,.page button u{font-size:19px;line-height:1.3;padding-right:6px}
 .who button,.page button,.seedrow button{margin-left:-8px}
 
-/* ---- the frame ---- */
-.shade{background:linear-gradient(to top,rgba(var(--sh),.62),rgba(var(--sh),.5) 50px,rgba(var(--sh),0) 190px),linear-gradient(to bottom,rgba(var(--sh),.6),rgba(var(--sh),.5) 76px,rgba(var(--sh),0) 180px)}
+/* ---- the frame: straight on the picture with nothing dark behind it. Like the caption (below) it is in cream with a dark edge over dark
+   ground, and in ink with a pale edge over the rest (.ink on #title, #controls and #timeline, from inkUnder in game.js); where some of the
+   ground under ink is too dark for it, a small pale haze with no edge lies behind the words (--veil). The signs go dark the same way, the
+   time line too. Every change is slow, and each filter keeps the same list of steps in both states, so that it fades and does not jump ---- */
 .top{padding:16px 22px 0 26px}
 .top,.timeline,.legend{text-shadow:var(--halo)}
+#title,#timeline{--veil:0;transition:color 1.6s,text-shadow 1.6s}
+#title.ink,#timeline.ink{color:rgb(var(--sh));text-shadow:var(--glow)}
+#title{position:relative;isolation:isolate}
+#title::before,.ends span::before{content:"";position:absolute;z-index:-1;inset:-40px -60px;background:radial-gradient(closest-side,rgba(253,246,228,.42),rgba(253,246,228,.4) 50%,rgba(253,246,228,.22) 78%,rgba(253,246,228,0));opacity:0;transition:opacity 1.6s;pointer-events:none}
+#title.ink::before,#timeline.ink .ends span::before{opacity:var(--veil)}
+#controls .sign{filter:brightness(1) drop-shadow(0 0 2px rgba(var(--sh),.95)) drop-shadow(0 0 7px rgba(var(--sh),.7)) drop-shadow(0 0 0 rgba(var(--sh),0));transition:transform .3s,filter 1.6s}
+#controls{--veil:0;isolation:isolate}
+#controls button::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(closest-side,rgba(253,246,228,.42),rgba(253,246,228,.4) 50%,rgba(253,246,228,.22) 78%,rgba(253,246,228,0));opacity:0;transition:opacity 1.6s;pointer-events:none}
+#controls.ink button::after{opacity:var(--veil)}
+#controls.ink .sign{filter:brightness(.08) drop-shadow(0 0 1.5px rgba(253,246,228,1)) drop-shadow(0 0 3px rgba(253,246,228,.95)) drop-shadow(0 0 8px rgba(253,246,228,.6))}
 .brand{font-size:35px;line-height:1.2}
 .plate{margin-top:2px}
 .controls{gap:26px}
@@ -62,9 +77,15 @@ button:hover>.sign{transform:scale(1.08)}
 .bar{height:14px}
 .bar::before{content:"";position:absolute;inset:0;background:var(--rule) 0/100% 100% no-repeat;opacity:.5}
 .bar i{background:var(--rule2) 100% 0/max(100%,260px) 100% no-repeat}
-#marks b{top:0;width:5px;height:14px;margin-left:-2px;border-radius:2px;background:rgba(20,16,12,.7)}
+.bar::before,.bar i{filter:brightness(1) drop-shadow(0 0 2px rgba(var(--sh),.8));transition:filter 1.6s}
+#timeline.ink .bar::before,#timeline.ink .bar i{filter:brightness(.08) drop-shadow(0 0 2px rgba(253,246,228,.9))}
+#timeline.ink .bar::before{opacity:.6}
+#marks b{top:0;width:5px;height:14px;margin-left:-2px;border-radius:2px;background:rgba(20,16,12,.7);transition:background 1.6s}
+#timeline.ink #marks b:not(.ev){background:rgba(253,246,228,.9)}
 #marks b.ev{background:var(--mark)}
 .ends{font-size:14.5px}
+.ends span{position:relative;isolation:isolate}
+.ends span::before{inset:-24px -40px}
 
 /* ---- the patch: dark paint the picture shows through, with the edge the brush left ---- */
 .menu,.side,.who{isolation:isolate}
@@ -89,7 +110,7 @@ body:has(#side:not([hidden])) .who::before,body:has(#menu:not([hidden])) .who::b
    where some of the ground under them is too dark for ink a faint pale haze with no edge lies behind them (--veil, from inkUnder in game.js:
    0 none, 1 the most there is); over ground that is dark all through they are cream with the dark edge (--halo) and nothing behind them ---- */
 .legend{left:30px;bottom:66px;width:min(500px,calc(100vw - 60px));--wet:#fff0c4;--veil:0;
- --glow:0 0 1px rgba(253,246,228,.95),0 0 3px rgba(253,246,228,.8),0 0 7px rgba(253,246,228,.5),0 0 14px rgba(253,246,228,.3);transition:color 1.6s,text-shadow 1.6s}
+ transition:color 1.6s,text-shadow 1.6s}
 .legend .count{transition:color 1.6s}
 .legend.ink{color:rgb(var(--sh));text-shadow:var(--glow);--wet:color-mix(in oklab,rgb(var(--sh)) 72%,var(--gold))}
 .legend.ink .count{color:rgb(var(--sh))}
@@ -273,5 +294,4 @@ body.awake .legend::before{transition-duration:.3s}
 @media (hover:none){.grp{gap:4px 2px}.controls button{display:flex;flex-direction:column;align-items:center;width:auto;min-width:58px;height:auto;padding:0 5px}.controls .sign{width:54px;height:44px;background-size:36px 36px}
 .controls u,.controls #btnBack u{position:static;transform:none;padding:0;font-size:15px;-webkit-text-stroke-width:.7px;opacity:1}.controls u::before{inset:4px -12px -14px}.menu{top:106px}}
 @media (hover:none) and (max-width:760px){.menu{top:auto}}
-/* on a narrow screen the buttons come below the title, so the shade reaches down to them */
-@media (max-width:760px) and (min-height:441px){.shade{background:linear-gradient(to top,rgba(var(--sh),.62),rgba(var(--sh),.5) 50px,rgba(var(--sh),0) 190px),linear-gradient(to bottom,rgba(var(--sh),.62),rgba(var(--sh),.56) 205px,rgba(var(--sh),0) 300px)}}
+
