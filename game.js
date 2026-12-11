@@ -106,7 +106,7 @@ function roofAt(x,z){const W=S.W;
  return(roofH[o]*(1-u)+roofH[o+1]*u)*(1-v)+(roofH[o+RFN]*(1-u)+roofH[o+RFN+1]*u)*v}
 /* how worth seeing a region is: what lives there, or before life the chemistry, the vents and the shore */
 function score(k){let sc=0;
- if(S.alive)for(const s of S.sp){const p=s.pop[k];if(p>.5){const v=vis(s);sc+=Math.min(1.5,p/15)*(v.sess||(v.mv&&v.mv[0]>=1)?1:.3)}}
+ if(S.alive){for(const s of S.sp){const p=s.pop[k];if(p>.5){const v=vis(s);sc+=Math.min(1.5,p/15)*(v.sess||(v.mv&&v.mv[0]>=1)?1:.3)}}sc+=2*S.reef.c[k]}
  else sc=S.org[k]/(S.orgMax+.05)*3+S.vent[k]*1.5+Math.exp(-S.e[k]*S.e[k]/40);
  return sc}
 function bestRegion(near){let best=-1,bk=0;
@@ -127,6 +127,8 @@ function wander(time){const was=drift.shot;
   if(step===0){const s=lead();if(s&&cast(s,time,{fov:42,dur:40+Math.random()*16})>0)return drift.shot}
   else if(step===1)return pano(time)}
  const k=bestRegion(true),x=rcx(k)+(Math.random()-.5)*14,z=rcz(k)+(Math.random()-.5)*14,e=hAt(S.W,x,z)-S.sea,r=Math.random();
+ /* a reef: half the time the eye looks at that, from close over the water, or in it when it may dive and some of the reef lies deep enough */
+ if(S.reef.c[k]>.25&&Math.random()<.5){const hs=S.W.reefAt[k].filter(i=>S.reef.z[i]>60).map(i=>S.W.reefs[i]),deep=hs.filter(o=>hAt(S.W,o.x,o.z)<S.sea-4.6),dive=!noDive()&&deep.length>2,l=dive?deep:hs;if(l.length){const o=l[Math.random()*l.length|0];return shoot(dive?'dive':'close',o.x,o.z,time,{wet:true})}}
  let walk=false,swim=false;if(S.alive)for(const s of S.sp)if(s.pop[k]>.6){const v=vis(s);if(!v.sess&&v.mv){if(v.mv[0]>=4)walk=true;else if(v.mv[0]>=1)swim=true}}
  /* over deep water it went under now and then; while noDive holds, it looks at the swimmers there from just over the water instead (wet), or at the water against the light */
  const sub=noDive()?(swim?'close':'low'):'dive',kind=mode==='setup'?(r<.3?'vista':'orbit'):e<-6?(r<(swim?.45:.3)?sub:r<.62?'low':r<.86?'orbit':'vista'):e<4?(r<.3?'low':r<.46&&walk?'close':r<.86?'orbit':'vista'):(r<.32&&walk?'close':r<.8?'orbit':'vista');

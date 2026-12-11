@@ -4,7 +4,7 @@ A relaxing game about watching life evolve on a painted 3D planet.
 
 **[Play the game](https://klaboukes.github.io/First-Life/)**
 
-You shape a young planet, then let it run while you get on with your day. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike: each has its own cast of living kinds and its own colour of leaf, and not every world gets as far as land, flight or minds.
+You shape a young planet, then let it run while you get on with your day. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike: each has land of its own shape (one continent, scattered islands, two lands with a strait, a ring round an inland sea, a long winding coast), its own cast of living kinds and its own colour of leaf, and not every world gets as far as land, flight or minds.
 
 ## How to play
 
@@ -28,7 +28,7 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Pause | Space |
 | Hide the interface | H |
 
-Fly low and the ground between the trees is alive too: crusts, mosses, creepers, grasses and little flowers of whatever lives there, reeds along the shore and weed on the bed of the shallows.
+Fly low and the ground between the trees is alive too: crusts, mosses, creepers, grasses and little flowers of whatever lives there, reeds along the shore and weed on the bed of the shallows. Round the land lie wide shallows with lagoons and banks of sand, and in most worlds reefs that build up there over the hours; a reef whose builders die out stays, and goes pale.
 
 Nothing you do moves the picture with a jerk: it comes along softly and glides on a little. Let go, and after 22 seconds the camera drifts on by itself, beginning with what you were looking at.
 
