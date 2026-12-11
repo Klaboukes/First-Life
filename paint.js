@@ -98,6 +98,33 @@ function nrm(x,z){const e=1.6,dx=H(x-e,z)-H(x+e,z),dz=H(x,z-e)-H(x,z+e),l=Math.h
 let PAL={rockA:[.3,.2,.18],rockB:[.4,.3,.22],sand:[.6,.48,.32],bed:[.1,.15,.2]},NOX=0,NOZ=0,SEEDW=1;
 function palette(P){const r=mkRng(P.seed*31+5),h=8+r()*34,sat=lerp(.1,.42,P.warm)*(.7+.6*r()),hb=h+(r()-.5)*40+(r()<.3?170:0);
  PAL={rockA:mul(hsl(h,sat,.36),.72),rockB:mul(hsl(hb,sat*.8,.5),.72),sand:mul(hsl(h+14,sat*.9+.14,.66),.9),bed:mul(hsl(195+r()*50,.28,.2),1.1)};NOX=r()*900;NOZ=r()*900;SEEDW=P.seed|0}
+/* ---------- the colours of what grows ----------
+   A world's plants belong together: they have a colour that carries the world (h, the hue, with w to either side of it), and a second one that stands against it (a), which
+   few have. Which colours comes from the number and has to go with the light (fit: how well with each look, in the order of LOOKS, because a leaf is seen in the sun's
+   colour: what is too near that of the sun and the ground is lost in it). s and l are how strong and how light leaves are, from and to; a lineage has a place of its own between.
+   growFor is the one place that chooses, so whoever changes the light can ask it again. hueOf says what a lineage's hue (s.hue, which drifts round the whole circle) comes to
+   in this world: a plant with a body is drawn into the palette, an animal keeps out of the hues that carry it, so that it shows against them, and the rest (specks, what
+   lives on vents and the dead) is as it was. bloomOf does the same for a plant's blooms, which go round the second colour, some of them anywhere. */
+const LEAF=[
+ {name:'green',h:112,w:28,a:338,s:[.34,.62],l:[.3,.52],fit:[1.4,1.2,1.1,1,.5]},
+ {name:'olive',h:68,w:20,a:268,s:[.38,.64],l:[.3,.52],fit:[.6,1,.9,.9,.4]},
+ {name:'amber',h:34,w:16,a:200,s:[.46,.74],l:[.36,.56],fit:[.3,.5,1.2,.3,1]},
+ {name:'crimson',h:354,w:20,a:165,s:[.4,.68],l:[.32,.5],fit:[.9,.6,1.2,.3,1.3]},
+ {name:'rose',h:324,w:24,a:84,s:[.3,.56],l:[.42,.62],fit:[.7,.3,.8,.4,1.1]},
+ {name:'violet',h:272,w:24,a:46,s:[.32,.56],l:[.36,.56],fit:[.9,.7,.8,.5,1.2]},
+ {name:'blue',h:216,w:22,a:32,s:[.38,.64],l:[.34,.54],fit:[.8,1,.5,1,.9]},
+ {name:'teal',h:174,w:22,a:10,s:[.38,.64],l:[.3,.5],fit:[1.2,1.2,.7,1.3,.3]},
+ {name:'silver',h:196,w:30,a:348,s:[.05,.2],l:[.46,.66],fit:[.15,.3,.4,.2,.5]}];
+let GROW=LEAF[0],FORCEL=null;
+function growFor(P,look){if(FORCEL){const L=LEAF.find(l=>l.name===FORCEL);if(L)return L}
+ const r=mkRng(P.seed*71+23),i=Math.max(0,LOOKS.findIndex(l=>l.name===look));let t=0;for(const l of LEAF)t+=l.fit[i];let x=r()*t,L=LEAF[0];for(const l of LEAF){x-=l.fit[i];if(x<0){L=l;break}}
+ return{...L,h:L.h+(r()-.5)*16,a:L.a+(r()-.5)*40}}
+const grows=s=>s.guild===1&&!!(s.inn&I.MULTI);
+function hueOf(s){const G=GROW,t=s.hue*Math.PI/180;
+ if(grows(s))return Math.cos(t-1)>((s.inn&I.WOOD)?.993:(s.inn&(I.MOTILE|I.FLIGHT))?.5:.88)?G.a+10*Math.sin(t*3):G.h+G.w*Math.sin(t);
+ if(s.guild>=2&&(s.inn&I.MULTI)){const d=(((s.hue-G.h)%360)+360)%360;return G.h+48+d/360*264}
+ return s.hue}
+const bloomOf=s=>grows(s)&&Math.cos(s.hue2*Math.PI/180+2)<.7?GROW.a+38*Math.sin(s.hue2*Math.PI/180):s.hue2;
 /* what grows in each region tints the ground there: colour and cover, read between region centres */
 const veg=new Float32Array(NR*4),VG=[0,0,0,0];
 function vegAt(x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/RS-.5,0,RG-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=(j*RG+i)*4,b=a+4,c=a+RG*4,d=c+4;
@@ -282,10 +309,10 @@ const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:
 const VENTL=[.16,.075,.035],VROCK=[.2,.16,.15],VRUST=[.36,.2,.11],VSULPH=[.5,.43,.2],WHITE=[.95,.95,.92],DARK=[.08,.08,.1],BARK=[.15,.095,.075],ASHBARK=[.46,.43,.38],ASH=[.2,.19,.2],ATOMS=[[.5,.84,.91],[.95,.76,.3],[.94,.47,.42],[.73,.89,.78]],ACCENT=[1,.82,.48],WARM=[1,.59,.27];
 /* How a lineage looks comes from what it is, not from what it is called: its steps (s.inn), its form genes (s.b, the list is in sim.js)
    and the six loose numbers of s.v. c1..cl are its colours as the interface shows them, a1..aL the same as pigments. F is the form the
-   brush works from. sess: it stands rooted in a place (plantRegion). Otherwise mv says how it moves (0 a speck adrift, 1 drifting,
+   brush works from, dot its colour in a list. sess: it stands rooted in a place (plantRegion). Otherwise mv says how it moves (0 a speck adrift, 1 drifting,
    2 swimming, 3 on the sea bed, 4 on land, 5 in the air), how fast, and how long it is: mv[2] and mv[3] times its size more. */
 const VC=new Map();
-export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=s.hue,i=s.inn,b=s.b,g=s.guild,multi=!!(i&I.MULTI),plant=g<2&&!(i&I.MOTILE),sk=!!(i&I.SKEL),nuc=!!(i&I.NUC);
+export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h=hueOf(s),own=grows(s)?GROW:null,i=s.inn,b=s.b,g=s.guild,multi=!!(i&I.MULTI),plant=g<2&&!(i&I.MOTILE),sk=!!(i&I.SKEL),nuc=!!(i&I.NUC);
  const F={plan:multi?b[0]:0,n:b[1],legs:(i&I.LIMBS)?b[2]:0,pat:multi?[0,1,2,3,4,5][(s.v[6]*97|0)%6]:0,cover:(i&I.SHELL)||b[3]===5?b[3]:0,tail:b[4],head:(i&I.SENSE)?b[5]||1:0,crest:b[6],wing:(i&I.FLIGHT)?((i&I.GAS)?4:b[7]||1):0,
   air:!!(i&I.FLIGHT),gas:!!(i&I.GAS),land:!!(i&I.LAND),mind:!!(i&I.MIND),glow:!!(i&I.GLOW),skel:sk,warm:!!(i&I.WARM),green:g<2},F0=Object.assign({},F,{crest:F.crest===4?4:0});
  let mv=null,L=1;const sess=multi&&plant&&!(i&I.FLIGHT)||multi&&g>=2&&!(i&I.MOTILE);
@@ -313,8 +340,8 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
  /* a mind of the land that has a spine and two or four legs stands up on two of them */
  const up=F.mind&&!!mv&&mv[0]===4&&sk&&F.plan===2&&F.legs>0&&F.legs<3;if(up)L=1.25+s.size*1.1;
  /* how strong and how light its colours are is its own too (the last two of its loose numbers), so that two lineages of one hue still differ */
- const st=multi?s.v[7]:.6,li=multi?s.v[6]:.5,sA=plant?lerp(.3,.62,st):lerp(.28,.8,st),lA=plant?lerp(.33,.52,li):lerp(.34,.7,li);
- v={kind:s.kind,F,F0,c1:hsl(h,sA,lA),c2:hsl(s.hue2,.72,.6),c3:hsl(h+14,sA*.8,lA*.6),cl:hsl(h-8,sA*.92,Math.min(.82,lA+(plant?.2:.14))),sess,mv,L,up,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.crowd=multi&&!!mv&&mv[0]>0&&!F.mind&&!(F.gas&&F.air)&&L<(F.air?1.45:1.6);   /* small animals live in crowds (schools and swarms) */
+ const st=multi?s.v[7]:.6,li=multi?s.v[6]:.5,sA=own?lerp(own.s[0],own.s[1],st):plant?lerp(.3,.62,st):lerp(.28,.8,st),lA=own?lerp(own.l[0],own.l[1],li):plant?lerp(.33,.52,li):lerp(.34,.7,li);
+ v={kind:s.kind,F,F0,c1:hsl(h,sA,lA),c2:hsl(bloomOf(s),.72,.6),c3:hsl(h+14,sA*.8,lA*.6),cl:hsl(h-8,sA*.92,Math.min(.82,lA+(plant?.2:.14))),sess,mv,L,up,dot:`hsl(${Math.round((h%360+360)%360)} ${Math.round(clamp(sA*115,24,70))}% 56%)`,pl:plant&&!sess&&multi,vent:g===0&&!(i&I.ROT)};v.crowd=multi&&!!mv&&mv[0]>0&&!F.mind&&!(F.gas&&F.air)&&L<(F.air?1.45:1.6);   /* small animals live in crowds (schools and swarms) */
  v.still=s.kind==='gardeneel'||s.kind==='lookout';   /* it lives in a hole and does not go about */
  v.nd=mv&&mv[0]<3?Math.max(1.3,.9+.6*v.L):1.3;
  const k=plant?.55:.62;v.a1=mul(v.c1,k);v.aL=mul(v.cl,k);v.aD=mul(v.c3,plant?.7:.8);v.aA=mul(v.c2,.9);VC.set(s.id,v);return v}
@@ -1580,7 +1607,7 @@ export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;lowMat.unif
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
- S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);paintSky();VC.clear();thinK.clear();
+ S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);GROW=growFor(S.P,LIGHT.name);paintSky();VC.clear();thinK.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
  covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
@@ -1721,6 +1748,7 @@ export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,H
  /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
  low(on){if(on!==undefined)LOWON=!!on;return LOWON},
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
+ leaf(n){if(n!==undefined){FORCEL=n;setWorld(S,NOW)}return GROW.name+', hue '+Math.round(GROW.h)+', against it '+Math.round((GROW.a+360)%360)},
  light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
