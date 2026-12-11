@@ -18,6 +18,7 @@
      node tools/harness.js alike [n]              how much n worlds (12) have in common: kinds they share, kinds that nearly all have
      node tools/harness.js order [n]              in what order n worlds (24) bring plants and animals, and where animals come before what feeds them
      node tools/harness.js land [n]               the ground of n worlds (40) as they begin: the shape of their land, how much land, shallow and deep water, how steep
+     node tools/harness.js made [n]               n worlds (8): what their ground becomes over a story: land gained and lost, how steep, the cones, the islands that rose and what settled them, reefs that stand dry, and whether a save comes back onto the same ground
      node tools/harness.js rolled [n]             n planets (100) as Shuffle rolls them, sliders and all: does each get life, plants on land, animals on land
 
    [json] overrides starting parameters, each 0..1, for example
@@ -250,6 +251,31 @@ if (MODE === 'sum') {
     for (const k of [W.shape, 'all']) (by[k] = by[k] || []).push(v);
   }
   for (const k in by) console.log(k.padEnd(10), by[k].length, 'worlds |', ['land', 'shallow', 'deep', 'steep', 'shore'].map(q => { const a = by[k].map(v => v[q]).sort((x, y) => x - y); return q + ' ' + [a[0], a[a.length >> 1], a[a.length - 1]].map(x => x.toFixed(1)).join(' / ') + (q === 'shore' ? ' degrees' : '%'); }).join(' | '));
+} else if (MODE === 'made') {
+  /* What becomes of the ground over a story. Measured against the sea as it was at the start, so that an ice age does not count as land: the share of the map that
+     is land at the start and at the end, the land that was sea at the start and the sea that was land (both in hundredths of the land there was), the share of
+     the land steeper than 27 degrees, the highest ground within a quarter of each volcano's radius. At two moments (the first while an island is being built, if
+     one is) the world is saved and loaded, and its ground compared. */
+  const n = +ARG1 || 8, c = WS / (HN - 1), all = { land: [], steep: [], gain: [], lost: [], cone: [], isles: [], off: 0 }, hr = t => (t / TOTAL * 8).toFixed(1);
+  const look = (W, h) => { let land = 0, steep = 0; for (let j = 0; j < HN; j++) for (let i = 0; i < HN; i++) { const o = j * HN + i; if (h[o] <= W.sea0) continue; land++; const x0 = Math.max(0, i - 1), x1 = Math.min(HN - 1, i + 1), z0 = Math.max(0, j - 1), z1 = Math.min(HN - 1, j + 1); if (Math.hypot((h[j * HN + x1] - h[j * HN + x0]) / ((x1 - x0) * c), (h[z1 * HN + i] - h[z0 * HN + i]) / ((z1 - z0) * c)) > .5095) steep++; } return { land, steep: 100 * steep / land }; };
+  const tops = (W, h) => W.volc.map(v => { let m = -1e9; for (let o = 0; o < h.length; o++) if (Math.hypot((o % HN) * c - WS / 2 - v.x, (o / HN | 0) * c - WS / 2 - v.z) < v.R * .25) m = Math.max(m, h[o]); return m - W.sea0; });
+  const across = (W, h, x, z) => { const at = (px, pz) => clamp(Math.round((pz + WS / 2) / c), 0, HN - 1) * HN + clamp(Math.round((px + WS / 2) / c), 0, HN - 1), seen = new Set(), todo = []; let top = -1e9; for (let d = 0; d < 9 && !todo.length; d += c) for (let a = 0; a < 8; a++) { const o = at(x + Math.cos(a * TAU / 8) * d, z + Math.sin(a * TAU / 8) * d); if (h[o] > W.sea0) { todo.push(o); seen.add(o); break; } } while (todo.length && seen.size < 9000) { const o = todo.pop(); top = Math.max(top, h[o]); for (const q of [o - 1, o + 1, o - HN, o + HN]) if (h[q] > W.sea0 && !seen.has(q)) { seen.add(q); todo.push(q); } } return [2 * Math.sqrt(seen.size * c * c / Math.PI), top - W.sea0]; };
+  for (let i = 0; i < n; i++) {
+    const seed = 3000 + i * 6151 % 90000, S = newSim(Object.assign({ seed }, DEFAULTS, ARG2 ? JSON.parse(ARG2) : null)), W = S.W, h0 = W.h.slice(), a = look(W, h0), t0 = tops(W, h0), tests = []; let dry = 0, half = false, ms = 0;
+    for (let j = 0; j < TOTAL; j++) {
+      simTick(S);
+      const busy = S.isle && S.isle.cur && S.isle.cur.j >= 3; if (S.tick === 15000 || busy && !half) { if (busy) half = true; const s0 = Date.now(), L = loadSim(JSON.parse(JSON.stringify(saveSim(S)))); ms = Math.max(ms, Date.now() - s0); let m = 0; for (let o = 0; o < W.h.length; o++) m = Math.max(m, Math.abs(W.h[o] - L.W.h[o])); tests.push(hr(S.tick) + 'h ' + (m ? 'OFF BY ' + m.toFixed(4) : 'same')); if (m || L.W.reefs.length !== W.reefs.length) all.off++; }
+      if (S.tick % 500 === 0) for (let q = 0; q < W.reefs.length; q++) if (S.reef.z[q] > 40 && hAt(W, W.reefs[q].x, W.reefs[q].z) > S.sea) dry++;
+    }
+    const b = look(W, W.h), t1 = tops(W, W.h); let gain = 0, lost = 0, most = 0; for (let o = 0; o < h0.length; o++) { if (h0[o] <= W.sea0 && W.h[o] > W.sea0) gain++; if (h0[o] > W.sea0 && W.h[o] <= W.sea0) lost++; }
+    const isles = S.isle ? S.isle.old.concat(S.isle.cur || []) : [];
+    all.land.push(b.land / a.land); all.steep.push(b.steep); all.gain.push(100 * gain / a.land); all.lost.push(100 * lost / a.land); all.cone.push(Math.max(...t1.map((t, q) => t - t0[q]))); all.isles.push(isles.length);
+    console.log('seed', seed, (W.shape || '').padEnd(9), '| land', (100 * a.land / h0.length).toFixed(1) + '% and', (100 * b.land / h0.length).toFixed(1) + '%: gained', (100 * gain / a.land).toFixed(1) + '%, lost', (100 * lost / a.land).toFixed(1) + '% of it | steep', a.steep.toFixed(1), 'and', b.steep.toFixed(1) + '% | cones', t0.map((t, q) => t.toFixed(1) + ' to ' + t1[q].toFixed(1)).join(', '), '| edits', W.edits.length, '| reefs over the water', dry, '| saved and loaded', tests.join(', '), ms + ' ms');
+    for (const o of isles) { const [d, top] = across(W, W.h, o.x, o.z); console.log('    island in region', o.k, 'begun', hr(o.t0) + 'h, over the water', hr(o.up) + 'h, done', hr(o.end) + 'h | at the end', d.toFixed(0), 'across and', top.toFixed(1), 'high | lichens or moss', hr(o.li) + 'h, stems', hr(o.fe) + 'h, trees', hr(o.tr) + 'h | lives there at the end:', S.sp.filter(s => s.pop[o.k] > .5 && (s.inn & I.LAND)).map(s => s.kind + ' ' + s.pop[o.k].toFixed(1)).join(', ')); }
+    for (const l of S.log) if (/island|lava|volcano/i.test(l.s)) console.log('      ', hr(l.t) + 'h', l.c, l.m === undefined ? '' : l.m, l.s);
+  }
+  const span = (v, f) => [Math.min(...v), v.reduce((x, y) => x + y, 0) / v.length, Math.max(...v)].map(x => x.toFixed(f)).join(' / ');
+  console.log('least / mean / most: land at the end as a share of the land at the start', span(all.land, 2), '| gained, % of it', span(all.gain, 1), '| lost', span(all.lost, 1), '| steeper than 27 degrees at the end, %', span(all.steep, 1), '| the cones rose by', span(all.cone, 1), '| islands', all.isles.join(' '), '| saves that came back on other ground:', all.off);
 } else if (MODE === 'rolled') {
   /* Planets as Shuffle makes them: a number, and the sun, water, inner heat and moon that the number rolls (roll in sim.js, the one the game
      uses). Every one of them has to get life and to get it ashore; the ones that do not are listed with their sliders, to show which corner fails. */
@@ -269,7 +295,7 @@ if (MODE === 'sum') {
   console.log('the sliders, how many in each fifth from low to high:', Object.entries(spread).map(([k, v]) => k + ' ' + v.join(' ')).join(' | '));
   console.log(bad.length ? 'short of life on land:\n  ' + bad.join('\n  ') : 'every one has life, plants on land and animals on land');
 } else {
-  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order, day, alike, land, rolled.');
+  console.log('Unknown mode "' + MODE + '". Modes: sum, params, detail, sp, hue, ev, div, web, order, day, alike, land, made, rolled.');
 }
 `;
 
