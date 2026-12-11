@@ -552,7 +552,8 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
    const sv=sunVis(x,y+1,z);for(let i=0;i<4;i++){const bx=x+q(-.9,.9),bz=z+q(-.9,.9),h=.5+sz*1.6+pr()*.5,col=lit(mix3(WHITE,v.aL,.5),[0,.7,.5],sv,y+h,.8),tip=[bx+q(-.3,.3),y+h,bz+q(-.3,.3)];
     PS([bx,y-.1,bz],[bx+q(-.2,.2),y+h*.5,bz],tip,.09,col,col,1,.4,0,.1,.3,0);const k=lit(v.a1,[0,1,0],sv,y+h),e=.14+sz*.16;PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*2,k,vary(k,.3),3,.3,.1,.1,.2,(inn&I.GLOW)?1:0)}return null}
   if(s.guild>=2){const F=v.F,sv=sunVis(x,y+1,z);
-   if(F.plan===1){/* a flower animal: a column and a ring of arms that wave */
+   if(inn&I.SHELL)reefHead([0,0,1,2,3][F.plan]||0,x,y-.05,z,.55+.5*sz,top,reefCols(s,v),sv);   /* a builder of reefs: a head like those it leaves behind (below) */
+   else if(F.plan===1){/* a flower animal: a column and a ring of arms that wave */
     const h=.5+sz*1.4,r=.3+sz*.5,col=lit(v.a1,[SUNH[0]*.5,.6,SUNH[2]*.5],sv,y+h*.5),n=Math.min(9,F.n+2);PS([x,y-.1,z],[x,y+h*.5,z],[x,y+h,z],r*1.4,col,vary(col,.3),0,.3,0,.03,.2,0);
     for(let i=0;i<n;i++){const a=i*TAU/n+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],l=r*q(1.2,2),tc=lit(i&1?v.aA:v.aL,[d[0]*.5,.7,d[2]*.5],sv,y+h,1.1);
      PS([x+d[0]*r*.4,y+h,z+d[2]*r*.4],[x+d[0]*r*.9,y+h+l*.6,z+d[2]*r*.9],[x+d[0]*(r+l*.5),y+h+l*.85,z+d[2]*(r+l*.5)],.1+r*.12,tc,mul(tc,1.3),1,.4,.02,l*.14,.5,(inn&I.GLOW)?1:0)}}
@@ -560,11 +561,6 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
     const h=Math.min(1.2+sz*4,top),lx=q(-.15,.15)*h,lz=q(-.15,.15)*h,nj=3,sw=h*.05;let p=[x,y-.1,z];
     for(let i=1;i<=nj;i++){const t=i/nj,o=[x+lx*t,y+h*t,z+lz*t],col=lit(i&1?v.aD:v.a1,[0,.5,.8],sv,o[1]);PS(p,[(p[0]+o[0])/2,(p[1]+o[1])/2,(p[2]+o[2])/2],o,.14+h*.014,col,mul(col,1.2),0,.3,sw*(t-1/nj),sw*t,.2,0);p=o}
     for(let i=0;i<5;i++){const a=i*TAU/5+q(-.2,.2),d=[Math.cos(a),0,Math.sin(a)],l=h*q(.28,.42),col=lit(i&1?v.aA:v.aL,[d[0]*.5,.7,d[2]*.5],sv,p[1],1.1);PS(p,add(mad(p,d,l*.6),[0,l*.35,0]),add(mad(p,d,l*.75),[0,l,0]),l*.24,vary(col,.2),vary(col,.4),2,.45,sw,sw*1.7,.6,0)}}
-   else if(inn&I.SHELL){const h=.8+sz*2,c1=lit(v.a1,[SUNH[0]*.4,.7,SUNH[2]*.4],sv,y+h*.5),mid=[x,y+h*.5,z];PS([x,y-.1,z],[x+q(-.05,.05),y+h*.25,z],mid,.42,c1,vary(c1,.3),0,.3,0,0,.2,0);
-    for(let i=0;i<3;i++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],e=add(mad(mid,d,h*.4),[0,h*.35,0]),col=lit(i&1?v.aL:v.a1,[d[0]*.5,.7,d[2]*.5],sv,e[1]);
-     PS(mid,add(mad(mid,d,h*.3),[0,h*.12,0]),e,.32,col,vary(col,.3),1,.35,0,0,.3,0);
-     PS(e,add(mad(e,d,h*.08),[0,h*.2,0]),add(mad(e,d,h*.15),[0,h*.4,0]),.24,vary(col,.2),mul(col,1.25),1,.4,0,0,.3,0);
-     const tp=add(mad(e,d,h*.35),[0,h*.2,0]),ac=lit(v.aA,[0,1,0],sv,tp[1],1.15);PS(e,add(mad(e,d,h*.2),[0,h*.06,0]),tp,.22,ac,mul(ac,1.3),1,.4,0,0,.4,0)}}
    else{const n=2+(g[0]*3|0);for(let i=0;i<n;i++){const bx=x+q(-.7,.7),bz=z+q(-.7,.7),h=.8+sz*2+pr(),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.5,.6,SUNH[2]*.5],sv,y+h*.5);
      PS([bx,y-.1,bz],[bx+q(-.1,.1),y+h*.5,bz],[bx+q(-.15,.15),y+h,bz],.55+sz*.3,col,vary(col,.35),0,.3,0,.03,.2,0);
      const dk=lit(v.aD,[0,1,0],sv,y+h,.7);PS([bx-.18,y+h,bz],[bx,y+h+.03,bz],[bx+.18,y+h,bz],.36,dk,dk,3,.2,.03,.03,0,0)}}
@@ -780,7 +776,7 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
  for(let i=0;i<LN;i++){const x=w.X[i],z=w.Z[i],e=w.Y[i]-sea,zone=e>.5?0:e>-.5?1:e<-.9&&e>-14?2:3;let d=0;
   if(zone===0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(w.N1[i]-.5)*5))*(1-smooth(.5,.8,1-w.NY[i]));d=covAt(covL,x,z)*w.P[i]*(1-sn)*smooth(.5,1.8,e)}
   else if(zone===1)d=covAt(covL,x,z)*w.E[i]*.8;
-  else if(zone===2)d=covAt(covS,x,z)*Math.min(1,w.P[i]*1.2)*smooth(14,7,-e)*.95;
+  else if(zone===2)d=covAt(covS,x,z)*Math.min(1,w.P[i]*1.2)*smooth(14,7,-e)*.95*(1-.6*S.reef.c[k]);   /* a reef leaves the weed less room */
   /* nothing grows on ground that an impact or lava has scorched, until that wears off (the same texture the ground strokes darken by) */
   if(d>0&&fxLive){const o=(clamp((z/WS+.5)*FXN|0,0,FXN-1)*FXN+clamp((x/WS+.5)*FXN|0,0,FXN-1))*4;d*=1-smooth(40,130,Math.max(fxData[o],fxData[o+1]))}
   const cur=w.S[i];
@@ -802,6 +798,55 @@ function lowLayer(r,time){const L=layer(1100),f=()=>new Float32Array(LN);
  r.lw={L,M:hang(strokeMesh(L,lowMat,4),8.5),S:new Array(LN).fill(null),V:new Array(LN).fill(null),Zn:new Uint8Array(LN),T:f(),D:f(),X:f(),Z:f(),Y:f(),NX:f(),NY:f(),NZ:f(),N1:f(),P:f(),E:f(),A:f(),K:f(),SV:f(),TP:f(),at:new Uint16Array(LN),dirty:false,wipe:0};
  nLow++;lowSites(r);lowSync(r,time,true);lowRegion(r)}
 function lowDrop(r){scene.remove(r.lw.M);r.lw.M.geometry.dispose();r.lw=null;nLow--}
+/* ---------- reefs ----------
+   The heads of stone that builders leave on the bed (S.reef in sim.js): RN strokes to each, in a layer of their own for the whole world, where a head keeps its strokes,
+   so that only what changed is painted again. reefSync brings them up to date about once a second and lets nothing jump: a head grows and is worn down by easing
+   (RF.g, how large it shows), a region's heads take on the colours of the lineage that builds there (RF.c: five of them, its own and two to either side of its hue: reefCols), and go pale in most of a minute when none does any more.
+   A head stands on the bed and never reaches the surface, whatever the sea does. */
+const RN=8,REEFL=layer(1100*RN),reefMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','SHOAL','LENS','THIN','FORM'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(120,170)}}}),reefM=hang(strokeMesh(REEFL,reefMat,4),8.4),reefs=new THREE.Object3D();reefM.visible=false;scene.add(reefs);
+/* The layer is one, but it is drawn region by region, so that what the eye does not see costs nothing: a mesh for each region with places in it, that reads its own
+   stretch of the layer (W.reefs goes by region). reefM itself is not drawn, it only keeps the layer */
+function reefMeshes(){for(const m of reefs.children)m.geometry.dispose();reefs.clear();const G=reefM.geometry,ib=reefM.userData.ib;
+ S.W.reefAt.forEach((l,k)=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',G.getAttribute('position'));g.setIndex(G.index);for(let j=0;j<8;j++)g.setAttribute('a'+j,new THREE.InterleavedBufferAttribute(ib,4,l[0]*RN*NF+j*4));g.instanceCount=l.length*RN;
+  const m=new THREE.Mesh(g,reefMat);m.frustumCulled=false;m.renderOrder=8.4;m.userData.r=reg[k];reefs.add(m)})}
+/* which of them this frame shows, and how fine (the ranges of strokeMesh's index: a stroke in four pieces, two or one) */
+const REEFP=[[0,24],[24,12],[36,6]];
+function reefShow(under,zf){const any=REEFON&&!!RF.any;reefs.visible=any;if(!any)return;reefMat.uniforms.uLod.value.set(under?45:120,under?68:170);
+ for(const m of reefs.children){const r=m.userData.r,v=!!RF.on[r.k]&&r.d<(under?80:200)+r.rad&&seen(r,false);m.visible=v;if(v){const p=REEFP[r.d*zf<45*gov.q?0:r.d*zf<90*gov.q?1:2];m.geometry.setDrawRange(p[0],p[1])}}}
+const RF={W:null,g:null,t:null,c:new Float32Array(NR*15),live:new Float32Array(NR*15),on:new Uint8Array(NR),last:new Float64Array(NR),q:0,at:0,sea:0,n:0},CORALINE=[.6,.57,.5];let REEFON=true;
+function reefCols(s,v){const h=hueOf(s);return[v.a1,v.aL,v.aA,mul(hsl(h+55,.55,.56),.62),mul(hsl(h-65,.5,.6),.62)]}
+/* one head: form 0 round, 1 shelves, 2 branches, 3 a fan; g how large (0 to 1), top how high it may stand, C its colours, sv how much sun. At most RN strokes */
+function reefHead(form,x,y,z,g,top,C,sv){const k=pr(),m=pr(),main=k<.36?0:k<.5?1:k<.64?2:k<.83?3:4,c0=mix3(C[main],C[0],.25*m),c1=mix3(C[1],C[main],.55),c2=C[main===2?0:2],a0=pr()*TAU,room_=Math.max(.05,top),S1=(1.05+1.15*pr()*pr())*Math.pow(g,.8);
+ if(form===0){/* a round head: one round touch for its bulk, curved ones that go over it and say that it is round, a few bosses */
+  const r=1.25*S1,h=Math.min(r,room_),b=lit(mul(c0,.8),[SUNH[0]*.3,.5,SUNH[2]*.3],sv,y+h*.4);PS([x,y-h,z],[x+.02,y,z],[x,y+h,z],r*2,b,vary(b,.2),3,.2,0,0,.1,0);
+  for(let i=0;i<5;i++){const a=a0+i*1.257,ca=Math.cos(a),sa=Math.sin(a),t=i?q(.35,.75):0,e=r*q(.45,.65),px=x+ca*r*t,pz=z+sa*r*t,py=y+h*(i?Math.sqrt(1-t*t):1),c=lit(mix3(c0,c1,.3+.7*pr()),[ca*t,.35+.6*(1-t),sa*t],sv,py,1.05);
+   PS([px-sa*e,py-h*.22,pz+ca*e],[px+ca*r*.06,py+h*.03,pz+sa*r*.06],[px+sa*e,py-h*.22,pz-ca*e],r*q(.3,.45),vary(c,.12),vary(c,.3),2,.45,0,0,.1,0)}
+  for(let i=0;i<2;i++){const a=a0+q(0,TAU),d=r*q(.2,.6),e=r*q(.1,.17),c=lit(c2,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,y+h,1.08),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,py=Math.min(y+h*Math.sqrt(1-d*d/r/r),y+room_-e);PS([px,py-e,pz],[px+e*.2,py,pz],[px,py+e,pz],e*2,c,vary(c,.3),3,.25,0,0,.15,0)}return}
+ if(form===1){/* shelves: plates one over the other on a short foot, each wider than it is thick, with a pale rim */
+  const h=Math.min(1.5*S1,room_*.9),ft=lit(mul(c0,.85),[0,.5,.6],sv,y+h*.4);PS([x,y-.1,z],[x,y+h*.4,z],[x,y+h*.75,z],.34*S1,ft,vary(ft,.2),3,.3,0,0,0,0);
+  for(let i=0;i<3;i++){const t=(i+1)/3,a=a0+i*2.3,l=S1*q(.75,1.15)*(1.1-.2*i),ox=Math.cos(a)*l*.45,oz=Math.sin(a)*l*.45,cx=x+ox,cz=z+oz,py=y+h*(.25+.72*t),ex=-Math.sin(a)*l,ez=Math.cos(a)*l,c=lit(i===1?c1:c0,[0,.95,.1],sv,py,.85+.12*i),rm=lit(i===2?c2:c1,[ox,.5,oz],sv,py,1.15);
+   const j=PS([cx-ex,py,cz-ez],[cx,py+.06,cz],[cx+ex,py,cz+ez],l*1.35,vary(c,.12),vary(c,.3),3,.25,0,0,.2,0);lie(PL,j,[.12*Math.cos(a),1,.12*Math.sin(a)]);
+   PS([cx-ex*.9,py-.04,cz-ez*.9],[cx+ox*1.5,py-.08,cz+oz*1.5],[cx+ex*.9,py-.04,cz+ez*.9],.14+.1*S1,rm,vary(rm,.3),2,.3,0,0,.1,0)}return}
+ if(form===2){/* branches: short antlers that spread from one foot, light at the tips */
+  for(let i=0;i<4;i++){const a=a0+i*1.57+q(-.4,.4),l=S1*q(.9,1.5),h=Math.min(l*q(.7,1.15),room_-.1),d=l*q(.35,.75),tx=x+Math.cos(a)*d,tz=z+Math.sin(a)*d,c=lit(i&1?c1:c0,[Math.cos(a)*.4,.75,Math.sin(a)*.4],sv,y+h*.6);
+   PS([x,y-.1,z],[x+Math.cos(a)*d*.6,y+h*.35,z+Math.sin(a)*d*.6],[tx,y+h,tz],.2+.14*S1,vary(c,.15),vary(c,.3),0,.3,0,0,.15,0);
+   const a2=a+q(.6,1.1)*(i&1?1:-1),e=l*.42,tp=lit(i===0?c2:mix3(c1,WHITE,.35),[0,1,0],sv,y+h,1.12),bx=x+Math.cos(a)*d*.75,bz=z+Math.sin(a)*d*.75,by=y+h*.6;PS([bx,by,bz],[bx+Math.cos(a2)*e*.6,by+Math.min(e*.4,h*.2),bz+Math.sin(a2)*e*.6],[bx+Math.cos(a2)*e*.8,Math.min(by+e,y+h),bz+Math.sin(a2)*e*.8],.13+.1*S1,tp,vary(tp,.3),0,.3,0,0,.2,0)}return}
+ /* a fan: ribs in one plane, that go a little with the water */
+ const d=[Math.cos(a0),Math.sin(a0)],l=Math.min(1.75*S1,room_);for(let i=0;i<7;i++){const t=(i/6-.5)*2.3+q(-.1,.1),o=l*q(.8,1),sx=Math.sin(t)*o,sy=Math.cos(t)*o,c=lit(i===3?c2:i&1?c1:c0,[d[1]*.5,.7,d[0]*.5],sv,y+l*.5,q(.9,1.1));PS([x,y-.05,z],[x+d[0]*sx*.4,y+sy*.55,z+d[1]*sx*.4],[x+d[0]*sx,y+sy,z+d[1]*sx],o*.2+.06,c,vary(c,.35),2,.4,0,o*.05,.6,0)}}
+function reefPaint(i){const o=S.W.reefs[i],g=RF.g[i],a=REEFL.a,f0=i*RN,y=H(o.x,o.z),top=SEA-.5-y,sc=g*smooth(.2,1,top),k=o.k*15;REEFL.n=f0;
+ if(sc>.01&&RF.on[o.k]){PL=REEFL;PB=RF.t[i];PN=0;PD=0;pr=mkRng(SEEDW*31+i*977+5);const c=j=>[RF.c[k+j],RF.c[k+j+1],RF.c[k+j+2]];reefHead(S.reef.f[i],o.x,y-.05,o.z,sc,top,[c(0),c(3),c(6),c(9),c(12)],shadeAt(o.x,o.z))}
+ for(let n=REEFL.n;n<f0+RN;n++)a.fill(0,n*NF,n*NF+NF);REEFL.n=RF.n}
+function reefSync(time,fresh){const B=S.reef,W=S.W,n=W.reefs.length;
+ if(RF.W!==W||fresh){RF.W=W;RF.g=Float32Array.from(B.z,z=>z/250);RF.t=new Float32Array(n).map(()=>T0+4.5+Math.random()*2.5);RF.on.fill(0);RF.n=n*RN;RF.at=time;REEFL.a.fill(0);REEFL.n=RF.n;fresh=true;reefMeshes()}
+ const dt=clamp(time-RF.at,0,5),all=fresh||Math.abs(SEA-RF.sea)>.12;RF.at=time;if(all)RF.sea=SEA;let changed=0,any=false;RF.q++;
+ W.reefAt.forEach((l,k)=>{let has=false;for(const i of l)if(B.z[i]||RF.g[i]>.005){has=true;break}if(!has)return;any=true;
+  /* its colours: of the lineage that builds here, or those gone pale. They go a step of the way each time, far from the eye each fourth time */
+  const s=B.by[k]?S.sp.find(q=>q.id===B.by[k]):null,o=k*15;let move=false;
+  if(s){reefCols(s,vis(s)).forEach((c,j)=>{for(let e=0;e<3;e++)RF.live[o+j*3+e]=c[e]})}else if(!RF.on[k])for(let e=0;e<15;e++)RF.live[o+e]=CORALINE[e%3];
+  if(!RF.on[k]||(k&3)===(RF.q&3)||Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z)<100){let far=0;const step=RF.on[k]?clamp((time-RF.last[k])/16,0,1):1,w=s?0:.72;for(let e=0;e<15;e++){const t=RF.live[o+e]*(1-w)+CORALINE[e%3]*w*(1.1-.1*(e/3|0)),d=t-RF.c[o+e];if(Math.abs(d)>.004||step===1){far=1;RF.c[o+e]+=d*step}}if(far)move=true;RF.on[k]=1;RF.last[k]=time}
+  for(const i of l){const d=B.z[i]/250-RF.g[i];let g=false;if(d!==0){if(RF.g[i]===0&&!fresh)RF.t[i]=time-9;RF.g[i]+=clamp(d,-.2*dt,.016*dt+.1*d*(d>.2?1:0));if(Math.abs(d)<.002)RF.g[i]=B.z[i]/250;g=true}
+   if(g||move||all){reefPaint(i);changed++;if(changed<60&&!all)reefM.sync(i*RN,RN)}}});
+ RF.any=any;if(all||changed>=60)reefM.sync()}
 /* the ground under a region moved: its low growth fades, and is laid out again on the new ground */
 function lowWipe(r,time){const w=r.lw;w.wipe=time;for(let i=0;i<LN;i++)if(w.S[i])w.D[i]=w.D[i]>0?Math.min(w.D[i],time):time;w.dirty=true}
 /* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
@@ -1547,6 +1592,7 @@ export function sync(time){
   if(ch)reg[k].pdirty=true}
  for(let k=0;k<NR;k++){const i=k%RG,j=k/RG|0;let any=0;for(let b=Math.max(0,j-1);b<=Math.min(RG-1,j+1)&&!any;b++)for(let a=Math.max(0,i-1);a<=Math.min(RG-1,i+1);a++)if(covL[b*RG+a]>0||covS[b*RG+a]>0){any=1;break}lowAny[k]=any}
  for(const r of reg)if(r.lw)lowSync(r,time,false);
+ reefSync(time,false);
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
     are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
@@ -1630,12 +1676,12 @@ export function setWorld(world,time){
  S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);GROW=growFor(S.P,LIGHT.name);paintSky();VC.clear();thinK.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;veg.fill(0);terrainShape();paintRim();iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
- covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
+ covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);reefSync(time,true);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted over, on their new shape. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
- for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true;if(r.lw)lowWipe(r,time)}}paintFixed()}
+ for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true;if(r.lw)lowWipe(r,time)}}paintFixed();RF.sea=-999}
 /* the air and the water take their colour from the state of the world */
 /* Before there is oxygen the sky has one hue, that of the haze. All the way there (uAir 0) the picture is a brown veil with no
    colour left in it, so a young world starts AIR0 of the way to clear air and oxygen brings the rest. */
@@ -1701,13 +1747,13 @@ export function render(time,dt){
  skyM.visible=farM.visible=!under;beamM.visible=deepM.visible=under;rimM.visible=under&&Math.max(Math.abs(ex),Math.abs(ez))>150;waterM.geometry.instanceCount=under?6000:WATER.n;waterM.coarse(under?1:0);   /* under water: the two near rings of flecks, as the ceiling */
  aurM.visible=!under&&stormVis>.01;
  /* the mirror image: the same world upside down, seen with the same eye. Not needed from under water. */
- if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);
+ if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=reefs.visible=false;U.uRes.value.set(mirror.width,mirror.height);
   for(const m of coarseInMirror)m.coarse(1);
   for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.lw)r.lw.M.visible=false;if(r.pl){r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0;r.pl.M.coarse(2)}}
   renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;for(const m of coarseInMirror)m.coarse(0)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
- const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180),lowV=lowReach()+22;
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180),lowV=lowReach()+22;reefShow(under,zf);
  for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<(under?62:135)+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<68+r.rad);r.pl.M.coarse(r.d*zf<LOD1*gov.q?0:r.d*zf<LOD2*gov.q?1:2)}
   /* low growth is small: the full stroke only right under the eye, then half its pieces, then one */
   if(r.lw){r.lw.M.visible=v&&LOWON&&r.lw.L.n>0&&r.d<lowV;r.lw.M.coarse(r.d*zf<28*gov.q?0:r.d*zf<52*gov.q?1:2)}}
@@ -1744,7 +1790,7 @@ export function pick(px,py,reach=12){
   /* what cannot be seen: not yet there or on its way out, thinned out, sunk out of sight */
   if(a[o+11]>NOW-.6||a[o+28]>0&&NOW-a[o+28]>1.5)return false;
   const r=Math.hypot(mx-cam.x,my-cam.y,mz-cam.z);let op=a[o+23]*Math.min(1,w*f/Math.max(r,.1)/1.5);
-  if(low)op*=1-smooth(far.x,far.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.3||r>70)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);
+  const lod=low==='reef'?reefMat.uniforms.uLod.value:far;if(low)op*=1-smooth(lod.x,lod.y,r*(.85+.3*(a[o+7]*5.31%1)));if(under){if(my>SEA+.3||r>70)return false}else op*=Math.exp(-Math.max(SEA-my,0)*.17);
   {const ex=bx-ax,ey=by-ay,ez=bz-az,ux=cam.x-ax,uy=cam.y-ay,uz=cam.z-az,l=ex*ex+ey*ey+ez*ez,t=clamp((ux*ex+uy*ey+uz*ez)/Math.max(l,1e-6),0,1),q=Math.sqrt(w*Math.sqrt(l));op*=smooth(.35+.55*q,1.2+2.6*q,Math.hypot(ux-ex*t,uy-ey*t,uz-ez*t))}   /* faded before the lens (LENS) */
   if(op<.16)return false;
   const ph=ax*.031+az*.023,g=.55+.45*Math.sin(NOW*.19+ph*.5),u=Math.sin(NOW*.7+ph)*g,v=Math.cos(NOW*.53+ph*1.3)*g,s0=Math.max(0,a[o+24]),s2=a[o+25],sh=a[o+15],nl=a[o+20]*a[o+20]+a[o+21]*a[o+21]+a[o+22]*a[o+22]>.01;
@@ -1768,6 +1814,7 @@ export function pick(px,py,reach=12){
   if(a.m0===a.m1&&what==='animal'&&a.m<2){/* a speck far off is a light */const d=D(a.x,a.y,a.z);if(d>1){P.e=Math.hypot(X(a.x,a.y,a.z,d)-px,Y(a.x,a.y,a.z,d)-py)-.4*f/d;if(P.e<Math.min(reach,6)){P.z=d;P.x=a.x;P.y=a.y;P.z3=a.z;found.push({s:a.s,what:'speck',it:a,e:Math.max(0,P.e),d,x:a.x,y:a.y,z:a.z,full:false,mid:0})}}}}
  for(const r of reg){const vx=r.cx-cam.x,vy=r.cy-cam.y,vz=r.cz-cam.z,al=vx*dir[0]+vy*dir[1]+vz*dir[2],dd=Math.hypot(vx,vy,vz);
   if(r.pl&&(!under||dd<68+r.rad)){const L=r.pl.L,at=r.pl.at,b=r.pl.ball||(r.pl.ball=balls(L,at));for(let j=0;j<SLOTS;j++){const s=r.pl.who[j];if(!s||!round(b[j*4],b[j*4+1],b[j*4+2],b[j*4+3]))continue;for(let i=at[j],n=j+1<SLOTS?at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,false))note(s,'plant',null)}}
+  if(REEFON&&RF.on[r.k]&&S.reef.by[r.k]&&dd<180){const s=S.sp.find(q=>q.id===S.reef.by[r.k]);for(const j of S.W.reefAt[r.k]||[]){const o=S.W.reefs[j];if(RF.g[j]>.05&&round(o.x,REEFL.a[j*RN*NF+1]+.8,o.z,2.5))for(let i=j*RN;i<j*RN+RN;i++)if(REEFL.a[i*NF+23]&&near(REEFL.a,i*NF,'reef'))note(s,'plant',null)}}
   if(al>-r.rad&&r.lw&&LOWON&&dd<lowReach()+22&&Math.hypot(vx-dir[0]*al,vy-dir[1]*al,vz-dir[2]*al)<r.rad+6+Math.max(0,al)*reach/f){const w=r.lw,L=w.L;for(let j=0;j<LN;j++){const s=w.S[j];if(!s||!round(w.X[j],w.Y[j]+1,w.Z[j],3+(s.kind==='beard'?w.TP[j]:0)))continue;for(let i=w.at[j],n=j+1<LN?w.at[j+1]:L.n;i<n;i++)if(near(L.a,i*NF,true))note(s,'low',null)}}}
  let front=1e9,grass=1e9;for(const h of found)if(h.full){if(h.what==='low')grass=Math.min(grass,h.d);else if(h.what!=='speck')front=Math.min(front,h.d)}
  const sc=h=>h.e+START[h.what]+h.mid+h.d*.004;   /* the middle of a mark counts for a little more than its edge */
@@ -1780,6 +1827,8 @@ export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,H
  rooted:s=>vis(s).sess?(s.inn&I.LAND?2:1):0,
  /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
  low(on){if(on!==undefined)LOWON=!!on;return LOWON},
+ /* the same for the reefs */
+ reef(on){if(on!==undefined)REEFON=!!on;return REEFON},
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
  leaf(n){if(n!==undefined){FORCEL=n;setWorld(S,NOW)}return GROW.name+', hue '+Math.round(GROW.h)+', against it '+Math.round((GROW.a+360)%360)},
  light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),

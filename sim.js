@@ -161,6 +161,7 @@ function outline(P){const r=mkRng(P.seed*1307+83);r();const kind=shapeOf(P),a=r(
  if(kind==='coast'){const k=.4+.1*r(),wp=bend(.4);
   return{kind,n:72,at:(x0,z0)=>wp(x0,z0,(x,z)=>{const u=x*ca+z*sa,v=-x*sa+z*ca,d=v-k*Math.sin(u*3.3+p1);return-110*Math.max(0,Math.abs(d)/Math.hypot(1,k*3.3*Math.cos(u*3.3+p1)*.8)-.1-.04*Math.sin(u*4+p2))-rim(x0,z0)*.7-smooth(.85,1.2,Math.abs(u))*25})}}
  return{kind,n:110,at:(x,z)=>-smooth(.45,1.08,Math.hypot(x,z))*58}}
+const REEFS=1100;
 function genWorld(P){
  const r=mkRng(P.seed*7919+13),n1=noise2(P.seed+1),n2=noise2(P.seed+77),n3=noise2(P.seed+191);
  const h=new Float32Array(HN*HN),ox=r()*40,oz=r()*40,sea=lerp(-13,11,P.ocean);
@@ -211,6 +212,11 @@ function genWorld(P){
  const nvent=3+Math.round(P.geo*5);
  for(let t=0;t<900&&W.vents.length<nvent;t++){const x=(r()-.5)*WS*.8,z=(r()-.5)*WS*.8,hh=hAt(W,x,z),need=t<450?sea-14:t<750?sea-4:1e9;
   if(hh<need&&W.vents.every(o=>Math.hypot(o.x-x,o.z-z)>46)&&W.volc.every(o=>Math.hypot(o.x-x,o.z-z)>o.R)){stamp(W,x,z,7,d=>6.5*Math.exp(-d*d*5));W.vents.push({x,z})}}
+ /* The places where a reef can grow: REEFS of them in all, on a loose grid over the bed of the shelf between 1.6 and 9 under the sea, in patches (a slow noise)
+    and the more where it is some four deep. Where they are comes from the number alone; what stands on them is S.reef */
+ const n8=noise2(P.seed+857),r4=mkRng(P.seed*23+5),at=[],G=2.9;
+ for(let z=-WS/2+8;z<WS/2-8;z+=G)for(let x=-WS/2+8;x<WS/2-8;x+=G){const px=x+(r4()-.5)*G*.8,pz=z+(r4()-.5)*G*.8,c=r4(),q=sea-hAt(W,px,pz);if(q<1.6||q>9)continue;at.push({x:px,z:pz,k:regOf(px,pz),w:fbm(n8,px*.04+50,pz*.04+50,2)+.1*c-.004*(q-4)*(q-4)})}
+ W.reefs=at.sort((a,b)=>b.w-a.w).slice(0,REEFS).sort((a,b)=>a.k-b.k);W.reefAt=[];W.reefs.forEach((o,i)=>(W.reefAt[o.k]=W.reefAt[o.k]||[]).push(i));
  return W}
 
 /* ---------- sim state ---------- */
@@ -242,7 +248,7 @@ function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1
  for(const[g,k]of[['curl','seahorse'],['plume','featherstar'],['hop','hopper'],['neck','longneck'],['broad','moth'],['lantern','lanternfly'],['roll','roller'],['dig','lookout']])give(a,g,has(k),1);
  if(has('sunsail'))a.sail=true;
  const ease=(w,o,...k)=>{if(has(...k))for(const n of o)a[n]=Math.max(a[n],w)};
- ease(2.2,['lift','gas'],'skyjelly','blimp','skywhale','skygarden','sunsail','skymind');ease(2.6,['mind'],'thinker','seamind','skymind');ease(1.6,['flight'],'winged','bird','glider','skimmer');ease(2,['rot','mat'],'seamould');ease(1.5,['rotland'],'mould');ease(1.5,['glow'],'comb','lanternfly');ease(1.6,['warm'],'reptile','titan','hopper','lookout','bird','glider');
+ ease(2.2,['lift','gas'],'skyjelly','blimp','skywhale','skygarden','sunsail','skymind');ease(2.6,['mind'],'thinker','seamind','skymind');ease(1.6,['flight'],'winged','bird','glider','skimmer');ease(2,['rot','mat'],'seamould');ease(1.5,['rotland'],'mould');ease(2,['shell'],'coral');ease(1.5,['glow'],'comb','lanternfly');ease(1.6,['warm'],'reptile','titan','hopper','lookout','bird','glider');
  return a}
 /* ---------- the cast of a world: the kinds that are at home in it, some thirty of all there are, of which two dozen live at the end ----------
    It is what a world is known by. The cast comes from the number and the planet (TASTE), by a generator of its own, so it is not saved and takes
@@ -271,7 +277,7 @@ function castOf(P,a){const r=mkRng(P.seed*2957+41),C=new Set(),wet=(P.ocean-.5)*
  /* the plans of the animals (1 arms round a middle, 2 two sides, 3 rings, 4 a colony): the first is the one they begin with */
  const pl=[];for(let n=2+will(.45);n>0;n--){let t=0;for(let i=1;i<5;i++)if(!pl.includes(i))t+=Math.sqrt(a.plan[i])*(i===4?.75:1);let x=r()*t;for(let i=1;i<5;i++)if(!pl.includes(i)){x-=Math.sqrt(a.plan[i])*(i===4?.75:1);if(x<0){pl.push(i);break}}}
  const p0=pl[0],has=i=>pl.includes(i);
- C.add(['','anemone','sponge','sealily','sponge'][p0]);if(will(.5))C.add('coral');if(will(.3))some(1,{anemone:1,sealily:1,sponge:.5});
+ C.add(['','anemone','sponge','sealily','sponge'][p0]);if(will(.98))C.add('coral');if(will(.3))some(1,{anemone:1,sealily:1,sponge:.5});
  C.add(['','jelly','worm','worm','chain'][p0]);if(has(1)&&will(.6))C.add('comb');if(will(.35))some(1,{jelly:1,worm:.6,chain:1});
  if(has(1)){some(1,{squid:1.2,star:1});some(1,{squid:.4,star:.4,urchin:1,nautilus:1,featherstar:1})}
  if(has(2)){some(1,{eel:1,shellback:1});some(1,{fish:1,ray:1,flatfish:1,whale:1});some(1,{fish:.8,ray:1,flatfish:1,whale:1,seahorse:1.4,gardeneel:1.9})}
@@ -291,7 +297,7 @@ function castOf(P,a){const r=mkRng(P.seed*2957+41),C=new Set(),wet=(P.ocean-.5)*
 function newSim(P){
  const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
-  sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,
+  sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,reef:{z:new Uint8Array(W.reefs.length),f:new Uint8Array(W.reefs.length),by:new Int32Array(NR),c:new Float32Array(NR),t:[0,0]},
   stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,weeds:0,green:0,ferns:0,trees:0,bodies:0,movers:0,ashore:0,walkers:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
  for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','gf','Kc','Km','Kr','Ka','Kp','prod','mProd','cons','tmp'])S[n]=new Float32Array(NR);
  S.ice=new Uint8Array(NR);S.Kq=new Float32Array(NR*NB);S.mG=new Float32Array(NR*NB);S.bt=new Float32Array(NR*BW);
@@ -323,7 +329,7 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
   if(!(i&I.VASC))return s.size<.4?'lichen':pl===3||pl===8?'cushion':pl===9?'beard':'moss';
   {const bl=s.b[6];return s.size>.52?(s.b[4]===1?'stilt':s.b[5]===1?'weeper':s.b[5]===2?'table':TREE[pl]||'tree'):(i&I.SEED)?(bl===4?'dayflower':bl===5?'puff':pl===12?'reed':bl===2||pl===1?'grass':'flower'):HERB[pl]||'fern'}}
  if(g<2)return air?'sunsail':'sunswim';
- if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
+ if(!(i&I.MOTILE))return(i&I.SHELL)?'coral':pl===1?'anemone':pl===3?'sealily':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
  if(air){if(i&I.GAS)return s.size>.62?'skywhale':pl===1||pl===4?'skyjelly':'blimp';return s.b[7]===5?'moth':(i&I.GLOW)&&s.size<.5?'lanternfly':!land?'skimmer':pl===3||!(i&I.SKEL)?'winged':s.b[7]===3?'glider':s.v[5]>.6&&s.size<.6?'liner':'bird'}
  if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1&&pl!==1)return'hopper';if(s.b[7]===3&&(i&I.SHELL)&&pl!==1)return'roller';if(s.b[7]===4&&s.size<.55)return'lookout';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
@@ -348,7 +354,7 @@ function derive(s){const inn=s.inn,c=s.guild>=2,rooted=s.guild<2&&!(inn&I.MOTILE
  if(inn&I.FLIGHT)s.nic=2;else if(rooted)s.nic=(inn&I.GAS)?2:(inn&I.LAND)?(!(inn&I.VASC)?0:s.size>.52?2:1):s.size>.5?1:0;
  s.grp=(s.guild*NN+s.nic)*NB+s.bin;s.kind=kindOf(s);s.fam=KIND[s.kind][1]}
 function calcSuit(S,s){
- const q=s.suit,inn=s.inn,land=inn&I.LAND,air=inn&I.FLIGHT,gas=inn&I.GAS,cons=s.guild>=2,hardy=!(inn&I.NUC),br=(inn&I.AERO)?s.br:0,purple=(inn&I.PHOTO)&&s.ph===2;
+ const q=s.suit,inn=s.inn,land=inn&I.LAND,air=inn&I.FLIGHT,gas=inn&I.GAS,cons=s.guild>=2,hardy=!(inn&I.NUC),br=(inn&I.AERO)?s.br:0,purple=(inn&I.PHOTO)&&s.ph===2,reefy=!land&&!air&&cons&&(inn&I.MULTI);
  const need=br&&cons?.015+s.size*.2:0,tt=s.ttol*((inn&I.WARM)?2.2:1),ht=s.htol*(air?(gas?2.6:1.6):1),pk=(1.3-s.ttol/50)*(1.15-s.htol*.3),tid=1.2+3.5*S.P.tide,sh=(inn&I.SHELL)?1-.6*S.acid:1;
  const gl=br===1?S.o2:br===2?S.ch4:S.h2*2.2,red=.4+7*S.h2,plant=s.guild<2&&!(inn&I.MOTILE),stilt=plant&&(inn&I.WOOD)&&s.b[4]===1;
  for(let k=0;k<NR;k++){const e=S.e[k];let b=1;
@@ -362,7 +368,27 @@ function calcSuit(S,s){
   if(purple)v*=Math.min(1.8,red+1.2*S.vent[k]);
   if(!hardy)v*=(1-smooth(42,58,T))*smooth(-28,-8,T);
   if(e>0){const m=S.moist[k];v*=air?lerp(.8,1,m):plant?((inn&I.VASC)?lerp(.45,1,m):m*m):lerp(.6,1,m);if(S.ice[k])v*=air?.5:.12}
+  /* builders of reefs want the light of the shallows; and a reef is a good place to live for whatever has a body */
+  if(reefy&&e<=0){if(s.kind==='coral')v*=lerp(.55,1.15,smooth(-18,-6,e));v*=1+.35*S.reef.c[k]}
   q[k]=v<.004?0:v}}
+/* ---------- reefs ----------
+   Builders of reefs (the kind coral) leave heads of stone behind them, on the places of W.reefs. S.reef: z how large the head on each place is (0 none, 250 full
+   grown), f its form (0 a round head, 1 a shelf, 2 branches, 3 a fan; mostly what its builder's plan makes of it), by the lineage that builds in each region now (0
+   none: what stands there is dead, and stays), c how full each region is of them (0 to 1), which is what makes it a good place to live (calcSuit, popStep); t when the
+   first head was set and when the first reef was full. Every REEFT ticks some places get their turn where builders live: an empty one may get a head, sooner the more
+   stand there, and a head there is grows. So a reef takes 3000 to 5000 ticks to fill. Heads that come to stand dry wear away, and a meteor clears those in its
+   crater. No ground moves: a head is a thing that stands on the bed. */
+const REEFT=20;
+function reefCover(S){const R=S.reef;R.c.fill(0);S.W.reefAt.forEach((l,k)=>{let t=0;for(const i of l)t+=R.z[i];R.c[k]=t/(250*l.length)*Math.min(1,l.length/8)})}
+function reefs(S){if(S.tick%REEFT)return;const B=S.reef,W=S.W,R=S.R,cs=S.sp.filter(s=>s.kind==='coral');if(!cs.length&&!B.t[0])return;
+ W.reefAt.forEach((l,k)=>{let s=null;for(const c of cs)if(c.pop[k]>(s?s.pop[k]:.5))s=c;B.by[k]=s?s.id:0;if(!s)return;
+  for(let n=Math.floor(.07*l.length*Math.min(1,.35+s.pop[k]/8)+R());n>0;n--){const i=l[R()*l.length|0],z=B.z[i],o=W.reefs[i],q=S.sea-hAt(W,o.x,o.z);
+   if(q<.9)B.z[i]=Math.max(0,z-25);
+   else if(z)B.z[i]=Math.min(250,z+14+(R()*12|0));
+   else if(R()<.25+.75*B.c[k]){B.z[i]=16;B.f[i]=R()<.65?[0,0,1,2,3][s.b[0]]||0:R()*4|0;
+    if(!B.t[0]){B.t[0]=S.tick;say(S,'mile',`${s.name} leaves its stone behind when it dies, and the next one settles on top of it. The first head of a reef stands in ${placeName(S,k)}.`,k,s.id)}}}});
+ reefCover(S);
+ if(B.t[0]&&!B.t[1])for(let k=0;k<NR;k++)if(B.c[k]>.8&&B.by[k]){B.t[1]=S.tick;say(S,'mile',`A reef has filled a whole reach of ${placeName(S,k)}. It is full of places to hide.`,k,B.by[k]);break}}
 function mkSpecies(S,par){const R=S.R,s={id:S.nextId++,parent:par?par.id:0,born:S.tick,est:false,gain:'',guild:0,inn:0,ph:0,br:0,nic:0,size:.05,topt:15,ttol:10,hab:-.3,htol:.25,r0:.24,mut:1,hue:0,hue2:0,v:null,b:null,
   pop:new Float32Array(NR),suit:new Float32Array(NR),tot:0,land:0,peak:0,name:'',prey:0,hT:S.tick,hN:0,hA:0,kept:0,herd:0,bite:0};
  if(par){s.guild=par.guild;s.inn=par.inn;s.ph=par.ph;s.br=par.br;s.nic=par.nic;s.size=par.size;s.topt=par.topt;s.ttol=par.ttol;s.hab=par.hab;s.htol=par.htol;s.r0=par.r0;s.mut=par.mut;s.hue=par.hue;s.hue2=par.hue2;s.v=par.v.slice();s.b=par.b.slice()}
@@ -645,7 +671,7 @@ function popStep(S){
   for(let i=0;i<NB;i++){let g=0,h=0;for(let n=0;n<NN;n++){g+=bt[b+PB+n*NB+i];h+=bt[b+PB+(NN+n)*NB+i]}GB[i]=g;HB[i]=h;gz+=g}
   prod[k]=pr;Kc[k]=feed(S,k);
   Km[k]=(e<0?260:30)*S.h2;                                           /* hydrogen in the water, for those that live on it */
-  Kp[k]=(e>0?125*S.light[k]:100*S.light[k]*S.nut[k])*(1+S.nutB[k]);
+  Kp[k]=(e>0?125*S.light[k]:100*S.light[k]*S.nut[k])*(1+S.nutB[k])*(1+.3*S.reef.c[k]);
   Ka[k]=(e>0?70:85*S.nut[k])*L0*(1+S.nutB[k]);                        /* the light above the ground and at the top of the sea, for what floats */
   mP[k]=Math.min(.2,.1*gz/(pr+4));
   let below=0,pb=0,ct=gz;for(let i=0;i<NB;i++){below+=GB[i]+.5*pb;pb=HB[i];ct+=pb;Kq[k*NB+i]=.3*below}
@@ -756,7 +782,7 @@ function evMeteor(S,x,z,m,user){
  if(!user&&(m=calm(S,m))<0)return;
  const W=S.W,R=S.R;x=clamp(x,-225,225);z=clamp(z,-225,225);
  const rad=5+24*m,k0=regOf(x,z),wet=hAt(W,x,z)<S.sea-1,n0=S.sp.length,G=m*m,Rb=rad*4.5;
- const ed={t:'c',x,z,r:rad,d:rad*.4};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
+ const ed={t:'c',x,z,r:rad,d:rad*.4};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;W.reefs.forEach((o,i)=>{if(Math.hypot(o.x-x,o.z-z)<rad*1.2)S.reef.z[i]=0});reefCover(S);
  S.dust=Math.min(1.3,S.dust+G*1.3);blast(S,x,z,Rb,.995,false);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-x,rcz(k)-z),f=clamp(1.2-d/Rb,0,1);if(f>0){S.orgB[k]+=.5*m*f+.05;S.nutB[k]+=1.2*m*f}
   else if(wet&&Math.abs(S.e[k])<5)for(const s of S.sp)s.pop[k]*=1-.5*m}
@@ -799,7 +825,7 @@ function simTick(S){
  if(over(S))return;
  S.tick++;globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
  if(S.alive){
-  if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S)}
+  if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S);reefs(S)}
   if(!S.sp.length){S.alive=false;S.chem=5;const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=st.weeds=st.green=st.ferns=st.trees=st.bodies=st.movers=st.ashore=st.walkers=0;say(S,'era','Nothing is left alive. The chemistry starts over.')}}
  chapStep(S);nature(S);
  for(let i=S.pending.length-1;i>=0;i--){const p=S.pending[i];if(S.tick<p.at)continue;S.pending.splice(i,1);const lost=S.extinct-p.ext,fr=lost/Math.max(1,p.n);if(fr>.5&&p.n>=8)chapter(S,'dying');
@@ -813,7 +839,7 @@ function saveSim(S){
   g:[S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy],
   org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,nextId:S.nextId,innFirst:S.innFirst,innBy:S.innBy,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
   sp:S.sp.map(s=>({id:s.id,parent:s.parent,born:s.born,est:s.est,gain:s.gain,guild:s.guild,inn:s.inn,ph:s.ph,br:s.br,nic:s.nic,b:s.b,size:r3(s.size),topt:r3(s.topt),ttol:r3(s.ttol),hab:r3(s.hab),htol:r3(s.htol),r0:r3(s.r0),mut:r3(s.mut),hue:r3(s.hue),hue2:r3(s.hue2),v:s.v.map(r3),prey:s.prey,hT:s.hT,hN:r3(s.hN),hA:s.hA,kept:s.kept,herd:s.herd,bite:r3(s.bite),peak:r3(s.peak),name:s.name,pop:sparse(s.pop)})),
-  dead:S.dead,log:S.log,pending:S.pending}}
+  dead:S.dead,log:S.log,pending:S.pending,reef:[S.reef.t,Array.from(S.reef.z,(z,i)=>z*4+S.reef.f[i]),Array.from(S.reef.by)]}}
 function loadSim(o){
  if(o.v!==SAVEV)throw new Error('a world from another version');
  const S=newSim(o.P);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
@@ -822,6 +848,7 @@ function loadSim(o){
  S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
  for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
+ {const B=S.reef,[t,z,by]=o.reef;B.t=t;z.forEach((v,i)=>{B.z[i]=v>>2;B.f[i]=v&3});B.by.set(by);reefCover(S)}
  updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 

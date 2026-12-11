@@ -167,7 +167,7 @@ void main(){
   /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
   surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13));vec2 g=vec2(0.);
   if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
-  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf)*(1.-iceAt(ctr));if(k>0.)shape=surf>.4?0.:2.;
+  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf)*(1.-iceAt(ctr));if(k>0.)shape=surf>.4?0.:2.;
   vec2 vh=normalize(ctr-cameraPosition.xz+vec2(1e-4)),dr=vec2(-vh.y,vh.x);dr=dr*cos(a1.y)+vec2(-dr.y,dr.x)*sin(a1.y);
   if(surf>0.){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
