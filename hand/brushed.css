@@ -79,7 +79,7 @@ body:has(#side:not([hidden])) .who::before,body:has(#menu:not([hidden])) .who::b
 .menu button.row:hover,.menu select:hover{color:var(--gold)}
 #btnDrift::after{color:var(--muted)}
 #btnDrift[aria-pressed="true"]::after{color:var(--gold)}
-.menu select{padding:4px 18px 4px 6px;border:0;appearance:none;-webkit-appearance:none;font-size:17px;text-align:right;text-align-last:right;background:linear-gradient(45deg,transparent 46%,currentColor 46% 56%,transparent 56%) calc(100% - 6px) 55%/6px 6px no-repeat,linear-gradient(-45deg,transparent 46%,currentColor 46% 56%,transparent 56%) calc(100% - 1px) 55%/6px 6px no-repeat}
+.menu select{padding:4px 18px 4px 6px;border:0;appearance:none;-webkit-appearance:none;font-size:17px;text-align:right;text-align-last:right;background:var(--i-down) 100% 60%/15px 15px no-repeat}
 .menu option{background:#1b1915;color:var(--text);text-align:left}
 .menu hr{height:8px;margin:5px 0;border:0;background:var(--rule) 0/100% 100% no-repeat;opacity:.55}
 .menu .keys{margin:6px 0 0;font-size:14px;line-height:1.36}
@@ -201,6 +201,7 @@ body.awake .legend::before{transition-duration:.3s}
 .go .primary u{font-size:38px}
 .go .primary .sign{width:86px;height:80px;background-size:58px 58px}
 .go #cont .sign{width:44px}
+.go #cont u span{font:500 17px var(--ui);-webkit-text-stroke:0}
 .go button:hover u,.seedrow button:hover u,.who button:hover u,.page button:hover u{color:var(--gold)}
 .fine{margin:8px 0 0;font-size:14px;line-height:1.36;color:var(--muted)}
 #nogl{font-size:18px}
@@ -231,6 +232,7 @@ body.awake .legend::before{transition-duration:.3s}
 .setup.f5 .sign{height:36px}
 .setup.f5 .go{flex-wrap:nowrap;gap:0 8px}
 .setup.f5 .go #cont u{font-size:15px;line-height:1.15}
+.setup.f5 .go #cont u span{font-size:14px}
 .setup.f5 .go .primary .sign{width:54px;height:46px;background-size:36px 36px}
 .setup.f5 .go .primary u{font-size:27px}
 .setup.f5 .go button u,.setup.f5 .seedrow button u{font-size:16px}

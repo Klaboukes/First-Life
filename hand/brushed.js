@@ -61,6 +61,7 @@ const SIGN={
  cross:[['M9 9C18 18 29 29 39 39',6],['M39 9C30 18 19 30 9 39',6]],
  fast:[['M7 9C13 14 18 19 22 24C18 29 13 34 7 39',5.5],['M24 9C30 14 35 19 40 24C35 29 30 34 24 39',5.5]],
  back:[['M42 39C42 24 32 16 9 18',5.5],['M21 7C18 11 14 15 9 18C13 21 17 25 20 30',4.5]],
+ down:[['M7 16C13 22 19 28 24 34',6],['M41 15C35 21 29 28 24 34',6]],
  on:[['M6 25C16 23 28 26 41 24',5.5],['M28 11C32 16 36 20 42 24C36 28 32 32 28 37',4.5]]};
 SIGN.open=SIGN.book;SIGN.shut=SIGN.cross;   /* the field notes and the menu while they are there: gold */
 const GOLDEN=['meteor','volcano','sun','open','shut','fast','back'],seeds={};Object.keys(SIGN).forEach((n,i)=>seeds[n]=12+i);
