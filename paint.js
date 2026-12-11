@@ -964,7 +964,7 @@ function paintFixed(){FIXED.n=0;PL=FIXED;PD=0;PN=0;PB=T0+3;
 
 /* ---------- things that move: gathered again every frame ---------- */
 const MOVING=layer(16000),GLOW=layer(7000);
-const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','LENS 1.','FORM']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
+const movingM=hang(strokeMesh(MOVING,strokeMat(COMMON,['WORLD','SUBMERGE','LENS 1.','FORM','SOFT']),4),8),glowM=hang(strokeMesh(GLOW,strokeMat(COMMON,['WORLD','SUBMERGE'],{add:true,minPx:2}),1),9);
 export const actors=[];let MAXA=720,STAR=0;const T3=[0,0,0],groups=new Map();   /* STAR: the lineage the eye has come for (subject). It is given its animals even where the world is full of them */
 function glow(x,y,z,size,c,al){const k=al*1.25;C1[0]=c[0]*k;C1[1]=c[1]*k;C1[2]=c[2]*k;const i=put(GLOW,x-cU[0]*size,y-cU[1]*size,z-cU[2]*size,x,y,z,x+cU[0]*size,y+cU[1]*size,z+cU[2]*size,size*2,C1,C1,5,0,0,1,.5);if(i>=0)GLOW.a[i+27]=1}
 /* A place for an animal in its region. A swimmer needs water for the whole of its body: a.nd deep, and it keeps a.dr away from
@@ -1565,12 +1565,12 @@ function drawParts(dt){
   if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f*smooth(p.size*.5,p.size*5+4,ed));
   else if(p.type===2){const r=p.size,sw=Math.sin(p.sd*40+p.life*1.3)*.15;put(MOVING,p.x+sw-cU[0]*r,p.y-cU[1]*r,p.z-cU[2]*r,p.x+sw+cR[0]*r*.1,p.y,p.z+cR[2]*r*.1,p.x+sw+cU[0]*r,p.y+cU[1]*r,p.z+cU[2]*r,r*2,p.c,p.c,3,0,.6,Math.min(1,(1-f)*6)*Math.min(1,f*4)*.8,p.sd)}
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
-   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*(p.al<1?p.al*Math.min(1,(p.max-p.life)*.7):1)*smooth(r*.6+3,r*2.4+16,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
-   if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
+   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),fade=Math.min(1,f*2.5)*smooth(r*.6+3,r*2.4+16,ed),op=.92*(p.al<1?p.al*Math.min(1,(p.max-p.life)*.7):1),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
+   if(op>.01&&fade>.02)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
     for(let e=0;e<3;e++)C1[e]=p.c[e]*k*SMOKE[e];C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
-    put(MOVING,p.x+cR[0]*ca+cU[0]*sa,p.y+cR[1]*ca+cU[1]*sa,p.z+cR[2]*ca+cU[2]*sa,p.x+cR[0]*cm+cU[0]*sm,p.y+cR[1]*cm+cU[1]*sm,p.z+cR[2]*cm+cU[2]*sm,
-     p.x+cR[0]*cb+cU[0]*sb,p.y+cR[1]*cb+cU[1]*sb,p.z+cR[2]*cb+cU[2]*sb,r*.95,C1,C2,0,0,.4,op,p.sd+j*.31)}
+    const at=put(MOVING,p.x+cR[0]*ca+cU[0]*sa,p.y+cR[1]*ca+cU[1]*sa,p.z+cR[2]*ca+cU[2]*sa,p.x+cR[0]*cm+cU[0]*sm,p.y+cR[1]*cm+cU[1]*sm,p.z+cR[2]*cm+cU[2]*sm,
+     p.x+cR[0]*cb+cU[0]*sb,p.y+cR[1]*cb+cU[1]*sb,p.z+cR[2]*cb+cU[2]*sb,r*.95,C1,C2,0,0,.4,op,p.sd+j*.31);if(at>=0){MOVING.a[at+28]=clamp(r*.5,.3,4);MOVING.a[at+29]=1-fade}}   /* it ends some way above the ground, and thins out (fade) by being eaten from its edges, not by turning see-through: SOFT in brush.js */
    p.vx*=1-dt*.4;p.vz*=1-dt*.4}}}
 function stampFx(x,z,r,scorch,lava){const c=WS/FXN,i0=Math.max(0,Math.floor((x-r+WS/2)/c)),i1=Math.min(FXN-1,Math.ceil((x+r+WS/2)/c)),j0=Math.max(0,Math.floor((z-r+WS/2)/c)),j1=Math.min(FXN-1,Math.ceil((z+r+WS/2)/c));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot((i+.5)*c-WS/2-x,(j+.5)*c-WS/2-z)/r;if(d>=1)continue;const f=1-d*d,o=(j*FXN+i)*4;

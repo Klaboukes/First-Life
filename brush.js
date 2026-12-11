@@ -119,6 +119,9 @@ out vec2 vF;
 #ifdef GROUND
 out vec3 vG;
 #endif
+#ifdef SOFT
+out vec3 vS;flat out vec2 vSoft;
+#endif
 vec3 bez(vec3 a,vec3 c,vec3 b,float t){float s=1.-t;return a*(s*s)+c*(2.*s*t)+b*(t*t);}
 float prof(float t,float sh){
  if(sh<.5||sh>2.5)return 1.;
@@ -267,6 +270,15 @@ void main(){
 #ifdef GROUND
  vG=p;
 #endif
+#ifdef SOFT
+ vS=vec3(p.x,vY,p.z);vSoft=vec2(a7.x,max(a7.y,
+#ifdef LENS
+ 1.-vLens
+#else
+ 0.
+#endif
+ ));
+#endif
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  float front=(uTime-birth)/dur;
  vUV=vec2(position.y,t);vC1=c1;vC2=c2;vOld=old;
@@ -296,6 +308,9 @@ in vec2 vF;
 #ifdef GROUND
 in vec3 vG;
 #endif
+#ifdef SOFT
+in vec3 vS;flat in vec2 vSoft;
+#endif
 void main(){
  if(uMirror<0.&&vY<uSea)discard;
 #ifndef SKY
@@ -324,9 +339,21 @@ void main(){
   /* the brush runs out of paint: toward the end only the fuller bristles still mark */
   float load=1.-dry*(.2+.8*smoothstep(.1,1.,v));
   if(shape<.5)load-=smoothstep(1.8,0.,de)*.55;
+#ifdef SOFT
+  /* a puff of smoke (vSoft.x, how far above the ground it ends, is above zero) is large and faces the eye. Seen through, as it thins out near
+     the eye or at the end of its life, it was a sheet of glass standing on the slope; run dry, its bristles were blocks. So it is eaten from its
+     edges inward with a ragged edge, by vSoft.y (from the stroke, and LENS), until nothing is left. Where it goes into the ground it would be cut
+     off along a straight line, the edge of a card on the flank of a cone: it ends instead with a ragged edge some way above the ground */
+  if(vSoft.x>0.){
+   a*=smoothstep(0.,.3,min(e,min(v,1.-v)*2.*asp)-vSoft.y*1.35+(nw.g-.5)*.36+(nb.r-.5)*.22);
+   a*=smoothstep(0.,.3,(vS.y-groundH(vS.xz))/vSoft.x-.3+(nw.r-.5)*.5+(nb.b-.5)*.2);}
+  else
+#endif
+  {
 #ifdef LENS
   load=mix(-.3,load,vLens);   /* before the lens the brush runs dry: the mark comes apart into bristles, and is never a veil that one sees through */
 #endif
+  }
   a*=smoothstep(nb.g-.09,nb.g+.09,load+.12);}
 #ifdef LENS
  if(shape>2.5)a*=vLens;
