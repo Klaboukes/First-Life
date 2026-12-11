@@ -81,14 +81,14 @@ const KIND={chemo:['vent microbes',0,1,0],methano:['methane makers',0,1,0],rotte
  liana:['hanging vines',3,2,5],thorn:['thorn columns',3,2,5],sailtree:['sail trees',3,2,5],cane:['cane groves',3,2,5],stilt:['stilt trees',3,2,5],weeper:['weeping trees',3,2,5],table:['table trees',3,2,5],
  microbe:['hunting microbes',1,1,0],protist:['complex cells',1,1,0],
  sponge:['sponges',4,2,0],coral:['reef builders',4,2,0],anemone:['flower animals',4,2,0],sealily:['sea lilies',4,2,0],jelly:['jellies',4,2,0],chain:['chain drifters',4,2,0],worm:['worms',4,2,0],comb:['comb jellies',4,2,0],
- star:['star crawlers',5,2,0],urchin:['spined crawlers',5,2,0],squid:['tentacled swimmers',5,2,6],trilo:['plated crawlers',5,2,0],shrimp:['ringed swimmers',5,2,6],siphon:['colony swimmers',5,2,6],eel:['ribbon swimmers',5,2,6],shellback:['shelled crawlers',5,2,0],fish:['fish',5,2,6],whale:['sea giants',5,3,6],ray:['sea kites',5,2,6],claw:['clawed crawlers',5,2,0],nautilus:['spiral swimmers',5,2,6],featherstar:['feather stars',5,2,0],seahorse:['upright swimmers',5,2,6],gardeneel:['garden eels',5,2,0],
- slug:['shore crawlers',6,2,3],creepstar:['creeping stars',6,2,3],strider:['stilt walkers',6,3,3],bug:['land crawlers',6,2,3],reptile:['scaled walkers',6,2,3],beast:['warm-blooded beasts',6,2,3],titan:['land giants',6,3,3],hopper:['hoppers',6,2,3],longneck:['long necks',6,3,3],
+ star:['star crawlers',5,2,0],urchin:['spined crawlers',5,2,0],squid:['tentacled swimmers',5,2,6],trilo:['plated crawlers',5,2,0],shrimp:['ringed swimmers',5,2,6],siphon:['colony swimmers',5,2,6],eel:['ribbon swimmers',5,2,6],shellback:['shelled crawlers',5,2,0],fish:['fish',5,2,6],whale:['sea giants',5,3,6],ray:['sea kites',5,2,6],claw:['clawed crawlers',5,2,0],nautilus:['spiral swimmers',5,2,6],featherstar:['feather stars',5,2,0],seahorse:['upright swimmers',5,2,6],gardeneel:['garden eels',5,2,0],flatfish:['flat lurkers',5,2,0],
+ slug:['shore crawlers',6,2,3],creepstar:['creeping stars',6,2,3],strider:['stilt walkers',6,3,3],bug:['land crawlers',6,2,3],reptile:['scaled walkers',6,2,3],beast:['warm-blooded beasts',6,2,3],titan:['land giants',6,3,3],hopper:['hoppers',6,2,3],longneck:['long necks',6,3,3],roller:['rollers',6,2,3],lookout:['burrowers',6,2,3],
  winged:['winged crawlers',7,2,4],glider:['kite gliders',7,2,4],bird:['flyers',7,2,4],skimmer:['wave skimmers',7,2,4],moth:['painted wings',7,2,4],lanternfly:['lantern flies',7,2,4],liner:['line flyers',7,2,4],skyjelly:['sky jellies',7,3,4],blimp:['balloon drifters',7,3,4],skywhale:['sky giants',7,3,4],skygarden:['sky gardens',7,3,4],
  thinker:['thinkers',8,3,0],seamind:['reef minds',8,3,0],skymind:['sky minds',8,3,0]};
 /* the form genes s.b: 0 the plan (animals: 1 arms round a middle, 2 two sides alike, 3 rings in a row, 4 a colony; rooted things: the habit, 1 fronds,
    2 crown, 3 column, 4 bladder, 5 cap, 6 fan, 7 coil, 8 ball, 9 vine, 10 ribbed and fat, 11 one great leaf, 12 canes), 1 how many (arms, pairs of fins, rings, members; tiers), 2 pairs of legs,
    3 cover (1 dome, 2 coiled shell, 3 plates, 4 spines, 5 fur), 4 tail (1 fork, 2 whip, 3 fan, 4 club, 5 paddle, 6 a curl), 5 eyes (1 a pair, 2 one, 3 on stalks, 4 a ring),
-   6 crest (1 sail, 2 horns, 3 frill, 4 lantern, 5 mane, 6 plumes; plants: how they bloom, 1 flowers, 2 tassels, 3 fruit, 4 blooms that close and open, 5 heads of fluff), 7 into the air (1 wings, 2 four wings, 3 skin, 4 a bag of gas, 5 broad painted wings); in a walker that does not fly the same place holds its build (1 it hops, 2 a long neck).
+   6 crest (1 sail, 2 horns, 3 frill, 4 lantern, 5 mane, 6 plumes; plants: how they bloom, 1 flowers, 2 tassels, 3 fruit, 4 blooms that close and open, 5 heads of fluff), 7 into the air (1 wings, 2 four wings, 3 skin, 4 a bag of gas, 5 broad painted wings); in a walker that does not fly the same place holds its build (1 it hops, 2 a long neck, 3 it rolls up in its shell, 4 it digs).
    A tree has two more, in the places a plant has no other use for: 4 its foot (1 stilt roots, which let it stand in the tide), 5 its crown (1 weeping, 2 flat-topped) */
 const PLANTXT=['','a ring of arms round a mouth','a front, a back and two sides alike','one ring of flesh behind another, like beads on a string','a raft of small bodies that act as one'];
 const HABTXT=['','a tuft of fronds','a stem under a spreading crown','a bare column','a bag of gas on a stalk','a broad cap on a stalk','a flat fan held up to the light','a stem that coils as it grows','a ball of green','a stem that creeps and climbs','a fat ribbed body that keeps its water','one great leaf','a clump of jointed canes'];
@@ -202,7 +202,7 @@ function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1
  /* The forms that came later are thrown last, so that the dice above stay what they were. A world has each of them or has it not (maybe): two worlds in five
     know a given one, the others never bring it forth, so that no world holds everything there is */
  const maybe=(p,k)=>r()<p?g(.8)*k:0;
- for(let i=0;i<4;i++)a.habit.push(maybe(.42,1));a.foot=maybe(.42,.25);a.crown=[0,maybe(.38,.12),maybe(.38,.12)];a.bloom=[0,1.3,.8,.8,maybe(.42,.5),maybe(.42,.5)];a.curl=maybe(.45,1);a.plume=maybe(.45,1);a.hop=maybe(.45,1);a.neck=maybe(.45,1);a.broad=maybe(.45,1);a.lantern=maybe(.45,1);return a}
+ for(let i=0;i<4;i++)a.habit.push(maybe(.42,1));a.foot=maybe(.42,.25);a.crown=[0,maybe(.38,.12),maybe(.38,.12)];a.bloom=[0,1.3,.8,.8,maybe(.42,.5),maybe(.42,.5)];a.curl=maybe(.45,1);a.plume=maybe(.45,1);a.hop=maybe(.45,1);a.neck=maybe(.45,1);a.broad=maybe(.45,1);a.lantern=maybe(.45,1);a.roll=maybe(.45,1);a.dig=maybe(.45,1);a.sail=r()<.45;return a}
 function newSim(P){
  const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
@@ -241,13 +241,13 @@ function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGH
  if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
  if(air){if(i&I.GAS)return s.size>.62?'skywhale':pl===1||pl===4?'skyjelly':'blimp';return s.b[7]===5?'moth':(i&I.GLOW)&&s.size<.5?'lanternfly':!land?'skimmer':pl===3||!(i&I.SKEL)?'winged':s.b[7]===3?'glider':s.v[5]>.75&&s.size<.6?'liner':'bird'}
- if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1)return'hopper';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
+ if(land){if(!(i&I.LIMBS))return pl===1?'creepstar':'slug';if((i&I.SKEL)&&s.size>.74)return'titan';if(s.b[7]===1)return'hopper';if(s.b[7]===3&&(i&I.SHELL)&&pl!==1)return'roller';if(s.b[7]===4&&s.size<.55)return'lookout';if(s.b[7]===2&&(i&I.SKEL)&&pl===2&&s.size>.45)return'longneck';return pl===1?'strider':pl===3||!(i&I.SKEL)?'bug':(i&I.WARM)?'beast':'reptile'}
  if(!(i&I.SENSE))return pl===1?((i&I.GLOW)?'comb':'jelly'):pl===4?'chain':'worm';
  if(pl===1)return(i&I.SHELL)?(s.b[3]===4?'urchin':s.b[3]===2?'nautilus':'star'):s.b[6]===6?'featherstar':'squid';
  if(pl===3)return(i&I.SHELL)?(s.b[6]===2?'claw':'trilo'):'shrimp';
  if(pl===4)return'siphon';
  if(s.b[4]===6&&s.size<.62&&!(i&I.WARM))return'seahorse';
- if(i&I.SKEL)return s.size>.74||(i&I.WARM)?'whale':s.b[1]===3?'ray':'fish';
+ if(i&I.SKEL)return s.size>.74||(i&I.WARM)?'whale':s.b[1]===3?'ray':s.nic===0&&s.b[1]===1&&s.size<.6?'flatfish':'fish';
  return(i&I.SHELL)?'shellback':s.b[4]===2&&s.size<.45?'gardeneel':'eel'}
 /* what a breather finds of its gas in the air, on the scale of oxygen (hydrogen is thin, so it counts for more) */
 const breath=(s,S)=>!(s.inn&I.AERO)?0:s.br===1?S.o2:s.br===2?S.ch4:S.h2*2.2;
@@ -336,12 +336,12 @@ const INN=[
  {k:'vasc',lead:1,re:.9,bit:I.VASC,p:.07,t:.22,s:.5,w:2,ok:(s,S)=>s.guild<2&&!(s.inn&I.MOTILE)&&!!(s.inn&I.LAND)&&S.stats.green>60},
  {k:'wood',fill:1,lead:1,re:.9,bit:I.WOOD,p:.06,t:.37,s:.4,w:3,ok:s=>s.guild<2&&!(s.inn&I.MOTILE)&&(s.inn&I.LAND)&&!!(s.inn&I.VASC)},
  {k:'limbs',fill:1,lead:1,re:1.3,bit:I.LIMBS,p:.12,t:.5,s:.6,w:3,ok:s=>s.guild>=2&&(s.inn&I.LAND)&&!!(s.inn&(I.SKEL|I.SHELL))},
- {k:'lift',re:1,bit:I.FLIGHT,p:.022,t:.56,s:1,w:3,ok:(s,S)=>(s.inn&I.GAS)&&breath(s,S)>.06&&(s.guild>=2?S.stats.green>40:S.aff.lift>1.3)},
+ {k:'lift',re:1,bit:I.FLIGHT,p:.022,t:.56,s:1,w:3,ok:(s,S)=>(s.inn&I.GAS)&&breath(s,S)>.06&&(s.guild>=2?S.stats.green>40:S.aff.sail||S.aff.lift>1.3)},
  {k:'seed',fill:1,bit:I.SEED,p:.05,t:.6,s:.7,w:2,ok:(s,S)=>s.guild===1&&!!(s.inn&I.VASC)&&S.stats.trees>60},
  {k:'flight',re:1.2,bit:I.FLIGHT,p:.05,t:.68,s:.9,w:3,ok:(s,S)=>s.size<.62&&!(s.inn&I.GAS)&&S.stats.green>40&&((s.inn&I.LIMBS)||s.guild>=2&&(s.inn&I.SKEL)&&!(s.inn&I.LAND)&&s.b[0]===2)},
  {k:'warm',bit:I.WARM,p:.06,t:.78,s:.8,w:2,ok:(s,S)=>s.guild>=2&&(s.inn&I.SKEL)&&(s.inn&(I.LIMBS|I.FLIGHT))&&breath(s,S)>.11},
  {k:'sea',bit:0,p:.012,t:.85,s:.8,w:2,ok:(s,S,r)=>s.guild>=2&&(s.inn&I.LIMBS)&&(s.inn&I.SKEL)&&!(s.inn&(I.FLIGHT|I.MIND))&&S.e[r]<3},
- {k:'mind',bit:I.MIND,p:.02,t:.9,s:.9,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.SENSE)&&(s.inn&I.MOTILE)&&s.size>.3&&bits(s.inn)>=8&&breath(s,S)>.09}];
+ {k:'mind',bit:I.MIND,p:.02,t:.9,s:.9,w:3,ok:(s,S)=>s.guild>=2&&(s.inn&I.SENSE)&&(s.inn&I.MOTILE)&&s.size>.3&&bits(s.inn)>=(s.inn&(I.LAND|I.FLIGHT)?8:7)&&breath(s,S)>.09}   /* a thing of the sea has fewer steps to take than one ashore */];
 const STEPW={},WHEN={};for(const n of INN){STEPW[n.k]=n.w;WHEN[n.k]=n.t}
 const bits=x=>{let c=0;while(x){c+=x&1;x>>=1}return c};
 /* is this step already held by a living lineage on the same side of the food web (eaters, light-eaters, what lives on the planet and the dead)? if not, it is treated as a first */
@@ -413,8 +413,8 @@ function radiate(S,d){const R=S.R,b=d.b,i=d.inn,W=S.aff,opt=[],is=f=>!!(i&f),min
   if(is(I.MOTILE)){can(.6,()=>other(4,[.6,1,1,1,1,1,W.curl]));can(.7,()=>other(6,[.6,1,1,1,is(I.GLOW)?1.5:0,1,W.plume]))}
   if(is(I.FLIGHT)&&!is(I.GAS))can(.7,()=>other(7,[0,1,1,1,0,W.broad]));
   /* a walker's build: seldom, and the seldomer the more walkers have one already */
-  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind&&(b[7]||W.hop+W.neck>0)){let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
-   can(b[7]?.15:.6*(W.hop+W.neck)/(1+c),()=>{b[7]=b[7]?0:R()*(W.hop+W.neck)<W.hop?1:2})}
+  else if(is(I.LIMBS)&&is(I.LAND)&&!is(I.FLIGHT)&&!mind){const ws=[0,W.hop,is(I.SKEL)&&b[0]===2&&d.size>.45?W.neck:0,is(I.SHELL)&&b[0]!==1?W.roll:0,d.size<.52?W.dig:0],t=ws[1]+ws[2]+ws[3]+ws[4];let c=0;for(const s of S.sp)if((s.inn&I.LIMBS)&&!(s.inn&I.FLIGHT)&&s.b[7])c++;
+   if(b[7]||t>0)can(b[7]?.15:.6*t/(1+c),()=>{b[7]=b[7]?0:pickW(ws,R)})}
   can(.4,()=>{b[1]=countOf(b[0],R);if(b[0]===1&&b[2])b[2]=legCount(S,d)})}
  else{can(is(I.VASC)?1.6:1,()=>other(0,W.habit));can(.4,()=>{b[1]=R()*4|0});if(is(I.SEED))can(.7,()=>other(6,W.bloom));
   /* a tree's foot and crown: seldom, and the seldomer the more trees have one already; stilt roots only near the shore */
@@ -446,7 +446,9 @@ function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w
  case'limbs':b[2]=legCount(S,d);break;
  case'seed':b[6]=1+pick([1.3,.8,.6,W.bloom[4],W.bloom[5]]);break;
  case'flight':b[7]=b[0]===3||!(d.inn&I.SKEL)?2:1+2*pick(W.wing.slice(1));if(W.broad>0&&R()<.3)b[7]=5;break;
- case'lift':b[7]=4;d.size+=.08;break;
+ case'lift':b[7]=4;d.size+=.08;
+  /* in some worlds a light-eater that takes to the air hoists a sail and goes where it likes, as one that roams the sea does */
+  if(d.guild===1&&W.sail&&!(d.inn&I.MOTILE)&&R()<.6){d.inn|=I.MOTILE;b[0]=2;b[1]=1;b[4]=R()*6|0;b[6]=1}break;
  case'warm':if(!b[3])b[3]=5;break;
  case'sea':d.inn&=~(I.LAND|I.LIMBS);b[2]=0;d.hab=-.3;d.size+=.15;break;
  case'land':case'crust':case'rotland':
