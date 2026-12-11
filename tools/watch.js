@@ -63,6 +63,7 @@
   let last = null, lim = null;
   function limits(sec, more) {
     if (!more || !lim) { last = null; lim = { seconds: 0, speed: 0, acceleration: 0, turn: 0, throughTheSurface: 0 }; }
+    last = null;   /* the game's own frames moved the eye since the call before */
     for (let t = 0; t < sec; t += .05) {
       live(.05); const c = FL.cam, p = last, e = Math.cos(c.pitch), n = { x: c.x, y: c.y, z: c.z, d: [Math.sin(c.yaw) * e, Math.sin(c.pitch), -Math.cos(c.yaw) * e], under: c.y < FL.S.sea, v: null };
       if (p) {
