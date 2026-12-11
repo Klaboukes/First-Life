@@ -33,6 +33,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | look |
 | 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | look |
 | 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
+| 24 | [Animals Earth knows](#24-animals-earth-knows) | large | 22, 9 | look |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
 
@@ -178,7 +179,7 @@ As built: "finished" is a story whose close was told, so a page closed in the se
 
 ### 9. Every world its own cast
 
-**What you will notice:** you would recognize a world by what lives in it: the one with the coil trees and the sky jellies.
+**What you will notice:** you would recognize a world by what lives in it: the one with the tree ferns and the long necks.
 
 **Why:** two worlds have 60% of their kinds in common at the end, and 29 kinds turn up in nearly all of them. Every world ends as the same mixed bouquet, so only land and light tell them apart. This turns round the wish for as many kinds as possible in each world: that made one world richer, and all worlds alike.
 
@@ -382,6 +383,16 @@ It goes together with increment 9, though it may look like the opposite: a large
 
 **Done when:** shallow water is 25 to 33% of the map over eight seeds, the shore as gentle and the land as large as before; reef builders reach at least three worlds in four; a reef has been followed from its first head to a full one; a late reef from above and from below is something one would hang on the wall; a frame there costs at most 1 ms more.
 
+### 24. Animals Earth knows
+
+**What you will notice:** animals you know from Earth, each in its place: centipedes and spiders in the first green, frogs and newts by the water, tortoises, crocodiles at the shore, runners on two legs, armoured grazers, horned herds, climbers in the crowns; sharks, octopuses, sea turtles, sea scorpions, long-necked swimmers, seals on the beach, sea cucumbers; dragonflies, bees, bats, great leather wings, herons in the shallows, birds of prey high up.
+
+**Why:** the owner finds shapes Earth knows calmer to watch than fantasy (11 December 2026), and taking out the fourteen fantasy kinds left fewer forms per world. The number of kinds costs no frame time: what is drawn is capped by `MAXA` and `MAXM`, not by how many kinds there are.
+
+**What to do:** some 25 kinds in three lots, land, sea and air, each a form made from genes as before: an entry in `KIND`, a line in `kindOf`, a road in `castOf`, a form in `paint.js` of about as many strokes as the old ones, and its words. New builds of a walker where the genes there are cannot say it (it has lost its legs, it climbs). Where a form needs a place of its own (in the crowns, on the beach, in the shallows), the painter gives it one; the simulation does not change for it.
+
+**Done when:** `div 48` meets every new kind in at least one world; `alike` keeps two worlds at no more kinds in common than now (23%); `order 24` lists nothing the wrong way round; `rolled` still gets life ashore on all hundred; each form has been looked at near and far; a late world costs no more a frame (`FL.bench`).
+
 ## Later, perhaps
 
 Not planned. Say so to have one made into an increment.
@@ -414,5 +425,6 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **19, An interface that belongs in the painting** (11 December 2026). The hand the owner chose from three trial pages: scratched letters, brushed signs for buttons, dark patches of paint under text, a chapter's name written on and dried away. The worst word stands 5.5 to 1 against the picture behind it; the setup screen fits at 640x280; nothing loads from outside. Not tried on a touch screen.
 - **14, Planets of different shapes** (11 December 2026). Five outlines drawn from the number: islands, a strait, a ring, a long coast, one continent. Steep land under 12% at worst; life ashore on all of a hundred rolled planets.
 - **23, Reefs and shallows** (11 December 2026). Shallow water 27 to 32% of the map (9 to 17 before), reef builders on 79 planets of a hundred (40 before), reefs that stay pale when they die. One world in thirty (No. 9151) now takes 2.29 hours to twenty lineages, over increment 7's two.
+- **Earth shapes, methane in the light** (11 December 2026, not on the roadmap; asked by the owner). The 14 kinds with no Earth counterpart are gone (105 kinds to 91); worlds share 23% of their kinds (24 before), `rolled` gets life ashore on all hundred. A methane sky no longer thickens the fog: it is in the colour of the light on every stroke.
 - **13, Light that moves through the day** (11 December 2026). A world goes from a clear morning to a red, low evening while its story runs; the sun sinks at a fixed bearing. Nothing to be seen to change within ten seconds, and no more than +0.24 ms a frame. The interface paints its signs anew 12 to 25 times a day, one frame of some 30 ms each.
 - **20, Volcanoes that make land** (11 December 2026). Lava runs to the sea, one or two islands rise in a story and turn green in order, rain and sea wear the land down. Land at the end 0.96 to 1.03 of the start, steep land 10.1% at worst, no cone higher than it was. Not fully shown: that nothing pops while an island grows (some jumps in the stepped picture were not traced to what made them).
