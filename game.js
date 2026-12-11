@@ -518,7 +518,7 @@ function morning(){curtain(()=>{const old=guest?guest.sim.P:S.P;if(guest){guest=
 function person(){const n=Date.now(),idle=n-hand,e=guest?guest.end:endAt;hand=n;
  if(mode!=='run'||swapping||!e||idle<HOUR||dayOf(n)===dayOf(e))return false;morning();return true}
 function guestUi(){const g=!!guest,b=$('btnPast');document.body.classList.toggle('guest',g);$('what').textContent=g?"Yesterday's world,":'World';$('btnBack').hidden=!g;
- if(g){b.hidden=false;b.textContent="Back to today's world";b.title=''}else{const e=readPast();b.hidden=!e;if(e){b.textContent="Yesterday's world";b.title=`World No. ${e.seed}, as its story left it`}}}
+ if(g){b.hidden=false;b.textContent="Back to today's world";delete b.dataset.tip}else{const e=readPast();b.hidden=!e;if(e){b.textContent="Yesterday's world";b.dataset.tip=`World No. ${e.seed}, as its story left it`}}}
 function toPast(){const e=readPast();if(!e||guest||mode!=='run'||swapping)return;showMenu(false);
  curtain(()=>{save();const t=snap();try{guest=t;owed=0;resume({sim:e.sim,end:e.end||1,text:e.text});if(drift.on&&over(S)){const b=endView();cut(shoot('pano',b.x,b.z,clock,{ang:b.ang,rad:b.rad,up:b.up,y:b.y+b.rad*.06}))}}
   catch(x){guest=null;resume(t)}guestUi()})}
@@ -552,7 +552,7 @@ function paint(dt){render(clock,dt);if(picAt&&clock>=picAt){picAt=0;const p=pict
 function bookUi(){const none=!anyAlbum();$('tBook').hidden=none;$('btnBook').hidden=none;if(tab==='book')none?setTab('life'):drawBook()}
 const bookDay=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 function drawBook(){if($('side').hidden||tab!=='book')return;const l=readAlbum(),w=$('bookWall');if(!l.some(e=>e.end===bookOn))bookOn=l.length?l[0].end:0;
- w.replaceChildren(...l.map(e=>{const b=document.createElement('button');b.type='button';b.dataset.end=e.end;b.title=`World No. ${e.seed}, ${bookDay(e.end)}`;b.setAttribute("aria-label",b.title);if(e.pic){const i=new Image();i.alt='';i.src=e.pic;b.append(i)}return b}));showPage(l)}
+ w.replaceChildren(...l.map(e=>{const b=document.createElement('button');b.type='button';b.dataset.end=e.end;b.dataset.tip=`World No. ${e.seed}, ${bookDay(e.end)}`;b.setAttribute("aria-label",b.dataset.tip);if(e.pic){const i=new Image();i.alt='';i.src=e.pic;b.append(i)}return b}));showPage(l)}
 function showPage(l=readAlbum()){const e=l.find(q=>q.end===bookOn);$('bookOne').hidden=!e;for(const b of $('bookWall').children)b.setAttribute('aria-pressed',+b.dataset.end===bookOn);if(!e)return;
  $('bookPic').hidden=!e.pic;if(e.pic)$('bookPic').src=e.pic;$('bookPic').alt=`World No. ${e.seed} at the close of its story`;$('bookNo').textContent=`World No. ${e.seed}`;$('bookDay').textContent=bookDay(e.end);$('bookText').textContent=e.text||''}
 $('bookWall').addEventListener('click',e=>{const b=e.target.closest('button');if(b){bookOn=+b.dataset.end;showPage()}});
@@ -675,7 +675,9 @@ function updateHud(now){
  if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0;newsOff=now}
  const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
  $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'The story is told';
- if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" title="${l.s.replace(/"/g,'&quot;')}"></b>`;$('marks').innerHTML=h}
+ if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" data-t="${l.t}" data-tip="${l.s.replace(/"/g,'&quot;')}"></b>`;
+  const was=tipOf&&tipOf.parentNode===$('marks')?tipOf.dataset.t+tipOf.dataset.tip:null;$('marks').innerHTML=h;
+  if(was!==null){const b=[...$('marks').children].find(b=>b.dataset.t+b.dataset.tip===was);if(b){tipOf=b;if($('tip').classList.contains('on')){b.classList.add('lit');b.setAttribute('aria-describedby','tip')}}else tipOff()}}
  if(cardOn())fillCard();
  if($('side').hidden)return;
  if(tab==='life'){
@@ -709,7 +711,7 @@ function wake(ms=3200){if(mode!=='run')return;wokeT=performance.now();document.b
 function rest(now){clearTimeout(awakeT);
  if(now!==true){const idle=performance.now()-wokeT,H=$('hud');
   if(lastPT==='mouse'&&idle<12000&&H.querySelector('.controls:hover,.menu:hover,.timeline:hover')||(kbd&&H.contains(document.activeElement)||!$('menu').hidden)&&idle<20000){awakeT=setTimeout(rest,1000);return}}
- showMenu(false);document.body.classList.remove('awake')}
+ showMenu(false);tipOff();document.body.classList.remove('awake')}
 /* some browsers send a move when the page changes under a pointer that lies still: only a move to another place counts. The mouse that
    moves a little while one flies (the keys, the wheel, just after a drag) does not bring the frame either */
 const flying=()=>keys.size>0||performance.now()-flownT<700;
@@ -717,6 +719,38 @@ window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||Math.abs(e
 window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(person())return;if(!e.target.closest('#who'))hideCard();if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
 $('hud').addEventListener('focusin',()=>{if(kbd)wake()});$('hud').addEventListener('change',()=>wake());
 $('btnMore').addEventListener('click',()=>{showMenu($('menu').hidden);wake()});
+/* ---------- hints ----------
+   What a control does, or what a mark on the timeline was, is said on a small painted patch (#tip) in place of the browser's own box: an
+   element with data-tip has one. It comes after the pointer has lain on the element a moment (TIP_WAIT), or at once when one was there just
+   before, so that running the mouse along the timeline reads it mark by mark; it fades in and out and glides from one place to the next, and
+   goes with the frame. The keyboard brings it too. A mark of the timeline is found by the pointer's nearness (a mark is narrow), lights up, and
+   its hint has the age of the world, its first sentence as a heading when that is short, and the rest. */
+const TIP_WAIT=420,TIP_WARM=500;let tipOf=null,tipT=0,tipGone=-1e9;
+function tipHtml(el){const t=el.dataset.tip;if(el.dataset.t===undefined)return`<span>${t}</span>`;
+ const m=/^(.{4,34}?[.!])\s+(.+)$/.exec(t),c=el.classList.contains('ev')?' class="ev"':'';
+ return`<small>At ${ageText(+el.dataset.t)} years</small>`+(m?`<b${c}>${m[1].replace(/\.$/,'')}</b><span>${m[2]}</span>`:`<span>${t}</span>`)}
+function tipPlace(el){const o=$('tip'),r=el.getBoundingClientRect(),w=o.offsetWidth,h=o.offsetHeight,W=innerWidth,Hh=innerHeight,
+  side=el.closest('.menu');let x=Math.max(22,Math.min(W-w-22,r.left+r.width/2-w/2)),y=r.bottom+22+h<=Hh-16&&!el.closest('.timeline')?r.bottom+22:Math.max(16,r.top-h-20);
+ /* beside the menu rather than over its next rows, where there is room */
+ if(side){const m=side.getBoundingClientRect();if(m.left-w-44>=22){x=m.left-w-44;y=Math.max(16,Math.min(Hh-h-16,r.top+r.height/2-h/2))}}
+ o.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}
+function tipShow(el){if(el===tipOf)return;clearTimeout(tipT);const o=$('tip'),was=o.classList.contains('on');
+ if(tipOf){tipOf.classList.remove('lit');tipOf.removeAttribute('aria-describedby')}tipOf=el;
+ const go=()=>{const el=tipOf;if(!el)return;o.classList.toggle('glide',o.classList.contains('on'));o.innerHTML=tipHtml(el);tipPlace(el);o.classList.add('on');el.classList.add('lit');el.setAttribute('aria-describedby','tip')};
+ if(was||performance.now()-tipGone<TIP_WARM)go();else tipT=setTimeout(go,TIP_WAIT)}
+function tipOff(){clearTimeout(tipT);const o=$('tip');if(o.classList.contains('on'))tipGone=performance.now();o.classList.remove('on');
+ if(tipOf){tipOf.classList.remove('lit');tipOf.removeAttribute('aria-describedby')}tipOf=null}
+{const T=document.querySelector('.timeline'),M=$('marks');
+ /* the mark nearest the pointer, within 9 pixels of it, while the pointer is over the bar or a little above or below it */
+ const near=e=>{const r=M.getBoundingClientRect();if(e.clientY<r.top-10||e.clientY>r.bottom+10)return null;let best=null,bd=9;
+  for(const b of M.children){const d=Math.abs(b.getBoundingClientRect().left+2.5-e.clientX);if(d<bd){bd=d;best=b}}return best};
+ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||T.contains(e.target))return;const el=e.target.closest('[data-tip]');if(el)tipShow(el);else if(tipOf)tipOff()});
+ T.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const b=near(e);if(b)tipShow(b);else if(tipOf)tipOff()});
+ T.addEventListener('pointerleave',()=>{if(tipOf)tipOff()});
+ document.addEventListener('pointerdown',()=>tipOff(),true);
+ document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(kbd&&el)tipShow(el);else if(tipOf)tipOff()});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&tipOf)tipOff()},true);
+ window.addEventListener('blur',()=>tipOff())}
 /* how the picture is drawn belongs to this screen, not to a world: kept apart from the save */
 /* fps: 30 frames a second, which is the standard: this is a slow picture to have open through a working day, and it must not
    weigh on the machine. 0 is every frame the screen gives; -1 goes by itself: every frame while the window has the focus, 30 a
