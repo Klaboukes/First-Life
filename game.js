@@ -99,7 +99,7 @@ function overTrees(sh,steep=.55){for(let n=0;n<2;n++){let c=-1e9;for(let i=0;i<=
 /* the roof of the land: the highest ground within some ten units of a place. A travelling eye stays above it, so no sharp peak or ridge can come up in front of it */
 const RFN=49;let roofH=new Float32Array(RFN*RFN),roofW=null,roofE=-1;
 function roofAt(x,z){const W=S.W;
- if(roofW!==W||roofE!==W.edits.length){roofW=W;roofE=W.edits.length;const h=W.h;
+ if(roofW!==W||roofE!==W.hv){roofW=W;roofE=W.hv;const h=W.h;
   for(let nj=0;nj<RFN;nj++)for(let ni=0;ni<RFN;ni++){let m=-1e9;const i0=Math.max(0,ni*4-4),i1=Math.min(HN-1,ni*4+4),j0=Math.max(0,nj*4-4),j1=Math.min(HN-1,nj*4+4);
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=h[j*HN+i];if(v>m)m=v}roofH[nj*RFN+ni]=m}}
  const fx=clamp((x/WS+.5)*(HN-1)/4,0,RFN-1.001),fz=clamp((z/WS+.5)*(HN-1)/4,0,RFN-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,o=j*RFN+i;

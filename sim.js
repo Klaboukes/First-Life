@@ -30,7 +30,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    like another (unlike, makeRoom); and whatever is common in a place suffers for it there (OWN in popStep).
    Lineages also meet: hunters each have a quarry (hunting), and minds can hunt one out of the world, or learn to spare it.
    ===================================================================== */
-const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=8;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
+const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=9;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
 const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144,WOOD:524288};
 
 /* ---------- content ---------- */
@@ -67,6 +67,7 @@ const CHAP={
  warm:['Warm blood','Some animals carry their own summer with them. The cold nights and the high ground are open to them now.'],
  mind:['Minds','A lineage that plans, remembers and makes light in the dark.'],
  dying:['The great dying','Most of what lived is gone. The survivors inherit an emptied world and fill it with new forms.'],
+ isle:['New land','Fire under the sea has built an island. It is black and bare, and everything that lives there will have to cross the water.'],
  ice:['The long winter','Ice spreads out from the cold north and the seas draw back.']};
 const REPEAT={again:1,dying:1,ice:1};
 /* The kinds: what a lineage is called, its family in the tree of life (0 vent and rot life, 1 hunting cells, 2 sea plants,
@@ -138,9 +139,56 @@ const regOf=(x,z)=>clamp(Math.floor((z+WS/2)/RS),0,RG-1)*RG+clamp(Math.floor((x+
 function hAt(W,x,z){const fx=clamp((x/WS+.5)*(HN-1),0,HN-1.001),fz=clamp((z/WS+.5)*(HN-1),0,HN-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,h=W.h,o=j*HN+i;return(h[o]*(1-u)+h[o+1]*u)*(1-v)+(h[o+HN]*(1-u)+h[o+HN+1]*u)*v}
 function stamp(W,x,z,R,fn){const h=W.h,c=WS/(HN-1),i0=Math.max(0,Math.floor((x-R+WS/2)/c)),i1=Math.min(HN-1,Math.ceil((x+R+WS/2)/c)),j0=Math.max(0,Math.floor((z-R+WS/2)/c)),j1=Math.min(HN-1,Math.ceil((z+R+WS/2)/c));
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(i*c-WS/2-x,j*c-WS/2-z)/R;if(d<1)h[j*HN+i]+=fn(d)}}
-function applyEdit(W,e){
- if(e.t==='c')stamp(W,e.x,e.z,e.r*1.6,d=>{const q=d*1.6;return(q<1?-e.d*(1-q*q):0)+e.d*.3*Math.exp(-Math.pow((q-1.08)/.22,2))});
- else stamp(W,e.x,e.z,e.r,d=>e.d*Math.pow(1-d,e.p)*(1-.55*Math.exp(-d*d*40)))}
+/* ---------- the ground changes ----------
+   W.h is made by genWorld and then changes for as long as the story lasts, always slowly but for a meteor's crater. What has happened to it is W.edits, in the order in which
+   it happened (at: the tick), and W.seas, how high the sea stood at each pass of the weather: from those two a saved world is brought back onto the same ground (regrow), so
+   everything here works from them, from W and from nothing else, and no dice are thrown here.
+   Every GT ticks groundStep does what is due: lava that runs (an edit 'l': it lies along a path, p, and creeps along it in dur ticks; where it meets the sea it fills the shallows and
+   leaves new shore), an island that is being built (an edit 'i': one eruption of it), and every ET ticks the weather. W.raw: how new the rock is at each point, 1 for lava that has just
+   run, half of that after 800 ticks; nothing but lichens and mosses grows on it at first. W.hv counts the changes. Nothing is changed near the edge of the map (EDGE_). */
+const GT=10,ET=100,EDGE_=6,CELL=WS/(HN-1),ROOMIN=WS/2-EDGE_*CELL-1;
+function cells(x,z,R,fn){const i0=Math.max(EDGE_,Math.ceil((x-R+WS/2)/CELL)),i1=Math.min(HN-1-EDGE_,Math.floor((x+R+WS/2)/CELL)),j0=Math.max(EDGE_,Math.ceil((z-R+WS/2)/CELL)),j1=Math.min(HN-1-EDGE_,Math.floor((z+R+WS/2)/CELL));
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const px=i*CELL-WS/2,pz=j*CELL-WS/2,d=Math.hypot(px-x,pz-z);if(d<R)fn(j*HN+i,px,pz,d)}}
+/* a crater at once, with a low rim; but no rim on the head of a cone, which nothing is to make higher */
+function crater(W,e){const head=[];for(const v of W.volc)cells(v.x,v.z,v.R*.5,o=>head.push(o,W.h[o]));
+ W.hv++;stamp(W,e.x,e.z,e.r*1.6,d=>{const q=d*1.6;return(q<1?-e.d*(1-q*q):0)+e.d*.3*Math.exp(-Math.pow((q-1.08)/.22,2))})
+ for(let i=0;i<head.length;i+=2)W.h[head[i]]=Math.min(W.h[head[i]],head[i+1])}
+/* lava, from the share a of its run to the share b. A point of its path takes 30% of the run to fill. On land it lies thin (d), and it adds nothing to the top of its cone;
+   in the sea it fills what is not too deep up to a little over the water */
+function lava(W,e,a,b){const h=W.h,raw=W.raw,n=e.p.length/2,full=(i,f)=>clamp((f-.7*i/n)/.3,0,1);
+ for(let i=0;i<n;i++){const was=full(i,a),now=full(i,b),k=now-was,w=e.w*(1+.22*Math.sin(i*.8+e.x));if(k<=0)continue;
+  cells(e.p[2*i],e.p[2*i+1],w,(o,x,z,d)=>{const q=1-d*d/(w*w),f=q*q,deep=e.sea+.9-h[o];let up=e.d*.31*k*f*smooth(.3,.55,Math.hypot(x-e.x,z-e.z)/e.r);
+   if(deep>0&&deep<8)up=Math.max(up,deep*Math.min(1,1.2*k*f));h[o]+=up;raw[o]=Math.max(raw[o],Math.min(1,2.2*f)*now)})}}
+/* one eruption of an island. The whole of it, low land of some r units in radius with a ragged shore, a beach round it and a low hill on one side, stands s of the way up from the bed,
+   s from s0 to s1 */
+function isleShape(e,n,x,z){const dx=x-e.x,dz=z-e.z,c=Math.cos(e.a),sn=Math.sin(e.a),u=(dx*c+dz*sn)/e.f,v=(dz*c-dx*sn)*e.f,d=Math.hypot(u,v),q=d/(e.r*(.6+.6*n(u/(d+2)*1.5+40,v/(d+2)*1.5+40)+.3*n(u/(d+6)*4+70,v/(d+6)*4+70))),o=q-1,hu=u/e.r-.22,hv=v/e.r;
+ return q<1?1.6*smooth(0,.55,-o)*(.75+.5*n(x*.2+90,z*.2))+(e.top-1.6)*Math.exp(-(hu*hu+hv*hv)/.11)*smooth(0,.4,-o):-e.r*(.12*Math.min(o,.35)+.32*Math.max(0,o-.35))}
+function isle(W,e,a,b){const h=W.h,raw=W.raw,n=noise2(e.g),s=lerp(e.s0,e.s1,b),low=e.sea-(1-s)*(e.dep+e.top);
+ cells(e.x,e.z,e.r*1.8+e.dep*3,(o,x,z,d)=>{const t=low+isleShape(e,n,x,z);if(t>h[o]){h[o]=t;raw[o]=1}});
+ if(e.last&&b>=1)isleReefs(W,e)}
+/* when an island is done, reefs can grow in the shallows round it: up to ISLER more places, at the end of W.reefs */
+const ISLER=40;
+function isleReefs(W,e){const r=mkRng(e.g*31+5),at=[],R=e.r+34;
+ for(let z=e.z-R;z<e.z+R;z+=2.9)for(let x=e.x-R;x<e.x+R;x+=2.9){const px=x+(r()-.5)*2.3,pz=z+(r()-.5)*2.3,c=r(),q=e.sea-hAt(W,px,pz);if(q<1.8||q>7||Math.abs(px)>ROOMIN||Math.abs(pz)>ROOMIN||W.reefs.some(o=>Math.abs(o.x-px)<2&&Math.abs(o.z-pz)<2))continue;at.push({x:px,z:pz,k:regOf(px,pz),w:c})}
+ for(const o of at.sort((a,b)=>a.w-b.w).slice(0,ISLER).sort((a,b)=>a.k-b.k)){(W.reefAt[o.k]=W.reefAt[o.k]||[]).push(W.reefs.length);W.reefs.push(o)}W.reefV++}
+/* The weather, one pass of it. What is steep comes down: ground steeper than some 22 degrees gives what it has too much to what lies below it, so cones, the rims of craters and hillsides grow
+   round and hollows fill; near the water it lies flatter still, which makes a beach. The sea gnaws at some coasts and not at others (W.gnaw), and more at new rock */
+const ERO=new Float32Array(HN*HN),SEAS=new Int32Array((HN+1)*(HN+1));
+function weather(W,sea){const h=W.h,raw=W.raw,D=ERO,A=SEAS;D.fill(0);
+ for(let j=0;j<HN;j++){let t=0;for(let i=0;i<HN;i++){t+=h[j*HN+i]<sea-.3?1:0;A[(j+1)*(HN+1)+i+1]=A[j*(HN+1)+i+1]+t}}
+ for(let j=EDGE_;j<HN-EDGE_;j++)for(let i=EDGE_;i<HN-EDGE_;i++){const o=j*HN+i,e=h[o]-sea;raw[o]=raw[o]<.02?0:raw[o]*.917;
+  for(let n=0;n<2;n++){const q=n?o+HN:o+1,dh=h[o]-h[q],m=e-dh*.5,ad=Math.abs(dh),sand=m>-2.2&&m<2,tal=sand?.5:.98;let f=m>0?dh*.0012:0;if(ad>tal)f+=(dh>0?ad-tal:tal-ad)*(sand?.02:.014);if(f!==0){D[o]-=f;D[q]+=f}}
+  if(e>-1.5&&e<3.5){const w=(A[(j+5)*(HN+1)+i+5]-A[(j-4)*(HN+1)+i+5]-A[(j+5)*(HN+1)+i-4]+A[(j-4)*(HN+1)+i-4])/81;if(w>.12)D[o]-=GNAW*smooth(.12,.5,w)*smooth(-1.5,-.3,e)*(1-smooth(1.5,3.5,e))*(W.gnaw[o]+.5*raw[o])}}
+ for(let j=EDGE_;j<HN-EDGE_;j++)for(let i=EDGE_;i<HN-EDGE_;i++){const o=j*HN+i;h[o]+=D[o]}}
+const GNAW=.004;
+/* what is due at tick t (a multiple of GT); sea: how high the sea stands, for a pass of the weather. Says whether anything moved */
+function groundStep(W,t,sea){let any=false;
+ for(const e of W.edits){if(e.t==='c'||!(e.at<t)||t-GT>=e.at+e.dur)continue;const a=clamp((t-GT-e.at)/e.dur,0,1),b=Math.min(1,(t-e.at)/e.dur);(e.t==='l'?lava:isle)(W,e,a,b);any=true}
+ // the weather comes with the next step
+ if(any)W.hv++;return any}
+/* the ground of a world that was saved at this tick, from what had happened to it */
+function regrow(W,edits,seas,tick){let n=0;const due=t=>{while(n<edits.length&&edits[n].at<t){const e=edits[n++];W.edits.push(e);if(e.t==='c')crater(W,e)}};
+ for(let t=GT;t<=tick;t+=GT){due(t);groundStep(W,t,seas[t/ET-1])}due(1e9);W.seas=seas}
 /* The outline of a world's land, one of five, from the number (by a generator of its own): one continent, islands scattered over the sea, two lands with
    a strait between them, a ring round an inland sea that is open to the sea outside in one place or two, a long coast that winds right across the map.
    outline gives back a function of a place (nx, nz, from -1 to 1 across the map): how much that place belongs to the land, in the units of the noise
@@ -202,7 +250,7 @@ function genWorld(P){
    e=up(es)+smooth(.58,.98,m)*(4+8*upl*upl)+smooth(.82,.995,m)*smooth(bq-.17,bq+.21,B[o])*mA*(.45+.55*Math.pow(rid,1.4))}
   else e=-bed(o,nx,nz);
   h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*(e0>0?smooth(3,16,e0):.5*smooth(3,8,-e)+.5*smooth(8,20,-e)))}
- const W={P,h,shape:SH.kind,sea0:sea,volc:[],vents:[],edits:[]};
+ const W={P,h,shape:SH.kind,sea0:sea,volc:[],vents:[],edits:[],seas:[],raw:new Float32Array(N),hv:0,reefV:0};
  const nv=1+(P.geo>.4?1:0)+(P.geo>.8?1:0);
  for(let v=0;v<nv;v++){let x=0,z=0;for(let t=0;t<40;t++){x=(r()-.5)*WS*.62;z=(r()-.5)*WS*.62;if(W.volc.every(o=>Math.hypot(o.x-x,o.z-z)>120))break}
   /* a low cone with a long foot, 33 degrees under its top and 20 half way down. One that stands in the sea is as much wider as it has further to rise,
@@ -216,6 +264,7 @@ function genWorld(P){
     and the more where it is some four deep. Where they are comes from the number alone; what stands on them is S.reef */
  const n8=noise2(P.seed+857),r4=mkRng(P.seed*23+5),at=[],G=2.9;
  for(let z=-WS/2+8;z<WS/2-8;z+=G)for(let x=-WS/2+8;x<WS/2-8;x+=G){const px=x+(r4()-.5)*G*.8,pz=z+(r4()-.5)*G*.8,c=r4(),q=sea-hAt(W,px,pz);if(q<1.6||q>9)continue;at.push({x:px,z:pz,k:regOf(px,pz),w:fbm(n8,px*.04+50,pz*.04+50,2)+.1*c-.004*(q-4)*(q-4)})}
+ {const n9=noise2(P.seed+941);W.gnaw=new Float32Array(N);for(let o=0;o<N;o++)W.gnaw[o]=smooth(.36,.72,fbm(n9,(o%HN)*.045+9,(o/HN|0)*.045+9,2))}   /* where the sea gnaws at the land, and how much (weather) */
  W.reefs=at.sort((a,b)=>b.w-a.w).slice(0,REEFS).sort((a,b)=>a.k-b.k);W.reefAt=[];W.reefs.forEach((o,i)=>(W.reefAt[o.k]=W.reefAt[o.k]||[]).push(i));
  return W}
 
@@ -297,16 +346,16 @@ function castOf(P,a){const r=mkRng(P.seed*2957+41),C=new Set(),wet=(P.ocean-.5)*
 function newSim(P){
  const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
-  sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,reef:{z:new Uint8Array(W.reefs.length),f:new Uint8Array(W.reefs.length),by:new Int32Array(NR),c:new Float32Array(NR),t:[0,0]},
+  sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,reef:{z:new Uint8Array(W.reefs.length+2*ISLER),f:new Uint8Array(W.reefs.length+2*ISLER),by:new Int32Array(NR),c:new Float32Array(NR),t:[0,0]},
   stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,weeds:0,green:0,ferns:0,trees:0,bodies:0,movers:0,ashore:0,walkers:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
- for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','gf','Kc','Km','Kr','Ka','Kp','prod','mProd','cons','tmp'])S[n]=new Float32Array(NR);
+ for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','gf','Kc','Km','Kr','Ka','Kp','prod','mProd','cons','tmp','raw'])S[n]=new Float32Array(NR);
  S.ice=new Uint8Array(NR);S.Kq=new Float32Array(NR*NB);S.mG=new Float32Array(NR*NB);S.bt=new Float32Array(NR*BW);
  const n=noise2(P.seed+501);
  for(let k=0;k<NR;k++){const x=rcx(k),z=rcz(k);S.lat[k]=z/(WS/2);S.nut[k]=.55+.45*n(x*.02,z*.02);S.moist[k]=clamp(.25+.95*n(x*.013+9,z*.013+3),.15,1);S.rf[k]=.75+.5*n(x*.37+31,z*.37)}
- regionElev(S);S.Tg=targetT(S);updateEnv(S);
+ S.isle=islePlan(S);regionElev(S);S.Tg=targetT(S);updateEnv(S);
  say(S,'era',CHEMN[0]+'. '+CHEM[0]);return S}
 function regionElev(S){const W=S.W;
- for(let k=0;k<NR;k++){const x0=(k%RG)*RS-WS/2,z0=(k/RG|0)*RS-WS/2;let s=0;for(let j=0;j<5;j++)for(let i=0;i<5;i++)s+=hAt(W,x0+(i+.5)*RS/5,z0+(j+.5)*RS/5);S.rElev[k]=s/25;
+ for(let k=0;k<NR;k++){const x0=(k%RG)*RS-WS/2,z0=(k/RG|0)*RS-WS/2;let s=0,n=0,w=0;for(let j=0;j<5;j++)for(let i=0;i<5;i++){const x=x0+(i+.5)*RS/5,z=z0+(j+.5)*RS/5,h=hAt(W,x,z);s+=h;if(h>S.sea){n++;w+=W.raw[Math.round((z+WS/2)/CELL)*HN+Math.round((x+WS/2)/CELL)]}}S.rElev[k]=s/25;S.raw[k]=n?w/n:0;
   const cx=x0+RS/2,cz=z0+RS/2;let v=0;for(const o of W.vents){const d=Math.hypot(o.x-cx,o.z-cz);v=Math.max(v,Math.exp(-d*d/600))}
   for(const o of W.volc){const d=Math.hypot(o.x-cx,o.z-cz);v=Math.max(v,.3*Math.exp(-d*d/1400))}S.vent[k]=v}}
 /* gf: how much of the air's gases reaches a place (all of it on land, less in deep water and at a vent) */
@@ -368,6 +417,8 @@ function calcSuit(S,s){
   if(purple)v*=Math.min(1.8,red+1.2*S.vent[k]);
   if(!hardy)v*=(1-smooth(42,58,T))*smooth(-28,-8,T);
   if(e>0){const m=S.moist[k];v*=air?lerp(.8,1,m):plant?((inn&I.VASC)?lerp(.45,1,m):m*m):lerp(.6,1,m);if(S.ice[k])v*=air?.5:.12}
+  /* new rock is settled in the old order: a crust, then mosses, then what has stems, trees last. And there is little to eat on it */
+  if(land&&S.raw[k]>.03){const w=S.raw[k];v*=plant?((inn&I.WOOD)?1-smooth(.12,.26,w):(inn&I.VASC)?1-smooth(.28,.48,w):s.kind==='lichen'?1:1-smooth(.55,.8,w)):1-.7*smooth(.3,.7,w)}
   /* builders of reefs want the light of the shallows; and a reef is a good place to live for whatever has a body */
   if(reefy&&e<=0){if(s.kind==='coral')v*=lerp(.55,1.15,smooth(-18,-6,e));v*=1+.35*S.reef.c[k]}
   q[k]=v<.004?0:v}}
@@ -782,7 +833,7 @@ function evMeteor(S,x,z,m,user){
  if(!user&&(m=calm(S,m))<0)return;
  const W=S.W,R=S.R;x=clamp(x,-225,225);z=clamp(z,-225,225);
  const rad=5+24*m,k0=regOf(x,z),wet=hAt(W,x,z)<S.sea-1,n0=S.sp.length,G=m*m,Rb=rad*4.5;
- const ed={t:'c',x,z,r:rad,d:rad*.4};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;W.reefs.forEach((o,i)=>{if(Math.hypot(o.x-x,o.z-z)<rad*1.2)S.reef.z[i]=0});reefCover(S);
+ const ed={t:'c',at:S.tick,x,z,r:rad,d:rad*.4};W.edits.push(ed);crater(W,ed);regionElev(S);S.terrainDirty=true;W.reefs.forEach((o,i)=>{if(Math.hypot(o.x-x,o.z-z)<rad*1.2)S.reef.z[i]=0});reefCover(S);
  S.dust=Math.min(1.3,S.dust+G*1.3);blast(S,x,z,Rb,.995,false);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-x,rcz(k)-z),f=clamp(1.2-d/Rb,0,1);if(f>0){S.orgB[k]+=.5*m*f+.05;S.nutB[k]+=1.2*m*f}
   else if(wet&&Math.abs(S.e[k])<5)for(const s of S.sp)s.pop[k]*=1-.5*m}
@@ -793,8 +844,7 @@ function evMeteor(S,x,z,m,user){
 function evVolcano(S,vi,m,user){
  if(!user&&(m=calm(S,m))<0)return;
  const W=S.W,R=S.R,v=W.volc[vi];if(!v)return;const n0=S.sp.length,cat=m>.8,k0=regOf(v.x,v.z);
- /* lava runs far and lies thin, so that a cone does not grow into a spire over a story */
- const ed={t:'l',x:v.x,z:v.z,r:v.R*(.8+.3*m),d:.6+2.4*m,p:1.3};W.edits.push(ed);applyEdit(W,ed);regionElev(S);S.terrainDirty=true;
+ if(user||S.tick<LATE*TOTAL)for(let i=m>.75?3:m>.4?2:1;i>0;i--)W.edits.push(lavaRun(S,v,m));
  blast(S,v.x,v.z,30+70*m,.97*(.5+.5*m),true);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-v.x,rcz(k)-v.z);S.nutB[k]+=1.5*m*Math.exp(-d*d/16000)}
  S.dust=Math.min(1.3,S.dust+.22*m+(cat?.45:0));S.co2P+=.7*m;S.acid=Math.min(1,S.acid+.15*m+.7*m*m);S.ventBoost+=.8*m;S.h2+=.03*m;
@@ -803,6 +853,15 @@ function evVolcano(S,vi,m,user){
  say(S,'event',cat?`The crust splits. ${nm} pours out lava and ash for an age. The seas turn sour and the air grows thick.`:m>.4?`${nm} erupts. Ash falls far and wide and the seas grow more acid.`:`${nm} rumbles and builds new rock.`).m=r3(m);
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+160,ext:S.extinct,n:n0});
  S.fx.push({t:'volcano',vi,m});updateEnv(S)}
+/* Where lava runs: out of the crater on one side or another (of four the lowest) and down the slope it finds, on into the sea for a few steps, or until it has gone as far as it can.
+   It runs far and lies thin, so that a cone does not grow into a spire over a story */
+function lavaRun(S,v,m){const W=S.W,R=S.R,p=[],r1=x=>Math.round(x*10)/10;let a=0,lo=1e9;
+ for(let i=0;i<4;i++){const b=R()*TAU,h=Math.max(S.sea-6,hAt(W,v.x+Math.cos(b)*v.R*1.1,v.z+Math.sin(b)*v.R*1.1));if(h<lo){lo=h;a=b}}
+ let x=v.x+Math.cos(a)*v.R*.17,z=v.z+Math.sin(a)*v.R*.17,dx=Math.cos(a),dz=Math.sin(a),b=0;
+ for(let i=0,wet=0,n=18+30*m;i<n&&wet<6;i++){const e=hAt(W,x,z)-S.sea;if(e<-5.5||Math.abs(x)>ROOMIN-14||Math.abs(z)>ROOMIN-14)break;if(e<0)wet++;p.push(r1(x),r1(z));
+  const gx=hAt(W,x-4,z)-hAt(W,x+4,z),gz=hAt(W,x,z-4)-hAt(W,x,z+4),l=Math.hypot(gx,gz)||1,k=.5*Math.min(1,l/1.4),o=Math.hypot(x-v.x,z-v.z)||1;
+  b=b*.8+(R()-.5)*.75;const nx=dx*.6+gx/l*k-dz*b*.6+(x-v.x)/o*.12,nz=dz*.6+gz/l*k+dx*b*.6+(z-v.z)/o*.12,q=Math.hypot(nx,nz)||1;dx=nx/q;dz=nz/q;x+=dx*3;z+=dz*3}
+ return{t:'l',at:S.tick,dur:120+GT*Math.round(12*m),x:v.x,z:v.z,r:v.R,w:8+4*m,d:.5+m,sea:r3(S.sea),p}}
 function evSolar(S,m,user){
  if(!user&&(m=calm(S,m))<0)return;
  const R=S.R,n0=S.sp.length,sh=clamp(S.o2/.17+S.ch4/.2,0,1);
@@ -812,6 +871,39 @@ function evSolar(S,m,user){
  say(S,'event',(m>.6?'A violent solar storm':'A solar storm')+' washes over the planet.'+(!S.alive?' Hard light breaks molecules apart and knits new ones.':sh<.4?' With nothing in the air to shield it, life near the surface burns. In the deep, nothing notices.':S.o2>S.ch4?' The ozone layer takes most of the blow. Mutations run high for a while.':' The haze takes most of the blow. Mutations run high for a while.'));
  if(S.alive&&(user||m>.3))S.pending.push({at:S.tick+120,ext:S.extinct,n:n0});
  S.fx.push({t:'solar',m})}
+/* ---------- islands ----------
+   Once or twice in a story, and before its last hour, a vent in the sea builds a low island, 24 to 46 units across, over four to six eruptions of 200 ticks with quiet between them: the first
+   comes to just under the water, the second over it. S.isle: at, the ticks at which one is to begin; cur, the one that is being built (k its region, j how many eruptions it has had, next the tick
+   of the next, up when it came over the water, end when it was done, li, fe, tr when lichens or mosses, stems and trees first stood on it); old, those that are done. The wind brings plants to
+   them (settle), and the new rock (S.raw) sees to the order. */
+function islePlan(S){const R=S.R,at=[TOTAL*(.15+.17*R())|0],b=R(),c=R();if(b<.3+.4*S.P.geo)at.push(TOTAL*(.46+.14*c)|0);return{at,cur:null,old:[]}}
+function islePlace(S,r){const W=S.W,R=S.R;
+ for(let t=0;t<240;t++){const k=R()*NR|0,x=rcx(k)+(R()-.5)*9,z=rcz(k)+(R()-.5)*9,dep=S.sea-hAt(W,x,z),easy=t>140;
+  if(Math.abs(x)>190||Math.abs(z)>190||dep<3.5||dep>(easy?16:10)||S.moist[k]<(easy?.3:.5)||S.ice[k]||W.volc.some(o=>Math.hypot(o.x-x,o.z-z)<o.R*.5+r)||S.isle.old.some(o=>Math.hypot(o.x-x,o.z-z)<70))continue;
+  let open=true;for(let a=0;a<14&&open;a++)for(const q of[r*.8,r*1.3+(easy?3:8)])if(S.sea-hAt(W,x+Math.cos(a*TAU/14)*q,z+Math.sin(a*TAU/14)*q)<(easy?.8:1.5)){open=false;break}
+  if(open)return{k,x,z,dep}}
+ return null}
+function isles(S){const L=S.isle,W=S.W,R=S.R,t=S.tick;let c=L.cur;
+ if(!c&&L.at.length&&t>=L.at[0]&&S.P.nature){const r=14+9*R(),p=t<TOTAL*.72?islePlace(S,r):null;
+  if(!p){if(t>=TOTAL*.72)L.at.shift();else L.at[0]=t+300;return}
+  L.at.shift();c=L.cur=Object.assign(p,{r,top:2.6+.09*r,f:1+.3*R(),a:R()*TAU,g:R()*1e6|0,sea:r3(S.sea),n:4+(R()*3|0),j:0,next:t,t0:t,up:0,end:0,li:0,fe:0,tr:0});
+  say(S,'event',`The sea boils in the ${dirName(c.k)} sea. A vent has opened in the floor, and rock piles up around it.`).m=.3}
+ if(c&&c.j<c.n&&t>=c.next){const b=c.dep/(c.dep+c.top),at=j=>j<1?0:j<2?b*.94:b+(1-b)*(j-1)/(c.n-1),e={t:'i',at:t,dur:200,x:c.x,z:c.z,r:c.r,top:c.top,f:c.f,a:c.a,g:c.g,sea:c.sea,dep:c.dep,s0:at(c.j),s1:at(c.j+1)};
+  c.j++;c.next=t+300+GT*(R()*26|0);if(c.j===c.n)e.last=1;W.edits.push(e);S.fx.push({t:'isle',x:c.x,z:c.z,m:c.j===2?.65:.3});
+  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-c.x,rcz(k)-c.z);S.nutB[k]+=.6*Math.exp(-d*d/5000)}}
+ if(c&&!c.up&&hAt(W,c.x,c.z)>S.sea+.4){c.up=t;say(S,'event',`An island breaks the surface of the ${dirName(c.k)} sea, black and steaming.`).m=.7;if(S.alive)chapter(S,'isle')}
+ if(c&&c.j>=c.n&&t>c.next-60){c.end=t;L.old.push(c);L.cur=null;say(S,'event','The fire under the new island dies down. Its rock cools in the wind.').m=.2}
+ if(S.alive&&t%20===0)for(const o of L.cur?L.old.concat(L.cur):L.old)if(o.up)settle(S,o)}
+/* What the wind and the waves bring to an island: now and then a few of some land plant that can live there by now. And what is told of it */
+function settle(S,o){const R=S.R,k=o.k,fit=S.sp.filter(s=>s.est&&s.guild===1&&(s.inn&I.LAND)&&(s.inn&I.MULTI)&&!(s.inn&I.FLIGHT)&&s.suit[k]>.04),x=R();
+ if(x<.16&&fit.length){const s=fit[R()*fit.length|0];if(s.pop[k]<.6)s.pop[k]=.6}
+ for(const[key,f,what]of[['li',s=>!(s.inn&I.VASC),'The first green on the new island: ${n} takes hold on the bare rock.'],['fe',s=>(s.inn&I.VASC)&&!(s.inn&I.WOOD),''],['tr',s=>s.inn&I.WOOD,'Trees on the new island. ${n} has found the soil deep enough.']]){
+  if(o[key])continue;const s=fit.find(s=>f(s)&&s.pop[k]>4);if(!s)continue;o[key]=S.tick;if(what)say(S,'mile',what.replace('${n}',s.name),k,s.id)}}
+/* the ground, at the head of a tick */
+function ground(S){const t=S.tick,W=S.W;if(t%GT)return;let sea=0;if(t%ET===0)W.seas.push(sea=r3(S.sea));
+ if(!groundStep(W,t,sea))return;regionElev(S);
+ /* a reef that has come to stand dry wears away, also where nobody builds */
+ if(t%ET===0){let any=false;const z=S.reef.z;W.reefs.forEach((o,i)=>{if(z[i]&&S.sea-hAt(W,o.x,o.z)<.9){z[i]=Math.max(0,z[i]-125);any=true}});if(any)reefCover(S)}}
 function nature(S){
  if(!S.P.nature)return;const R=S.R;
  /* the young planet is struck more often, but only while it is bare: life comes early, and the rain of rock is over by then.
@@ -823,7 +915,7 @@ function nature(S){
 
 function simTick(S){
  if(over(S))return;
- S.tick++;globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
+ S.tick++;ground(S);globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
  if(S.alive){
   if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S);reefs(S)}
   if(!S.sp.length){S.alive=false;S.chem=5;const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=st.weeds=st.green=st.ferns=st.trees=st.bodies=st.movers=st.ashore=st.walkers=0;say(S,'era','Nothing is left alive. The chemistry starts over.')}}
@@ -837,19 +929,19 @@ function saveSim(S){
  const arr=a=>Array.from(a,r3),sparse=a=>{const o=[];for(let k=0;k<NR;k++)if(a[k]>0)o.push(k,r3(a[k]));return o};
  return{v:SAVEV,P:S.P,tick:S.tick,rng:S.R.o.a,alive:S.alive,lifeT:S.lifeT,chem:S.chem,origin:S.origin,chap:S.chap,chapN:S.chapN,chapQ:S.chapQ,chapT:S.chapT,
   g:[S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy],
-  org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,nextId:S.nextId,innFirst:S.innFirst,innBy:S.innBy,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
+  org:arr(S.org),orgB:arr(S.orgB),nutB:arr(S.nutB),edits:S.W.edits,seas:S.W.seas,isle:S.isle,nextId:S.nextId,innFirst:S.innFirst,innBy:S.innBy,innTry:S.innTry,kinds:S.kinds,extinct:S.extinct,
   sp:S.sp.map(s=>({id:s.id,parent:s.parent,born:s.born,est:s.est,gain:s.gain,guild:s.guild,inn:s.inn,ph:s.ph,br:s.br,nic:s.nic,b:s.b,size:r3(s.size),topt:r3(s.topt),ttol:r3(s.ttol),hab:r3(s.hab),htol:r3(s.htol),r0:r3(s.r0),mut:r3(s.mut),hue:r3(s.hue),hue2:r3(s.hue2),v:s.v.map(r3),prey:s.prey,hT:s.hT,hN:r3(s.hN),hA:s.hA,kept:s.kept,herd:s.herd,bite:r3(s.bite),peak:r3(s.peak),name:s.name,pop:sparse(s.pop)})),
   dead:S.dead,log:S.log,pending:S.pending,reef:[S.reef.t,Array.from(S.reef.z,(z,i)=>z*4+S.reef.f[i]),Array.from(S.reef.by)]}}
 function loadSim(o){
  if(o.v!==SAVEV)throw new Error('a world from another version');
- const S=newSim(o.P);for(const e of o.edits){S.W.edits.push(e);applyEdit(S.W,e)}regionElev(S);
+ const S=newSim(o.P);regrow(S.W,o.edits,o.seas,o.tick);S.isle=o.isle;
  S.tick=o.tick;S.alive=o.alive;S.lifeT=o.lifeT;S.chem=o.chem;S.origin=o.origin;S.chap=o.chap;S.chapN=o.chapN;S.chapQ=o.chapQ;S.chapT=o.chapT;S.era=S.chap.length;
  [S.sea,S.Tg,S.co2,S.co2P,S.o2,S.iron,S.dust,S.acid,S.storm,S.stormAmp,S.ventBoost,S.blue,S.iceAge,S.ch4,S.h2,S.hazy]=o.g;
  S.org.set(o.org);S.orgB.set(o.orgB);S.nutB.set(o.nutB);S.nextId=o.nextId;S.innFirst=o.innFirst;S.innBy=o.innBy;S.innTry=o.innTry;S.kinds=o.kinds;S.extinct=o.extinct;
  S.dead=o.dead;S.log=o.log;S.pending=o.pending;
  for(const d of o.sp){const s=mkSpecies(S,null);S.nextId--;Object.assign(s,d,{pop:s.pop});let km=0,kv=0;for(let i=0;i<d.pop.length;i+=2){s.pop[d.pop[i]]=d.pop[i+1];s.tot+=d.pop[i+1];if(d.pop[i+1]>kv){kv=d.pop[i+1];km=d.pop[i]}}s.kmax=km;derive(s);S.sp.push(s)}
  {const B=S.reef,[t,z,by]=o.reef;B.t=t;z.forEach((v,i)=>{B.z[i]=v>>2;B.f[i]=v&3});B.by.set(by);reefCover(S)}
- updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
+ regionElev(S);updateEnv(S);S.terrainDirty=true;S.R.o.a=o.rng;return S}   /* the dice last: nothing above may have thrown them */
 
 
-export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,applyEdit,stamp,kindOf,derive,breath,eats,hunter,over,roll};
+export{nature,TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,hsl,KIND,STEPW,SAVEV,placeName,I,simTick,WS,HN,fbm,RG,mkRng,lerp,smooth,mix3,RS,regOf,noise2,gauss,stamp,GT,kindOf,derive,breath,eats,hunter,over,roll};
