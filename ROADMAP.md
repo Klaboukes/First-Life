@@ -21,14 +21,14 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | look |
 | 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
 | 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | busy |
-| 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
+| 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | look |
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
 | 21 | [Green ground](#21-green-ground) | medium | | look |
 | 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | look |
 | 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | look |
 | 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | look |
-| 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | to do |
+| 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | look |
 | 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
 | 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
@@ -61,7 +61,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7; 57% after 22; 22% after 9 | under 35% |
 | Kinds that nearly every world has at the end | 29; 35 after increment 7; 36 after 22; 1 after 9 | 8 at most |
 | Shots an hour | 80; 28 after increment 6 (25 to 32 in a watch) | 25 to 30 |
-| Times an hour through the water's surface | 24; none after increment 6 (1.7 in the hours of the first firsts, two dives in 2.4 hours) | 2 at most |
+| Times an hour through the water's surface | 24; none after increment 6 (1.7 in the hours of the first firsts, two dives in 2.4 hours); 5.4 since increment 12 lets it dive again, about twice an hour | 2 at most |
 | Largest change of brightness in two seconds (of 255) | 75; 24 of the camera's doing after increment 6, but more (42, 73) when an animal flies past right before the lens, which is for increment 11 | under 25 |
 
 ## The increments
@@ -407,3 +407,5 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **9, Every world its own cast** (11 December 2026). Two worlds share 22% of their kinds (57% before), and one kind turns up nearly everywhere (36 before); all 105 were met in 24 worlds. A world's cast is 20 to 40 kinds, not the 15 to 20 that were meant. New things come slower late in the day: 1.3 firsts in the last hour, where there were 4.
 - **10, Every world its own colours** (11 December 2026). 79 to 95% of a world's plants are near its one colour (a third before), and animals keep out of it. Of six late worlds side by side two were both blue, and a teal one read as green.
 - **15, An album of worlds** (11 December 2026). Twenty pages take 285 KB beside two whole worlds of 530 KB; a full browser loses only the oldest pages, one that blocks storage only the album. Not tried in Firefox.
+- **11, Nothing in front of the lens** (11 December 2026). What lives and smoke fade before the eye; ten minutes among sky jellies change the brightness by 11 at most (13 before), a late No. 11211 by 25 (26).
+- **12, Under water, without an edge** (11 December 2026). Light, distance and a bed that goes on, no edge seen; going in or out changes the brightness by 25 at most (66 before increment 6), for about the same frame time. The eye dives about twice an hour again, 5.4 trips through the surface, which is over increment 6's goal of 2.
