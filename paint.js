@@ -61,7 +61,7 @@ const LOOKS=[GOLDEN,
  /* a jade evening: a lemon sun in a sea-green sky */
  mkLook('jade',15,[1.22,.86,.4],[.15,.25,.33],[.045,.042,.03],[[.2,.34,.4],[.95,.64,.2],[.05,.2,.34],[.42,.42,.32],[.014,.08,.19],[.06,.1,.14],[.62,.46,.3],[.85,.5,.12],[1.5,1.05,.4],[.26,.16,.1],[1.3,.82,.28]],[1.15,1.0,.62],[.96,1.1,1.05],[.008,.052,.058],.0018)],SILVER=LOOKS[2],EMBER=LOOKS[3];
 /* THE DAY. The light of a world goes from one look to another while its story runs: the same two for the same number (dayFor). Of the two it draws, the
-   one with the higher sun is its morning; the other is its evening, with much of the embers in it, so that every day ends red and warm. The sun sinks
+   one with the higher sun is its morning, with some silver in it; the other is its evening, with much of the embers in it, so that every day begins clear and ends red and warm. The sun sinks
    from its morning height (20 to 34°) to 7.5 to 9.5°, straight down: its bearing is the world's own, so no shadow swings round. The Sun of the
    setup screen weighs in: a faint, far one is a small pale disc that leaves more to the sky and is found in the cool looks more often, a close,
    fierce one is large, strong and often red.
@@ -76,7 +76,7 @@ function mixLook(A,B,t){const m=(a,b)=>mix3(a,b,t);return{sun:m(A.sun,B.sun),amb
 function dayFor(P){
  const r=mkRng(P.seed*53+19),w=clamp(P.warm,0,1),wt=[1.3,1,lerp(1.6,.5,w),lerp(.4,1.7,w),lerp(1.5,.6,w)];
  const pick=skip=>{let t=0;for(let i=0;i<wt.length;i++)if(i!==skip)t+=wt[i];let x=r()*t;for(let i=0;i<wt.length;i++){if(i===skip)continue;x-=wt[i];if(x<0)return i}return skip?0:1};
- const ia=pick(-1),A=LOOKS[ia],B=LOOKS[pick(ia)],a=A.el>B.el?A:B,b=a===A?B:A,red=b===EMBER?1:lerp(.45,.65,r()),e1=lerp(7.5,9.5,r()),e0=clamp(a.el+9+(r()-.5)*6,20,34),az=r()*TAU,pale=0,hz=(.9+.25*r())*lerp(.92,1.1,P.ocean===undefined?.5:P.ocean);
+ const ia=pick(-1),A=LOOKS[ia],B=LOOKS[pick(ia)],a=A.el>B.el?A:B,b=a===A?B:A,red=b===EMBER?1:lerp(.45,.65,r())+(b.name==='jade'?.25:0),e1=lerp(7.5,9.5,r()),e0=clamp(a.el+9+(r()-.5)*6,20,34),az=r()*TAU,pale=a===SILVER?0:lerp(.3,.5,r()),hz=(.9+.25*r())*lerp(.92,1.1,P.ocean===undefined?.5:P.ocean);
  const own=L=>({...L,sun:mul(L.sun,lerp(.86,1.14,w)),amb:mul(L.amb,lerp(1.08,.94,w)),haze:L.haze*hz});
  if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return{name:FORCE,a:L,b:L,e0:L.el,e1:L.el,az:L.dir?Math.atan2(L.dir[0],-L.dir[2]):az,size:1,desc:FORCE+' (shown)'}}
  return{name:A.name,a:own(mixLook(a,SILVER,pale)),b:own(mixLook(b,EMBER,red)),e0,e1,az,size:lerp(.72,1.36,w),desc:a.name+(pale?` with ${Math.round(pale*100)}% silver`:'')+' into '+b.name+(b===EMBER?'':` with ${Math.round(red*100)}% ember`)}}   /* name: the look drawn first, which the colours of what grows go by (growFor) all day */

@@ -4,7 +4,7 @@ A relaxing game about watching life evolve on a painted 3D planet.
 
 **[Play the game](https://klaboukes.github.io/First-Life/)**
 
-You shape a young planet, then let it run while you get on with your day. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike: each has land of its own shape (one continent, scattered islands, two lands with a strait, a ring round an inland sea, a long winding coast), its own cast of living kinds and its own colour of leaf, and not every world gets as far as land, flight or minds. The light goes along with your day: a higher sun when the story begins, a low red one when it ends.
+You shape a young planet, then let it run while you get on with your day. Over the hours chemistry becomes cells, and cells become forests, swimmers and flyers. No two worlds turn out alike: each has land of its own shape (one continent, scattered islands, two lands with a strait, a ring round an inland sea, a long winding coast), its own cast of living kinds and its own colour of leaf, and not every world gets as far as land, flight or minds. The light goes along with your day: a clear morning when the story begins, a low red sun when it ends.
 
 ## How to play
 
