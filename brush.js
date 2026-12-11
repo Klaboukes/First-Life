@@ -7,7 +7,7 @@ import * as THREE from 'three';
 export const NF=32;   /* numbers per stroke */
 /* 0-2 start, 3 width | 4-6 control point, 7 seed | 8-10 end, 11 birth | 12-14 pigment one, 15 shape
    16-18 pigment two, 19 dryness | 20-22 the surface it lies on (none: it faces the eye), 23 opacity
-   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze)
+   24, 25 sway of the two ends (24 below zero: a petal that folds up and opens again, see WORLD in the vertex shader), 26 light coming through, 27 glows (less haze)
    28-30 the colour it had before (REPAINT) or 28 the second it is wiped away (MORTAL), 31 has an old colour
    shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light */
 export function layer(max){return{a:new Float32Array(max*NF),n:0,max}}
@@ -148,7 +148,10 @@ void main(){
 #ifdef WORLD
  float ph=A.x*.031+A.z*.023;
  vec2 sw=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5));
- A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
+ float s0=max(a6.x,0.);
+ /* a petal (its first sway is below zero): it stands up against its fellows and lies open again, once in three minutes and over twenty seconds, a field of them in a slow wave */
+ if(a6.x<0.){float f=smoothstep(-.35,.35,sin(uTime*.035+ph*6.))*min(1.,-a6.x)*.92;B=mix(B,A+vec3(0.,distance(A,B),0.),f);C=mix(C,A+vec3(0.,distance(A,C),0.),f);}
+ A.xz+=sw*s0;B.xz+=sw*a6.y;C.xz+=sw*(s0+a6.y)*.5;
  vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
 #ifdef THIN
  /* low growth thins out with the distance, each mark at a distance of its own (from its seed), so there is no ring where it stops;
