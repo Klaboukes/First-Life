@@ -22,16 +22,16 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
 | 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | look |
 | 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | look |
-| 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
+| 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | look |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
 | 21 | [Green ground](#21-green-ground) | medium | | look |
 | 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | look |
 | 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | look |
 | 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | look |
 | 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | look |
-| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
-| 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
-| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
+| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | busy |
+| 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | look |
+| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | busy |
 | 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
@@ -412,3 +412,5 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **11, Nothing in front of the lens** (11 December 2026). What lives and smoke fade before the eye; ten minutes among sky jellies change the brightness by 11 at most (13 before), a late No. 11211 by 25 (26).
 - **12, Under water, without an edge** (11 December 2026). Light, distance and a bed that goes on, no edge seen; going in or out changes the brightness by 25 at most (66 before increment 6), for about the same frame time. The eye dives about twice an hour again, 5.4 trips through the surface, which is over increment 6's goal of 2.
 - **19, An interface that belongs in the painting** (11 December 2026). The hand the owner chose from three trial pages: scratched letters, brushed signs for buttons, dark patches of paint under text, a chapter's name written on and dried away. The worst word stands 5.5 to 1 against the picture behind it; the setup screen fits at 640x280; nothing loads from outside. Not tried on a touch screen.
+- **14, Planets of different shapes** (11 December 2026). Five outlines drawn from the number: islands, a strait, a ring, a long coast, one continent. Steep land under 12% at worst; life ashore on all of a hundred rolled planets.
+- **23, Reefs and shallows** (11 December 2026). Shallow water 27 to 32% of the map (9 to 17 before), reef builders on 79 planets of a hundred (40 before), reefs that stay pale when they die. One world in thirty (No. 9151) now takes 2.29 hours to twenty lineages, over increment 7's two.
