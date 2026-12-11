@@ -1037,10 +1037,10 @@ function drawShoal(h,time,cosView,under){
   else if(v.kind==='seahorse'){ls(.08,0,.42,-.02,0,-.2,.13,.08,v.a1);ls(-.02,0,-.2,-.16,0,-.42,.05,.02,v.aL)}
   else if(v.kind==='gardeneel')ls(0,0,-.05,.12,0,(.3+.4*smooth(-.4,.6,Math.sin(time*.25+sd*40)))*(1-hide),.06,.05,v.a1);
   else if(v.kind==='lookout'){ls(0,0,-.05,.04,0,.8*(.2+.8*smooth(-.5,.3,Math.sin(time*.22+sd*40)))*(1-hide),.13,.1,v.a1);dab(0,0,.02,.12,EARTH)}
-  else if(v.kind==='roller'&&Math.sin(time*.16+ph)>0)dab(0,0,.26,.28,v.a1);
   else if(m===2){const b=Math.sin(aph);ls(.5,0,0,-.25,b*.05,0,.17,.1,v.a1);ls(-.2,b*.05,0,-.62,-b*.14,0,.1,.03,v.aL)}
   else if(m===1){const b=Math.sin(aph);ls(0,-.36,.1,0,.36,.1,.26,.24,v.a1);ls(0,0,0,.1*b,.05,-.7,.2,.05,v.aL)}
-  else{const b=Math.sin(aph)*.12;ls(-.32,0,.24,.36,0,.24,.2,.15,v.a1);ls(.15,.1,.2,.15+b,.22,0,.06,.03,v.aD);ls(-.15,-.1,.2,-.15-b,-.22,0,.06,.03,v.aD)}}}
+  else{const b=Math.sin(aph)*.12;if(v.kind==='roller'){const q=smooth(-.15,.15,Math.sin(time*.16+ph));if(q>.01){LL=L*q;dab(0,0,.26,.28,v.a1);LL=L*(1-q);if(q>.99)continue}}
+   ls(-.32,0,.24,.36,0,.24,.2,.15,v.a1);ls(.15,.1,.2,.15+b,.22,0,.06,.03,v.aD);ls(-.15,-.1,.2,-.15-b,-.22,0,.06,.03,v.aD)}}}
 /* a hunter among small prey: it goes for one of them, the others part before it, and it takes up to three */
 function stepRaids(dt,time){
  if(time>raidT&&RAIDS.length<2&&SHOALS.length){raidT=time+.7;const h=SHOALS[Math.random()*SHOALS.length|0];
