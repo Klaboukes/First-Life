@@ -1,6 +1,6 @@
 /* The brush of the interface (its look is hand/brushed.css, beside this file). Every sign, line, dab and patch that the interface shows
    is painted here, by script, and handed to the CSS as a custom property of the root: --i-meteor and so on the signs of the buttons,
-   --rule and --rule2 a long line in cream and in gold, --line and --under a short one, --knob and --ring a dab and an empty one, --card and --notes the dark patch that text is
+   --rule and --rule2 a long line in cream and in gold, --line and --under a short one, --knob and --ring a dab and an empty one, --go the gold that Begin stands on, --card and --notes the dark patch that text is
    read on. --gold and --sh (the darkest colour, as three numbers) are plain colours.
 
    The gold and the dark come from the light of the world that is open. game.js sends a "look" event with the eighteen colours of its sky
@@ -64,6 +64,7 @@ const SIGN={
  down:[['M7 16C13 22 19 28 24 34',6],['M41 15C35 21 29 28 24 34',6]],
  on:[['M6 25C16 23 28 26 41 24',5.5],['M28 11C32 16 36 20 42 24C36 28 32 32 28 37',4.5]]};
 SIGN.open=SIGN.book;SIGN.shut=SIGN.cross;   /* the field notes and the menu while they are there: gold */
+SIGN.begin=SIGN.sprout;   /* the sprout on the gold of Begin: dark */
 const GOLDEN=['meteor','volcano','sun','open','shut','fast','back'],seeds={};Object.keys(SIGN).forEach((n,i)=>seeds[n]=12+i);
 
 /* ---- what is painted ---- */
@@ -87,8 +88,8 @@ function colours(sky){const at=i=>[sky[i*3],sky[i*3+1],sky[i*3+2]],add=(a,b,k)=>
 async function dress(sky){const me=++job,c=colours(sky),n3=c=>c.map(v=>Math.round(v)).join();
  ROOT.setProperty('--gold',css(c.gold));ROOT.setProperty('--sh',n3(c.sh));
  const jobs=[['--card',680,640,41,(g,W,H)=>patch(g,W,H,c.sh,mix(c.sh,c.deep,.5),7)],['--notes',900,640,43,(g,W,H)=>patch(g,W,H,lum(c.sh,.45),lum(c.sh,.9),7)],
-  line('--rule2',c.gold,'#fff0c4',.1),line('--under',c.gold,'#fff0c4',.3,220),['--knob',60,60,5,g=>dab(g,60,c.gold,'#fff2cf')],...GOLDEN.map(n=>sign(n,c.gold,'#fff0cf'))];
- if(!creamed)jobs.unshift(...Object.keys(SIGN).filter(n=>!GOLDEN.includes(n)).map(n=>sign(n,...CREAM)),line('--rule','#f7efdc','#e8dcc0',.35),line('--line','#f7efdc','#e8dcc0',.35,160),
+  line('--rule2',c.gold,'#fff0c4',.1),line('--under',c.gold,'#fff0c4',.3,220),['--knob',60,60,5,g=>dab(g,60,c.gold,'#fff2cf')],['--go',460,140,47,(g,W,H)=>patch(g,W,H,c.gold,mix(c.gold,'#fff2cf',.35),4)],sign('begin',c.sh,c.sh),...GOLDEN.map(n=>sign(n,c.gold,'#fff0cf'))];
+ if(!creamed)jobs.unshift(...Object.keys(SIGN).filter(n=>!GOLDEN.includes(n)&&n!=='begin').map(n=>sign(n,...CREAM)),line('--rule','#f7efdc','#e8dcc0',.35),line('--line','#f7efdc','#e8dcc0',.35,160),
   ['--ring',72,72,9,g=>{let d='';for(let i=0;i<=30;i++){const u=-1.9+i/30*5.75,q=26*(1+.03*Math.sin(u*2));d+=(i?'L':'M')+(36+Math.cos(u)*q).toFixed(2)+' '+(36+Math.sin(u)*q).toFixed(2)}along(g,d,6,...CREAM,1,.75)}]);
  for(const j of jobs){await new Promise(r=>setTimeout(r,0));if(me!==job)return;await show(...j,me)}
  creamed=true}

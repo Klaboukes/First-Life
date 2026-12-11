@@ -1,8 +1,8 @@
 /* The hand of the interface: Brushed. Letters scratched in with a pen and signs painted with a brush, straight on the picture with nothing
    behind them; what there is to read lies on a thin patch of dark strokes that the picture shows through. Two faces, one weight of each:
-   Nothing You Could Do for names, headings and words to press, Alegreya Sans for what is small or long.
+   Nothing You Could Do for names, headings and words to press, Alegreya Sans for what is small or long and for every sentence, a question too.
 
-   The strokes are painted by hand/brushed.js, which puts them here as custom properties (--i-..., --rule, --rule2, --line, --under, --knob, --ring,
+   The strokes are painted by hand/brushed.js, which puts them here as custom properties (--i-..., --rule, --rule2, --line, --under, --knob, --ring, --go,
    --card, --notes), with the gold and the dark of the world's own light (--gold, --sh: three numbers). This file is the rest of the look.
    index.html says where things are and when they show; game.js takes the tokens below for the tree.
 
@@ -22,7 +22,7 @@ u{text-decoration:none}
 #curtain{background:var(--ink)}
 
 /* ---- the pen ---- */
-.brand,.count,.name,.who h3,.page h3,.tabs button,.sp b,.tnote b,.sl>span,.dur legend,.dur span,.fore,button>u{font-family:var(--display);font-weight:400;-webkit-text-stroke:.9px currentColor}
+.brand,.count,.name,.who h3,.page h3,.tabs button,.sp b,.tnote b,.sl>span,button>u{font-family:var(--display);font-weight:400;-webkit-text-stroke:.9px currentColor}
 
 /* ---- the signs ---- */
 .sign{flex:none;display:block;width:44px;height:44px;background:center/29px 29px no-repeat;filter:drop-shadow(0 0 2px rgba(var(--sh),.95)) drop-shadow(0 0 7px rgba(var(--sh),.7));transition:transform .3s}
@@ -174,8 +174,8 @@ body.awake .legend::before{transition-duration:.3s}
 .brand.big{font-size:64px;line-height:1.3}
 .lede{margin:4px 0 16px;font-size:16.5px;line-height:1.36}
 .shape{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
-.fore{grid-column:1/-1;margin:4px 0 12px;min-height:calc(1.4em*3);font-size:18.5px;line-height:1.4;color:var(--gold)}
-.sl>span,.dur legend{font-size:18.5px;line-height:1.3}
+.fore{grid-column:1/-1;margin:6px 0 12px;min-height:calc(1.36em*3);font-size:16.5px;line-height:1.36;color:var(--gold)}
+.sl>span{font-size:18.5px;line-height:1.3}
 .sl small{font-size:13.5px;line-height:1.2}
 /* a slider is a dab of gold on one pull of the brush */
 .sl input{display:block;height:27px;margin:0;appearance:none;-webkit-appearance:none;background:var(--rule) 0 50%/100% 12px no-repeat;cursor:pointer}
@@ -184,9 +184,9 @@ body.awake .legend::before{transition-duration:.3s}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:27px;height:27px;border:0;background:var(--knob) 0/100% 100% no-repeat}
 .sl input::-moz-range-thumb{width:27px;height:27px;border:0;border-radius:0;background:var(--knob) 0/100% 100% no-repeat}
 .dur{margin:0 0 8px}
-.dur legend{padding:0;margin-bottom:2px}
+.dur legend{padding:0;margin-bottom:2px;font-size:16.5px;line-height:1.36}
 .dur div{gap:0 26px}
-.dur span{position:relative;padding:3px 0 12px;font-size:19px;line-height:1.3}
+.dur span{position:relative;padding:3px 0 12px;font-size:17px;line-height:1.3}
 .dur span::after{content:"";position:absolute;left:-8px;right:-10px;bottom:0;height:12px;background:var(--under) 0/100% 100% no-repeat;opacity:0;transition:opacity .3s}
 .dur label:hover span::after{opacity:.5}
 .dur input:checked+span::after{opacity:1}
@@ -196,10 +196,14 @@ body.awake .legend::before{transition-duration:.3s}
 .chk input:checked{background-image:var(--knob)}
 .seedrow{gap:4px 14px;margin:0 0 4px}
 .seedrow input{width:4.2em;height:32px;margin-left:8px;padding:0 4px 4px;border:0;background:var(--line) 0 100%/100% 8px no-repeat;font-size:17px}
-.go{gap:0 22px;margin-left:-14px}
+.go{gap:6px 22px;margin-top:10px}
 .go .sign{width:54px;height:54px;background-size:30px 30px}
-.go .primary u{font-size:38px}
-.go .primary .sign{width:86px;height:80px;background-size:58px 58px}
+/* what starts it all is the one thing on the screen that is painted full: gold, with the word in the dark of the world on it */
+.go .primary{margin-left:-8px;padding:0 34px 0 20px;background:var(--go,linear-gradient(var(--gold),var(--gold))) 0/100% 100% no-repeat;color:rgb(var(--sh));text-shadow:none;transition:filter .3s}
+.go .primary:hover{filter:brightness(1.1)}
+.go .primary u,.go .primary:hover u{font-size:34px;color:inherit;-webkit-text-stroke-width:1.3px}
+.go .primary .sign{width:56px;height:68px;background-image:var(--i-begin);background-size:42px 42px;filter:none}
+.go #cont{margin-left:-8px}
 .go #cont .sign{width:44px}
 .go #cont u span{font:500 17px var(--ui);-webkit-text-stroke:0}
 .go button:hover u,.seedrow button:hover u,.who button:hover u,.page button:hover u{color:var(--gold)}
@@ -211,9 +215,10 @@ body.awake .legend::before{transition-duration:.3s}
 .setup.f1 .brand.big{font-size:52px}
 .setup.f1 .lede{margin:0 0 10px;font-size:16px}
 .setup.f1 .shape{gap:4px 28px}
-.setup.f1 .fore{margin-bottom:6px;font-size:17.5px}
-.setup.f1 .go .primary .sign{width:70px;height:62px;background-size:48px 48px}
-.setup.f1 .go .primary u{font-size:34px}
+.setup.f1 .fore{margin-bottom:6px;font-size:16px}
+.setup.f1 .go{margin-top:4px}
+.setup.f1 .go .primary .sign{width:50px;height:56px;background-size:36px 36px}
+.setup.f1 .go .primary u{font-size:30px}
 .setup.f3 .brand.big{font-size:42px;margin-bottom:8px}
 .setup.f3 .card{padding-top:6px;padding-bottom:4px}
 .setup.f3 .seedrow,.setup.f3 .dur{margin-bottom:0}
@@ -224,17 +229,19 @@ body.awake .legend::before{transition-duration:.3s}
 .setup.f5 .card{padding-left:24px;padding-right:20px}
 .setup.f5 .brand.big{font-size:32px;line-height:1.2;margin-bottom:2px}
 .setup.f5 .sl small{display:none}
-.setup.f5 .fore{font-size:15.5px;line-height:1.3;min-height:0;margin:0}
-.setup.f5 .dur span{font-size:16px;padding-bottom:10px}
+.setup.f5 .fore{font-size:14.5px;line-height:1.3;min-height:0;margin:0}
+.setup.f5 .dur span{font-size:15px;padding-bottom:10px}
 .setup.f5 .dur div{gap:0 16px}
-.setup.f5 .dur legend,.setup.f5 .sl>span{font-size:16px}
+.setup.f5 .dur legend{font-size:14.5px}
+.setup.f5 .sl>span{font-size:16px}
 .setup.f5 .chk{font-size:14px}
 .setup.f5 .sign{height:36px}
 .setup.f5 .go{flex-wrap:nowrap;gap:0 8px}
 .setup.f5 .go #cont u{font-size:15px;line-height:1.15}
 .setup.f5 .go #cont u span{font-size:14px}
-.setup.f5 .go .primary .sign{width:54px;height:46px;background-size:36px 36px}
-.setup.f5 .go .primary u{font-size:27px}
+.setup.f5 .go .primary{padding:0 22px 0 12px}
+.setup.f5 .go .primary .sign{width:36px;height:40px;background-size:28px 28px}
+.setup.f5 .go .primary u{font-size:24px}
 .setup.f5 .go button u,.setup.f5 .seedrow button u{font-size:16px}
 
 /* ---- narrow and low windows ---- */
@@ -244,7 +251,7 @@ body.awake .legend::before{transition-duration:.3s}
 .side{left:34px;right:34px;bottom:88px;top:auto;width:auto}.side.wide{width:auto}
 .legend{left:20px;width:calc(100vw - 40px);bottom:62px}.legend::before{left:-20px;bottom:-62px;width:640px;max-width:none}
 .timeline{left:20px;right:20px}
-.cap{font-size:16px}.card{padding-left:24px;padding-right:20px}.brand.big{font-size:52px}.dur div{gap:0 18px}.dur span{font-size:18px}}
+.cap{font-size:16px}.card{padding-left:24px;padding-right:20px}.brand.big{font-size:52px}.dur div{gap:0 18px}}
 @media (max-height:600px){.wall{margin-top:8px}.side{top:92px;bottom:76px}}
 @media (max-height:600px) and (max-width:760px){.side{top:auto}}
 @media (max-height:440px){.brand{font-size:27px}.controls button,.controls .sign{height:44px}.controls .sign{background-size:34px 34px}.controls u{top:43px}
