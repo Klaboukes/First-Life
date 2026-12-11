@@ -196,7 +196,7 @@ As built: "finished" is a story whose close was told, so a page closed in the se
 
 **Why:** every lineage drifts to a hue of its own, so a wooded coast late in the day is dots of every colour.
 
-**What to do:** a world gets a palette for what grows: two or three neighbouring hues that carry it, one that stands against them, used sparingly, all chosen to go with its light (`lightFor`). Plants are pulled toward it, flowers and animals may stand out from it. The coloured dots in the Life list come straight from a lineage's hue (`s.hue`), so they have to follow.
+**What to do:** a world gets a palette for what grows: two or three neighbouring hues that carry it, one that stands against them, used sparingly, all chosen to go with its light (`dayFor`). Plants are pulled toward it, flowers and animals may stand out from it. The coloured dots in the Life list come straight from a lineage's hue (`s.hue`), so they have to follow.
 
 **Done when:** six late worlds side by side each have a colour one can name; animals still stand out from the plants; the tree's family colours are unchanged.
 
@@ -235,7 +235,7 @@ As built: "finished" is a story whose close was told, so a page closed in the se
 
 **What to do:** first a trial, to be looked at before the rest is built. The light goes from the world's first look to its second over the story, ending low and warm, perhaps with stars for the closing. Keep the sun's bearing, so that shadows need not swing. Colours change the way a region's plants do now: repainted in place, stroke by stroke, a few regions at a time, so slowly that nobody sees it happen. The sun's height and the baked shade follow in a few steps during the day.
 
-**The trial** is `trials/light.html`: three ways a day could go, to be chosen from. What it taught: the way a region's plants change is itself to be seen (its wet paint shines), so the land has to be given its new colours in place without a brush stroke, in steps too small to see, every region once in half a minute; the sky, the water and the animals take the light anew with every frame as it is. The numbers are in `docs/checks.md`.
+**The trial** is `trials/light.html`: three ways a day could go, to be chosen from. What it taught: the way a region's plants change is itself to be seen (its wet paint shines), so the land has to be given its new colours in place without a brush stroke, in steps too small to see, every region once in half a minute; the sky, the water and the animals take the light anew with every frame as it is. The numbers are in `docs/checks.md`. The owner chose the second way: morning into evening, red, warm and low at the end, without stars or a night.
 
 **Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more.
 

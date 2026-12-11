@@ -11,7 +11,7 @@
 // EVENTS      impacts, eruptions, storms
 // THE EASEL   the passes, the camera, what game.js calls
 import * as THREE from 'three';
-import {WS,HN,RG,NR,RS,TAU,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter} from './sim.js';
+import {WS,HN,RG,NR,RS,TAU,TOTAL,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter} from './sim.js';
 import {NF,layer,room,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat} from './brush.js';
 
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -31,8 +31,8 @@ let S=null,SEA=0,T0=0,NOW=0;const HALF=WS/2;
 /* =====================================================================
    THE MOTIF
    ===================================================================== */
-/* The light never changes while a world lasts: a low sun, a cool sky above, warm light thrown back by the ground. But each
-   world has its own. A look is a whole palette that was tuned as one: where the sun stands, the colour it throws (sun), what
+/* A low sun, a cool sky above, warm light thrown back by the ground. Each world has a light of its own, which goes from its morning to
+   its evening while its story runs (THE DAY, below). A look is a whole palette that was tuned as one: where the sun stands, the colour it throws (sun), what
    the sky gives the shade (amb), what the ground throws back (bnc), the eighteen colours of the sky (the order is with
    skyBase in brush.js), the sun's disc, the far ranges in shade and in sun, what the sun does to the warm accents (tint),
    clear water, and the thickness of the air.
@@ -59,39 +59,51 @@ const LOOKS=[GOLDEN,
  /* embers: a red sun nearly down, magenta over violet */
  mkLook('ember',9.5,[1.5,.6,.2],[.19,.16,.35],[.07,.034,.022],[[.3,.17,.38],[1.1,.36,.09],[.1,.1,.34],[.56,.17,.28],[.028,.04,.17],[.085,.055,.15],[.7,.22,.22],[1.0,.26,.05],[1.6,.75,.22],[.34,.08,.1],[1.5,.48,.13]],[1.56,.8,.56],[1.06,.84,.8],[.014,.036,.06],.0022),
  /* a jade evening: a lemon sun in a sea-green sky */
- mkLook('jade',15,[1.22,.86,.4],[.15,.25,.33],[.045,.042,.03],[[.2,.34,.4],[.95,.64,.2],[.05,.2,.34],[.42,.42,.32],[.014,.08,.19],[.06,.1,.14],[.62,.46,.3],[.85,.5,.12],[1.5,1.05,.4],[.26,.16,.1],[1.3,.82,.28]],[1.15,1.0,.62],[.96,1.1,1.05],[.008,.052,.058],.0018)];
-/* The light of a world: one look with up to half of a second one mixed in, both drawn from its number, so the same world
-   always has the same light. Its sun (the Sun of the setup screen) weighs in: a faint, far one is a small pale disc that
-   leaves more to the sky and is found in the cool looks more often, a close, fierce one is large, strong and often red.
-   Where the sun stands round the compass and how high (8.5° to 27°, always low: the picture lives on raking light) come from
-   the number too. */
+ mkLook('jade',15,[1.22,.86,.4],[.15,.25,.33],[.045,.042,.03],[[.2,.34,.4],[.95,.64,.2],[.05,.2,.34],[.42,.42,.32],[.014,.08,.19],[.06,.1,.14],[.62,.46,.3],[.85,.5,.12],[1.5,1.05,.4],[.26,.16,.1],[1.3,.82,.28]],[1.15,1.0,.62],[.96,1.1,1.05],[.008,.052,.058],.0018)],SILVER=LOOKS[2],EMBER=LOOKS[3];
+/* THE DAY. The light of a world goes from one look to another while its story runs: the same two for the same number (dayFor). Of the two it draws, the
+   one with the higher sun is its morning; the other is its evening, with much of the embers in it, so that every day ends red and warm. The sun sinks
+   from its morning height (20 to 34°) to 7.5 to 9.5°, straight down: its bearing is the world's own, so no shadow swings round. The Sun of the
+   setup screen weighs in: a faint, far one is a small pale disc that leaves more to the sky and is found in the cool looks more often, a close,
+   fierce one is large, strong and often red.
+
+   The hour comes from the story (HOUR, 0 to 1), so a world that has ended keeps its last light. Sky, water, haze and animals take the light with every
+   frame; what is baked into strokes is gone over a little at a time by dayLight (under THE EASEL) */
 const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0],GK=.3/Math.hypot(.5,.81);export let SUNAZ=0;
-let LIGHT=GOLDEN,SHK=1,FORCE=null;
-function lightFor(P){
- if(FORCE&&FORCE.sky)return FORCE;
- if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return L===GOLDEN?{...L,dir:norm(L.dir),size:1,desc:'golden (shown)'}:{...L,dir:aim(L.el,SUNAZ),size:1,desc:L.name+' (shown)'}}
+const SMOKE=[1.5,1.1,.9];let LIGHT=GOLDEN,SHK=1,FORCE=null,DAY=null,HOUR=0,HELD=null;   /* FORCE: a look by name that the console shows; HELD: the hour it holds the light at */
+const hourNow=()=>HELD===null?clamp(S.tick/TOTAL,0,1):HELD;
+function mixLook(A,B,t){const m=(a,b)=>mix3(a,b,t);return{sun:m(A.sun,B.sun),amb:m(A.amb,B.amb),bnc:m(A.bnc,B.bnc),sky:A.sky.map((c,i)=>m(c,B.sky[i])),disc:A.disc.map((c,i)=>m(c,B.disc[i])),far:A.far.map((c,i)=>m(c,B.far[i])),
+ tint:m(A.tint,B.tint),water:m(A.water,B.water),haze:lerp(A.haze,B.haze,t)}}
+function dayFor(P){
  const r=mkRng(P.seed*53+19),w=clamp(P.warm,0,1),wt=[1.3,1,lerp(1.6,.5,w),lerp(.4,1.7,w),lerp(1.5,.6,w)];
  const pick=skip=>{let t=0;for(let i=0;i<wt.length;i++)if(i!==skip)t+=wt[i];let x=r()*t;for(let i=0;i<wt.length;i++){if(i===skip)continue;x-=wt[i];if(x<0)return i}return skip?0:1};
- const ia=pick(-1),ib=pick(ia),A=LOOKS[ia],B=LOOKS[ib],t=r()*r()*.55,m=(a,b)=>mix3(a,b,t),ks=lerp(.86,1.14,w),ka=lerp(1.08,.94,w);
- const el=clamp(lerp(A.el,B.el,t)+(r()-.5)*6,8.5,27),az=r()*TAU;
- return{name:A.name,dir:aim(el,az),sun:mul(m(A.sun,B.sun),ks),amb:mul(m(A.amb,B.amb),ka),bnc:m(A.bnc,B.bnc),sky:A.sky.map((c,i)=>m(c,B.sky[i])),disc:[m(A.disc[0],B.disc[0]),m(A.disc[1],B.disc[1])],
-  far:[m(A.far[0],B.far[0]),m(A.far[1],B.far[1])],tint:m(A.tint,B.tint),water:m(A.water,B.water),haze:lerp(A.haze,B.haze,t)*(.9+.25*r())*lerp(.92,1.1,P.ocean===undefined?.5:P.ocean),size:lerp(.72,1.36,w),
-  desc:`${A.name} with ${Math.round(t*100)}% ${B.name}, sun ${el.toFixed(1)}° up at ${Math.round(az*180/Math.PI)}°`}}
+ const ia=pick(-1),A=LOOKS[ia],B=LOOKS[pick(ia)],a=A.el>B.el?A:B,b=a===A?B:A,red=b===EMBER?1:lerp(.45,.65,r()),e1=lerp(7.5,9.5,r()),e0=clamp(a.el+9+(r()-.5)*6,20,34),az=r()*TAU,pale=0,hz=(.9+.25*r())*lerp(.92,1.1,P.ocean===undefined?.5:P.ocean);
+ const own=L=>({...L,sun:mul(L.sun,lerp(.86,1.14,w)),amb:mul(L.amb,lerp(1.08,.94,w)),haze:L.haze*hz});
+ if(FORCE){const L=LOOKS.find(l=>l.name===FORCE);if(L)return{name:FORCE,a:L,b:L,e0:L.el,e1:L.el,az:L.dir?Math.atan2(L.dir[0],-L.dir[2]):az,size:1,desc:FORCE+' (shown)'}}
+ return{name:A.name,a:own(mixLook(a,SILVER,pale)),b:own(mixLook(b,EMBER,red)),e0,e1,az,size:lerp(.72,1.36,w),desc:a.name+(pale?` with ${Math.round(pale*100)}% silver`:'')+' into '+b.name+(b===EMBER?'':` with ${Math.round(red*100)}% ember`)}}   /* name: the look drawn first, which the colours of what grows go by (growFor) all day */
 function aim(el,az){const e=el*Math.PI/180,c=Math.cos(e);return[Math.sin(az)*c,Math.sin(e),-Math.cos(az)*c]}
-function setLight(P){const L=LIGHT=lightFor(P),d=L.dir;
- for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i]}
- const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=Math.atan2(d[0],-d[2]);SHK=clamp(GK/Math.max(.01,d[1]/hl),LIGHT.shk||.6,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
- U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);U.uHaze.value=L.haze;L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3))}
+/* the light of this hour: the colours go over slowly at first and faster toward the end, the sun sinks evenly */
+function setLight(){const L=LIGHT=mixLook(DAY.a,DAY.b,Math.pow(HOUR,1.5)),d=aim(lerp(DAY.e0,DAY.e1,HOUR),DAY.az);
+ for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i];SMOKE[i]=[1.5,1.1,.9][i]*(L.sun[i]+L.amb[i])/(GOLDEN.sun[i]+GOLDEN.amb[i])}   /* SMOKE: the light on smoke and ash (drawParts) */
+ const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=DAY.az;SHK=clamp(GK/(d[1]/hl),.4,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
+ U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3))}
 const shade=new Float32Array(HN*HN);
 function sunVis(x,y,z){let v=1;const W=S.W;
  for(let k=1;k<=26;k++){const d=k*k*.6+1.5,g=hAt(W,x+SUN[0]*d,z+SUN[2]*d),py=y+SUN[1]*d;v=Math.min(v,clamp((py-g)/(d*.045)+.55,0,1));if(v<=0)return 0}return v}
-function bakeShade(){const W=S.W,c=WS/(HN-1);for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2;shade[j*HN+i]=sunVis(x,W.h[j*HN+i]+.4,z)}}
+function bakeShade(j0=0,j1=HN){const W=S.W,c=WS/(HN-1);for(let j=j0;j<j1;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2;shade[j*HN+i]=sunVis(x,W.h[j*HN+i]+.4,z)}}
 function shadeAt(x,z){const fx=clamp((x/WS+.5)*(HN-1),0,HN-1.001),fz=clamp((z/WS+.5)*(HN-1),0,HN-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,o=j*HN+i;return(shade[o]*(1-u)+shade[o+1]*u)*(1-v)+(shade[o+HN]*(1-u)+shade[o+HN+1]*u)*v}
 /* Paint for a surface: its own colour under this light. Light wraps a little round the form. Under water the
    sun is spread and filtered: no hard shade, less red, dimmer with depth. */
-function lit(alb,n,vis,y,k=1){let d=Math.max((n[0]*SUN[0]+n[1]*SUN[1]+n[2]*SUN[2]+.38)/1.38,0);const up=.5+.5*n[1];d*=y<SEA?.6+.4*vis:vis;
- if(y<SEA){const att=Math.exp(-(SEA-y)*.05),a=.45+.55*att;d=(d*.4+.3)*att;return[alb[0]*(SUNC[0]*d*.55+AMB[0]*.5*a)*k,alb[1]*(SUNC[1]*d*1.05+AMB[1]*a)*k,alb[2]*(SUNC[2]*d*1.5+AMB[2]*.95*a)*k]}
- return[alb[0]*(SUNC[0]*d+AMB[0]*up+BNC[0])*k,alb[1]*(SUNC[1]*d+AMB[1]*up+BNC[1])*k,alb[2]*(SUNC[2]*d+AMB[2]*up+BNC[2])*k]}
+const LV=[0,0,0];
+/* the light (LV) on a side that faces (nx,ny,nz), at height y and as far in the sun as vis says */
+function lightOn(nx,ny,nz,vis,y){let d=Math.max((nx*SUN[0]+ny*SUN[1]+nz*SUN[2]+.38)/1.38,0);const up=.5+.5*ny;d*=y<SEA?.6+.4*vis:vis;
+ if(y<SEA){const att=Math.exp(-(SEA-y)*.05),a=.45+.55*att;d=(d*.4+.3)*att;LV[0]=SUNC[0]*d*.55+AMB[0]*.5*a;LV[1]=SUNC[1]*d*1.05+AMB[1]*a;LV[2]=SUNC[2]*d*1.5+AMB[2]*.95*a}
+ else for(let i=0;i<3;i++)LV[i]=SUNC[i]*d+AMB[i]*up+BNC[i]}
+function lit(alb,n,vis,y,k=1){lightOn(n[0],n[1],n[2],vis,y);return[alb[0]*LV[0]*k,alb[1]*LV[1]*k,alb[2]*LV[2]*k]}
+/* A stroke that lies on the ground keeps its colour as it is without any light (L.u, five numbers: the first pigment, how much lighter the second is, and the height
+   it was lit at), so that it can be lit again at any hour of the day, where it lies, with nothing but its colours changed (relit) */
+function unlit(L,i,alb,r,g,b,two,y){const u=L.u||(L.u=new Float32Array(L.max*5)),o=i/NF*5;u[o]=alb[0]*r;u[o+1]=alb[1]*g;u[o+2]=alb[2]*b;u[o+3]=two;u[o+4]=y}
+function relit(L,from,n){const a=L.a,u=L.u;if(u)for(let i=from;i<from+n;i++){const o=i*NF,p=i*5;lightOn(a[o+20],a[o+21],a[o+22],shadeAt((a[o]+a[o+8])/2,(a[o+2]+a[o+10])/2),u[p+4]);
+ for(let e=0;e<3;e++){const c=u[p+e]*LV[e];a[o+12+e]=c;a[o+16+e]=c*u[p+3]}}}
 /* the height of the ground; outside the map the sea bed goes on (bedH): from the height at the edge it goes over to BED, the middle of what lies along the edges, and down in
    a long slope into the dark. groundH in brush.js has the same rule, but for the swells */
 let BED=-30;
@@ -158,7 +170,6 @@ function groundAlb(x,z,h,ny){const e=h-SEA,sl=1-ny,X=x+NOX,Z=z+NOZ,n1=fbm(X*.11,
  if(e>0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(n1-.5)*5))*(1-smooth(.5,.8,sl))*(1-cap);if(sn>0)c=mix3(c,[.93,.90,.97],sn)
   const wet=1-smooth(.05,.9,e);if(wet>0)c=mix3(c,[c[0]*.55,c[1]*.57,c[2]*.64],wet)}
  return c}
-function groundPaint(x,z,k){const h=H(x,z),n=nrm(x,z);return lit(groundAlb(x,z,h,n[1]),n,shadeAt(x,z),h,k)}
 
 const COMMON=commonGLSL(WS,HN);
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:'high-performance'});
@@ -172,17 +183,23 @@ const FXN=128,fxData=new Uint8Array(FXN*FXN*4),texFx=new THREE.DataTexture(fxDat
 const iceData=new Uint8Array(NR),texIce=new THREE.DataTexture(iceData,RG,RG,THREE.RedFormat);texIce.magFilter=texIce.minFilter=THREE.LinearFilter;U.tIce.value=texIce;
 function uploadHeights(){const h=S.W.h;for(let i=0;i<h16.length;i++)h16[i]=THREE.DataUtils.toHalfFloat(h[i]);texH.needsUpdate=true}
 
-/* ---------- the sky: long strokes on a dome, swept round the sun; laid once for a world, repainted by the brush ---------- */
+/* ---------- the sky: long strokes on a dome, swept round the sun; repainted by the brush, and turned with the sun as it sinks ---------- */
 const SKY=layer(3700),AUR=layer(380),FARL=layer(560);
-function paintSky(){const R=mkRng(11),rr=(a,b)=>a+(b-a)*R(),ds=LIGHT.size;SKY.n=0;AUR.n=0;
- for(let i=0;i<3600;i++){const y=-.02+Math.pow(R(),1.55)*1.0,az=R()*TAU,c=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*c,y,-Math.cos(az)*c];
-  const sd=Math.max(dot(d,SUN),0),flat=norm(cross(d,[0,1,0])),ring=norm(cross(d,SUN)),k=Math.pow(sd,2.5)*.8;
-  let t=norm(add(mul(flat,1-k),mul(ring,k*(dot(flat,ring)<0?-1:1))));const up=norm(cross(t,d)),j=(R()-.5)*(.25+.5*y);t=norm(add(mul(t,Math.cos(j)),mul(up,Math.sin(j))));
-  const len=(.07+.13*R())*(.7+1.1*Math.max(y,0))*(1-.45*Math.pow(sd,6)),w=len*rr(.2,.34),bow=(R()-.5)*len*.3,p0=norm(mad(d,t,-len/2)),pm=norm(mad(d,up,bow)),p2=norm(mad(d,t,len/2));
-  put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,[0,0,0],[0,0,0],0,.5+(1-y)*1.6+R()*1.6,rr(.25,.6),1,R())}
- const e1=norm(cross(SUN,[0,1,0])),e2=cross(e1,SUN);
+const SKYN=3600;
+/* one stroke of the sky, always the same for its number but for the way it lies, which is level far from the sun and round it near by. On it goes while the sun sinks (again:
+   the stroke is there already, and keeps its beginning and its end) */
+function skyStroke(i,again){const R=mkRng(i*7919+11),y=-.02+Math.pow(R(),1.55)*1.0,az=R()*TAU,c=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*c,y,-Math.cos(az)*c],a=SKY.a,o=i*NF;
+ const sd=Math.max(dot(d,SUN),0),flat=norm(cross(d,[0,1,0])),v=cross(flat,d),ring=norm(cross(d,SUN)),k=Math.pow(sd,2.5)*.8,th=2*Math.atan2(dot(ring,v),dot(ring,flat)),f=.5*Math.atan2(k*Math.sin(th),1-k+k*Math.cos(th));   /* halfway from level to round, as lines without a direction */
+ let t=add(mul(flat,Math.cos(f)),mul(v,Math.sin(f)));if(again&&t[0]*(a[o+8]-a[o])+t[1]*(a[o+9]-a[o+1])+t[2]*(a[o+10]-a[o+2])<0)t=mul(t,-1);
+ const up=norm(cross(t,d)),j=(R()-.5)*(.25+.5*y);t=norm(add(mul(t,Math.cos(j)),mul(up,Math.sin(j))));
+ const len=(.07+.13*R())*(.7+1.1*Math.max(y,0))*(1-.45*Math.pow(sd,6)),w=len*lerp(.2,.34,R()),bow=(R()-.5)*len*.3,p0=norm(mad(d,t,-len/2)),pm=norm(mad(d,up,bow)),p2=norm(mad(d,t,len/2));
+ SKY.n=i;put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,[0,0,0],[0,0,0],0,.5+(1-y)*1.6+R()*1.6,lerp(.25,.6,R()),1,R())}
+/* the disc of the sun, the last strokes of the layer */
+function paintDisc(){const R=mkRng(13),ds=DAY.size,e1=norm(cross(SUN,[0,1,0])),e2=cross(e1,SUN);SKY.n=SKYN;
  for(let i=0;i<7;i++){const a=R()*TAU,r=i?.012*ds:0,d=norm(add(SUN,add(mul(e1,Math.cos(a)*r),mul(e2,Math.sin(a)*r)))),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-.02*ds)),p2=norm(mad(d,t,.02*ds));
   put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.034*ds,LIGHT.disc[0],LIGHT.disc[1],3,3.2+i*.12,.2,1,R())}
+ skyM.sync(SKYN,7)}
+function paintSky(){const R=mkRng(11),rr=(a,b)=>a+(b-a)*R();AUR.n=0;for(let i=0;i<SKYN;i++)skyStroke(i);paintDisc();
  /* the storm lights: tall curtains in the dark half of the sky, shown only while a storm lasts */
  const dir=(a,y)=>norm([Math.sin(a)*Math.sqrt(1-y*y),y,-Math.cos(a)*Math.sqrt(1-y*y)]);
  for(let cu=0;cu<7;cu++){const az0=SUNAZ+Math.PI+rr(-1.5,1.5),span=rr(.35,.85),yb=rr(.06,.2),ph=R()*7,n=26,lean=rr(-.05,.05);
@@ -202,16 +219,18 @@ const skyM=hang(strokeMesh(SKY,strokeMat(COMMON,['SKY'],{blend:true,depthTest:fa
 const aurM=hang(strokeMesh(AUR,strokeMat(COMMON,['SKY','AURORA'],{add:true,depthTest:false,minPx:3}),6),1.5);
 const farM=hang(strokeMesh(FARL,strokeMat(COMMON,['WORLD','FAR'],{blend:true,depthTest:false,minPx:3}),4),2);
 /* far islands: a few ranges on the horizon, hardly more than a breath of colour. Each world has its own. */
-function paintFar(){const R=mkRng(SEEDW*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;
+const FARU=[];   /* of each stroke: how far toward the sunny colour it lies, and how light its two pigments are */
+function paintFar(){const R=mkRng(SEEDW*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=FARU.length=0;
  /* far ranges: rows of broad strokes that run along the skyline, the crest first and the foot in the haze last */
  for(let q=0;q<5;q++){const g={az:SUNAZ+rr(-2.9,2.9),wd:rr(.3,.8),d:rr(1700,3200),h:rr(110,240)},n=Math.max(5,Math.round(g.wd*24));
   const hf=f=>f<=0||f>=1?0:g.h*Math.pow(Math.sin(Math.PI*f),.7)*(.45+.8*fbm((g.az+(f-.5)*g.wd)*9+g.d,3,3));
   let da=SUNAZ-g.az;da-=Math.round(da/TAU)*TAU;const sg=da<0?1:-1;
   for(const lv of[.9,.62,.34,.1])for(let i=0;i<n;i++){const f0=(i+R()*.7-.4)/n,f1=f0+rr(1.3,2.1)/n,fm=(f0+f1)/2,h0=hf(f0),h1=hf(f1),hm=hf(fm);if(hm<6)continue;
    const P=(f,y)=>{const az=g.az+(f-.5)*g.wd;return[Math.sin(az)*g.d,SEA-3+y,-Math.cos(az)*g.d]},k=lv>.2?lv:lv*.3,a=P(f0,h0*k),m=P(fm,hm*k+(lv>.2?hm*.04*(R()-.5):0)),b=P(f1,h1*k);
-   const sunny=clamp(.5+sg*(h1-h0)/(g.h*.5),0,1),c=mul(mix3(LIGHT.far[0],LIGHT.far[1],sunny*.6),.82+.2*lv),k1=1+(R()-.5)*.12,k2=1+(R()-.5)*.2;
-   const i0=put(FARL,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],hm*.4+g.h*.07,mul(c,k1),mul(c,k2),0,1.6+R()*2,.4,1,R());if(i0>=0)more(FARL,i0,0,0,.8+.1*R(),0)}}
+   const sunny=clamp(.5+sg*(h1-h0)/(g.h*.5),0,1),k1=(.82+.2*lv)*(1+(R()-.5)*.12),k2=(.82+.2*lv)*(1+(R()-.5)*.2),c=mix3(LIGHT.far[0],LIGHT.far[1],sunny*.6);
+   const i0=put(FARL,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],hm*.4+g.h*.07,mul(c,k1),mul(c,k2),0,1.6+R()*2,.4,1,R());if(i0>=0){more(FARL,i0,0,0,.8+.1*R(),0);FARU.push([sunny*.6,k1,k2])}}}
  farM.sync()}
+function relitFar(){FARU.forEach(([s,k1,k2],i)=>{const c=mix3(LIGHT.far[0],LIGHT.far[1],s);for(let e=0;e<3;e++){FARL.a[i*NF+12+e]=c[e]*k1;FARL.a[i*NF+16+e]=c[e]*k2}});farM.sync()}
 
 /* ---------- the land ----------
    Three sizes of stroke. The broad ones cover the whole world in one layer. The middle ones belong to a region
@@ -235,11 +254,11 @@ function buildGround(k,lv,L,base,fresh,time){
   let dx=n[0],dz=n[2];const gl=Math.hypot(dx,dz)||1;dx/=gl;dz/=gl;
   const bed=e<-1.1,run=bed?bedRun(x,z):0,ang=bed&&steep<.3?run+(R()-.5)*.8:Math.atan2(dz,dx)+(steep>.2||e>34?(R()-.5)*.6:Math.abs(e)<3?Math.PI/2+(R()-.5)*.3:steep>.08?Math.PI/2+(R()-.5)*1.1:(R()-.5)*TAU);dx=Math.cos(ang);dz=Math.sin(ang);
   const hl=len/2,bow=(R()-.5)*len*.16,lift=g.lift+len*.012,v1=(1+(R()-.5)*g.v)*(bed?1+.13*Math.sin((z*Math.cos(run)-x*Math.sin(run))*.9+n[0]*9):1),v2=1+(R()-.5)*g.v*1.8,t1=(R()-.5)*g.v*.6,kk=lv?rr(.9,1.12):1;
-  const c=lit(groundAlb(x,z,h,n[1]),n,shadeAt(x,z),h,kk),o=(base+q)*NF,had=fresh<2&&a[o+3]>0,or=a[o+12],og=a[o+13],ob=a[o+14];
+  const al=groundAlb(x,z,h,n[1]),c=lit(al,n,shadeAt(x,z),h,kk),o=(base+q)*NF,had=fresh<2&&a[o+3]>0,or=a[o+12],og=a[o+13],ob=a[o+14];
   const ax=x-dx*hl,az=z-dz*hl,bx=x+dx*hl,bz=z+dz*hl,mx=x-dz*bow,mz=z+dx*bow;
   L.n=base+q;const i=put(L,ax,H(ax,az)+lift,az,mx,H(mx,mz)+lift,mz,bx,H(bx,bz)+lift,bz,len*wk,[c[0]*v1*(1+t1),c[1]*v1,c[2]*v1*(1-t1)],[c[0]*v2*(1+t1),c[1]*v2,c[2]*v2*(1-t1)],0,
    fresh?(fresh>1?T0+(lv?2.6:1.1)+Math.random()*2.6:time+Math.random()*1.2):time+((x-x0)*sx+(z-z0)*sz+42)/84*3.2+Math.random()*.8,g.dry,1,R());
-  lie(L,i,n);if(had){a[o+28]=or;a[o+29]=og;a[o+30]=ob;a[o+31]=1}}
+  lie(L,i,n);unlit(L,i,al,kk*v1*(1+t1),kk*v1,kk*v1*(1-t1),v2/v1,h);if(had){a[o+28]=or;a[o+29]=og;a[o+30]=ob;a[o+31]=1}}
  L.n=Math.max(keep,base+N)}
 /* under the strokes: the ground as flat tone, so no gap between strokes is ever bare. Its colour changes as the strokes'
    does: each point keeps the colour it had (terWas) and goes over to the new one from terEase[0] on, at the rate terEase[1] */
@@ -258,18 +277,25 @@ for(let i=0;i<TG*TG;i++){terEase[i*2]=-1e6;terEase[i*2+1]=1}
    vec4 fx=texture(tFx,vW.xz/WS+.5);c=mix(c,vec3(.014,.011,.012),fx.r*.92)+vec3(2.8,.72,.1)*fx.g*fx.g+uRing.w*exp(-sq((length(vW.xz-uRing.xy)-uRing.z)/5.))*vec3(1.6,1.2,.7);
    c=hazed(c*(1.-.55*min(uDust,1.)),vW);
    float w=smoothstep(0.,.25,uWash*1.25-texture(tNoise,vW.xz*.0031).g);oCol=vec4(wash(c,w),1.);}`,{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})),3)}
+/* part of one of its attributes goes to the card: all of it is 1.5 MB. Many parts at once go as one */
+function toneSend(A,from,n){const r=A.updateRanges;if(r.length>60){A.clearUpdateRanges();from=0;n=A.array.length}A.addUpdateRange(from,n);A.needsUpdate=true}
+/* the tone of point q, which is at (x,z). What it is without any light is kept (toneU: its colour, the way the ground faces there, its height), so that toneRow can light a row of points again */
+const toneU=new Float32Array(TG*TG*7);
+function tone(q,x,z){const h=H(x,z),n=nrm(x,z),a=groundAlb(x,z,h,n[1]),u=q*7;for(let e=0;e<3;e++){toneU[u+e]=a[e]*.92;toneU[u+3+e]=n[e]}toneU[u+6]=h;toneLit(q,x,z)}
+function toneLit(q,x,z){const u=q*7;lightOn(toneU[u+3],toneU[u+4],toneU[u+5],shadeAt(x,z),toneU[u+6]);for(let e=0;e<3;e++)terCol[q*3+e]=toneU[u+e]*LV[e]}
+function toneRow(j){for(let i=0;i<TG;i++)toneLit(j*TG+i,gridAt(i),gridAt(j));toneSend(terGeo.attributes.color,j*TG*3,TG*3)}
 function terrainShape(){const W=S.W;bedLevel();
  for(let j=0;j<TG;j++)for(let i=0;i<TG;i++){const o=(j*TG+i)*3,ii=i-EDGE,jj=j-EDGE,x=gridAt(i),z=gridAt(j);
   terPos[o]=x;terPos[o+2]=z;if(ii>=0&&jj>=0&&ii<HN&&jj<HN)terPos[o+1]=W.h[jj*HN+ii];
-  else{terPos[o+1]=bedH(x,z);const p=groundPaint(x,z,.92);terCol[o]=p[0];terCol[o+1]=p[1];terCol[o+2]=p[2]}}
- terGeo.attributes.position.needsUpdate=terGeo.attributes.color.needsUpdate=true}
+  else{terPos[o+1]=bedH(x,z);tone(j*TG+i,x,z)}}
+ terGeo.attributes.position.needsUpdate=true;toneSend(terGeo.attributes.color,0,terCol.length)}
 /* a region's flat tone, going over to it in sec seconds from the colour that shows now (0: at once) */
-function terrainColour(k,time,sec){const c=WS/(HN-1),A=terGeo.attributes;
- for(const v of vertsOf[k]){const i=v%HN,j=v/HN|0,q=(j+EDGE)*TG+i+EDGE,o=q*3,e=q*2,p=groundPaint(i*c-WS/2,j*c-WS/2,.92);
+function terrainColour(k,time,sec){const c=WS/(HN-1),A=terGeo.attributes;let at=0,run=0;   /* run: how many points of this row came before */
+ for(const v of vertsOf[k]){const i=v%HN,j=v/HN|0,q=(j+EDGE)*TG+i+EDGE,o=q*3,e=q*2;
   if(sec>0){let t=clamp((time-terEase[e])*terEase[e+1],0,1);t=t*t*(3-2*t);for(let n=0;n<3;n++)terWas[o+n]+=(terCol[o+n]-terWas[o+n])*t;terEase[e]=time;terEase[e+1]=1/sec}
   else{terEase[e]=-1e6;terEase[e+1]=1}
-  terCol[o]=p[0];terCol[o+1]=p[1];terCol[o+2]=p[2]}
- A.color.needsUpdate=A.was.needsUpdate=A.ease.needsUpdate=true}
+  tone(q,i*c-WS/2,j*c-WS/2);
+  if(v+1>=HN*HN||vertsOf[k][at+1]!==v+1){toneSend(A.color,(q-run)*3,run*3+3);toneSend(A.was,(q-run)*3,run*3+3);toneSend(A.ease,(q-run)*2,run*2+2);run=0}else run++;at++}}
 function regionShape(r){const W=S.W;let s=0,lo=1e9,hi=-1e9;for(const v of vertsOf[r.k]){const h=W.h[v];s+=h;if(h<lo)lo=h;if(h>hi)hi=h}r.lo=lo;r.hi=hi;r.cy=(lo+hi)/2;r.rad=26+(hi-lo)/2+16;return s}
 function regionSig(r,out){const o=r.k*4,e=S.rElev[r.k]-SEA,T=S.Tg+7*r.cz/240-.38*Math.max(e,0);out[0]=veg[o];out[1]=veg[o+1];out[2]=veg[o+2];out[3]=veg[o+3];out[4]=r.hi>SEA?1-smooth(-6,-1.5,T):0;out[5]=r.lo<SEA+1&&r.hi>SEA-1?SEA:0}
 const SG=new Float32Array(6);
@@ -287,7 +313,7 @@ function fineLayer(r,lv,time){const L=layer(lv===1?N1:N2);buildGround(r.k,lv,L,0
 const RIMG=layer(3400),rimM=hang(strokeMesh(RIMG,groundMat[0],4),3.9);
 function paintRim(){const R=mkRng(SEEDW*7+9),rr=(a,b)=>a+(b-a)*R(),cs=8,w=HALF+88;RIMG.n=0;
  for(let j=-w;j<w;j+=cs)for(let i=-w;i<w;i+=cs){const x=i+R()*cs,z=j+R()*cs;if(Math.abs(x)<HALF-2&&Math.abs(z)<HALF-2)continue;
-  const n=nrm(x,z),c=groundPaint(x,z,rr(.9,1.12)),a=bedRun(x,z)+(R()-.5)*.7,len=rr(9,17)/2,dx=Math.cos(a)*len,dz=Math.sin(a)*len,v=rr(.9,1.1),q=put(RIMG,x-dx,H(x-dx,z-dz)+.35,z-dz,x,H(x,z)+.35,z,x+dx,H(x+dx,z+dz)+.35,z+dz,len*rr(.5,.8),c,mul(c,v),0,T0+1.1+R()*2.6,.25,1,R());if(q>=0)lie(RIMG,q,n)}
+  const n=nrm(x,z),h=H(x,z),al=groundAlb(x,z,h,n[1]),kk=rr(.9,1.12),c=lit(al,n,shadeAt(x,z),h,kk),a=bedRun(x,z)+(R()-.5)*.7,len=rr(9,17)/2,dx=Math.cos(a)*len,dz=Math.sin(a)*len,v=rr(.9,1.1),q=put(RIMG,x-dx,H(x-dx,z-dz)+.35,z-dz,x,H(x,z)+.35,z,x+dx,H(x+dx,z+dz)+.35,z+dz,len*rr(.5,.8),c,mul(c,v),0,T0+1.1+R()*2.6,.25,1,R());if(q>=0){lie(RIMG,q,n);unlit(RIMG,q,al,kk,kk,kk,v,h)}}
  rimM.sync()}
 /* ---------- the water ----------
    The sea is a sheet that takes the mirror image; flecks lie on it in four rings of growing size that repeat
@@ -371,9 +397,11 @@ export function vis(s){let v=VC.get(s.id);if(v&&v.kind===s.kind)return v;const h
    Each region has fixed places; a place holds whichever species its random number falls on. A plant is a
    handful of gestures, always the same ones for the same place and species, so a region can be rebuilt
    at any time without anything jumping. */
-const SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null),slotG=new Float32Array(NS),slotR=new Float32Array(NS);   /* G: since when it gives way to the eye (giveWay), R: when it came back */
+const SHAT=[.02,.5,1],SLOTS=14,NS=NR*SLOTS,slotX=new Float32Array(NS),slotZ=new Float32Array(NS),slotY=new Float32Array(NS),slotA=new Float32Array(NS),slotB=new Float32Array(NS),slotT=new Float32Array(NS),slotD=new Float32Array(NS),slotH=new Float32Array(NS),slotS=new Array(NS).fill(null),slotG=new Float32Array(NS),slotR=new Float32Array(NS);   /* G: since when it gives way to the eye (giveWay), R: when it came back */
 const SHADE=layer(NS);SHADE.n=NS;
-const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5);
+const shadeM=hang(strokeMesh(SHADE,strokeMat(COMMON,['WORLD','MORTAL'],{blend:true,minPx:2}),4),4.5),shadeLen=new Float32Array(NS);
+/* the shadow at place i lies as long as the sun is low */
+function shadeLay(i){const a=SHADE.a,o=i*NF,x=slotX[i],z=slotZ[i],l=shadeLen[i]*SHK;for(let e=0;e<3;e++){const k=l*SHAT[e],ax=x-SUNH[0]*k,az=z-SUNH[2]*k,q=o+e*4;a[q]=ax;a[q+1]=H(ax,az)+.4;a[q+2]=az}}
 /* how near the eye a mark of a plant comes before it goes, against what moves (1): a still leaf may be large in the picture, as long as one does not see through it */
 const LENSP=.4;
 const lifeMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','LENS '+LENSP]),FIXED=layer(640),fixedM=hang(strokeMesh(FIXED,lifeMat),7);
@@ -650,11 +678,10 @@ function plantRegion(r){
  for(let j=0;j<SLOTS;j++){const i=r.k*SLOTS+j,s=slotS[i],o=i*NF;r.pl.at[j]=L.n;r.pl.who[j]=s;if(!s){SHADE.a[o+23]=0;continue}
   const v=vis(s),x=slotX[i],z=slotZ[i],y=slotY[i];pr=mkRng(i*7919+s.id*31);PB=Math.max(slotT[i],slotR[i]);PN=0;PD=slotD[i]||slotG[i];
   const sh=plant(s,v,x,y,z,SEA-.6-y);
-  if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8),P=k=>{const ax=x-SUNH[0]*sh[0]*SHK*k,az=z-SUNH[2]*sh[0]*SHK*k;return[ax,H(ax,az)+.4,az]},p0=P(.02),pm=P(.5),p2=P(1);
-   SHADE.n=i;put(SHADE,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],sh[1],c,mul(c,.85),2,PB+.4,.5,.62,pr());lie(SHADE,i*NF,n);SHADE.a[o+28]=PD;SHADE.n=NS}
+  if(sh&&y>SEA+.2){const n=nrm(x,z),c=lit(groundAlb(x,z,y,n[1]),n,0,y,.8);
+   shadeLen[i]=sh[0];SHADE.n=i;put(SHADE,0,0,0,0,0,0,0,0,0,sh[1],c,mul(c,.85),2,PB+.4,.5,.62,pr());lie(SHADE,i*NF,n);SHADE.a[o+28]=PD;SHADE.n=NS;shadeLay(i)}
   else SHADE.a[o+23]=0}
- r.pl.M.sync();r.pdirty=false;shadeDirty=true}
-let shadeDirty=false;
+ r.pl.M.sync();r.pdirty=false;shadeM.sync(r.k*SLOTS,SLOTS)}
 /* A plant that the eye comes too near (some leaf of it nearer than about 1.6 times that leaf's size) gives way: the whole of it fades, and once the eye is well clear of
    it, sooner if it is behind the eye by then, it is painted on again. So none stays half gone, as a ghost that one sees the land through, nor hangs before the lens.
    What an eye that flies fast runs into all the same, the shader takes away (LENS, LENSP). */
@@ -806,10 +833,13 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
   if(zone===0&&s.kind==='beard'&&canopy(x,z,CNP)>-1e8)w.TP[i]=Math.max(1.5,CNP[0]-w.Y[i]);
   w.T[i]=young?Math.max(time,T0+4.5)+Math.random()*2.5:time+Math.random()*(fresh?.3:2.5);w.dirty=true}}
 /* a region's low growth as strokes: always the same gestures for the same site and lineage, so it can be laid out again at any time */
-function lowRegion(r){const w=r.lw,L=w.L;L.n=0;PL=L;
- for(let i=0;i<LN;i++){const s=w.S[i];w.at[i]=L.n;if(!s)continue;N3[0]=w.NX[i];N3[1]=w.NY[i];N3[2]=w.NZ[i];pr=mkRng(r.k*7919+i*131+s.id*31);PB=w.T[i];PN=0;PD=w.D[i];
-  lowPlant(s,w.V[i],w.X[i],w.Y[i],w.Z[i],w.Zn[i],w.SV[i],N3,w.TP[i])}
- w.M.sync();w.dirty=false}
+function lowRegion(r){const w=r.lw;w.L.n=0;lowLay(r,0,LN);w.M.sync();w.dirty=false}
+function lowLay(r,i0,i1){const w=r.lw,L=w.L;PL=L;
+ for(let i=i0;i<i1;i++){const s=w.S[i];w.at[i]=L.n;if(!s)continue;N3[0]=w.NX[i];N3[1]=w.NY[i];N3[2]=w.NZ[i];pr=mkRng(r.k*7919+i*131+s.id*31);PB=w.T[i];PN=0;PD=w.D[i];
+  lowPlant(s,w.V[i],w.X[i],w.Y[i],w.Z[i],w.Zn[i],w.SV[i],N3,w.TP[i])}}
+/* a quarter of its sites (j: 0 to 3) in the light of the hour */
+function lowLit(r,j){const w=r.lw,L=w.L,q=LN/4,i0=j*q,i1=i0+q,all=L.n,from=w.at[i0],to=j<3?w.at[i1]:all;for(let i=i0;i<i1;i++)if(w.S[i])w.SV[i]=shadeAt(w.X[i],w.Z[i]);
+ L.n=from;lowLay(r,i0,i1);if(L.n!==to)lowRegion(r);else{L.n=all;w.M.sync(from,to-from)}}
 function lowLayer(r,time){const L=layer(1100),f=()=>new Float32Array(LN);
  r.lw={L,M:hang(strokeMesh(L,lowMat,4),8.5),S:new Array(LN).fill(null),V:new Array(LN).fill(null),Zn:new Uint8Array(LN),T:f(),D:f(),X:f(),Z:f(),Y:f(),NX:f(),NY:f(),NZ:f(),N1:f(),P:f(),E:f(),A:f(),K:f(),SV:f(),TP:f(),at:new Uint16Array(LN),dirty:false,wipe:0};
  nLow++;lowSites(r);lowSync(r,time,true);lowRegion(r)}
@@ -1531,7 +1561,7 @@ function drawParts(dt){
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
    const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.6+3,r*2.4+16,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
    if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
-    C1[0]=p.c[0]*k*1.5;C1[1]=p.c[1]*k*1.1;C1[2]=p.c[2]*k*.9;C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
+    for(let e=0;e<3;e++)C1[e]=p.c[e]*k*SMOKE[e];C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
     put(MOVING,p.x+cR[0]*ca+cU[0]*sa,p.y+cR[1]*ca+cU[1]*sa,p.z+cR[2]*ca+cU[2]*sa,p.x+cR[0]*cm+cU[0]*sm,p.y+cR[1]*cm+cU[1]*sm,p.z+cR[2]*cm+cU[2]*sm,
      p.x+cR[0]*cb+cU[0]*sb,p.y+cR[1]*cb+cU[1]*sb,p.z+cR[2]*cb+cU[2]*sb,r*.95,C1,C2,0,0,.4,op,p.sd+j*.31)}
@@ -1689,7 +1719,7 @@ export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;lowMat.unif
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
- S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);GROW=growFor(S.P,LIGHT.name);paintSky();VC.clear();thinK.clear();
+ S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);DAY=dayFor(S.P);HOUR=hourNow();owing=0;setLight();GROW=growFor(S.P,DAY.name);paintSky();VC.clear();thinK.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;veg.fill(0);terrainShape();paintRim();iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
  covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);reefSync(time,true);
@@ -1715,6 +1745,29 @@ function air(k){const hz=smooth(.04,.22,S.ch4),o2k=(AIR0+(1-AIR0)*smooth(.005,.1
 
  const w=mix3(mix3([.05,.062,.03],LIGHT.water,a.value),[.03,.05,.07],cold*.4),dm=1-.5*Math.min(1,d.value);U.uWaterC.value.set(w[0]*dm,w[1]*dm,w[2]*dm);waterLight(w,a.value,dm);U.uStorm.value=stormVis}
 
+/* The day goes on (THE DAY, above). With every tick of the story the light is a hair further on (setLight): sky, water, haze and animals have it with the next frame. What the
+   light is mixed into, the strokes of the land and the plants, gets it a piece at a time: CHORES is the whole of it in some thousand small pieces, and once round them
+   is a thousandth of the day, which is half a minute of eight hours: a step of 0.1 of 255, that cannot be seen. A piece is the same strokes in the same places with other
+   colours. owing is how much of a round the painter has still to do, in rounds; it is worked off in some three seconds, a piece or two in a frame.
+   Where the hour jumps (a tab that was hidden, the console) it is all done at once, some tenth of a second */
+const DAYSTEP=.001,JUMP=.004;let CHORES=[],chore=0,owing=0;
+const CHORE={shade:j=>bakeShade(j,j+4),tone:toneRow,
+ land:k=>{const r=reg[k];relit(G0,k*N0,N0);g0M.sync(k*N0,N0);if(r.l1&&r.l1.ok){relit(r.l1.L,0,N1);r.l1.M.sync()}if(r.l2){relit(r.l2.L,0,N2);r.l2.M.sync()}},
+ plants:k=>{const r=reg[k];if(r.pl&&!r.pdirty&&r.pl.L.n)plantRegion(r)},low:k=>{const r=reg[k>>2];if(r.lw)lowLit(r,k&3)},
+ shadow:q=>{const k=q%NR,r=reg[k];if(!r.pl||Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z)>150)return;for(let i=k*SLOTS;i<k*SLOTS+SLOTS;i++)if(SHADE.a[i*NF+23])shadeLay(i);shadeM.sync(k*SLOTS,SLOTS)},   /* the shadows of the plants, which are sharp, in steps of a few seconds */
+ reef:k=>{if(RF.on[k])for(const i of S.W.reefAt[k]||[]){reefPaint(i);reefM.sync(i*RN,RN)}},
+ sky:j=>{for(let i=j;i<j+40;i++)skyStroke(i,true);SKY.n=SKYN+7;skyM.sync(j,40)},far:relitFar,vents:paintFixed,rim:j=>{const n=Math.min(425,RIMG.n-j);if(n>0){relit(RIMG,j,n);rimM.sync(j,n)}}};
+/* what there is to do, in an order that does not go across the land as a front */
+function chores(){const l=[],of=(what,n,step=1)=>{for(let i=0;i<n;i+=step)l.push([what,i])};of('shade',HN,4);of('tone',TG);of('land',NR);of('shadow',NR*8);of('sky',SKYN,40);of('rim',RIMG.n,425);l.push(['far',0],['vents',0]);
+ for(const r of reg){if(r.pl)l.push(['plants',r.k]);if(r.lw)for(let j=0;j<4;j++)l.push(['low',r.k*4+j]);if(RF.on[r.k])l.push(['reef',r.k])}
+ const s=coprime(l.length);CHORES=l.map((c,i)=>l[i*s%l.length]);chore=0}
+function dayAtOnce(){bakeShade();chores();for(const[what,i]of CHORES)if(what!=='shade')CHORE[what](i);owing=0}
+function dayLight(dt){const h=hourNow(),d=Math.abs(h-HOUR);
+ if(d>0){HOUR=h;setLight();paintDisc();if(d>JUMP){dayAtOnce();return}owing=Math.min(1,owing+d/DAYSTEP)}
+ if(!owing||holdTerrain||S.terrainDirty)return;   /* ground that is about to change is lit when it has */
+ const t0=performance.now();let n=Math.min(40,Math.ceil(owing*CHORES.length*Math.min(1,dt*.7)));
+ while(n-->0&&performance.now()-t0<.7){if(chore>=CHORES.length)chores();const[what,i]=CHORES[chore++];CHORE[what](i);owing=Math.max(0,owing-1/CHORES.length)}}
+
 const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function seen(r,mir){sph.center.set(r.cx,mir?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
@@ -1726,7 +1779,7 @@ export function render(time,dt){
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  uVeil.value=.97*Math.max(1-smooth(.35,1.6,Math.abs(ey-SEA)),cam.wash||0);   /* cam.wash: the drifting eye lets the veil come before it goes through, and clear slowly after (WASH in game.js) */
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
- const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
+ const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;dayLight(dt);air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
  MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);fluff(time);stepHunts(dt,time);stepRaids(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
@@ -1754,8 +1807,7 @@ export function render(time,dt){
    if(!best)break;
    if(what===1)plantRegion(best);else if(what===2){if(best.l1){buildGround(best.k,1,best.l1.L,0,time-T0<7?2:1,time);best.l1.M.sync();best.l1.ok=true}else best.l1=fineLayer(best,1,time)}else if(what===3){best.l2=fineLayer(best,2,time);n2++}else if(what===4)lowLayer(best,time);else lowRegion(best)}
   if(n2>26&&far2&&far2.d>110){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}
-  if(farL&&(fl>lowR+70||nLow>44&&fl>lowR+25))lowDrop(farL);   /* low growth that the eye has left behind */
-  if(shadeDirty){shadeM.sync();shadeDirty=false}}
+  if(farL&&(fl>lowR+70||nLow>44&&fl>lowR+25))lowDrop(farL);   /* low growth that the eye has left behind */}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
  /* the card's own time for a frame, when the browser can give it: one query at a time, answered a few frames later */
  const gl=renderer.getContext();if(gext===null){gext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;gov.timer=!!gext;if(gext)gq=gl.createQuery()}
@@ -1838,22 +1890,6 @@ export function pick(px,py,reach=12){
  for(const h of found.filter(h=>h.d<=front+.8&&h.d<=(h.what==='plant'||h.what==='low'?grass+.8:grass*2)).sort((a,b)=>sc(a)-sc(b)))if(!behind(h.x,h.y,h.z))return{s:h.s,x:h.x,y:h.y,z:h.z,what:h.what,it:h.it};
  return null}
 
-/* For the trial of a light that moves through the day (trials/light.html), from the console only: the world that is open, in one step in
-   another light. Nothing else changes: no plant, animal or stroke moves, and the clock does not run, so two pictures taken this way lie over each other.
-   o: a and b two looks by name (or whole ones, made with mkLook), t how much of b, el the sun's height in degrees, sun and amb factors on
-   their light, size of the disc, stars 0 to 1. It returns how long each part took, in milliseconds */
-function relight(o){const A=look(o.a),B=look(o.b||o.a),t=o.t||0,m=(a,b)=>mix3(a,b,t),T={},c=(n,f)=>{const a=performance.now();f();T[n]=+(performance.now()-a).toFixed(1)};
- function look(n){return typeof n==='string'?LOOKS.find(l=>l.name===n):n}
- const el=o.el===undefined?lerp(A.el,B.el,t):o.el,k3=k=>k===undefined?[1,1,1]:typeof k==='number'?[k,k,k]:k;
- FORCE={name:A.name,dir:aim(el,SUNAZ),sun:mulc(m(A.sun,B.sun),k3(o.sun)),amb:mulc(m(A.amb,B.amb),k3(o.amb)),bnc:m(A.bnc,B.bnc),sky:A.sky.map((q,i)=>mulc(m(q,B.sky[i]),k3(o.sky))),disc:[m(A.disc[0],B.disc[0]),m(A.disc[1],B.disc[1])],
-  far:[m(A.far[0],B.far[0]),m(A.far[1],B.far[1])],tint:m(A.tint,B.tint),water:m(A.water,B.water),haze:lerp(A.haze,B.haze,t),size:o.size||1,shk:.25,desc:`${A.name} to ${B.name}, ${t}`};
- setLight(S.P);c('shade',bakeShade);
- c('sky',()=>{paintSky();if(o.stars){const R=mkRng(77),n=520;room(SKY,n);for(let i=0;i<n;i++){const y=.06+.94*Math.pow(R(),1.25),az=R()*TAU,h=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*h,y,-Math.cos(az)*h],f=norm(cross(d,[0,1,0])),u=cross(f,d),a=R()*TAU,w=.0032+.0055*Math.pow(R(),4),k=mad(mul(f,Math.cos(a)*w),u,Math.sin(a)*w),b=.7+1.8*Math.pow(R(),2),q=R()<.3?[1,.86,.66]:[.8,.9,1];
-   const p0=add(d,mul(k,-.7)),p2=add(d,mul(k,.7));put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],w*1.3,mul(q,b),mul(q,b*1.2),3,1+R()*3,.1,Math.min(1,o.stars*(.55+.6*R()))*smooth(.04,.3,y),R())}skyM.sync()}});
- c('far',()=>{paintFar();paintRim();paintFixed()});c('ground',()=>{terrainShape();for(const r of reg)paintRegion(r,2,NOW)});
- c('plants',()=>{for(const r of reg)if(r.pl)plantRegion(r)});
- c('low',()=>{for(const r of reg)if(r.lw){const w=r.lw;for(let i=0;i<LN;i++)if(w.S[i])w.SV[i]=shadeAt(w.X[i],w.Z[i]);lowRegion(r)}});
- air(1);return{...T,regions:NR,fine:reg.filter(r=>r.l2).length,low:nLow}}
 /* for the console, through FL in game.js */
 export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
  /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
@@ -1862,9 +1898,10 @@ export const debug={pick,moving:MOVING,U,renderer,scene,camera,reg,gov,govFeed,H
  low(on){if(on!==undefined)LOWON=!!on;return LOWON},
  /* the same for the reefs */
  reef(on){if(on!==undefined)REEFON=!!on;return REEFON},
- /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
+ /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, which then stays all day, light(null) in its own.
+    hour(6.5) puts the light of this world at that hour of an 8-hour story and holds it there (nothing else changes), hour(null) lets it go with the story again; hour() tells */
  leaf(n){if(n!==undefined){FORCEL=n;setWorld(S,NOW)}return GROW.name+', hue '+Math.round(GROW.h)+', against it '+Math.round((GROW.a+360)%360)},
- light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},relight,mkLook,LOOKS,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return DAY.desc},hour(h){if(h!==undefined){HELD=h===null?null:clamp(h/8,0,1);HOUR=hourNow();setLight();paintDisc();dayAtOnce()}return`${(HOUR*8).toFixed(2)}: ${DAY.desc}, sun ${(Math.asin(SUN[1])*180/Math.PI).toFixed(1)}° up at ${Math.round(SUNAZ*180/Math.PI)}°`},mkLook,LOOKS,counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};

@@ -42,7 +42,7 @@ It cuts `sim.js` at its last `export` line, so that line stays the last. For "th
 
 ## Picture
 
-Look at it: `FL.look(x,y,z, tx,ty,tz)` for a place, `FL.shoot(kind,x,z)` for a shot, then a screenshot. A young world, a late one, and the place the change is about, near and far, above the water and under it. Colours: one world with oxygen and one under methane, and `FL.paint.light('name')` for `golden`, `rose`, `silver`, `ember`, `jade`.
+Look at it: `FL.look(x,y,z, tx,ty,tz)` for a place, `FL.shoot(kind,x,z)` for a shot, then a screenshot. A young world, a late one, and the place the change is about, near and far, above the water and under it. Colours: one world with oxygen and one under methane, and `FL.paint.light('name')` for `golden`, `rose`, `silver`, `ember`, `jade`; `FL.paint.hour(0)`, `hour(4)` and `hour(8)` for the light of its morning, noon and evening (`hour(null)` lets it go).
 
 Several on one sheet, for one screenshot: `WATCH.world(number, hour)`, `WATCH.sheet(3, 2)`, `WATCH.add('label')`, `WATCH.hide()`.
 

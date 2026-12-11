@@ -90,7 +90,7 @@ async function dress(sky){const me=++job,c=colours(sky),n3=c=>c.map(v=>Math.roun
   line('--rule2',c.gold,'#fff0c4',.1),line('--under',c.gold,'#fff0c4',.3,220),['--knob',60,60,5,g=>dab(g,60,c.gold,'#fff2cf')],...GOLDEN.map(n=>sign(n,c.gold,'#fff0cf'))];
  if(!creamed)jobs.unshift(...Object.keys(SIGN).filter(n=>!GOLDEN.includes(n)).map(n=>sign(n,...CREAM)),line('--rule','#f7efdc','#e8dcc0',.35),line('--line','#f7efdc','#e8dcc0',.35,160),
   ['--ring',72,72,9,g=>{let d='';for(let i=0;i<=30;i++){const u=-1.9+i/30*5.75,q=26*(1+.03*Math.sin(u*2));d+=(i?'L':'M')+(36+Math.cos(u)*q).toFixed(2)+' '+(36+Math.sin(u)*q).toFixed(2)}along(g,d,6,...CREAM,1,.75)}]);
- for(const j of jobs){await new Promise(r=>setTimeout(r,0));if(me!==job)return;await show(...j,me)}
+ for(const j of jobs){await new Promise(r=>setTimeout(r,creamed?50:0));if(me!==job)return;await show(...j,me)}
  creamed=true}
 
 let wait=0,first=true;
