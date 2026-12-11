@@ -12,6 +12,8 @@
                                 (more than a minute or two: in pieces, or the console gives up waiting)
      WATCH.world(11211, 5)      goes to a world at an hour of its story (with sliders if wanted: {pOcean: 80})
      WATCH.sheet(2, 2); WATCH.add('a label'); ...; WATCH.hide()      a sheet of pictures over the page, for one screenshot
+     await WATCH.form(pick, change)   a form to look at: the commonest lineage that pick accepts, remade by change (see form below)
+     await WATCH.plot(list); WATCH.at(i)   specimens on bare ground, each in a region of its own, and the eye before number i (see plot below)
      WATCH.green()              the eye ten units over the middle plain where something grows, and the share of the ground within 40
                                 units that has something low on it; WATCH.cover(x, z) counts at any place, WATCH.plains() lists the plains
 
@@ -130,5 +132,43 @@
     FL.look(p.x, y + 10, p.z, p.x + 30, y + 2, p.z + 18); FL.warp(12);
     return Object.assign({ plains: list.length, x: p.x, z: p.z, plants: p.plants }, cover(p.x, p.z, rad));
   }
-  window.WATCH = { world, run, sums, limits, go, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green };
+  /* form(pick, change): a form to look at. The most numerous living lineage that pick accepts is replaced by a copy of itself that change has
+     worked on (its genes s.b, its steps s.inn, its size, its colours), under a new number, so that the painter draws it anew in the same places
+     and numbers. With keep the original stays beside it. It changes the world, which is why nothing is saved once this file is loaded. For example
+       await WATCH.form(s => s.kind === 'tree', s => { s.b[0] = 9 })      the commonest crown tree becomes a hanging vine
+     then FL.warp(8) to let the old one fade and the new one be drawn. */
+  async function form(pick, change, keep) {
+    const sim = await import('./sim.js'), S = FL.S, t = S.sp.filter(s => s.est && pick(s)).sort((a, b) => b.tot - a.tot)[0]; if (!t) return null;
+    const d = Object.assign({}, t, { id: S.nextId++, b: t.b.slice(), v: t.v.slice(), pop: t.pop.slice(), suit: t.suit.slice() });
+    change(d); sim.derive(d); if (!keep) S.sp.splice(S.sp.indexOf(t), 1); S.sp.push(d); return { kind: d.kind, id: d.id, was: t.kind, b: d.b.join(''), size: d.size, at: d.kmax };
+  }
+  /* plot(list): specimens on bare ground, to look at forms one by one. Use it in a young world, before anything grows on land (WATCH.world(777, 1)).
+     Each entry is the genes of a made-up lineage, given over those of a plain green thing: { inn, b, size, guild, v, hue, ... }, and where: 'land' (a
+     flat dry region, the default), 'sea' (a bay 1.5 to 8 deep) or 'tide' (a flat that the tide covers). Each gets a region to itself, 58 units or more
+     from the next of its kind of place, and pop of it there (45). Specimens of an earlier call are taken away. Returns the kinds; then FL.warp(12),
+     and WATCH.at(i, dist, up, ang) puts the eye before number i. A world that plot has worked on is not a world any more: reload afterwards.
+       const TREE = 1+2+4+8+256+512+524288, HERB = 783, MOSS = 271, WEED = 15;     the steps a tree, a low plant, a moss and a seaweed have taken (I in sim.js)
+       await WATCH.plot([{ inn: TREE, size: .8, b: [9, 2, 0, 0, 0, 0, 0, 0] }, { inn: WEED, size: .4, b: [12, 2, 0, 0, 0, 0, 0, 0], where: 'sea' }]) */
+  let spots = null, plots = [];
+  async function plot(list) {
+    const sim = await import('./sim.js'), S = FL.S, t = S.sp[0];
+    if (!spots) {
+      spots = { land: [], sea: [], tide: [] };
+      for (let k = 0; k < 256; k++) {
+        const x = (k % 16 + .5) * 30 - 240, z = ((k / 16 | 0) + .5) * 30 - 240; let lo = 1e9, hi = -1e9, tide = 0;
+        for (let i = 0; i < 25; i++) { const h = FL.hAt(x + ((i % 5 + .5) / 5 - .5) * 30, z + (((i / 5 | 0) + .5) / 5 - .5) * 30) - S.sea; lo = Math.min(lo, h); hi = Math.max(hi, h); if (h > -2.4 && h < .2) tide++; }
+        if (Math.abs(x) > 200 || Math.abs(z) > 200) continue;
+        if (lo > 1 && hi - lo < 12) spots.land.push({ x, z, k, r: hi - lo }); else if (hi < -1.5 && lo > -8) spots.sea.push({ x, z, k, r: hi - lo }); else if (tide >= 7) spots.tide.push({ x, z, k, r: -tide });
+      }
+      for (const w in spots) { const far = []; for (const p of spots[w].sort((a, b) => a.r - b.r)) if (far.every(q => Math.hypot(q.x - p.x, q.z - p.z) > 58)) far.push(p); spots[w] = far; }
+    }
+    S.sp = S.sp.filter(s => s.name !== 'Specimen'); plots = []; const used = { land: 0, sea: 0, tide: 0 };
+    return list.map(spec => {
+      const where = spec.where || 'land', p = spots[where][used[where]++]; if (!p) return 'no ' + where + ' left';
+      const d = Object.assign({}, t, { id: S.nextId++, est: true, parent: 0, guild: 1, ph: 1, br: 1, nic: 0, hue: 100 + Math.random() * 60, hue2: Math.random() * 360, name: 'Specimen', pop: new Float32Array(256), suit: new Float32Array(256).fill(1), v: [.3, .6, .3, .7, .3, .5, .5, .6], b: [0, 2, 0, 0, 0, 0, 0, 0] }, spec);
+      d.b = d.b.slice(); d.pop[p.k] = spec.pop || 45; d.tot = d.pop[p.k]; d.kmax = p.k; delete d.where; sim.derive(d); S.sp.push(d); plots.push({ p, d }); return d.kind;
+    });
+  }
+  function at(i, dist = 34, up = 9, ang = .7) { const { p, d } = plots[i], y = Math.max(FL.hAt(p.x, p.z), FL.S.sea); FL.look(p.x + Math.cos(ang) * dist, y + up, p.z + Math.sin(ang) * dist, p.x, y + up * .45, p.z); FL.warp(1.5); return d.kind + ' ' + d.b.join(''); }
+  window.WATCH = { world, run, sums, limits, go, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green, form, plot, at };
 })();

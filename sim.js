@@ -30,7 +30,7 @@ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
    like another (unlike, makeRoom); and whatever is common in a place suffers for it there (OWN in popStep).
    Lineages also meet: hunters each have a quarry (hunting), and minds can hunt one out of the world, or learn to spare it.
    ===================================================================== */
-const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=5;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
+const WS=480,HN=192,RG=16,NR=RG*RG,RS=WS/RG,TOTAL=20000,NB=6,NN=3,BW=4*NN*NB,CAP=84,GYR=4,SAVEV=6;   /* SAVEV: what a save has to say to be read. Change it whenever a save from before would come out wrong */
 const I={PHOTO:1,AERO:2,NUC:4,MULTI:8,MOTILE:16,SENSE:32,SHELL:64,SKEL:128,LAND:256,VASC:512,LIMBS:1024,FLIGHT:2048,WARM:4096,SEED:8192,MIND:16384,GAS:32768,GLOW:65536,ROT:131072,METH:262144,WOOD:524288};
 
 /* ---------- content ---------- */
@@ -74,9 +74,11 @@ const REPEAT={again:1,dying:1,ice:1};
    camera (1 a speck, 2 something to see, 3 a new picture), and the group whose very first weighs 3 whoever it is
    (1 plants of the sea, 2 plants of the land, 3 animals of the land, 4 life of the air, 5 forests, 6 swimmers) */
 const KIND={chemo:['vent microbes',0,1,0],methano:['methane makers',0,1,0],rotter:['rot microbes',0,1,0],ventgarden:['vent gardens',0,1,0],seamould:['sea moulds',0,2,0],mould:['moulds',0,2,2],captower:['cap towers',0,2,5],
- bloom:['sunlit microbes',2,1,0],purple:['purple microbes',2,1,0],alga:['algae',2,1,0],weed:['seaweeds',2,2,1],kelp:['kelp forests',2,2,1],seafan:['sea fans',2,2,1],raft:['floating gardens',2,2,1],sunswim:['sun swimmers',2,2,6],sunsail:['sun sails',7,3,4],
- lichen:['lichens',3,2,2],moss:['mosses',3,2,2],cushion:['cushion plants',3,2,2],fern:['ferns',3,2,2],shrub:['shrubs',3,2,2],spike:['spike plants',3,2,2],bulb:['bladder plants',3,2,2],umbel:['umbrella plants',3,2,2],fanleaf:['fan plants',3,2,2],coil:['coil plants',3,2,2],bush:['ball bushes',3,2,2],flower:['flowering plants',3,2,2],grass:['grasses',3,2,2],
+ bloom:['sunlit microbes',2,1,0],purple:['purple microbes',2,1,0],alga:['algae',2,1,0],weed:['seaweeds',2,2,1],kelp:['kelp forests',2,2,1],seafan:['sea fans',2,2,1],seagrass:['sea grasses',2,2,1],raft:['floating gardens',2,2,1],pad:['floating pads',2,2,1],sunswim:['sun swimmers',2,2,6],sunsail:['sun sails',7,3,4],
+ lichen:['lichens',3,2,2],moss:['mosses',3,2,2],cushion:['cushion plants',3,2,2],beard:['hanging mosses',3,2,2],fern:['ferns',3,2,2],shrub:['shrubs',3,2,2],spike:['spike plants',3,2,2],bulb:['bladder plants',3,2,2],umbel:['umbrella plants',3,2,2],fanleaf:['fan plants',3,2,2],coil:['coil plants',3,2,2],bush:['ball bushes',3,2,2],flower:['flowering plants',3,2,2],grass:['grasses',3,2,2],
+ creeper:['creepers',3,2,2],barrel:['barrel plants',3,2,2],bigleaf:['giant leaves',3,2,2],reed:['reeds',3,2,2],dayflower:['folding flowers',3,2,2],puff:['fluff heads',3,2,2],
  treefern:['tree ferns',3,2,5],tree:['trees',3,2,5],pillar:['pillar trees',3,2,5],bulbtree:['balloon trees',3,2,5],captree:['parasol giants',3,2,5],fantree:['fan trees',3,2,5],coiltree:['coil trees',3,2,5],globe:['globe trees',3,2,5],
+ liana:['hanging vines',3,2,5],thorn:['thorn columns',3,2,5],sailtree:['sail trees',3,2,5],cane:['cane groves',3,2,5],stilt:['stilt trees',3,2,5],weeper:['weeping trees',3,2,5],table:['table trees',3,2,5],
  microbe:['hunting microbes',1,1,0],protist:['complex cells',1,1,0],
  sponge:['sponges',4,2,0],coral:['reef builders',4,2,0],anemone:['flower animals',4,2,0],sealily:['sea lilies',4,2,0],jelly:['jellies',4,2,0],chain:['chain drifters',4,2,0],worm:['worms',4,2,0],
  star:['star crawlers',5,2,0],urchin:['spined crawlers',5,2,0],squid:['tentacled swimmers',5,2,6],trilo:['plated crawlers',5,2,0],shrimp:['ringed swimmers',5,2,6],siphon:['colony swimmers',5,2,6],eel:['ribbon swimmers',5,2,6],shellback:['shelled crawlers',5,2,0],fish:['fish',5,2,6],whale:['sea giants',5,3,6],ray:['sea kites',5,2,6],claw:['clawed crawlers',5,2,0],
@@ -84,11 +86,12 @@ const KIND={chemo:['vent microbes',0,1,0],methano:['methane makers',0,1,0],rotte
  winged:['winged crawlers',7,2,4],glider:['kite gliders',7,2,4],bird:['flyers',7,2,4],skimmer:['wave skimmers',7,2,4],skyjelly:['sky jellies',7,3,4],blimp:['balloon drifters',7,3,4],skywhale:['sky giants',7,3,4],skygarden:['sky gardens',7,3,4],
  thinker:['thinkers',8,3,0],seamind:['reef minds',8,3,0],skymind:['sky minds',8,3,0]};
 /* the form genes s.b: 0 the plan (animals: 1 arms round a middle, 2 two sides alike, 3 rings in a row, 4 a colony; rooted things: the habit, 1 fronds,
-   2 crown, 3 column, 4 bladder, 5 cap, 6 fan, 7 coil, 8 ball), 1 how many (arms, pairs of fins, rings, members; tiers), 2 pairs of legs,
+   2 crown, 3 column, 4 bladder, 5 cap, 6 fan, 7 coil, 8 ball, 9 vine, 10 ribbed and fat, 11 one great leaf, 12 canes), 1 how many (arms, pairs of fins, rings, members; tiers), 2 pairs of legs,
    3 cover (1 dome, 2 coiled shell, 3 plates, 4 spines, 5 fur), 4 tail (1 fork, 2 whip, 3 fan, 4 club, 5 paddle), 5 eyes (1 a pair, 2 one, 3 on stalks, 4 a ring),
-   6 crest (1 sail, 2 horns, 3 frill, 4 lantern, 5 mane; plants: how they bloom, 1 flowers, 2 tassels, 3 fruit), 7 into the air (1 wings, 2 four wings, 3 skin, 4 a bag of gas) */
+   6 crest (1 sail, 2 horns, 3 frill, 4 lantern, 5 mane; plants: how they bloom, 1 flowers, 2 tassels, 3 fruit, 4 blooms that close and open, 5 heads of fluff), 7 into the air (1 wings, 2 four wings, 3 skin, 4 a bag of gas).
+   A tree has two more, in the places a plant has no other use for: 4 its foot (1 stilt roots, which let it stand in the tide), 5 its crown (1 weeping, 2 flat-topped) */
 const PLANTXT=['','a ring of arms round a mouth','a front, a back and two sides alike','one ring of flesh behind another, like beads on a string','a raft of small bodies that act as one'];
-const HABTXT=['','a tuft of fronds','a stem under a spreading crown','a bare column','a bag of gas on a stalk','a broad cap on a stalk','a flat fan held up to the light','a stem that coils as it grows','a ball of green'];
+const HABTXT=['','a tuft of fronds','a stem under a spreading crown','a bare column','a bag of gas on a stalk','a broad cap on a stalk','a flat fan held up to the light','a stem that coils as it grows','a ball of green','a stem that creeps and climbs','a fat ribbed body that keeps its water','one great leaf','a clump of jointed canes'];
 const NUM=['no','two','four','six','eight','ten','twelve','fourteen'],GASN=['','oxygen','methane','hydrogen'];
 const legsOf=s=>s.b[0]===1?['no','one','two','three','four','five','six','seven','eight','nine'][s.b[2]]:NUM[s.b[2]];
 const INNTXT={
@@ -116,7 +119,7 @@ const INNTXT={
  vasc:(n,p,s)=>`Stems lift water against gravity. ${n} stands up knee-high in ${p}: ${HABTXT[s.b[0]]}.`,
  wood:(n,p)=>`Wood. ${n} puts up trunks in ${p} and grows away from the shade of its neighbours. The first forests follow.`,
  limbs:(n,p,s)=>`Legs. ${n} walks across ${p} on ${legsOf(s)} of them.`,
- seed:(n,p,s)=>s.b[6]===2?`Seeds. ${n} hangs out tassels and trusts its young to the wind.`:s.b[6]===3?`Seeds in fruit. ${n} pays the animals to carry its young away.`:`Seeds and flowers. ${n} wraps its young for the journey and colours the land.`,
+ seed:(n,p,s)=>s.b[6]===4?`Seeds and flowers. ${n} opens its blooms and shuts them again, slowly, as if it breathed.`:s.b[6]===5?`Seeds on the wind. ${n} lets its young go as fluff.`:s.b[6]===2?`Seeds. ${n} hangs out tassels and trusts its young to the wind.`:s.b[6]===3?`Seeds in fruit. ${n} pays the animals to carry its young away.`:`Seeds and flowers. ${n} wraps its young for the journey and colours the land.`,
  flight:(n,p,s)=>s.b[7]===3?`${n} spreads skin between its limbs and glides out over ${p}.`:(s.inn&I.LAND)?`${n} takes to the air over ${p}.`:`${n} leaps from the waves and stays up. It takes to the air over ${p}.`,
  lift:(n,p,s)=>s.guild===1?`${n} is light enough to leave the water. Gardens drift in the sky over ${p}.`:`${n} lets go of the sea. Its bladder of gas carries it up into the air over ${p}.`,
  warm:n=>`Warm blood. ${n} carries its own summer through the cold nights.`,
@@ -195,7 +198,11 @@ function targetT(S){return 2+24*S.P.warm+9.8*Math.log(1+1.5*(S.co2+S.co2P))+24*S
 function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1,6),a={};
  for(const n of INN)a[n.k]=g(n.s);
  a.ph=[0,g(.6),g(.6)*(.35+.7*P.geo)];a.plan=[0,g(.9),g(.9)*1.3,g(.9),g(.9)*.8];a.habit=[0,g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8),g(.8)];
- a.cover=[0,g(.8),g(.8),g(.8),g(.8)];a.head=[0,g(.8)*1.5,g(.8)*.6,g(.8),g(.8)*.7];a.legs=[0,g(.9)*.6,g(.9)*1.3,g(.9)];a.wing=[0,g(.8),g(.8)];return a}
+ a.cover=[0,g(.8),g(.8),g(.8),g(.8)];a.head=[0,g(.8)*1.5,g(.8)*.6,g(.8),g(.8)*.7];a.legs=[0,g(.9)*.6,g(.9)*1.3,g(.9)];a.wing=[0,g(.8),g(.8)];
+ /* The forms that came later are thrown last, so that the dice above stay what they were. A world has each of them or has it not (maybe): two worlds in five
+    know a given one, the others never bring it forth, so that no world holds everything there is */
+ const maybe=(p,k)=>r()<p?g(.8)*k:0;
+ for(let i=0;i<4;i++)a.habit.push(maybe(.42,1));a.foot=maybe(.42,.25);a.crown=[0,maybe(.38,.12),maybe(.38,.12)];a.bloom=[0,1.3,.8,.8,maybe(.42,.5),maybe(.42,.5)];return a}
 function newSim(P){
  const W=genWorld(P),S={P,W,R:mkRng(P.seed*9973+71),aff:dice(P),tick:0,alive:false,lifeT:-1,chem:0,origin:'',era:0,chap:[],chapN:{},chapQ:[],chapT:-999,
   sea:W.sea0,Tg:0,co2:.6+.9*P.geo,co2P:0,o2:0,ch4:0,h2:.04+.1*P.geo,iron:1,dust:0,acid:0,storm:0,stormAmp:0,ventBoost:1,iceFrac:0,blue:0,hazy:0,iceAge:0,L0:1,
@@ -221,15 +228,15 @@ function updateEnv(S){
  S.iceFrac=ice/NR;for(const s of S.sp)calcSuit(S,s)}
 
 /* ---------- species ---------- */
-const TREE=['','treefern','tree','pillar','bulbtree','captree','fantree','coiltree','globe'],HERB=['','fern','shrub','spike','bulb','umbel','fanleaf','coil','bush'];
+const TREE=['','treefern','tree','pillar','bulbtree','captree','fantree','coiltree','globe','liana','thorn','sailtree','cane'],HERB=['','fern','shrub','spike','bulb','umbel','fanleaf','coil','bush','creeper','barrel','bigleaf','reed'];
 function kindOf(s){const i=s.inn,g=s.guild,pl=s.b[0],land=i&I.LAND,air=i&I.FLIGHT;
  if(!(i&I.MULTI)){if(g===0)return(i&I.METH)?'methano':(i&I.ROT)?'rotter':'chemo';if(g===1)return(i&I.NUC)?'alga':s.ph===2?'purple':'bloom';return(i&I.NUC)?'protist':'microbe'}
  if(g<2&&!(i&I.MOTILE)){
   if(g===0)return!(i&I.ROT)?'ventgarden':!land?'seamould':(i&I.VASC)&&s.size>.5?'captower':'mould';
   if(air)return'skygarden';
-  if(!land)return(i&I.GAS)?'raft':pl===6?'seafan':s.size>.5?'kelp':'weed';
-  if(!(i&I.VASC))return s.size<.4?'lichen':pl===3||pl===8?'cushion':'moss';
-  return s.size>.52?TREE[pl]||'tree':(i&I.SEED)?(s.b[6]===2||pl===1?'grass':'flower'):HERB[pl]||'fern'}
+  if(!land)return(i&I.GAS)?(pl===11?'pad':'raft'):pl===6?'seafan':s.size>.5?'kelp':pl===9||pl===12?'seagrass':'weed';
+  if(!(i&I.VASC))return s.size<.4?'lichen':pl===3||pl===8?'cushion':pl===9?'beard':'moss';
+  {const bl=s.b[6];return s.size>.52?(s.b[4]===1?'stilt':s.b[5]===1?'weeper':s.b[5]===2?'table':TREE[pl]||'tree'):(i&I.SEED)?(bl===4?'dayflower':bl===5?'puff':pl===12?'reed':bl===2||pl===1?'grass':'flower'):HERB[pl]||'fern'}}
  if(g<2)return air?'sunsail':'sunswim';
  if(!(i&I.MOTILE))return pl===1?'anemone':pl===3?'sealily':(i&I.SHELL)?'coral':'sponge';
  if(i&I.MIND)return air?'skymind':land?'thinker':'seamind';
@@ -257,11 +264,11 @@ function derive(s){const inn=s.inn,c=s.guild>=2,rooted=s.guild<2&&!(inn&I.MOTILE
 function calcSuit(S,s){
  const q=s.suit,inn=s.inn,land=inn&I.LAND,air=inn&I.FLIGHT,gas=inn&I.GAS,cons=s.guild>=2,hardy=!(inn&I.NUC),br=(inn&I.AERO)?s.br:0,purple=(inn&I.PHOTO)&&s.ph===2;
  const need=br&&cons?.015+s.size*.2:0,tt=s.ttol*((inn&I.WARM)?2.2:1),ht=s.htol*(air?(gas?2.6:1.6):1),pk=(1.3-s.ttol/50)*(1.15-s.htol*.3),tid=1.2+3.5*S.P.tide,sh=(inn&I.SHELL)?1-.6*S.acid:1;
- const gl=br===1?S.o2:br===2?S.ch4:S.h2*2.2,red=.4+7*S.h2,plant=s.guild<2&&!(inn&I.MOTILE);
+ const gl=br===1?S.o2:br===2?S.ch4:S.h2*2.2,red=.4+7*S.h2,plant=s.guild<2&&!(inn&I.MOTILE),stilt=plant&&(inn&I.WOOD)&&s.b[4]===1;
  for(let k=0;k<NR;k++){const e=S.e[k];let b=1;
   /* wings keep to the side of the shore they came from; a bladder of gas drifts over land and sea alike */
   if(air){if(!gas&&(e>0)!==!!land)b=.45}
-  else if(e>0){if(!land)b=e<tid?.35:0}else if(land)b=e>-tid?.6:.03;
+  else if(e>0){if(!land)b=e<tid?.35:0}else if(land)b=e>-tid?(stilt?1.1:.6):stilt&&e>-tid-2.5?.6:.03;   /* a tree on stilt roots is at home where the tide comes and goes */
   if(b===0){q[k]=0;continue}
   const gf=air?1:S.gf[k],T=air&&e<=0?S.Tg+5*S.lat[k]:S.temp[k],dT=(T-s.topt)/tt,dH=(S.hab[k]-s.hab)/ht;let v=b*pk*sh*Math.exp(-dT*dT-dH*dH);
   /* its own gas feeds it; oxygen burns whatever breathes something else, or nothing at all */
@@ -405,7 +412,11 @@ function radiate(S,d){const R=S.R,b=d.b,i=d.inn,W=S.aff,opt=[],is=f=>!!(i&f),min
   if(is(I.MOTILE)){can(.6,()=>other(4,[.6,1,1,1,1,1]));can(.7,()=>other(6,[.6,1,1,1,is(I.GLOW)?1.5:0,1]))}
   if(is(I.FLIGHT)&&!is(I.GAS))can(.7,()=>other(7,[0,1,1,1]));
   can(.4,()=>{b[1]=countOf(b[0],R);if(b[0]===1&&b[2])b[2]=legCount(S,d)})}
- else{can(is(I.VASC)?1.6:1,()=>other(0,W.habit));can(.4,()=>{b[1]=R()*4|0});if(is(I.SEED))can(.7,()=>other(6,[0,1.3,.8,.8]))}
+ else{can(is(I.VASC)?1.6:1,()=>other(0,W.habit));can(.4,()=>{b[1]=R()*4|0});if(is(I.SEED))can(.7,()=>other(6,W.bloom));
+  /* a tree's foot and crown: seldom, and the seldomer the more trees have one already; stilt roots only near the shore */
+  if(is(I.WOOD)){const has=g=>{let c=0;for(const s of S.sp)if((s.inn&I.WOOD)&&s.b[g])c++;return c},cw=W.crown;
+   if(b[4]||W.foot>0&&d.hab<.3)can(b[4]?.1:W.foot/(1+has(4)),()=>{b[4]=b[4]?0:1});
+   if(b[5]||cw[1]+cw[2]>0)can(b[5]?.1:(cw[1]+cw[2])/(1+has(5)),()=>{b[5]=b[5]?0:R()*(cw[1]+cw[2])<cw[1]?1:2})}}
  for(let n=d.gain?1:1+(R()<.55?1:0)+(R()<.2?1:0);n>0&&opt.length;n--){const j=pickW(opt.map(o=>o[0]),R);opt[j][1]();opt.splice(j,1)}}
 /* a step is taken: the form it takes here. Returns the region the newcomer starts in, or -1 if it cannot be taken after all */
 function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w of ws)t+=w;let x=R()*t;for(let i=0;i<ws.length;i++){x-=ws[i];if(x<0)return i}return ws.length-1},one=a=>a[R()*a.length|0];
@@ -429,7 +440,7 @@ function apply(S,d,k,kf){const R=S.R,W=S.aff,b=d.b,pick=ws=>{let t=0;for(const w
  case'vasc':d.size=clamp(d.size,.38,.46);if(R()<.6)b[0]=pick(rarer(S,d,0,W.habit));break;
  case'wood':d.size=Math.max(.6,d.size+.16);break;
  case'limbs':b[2]=legCount(S,d);break;
- case'seed':b[6]=1+pick([1.3,.8,.6]);break;
+ case'seed':b[6]=1+pick([1.3,.8,.6,W.bloom[4],W.bloom[5]]);break;
  case'flight':b[7]=b[0]===3||!(d.inn&I.SKEL)?2:1+2*pick(W.wing.slice(1));break;
  case'lift':b[7]=4;d.size+=.08;break;
  case'warm':if(!b[3])b[3]=5;break;

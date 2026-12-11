@@ -329,8 +329,10 @@ function initSlots(){for(let i=0;i<NS;i++){const k=i/SLOTS|0;slotX[i]=clamp(rcx(
   slotA[i]=grow>0?hr(i,3)/grow:2;slotB[i]=hr(i,4);slotS[i]=null;slotT[i]=0;slotD[i]=0;slotH[i]=0}
  slotGround();SHADE.a.fill(0);shadeM.sync()}
 let PL=null,PB=0,PN=0,PD=0,pr=Math.random;
+/* a flat-topped crown: while PWY is set, what a plant puts above that height is pressed down and spread out round (PWX,PWZ) */
+let PWY=1e9,PWX=0,PWZ=0;const flat=p=>p[1]>PWY?[PWX+(p[0]-PWX)*1.55,PWY+(p[1]-PWY)*.42,PWZ+(p[2]-PWZ)*1.55]:p;
 const q=(a,b)=>a+(b-a)*pr(),vary=(c,a)=>{const k=1+(pr()-.5)*a,h=(pr()-.5)*a*.6;return[c[0]*k*(1+h),c[1]*k,c[2]*k*(1-h)]};
-function PS(p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow){room(PL,1);const i=put(PL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,c1,c2,shape,PB+(PN++)*.03,dry,1,pr());more(PL,i,s0,s2,trans,glow);PL.a[i+28]=PD;return i}
+function PS(p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow){if(PWY<1e8){p0=flat(p0);pm=flat(pm);p2=flat(p2)}room(PL,1);const i=put(PL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,c1,c2,shape,PB+(PN++)*.03,dry,1,pr());more(PL,i,s0,s2,trans,glow);PL.a[i+28]=PD;return i}
 const curveAt=(a,m,b,t)=>{const s=1-t,k=[0,1,2].map(i=>2*m[i]-.5*(a[i]+b[i]));return[a[0]*s*s+k[0]*2*s*t+b[0]*t*t,a[1]*s*s+k[1]*2*s*t+b[1]*t*t,a[2]*s*s+k[2]*2*s*t+b[2]*t*t]};
 let BK=BARK;   /* the bark of the plant being drawn (plant): each lineage has its own */
 function trunk(base,mid,top,w,sway,sv){const dk=lit(BK,[-SUNH[0],.1,-SUNH[2]],sv,mid[1]);
@@ -429,6 +431,62 @@ function globeT(x,y,z,h,v,s,bloom){
   PS(add(p,[0,-rr,0]),add(p,[rr*.15,0,0]),add(p,[0,rr,0]),rr*2,vary(col,.2),vary(col,.4),3,.4,sw,sw,.5,0);
   if(bloom&&pr()<.45){const b=lit(v.aA,[0,1,0],sv,p[1],1.2),e2=rr*.25+.06,pb=mad(p,d,rr*.6);PS(add(pb,[0,-e2,0]),add(pb,[e2*.2,0,0]),add(pb,[0,e2,0]),e2*2,b,mul(b,1.3),3,.2,sw,sw,.4,0)}}
  return h>3?[h*2,r*1.5]:null}
+/* a vine: at full height a mast wound round with its own stems, curtains of them hanging from its head; low, a creeper that runs over the ground */
+function vineT(x,y,z,h,v,s,bloom){const sv=sunVis(x,y+h*.8,z),sw=h*.012;
+ if(h<=3){for(let i=0;i<3;i++){const a=pr()*TAU,l=h*q(.9,1.7),c=Math.cos(a),sn=Math.sin(a),bd=q(-.3,.3)*l,p0=[x,y+.06,z],pm=[x+c*l*.5-sn*bd,0,z+sn*l*.5+c*bd],p2=[x+c*l,0,z+sn*l],st=lit(v.aD,UPN,sv,y,1.15);pm[1]=H(pm[0],pm[2])+.14;p2[1]=H(p2[0],p2[2])+.06;
+   PS(p0,pm,p2,.08+h*.02,st,mul(st,1.25),1,.4,0,0,0,0);
+   for(let j=0;j<3;j++){const p=curveAt(p0,pm,p2,q(.2,1)),lx=p[0]+q(-.12,.12),lz=p[2]+q(-.12,.12),ly=H(lx,lz)+.12,e=.18+h*.07,col=lit(j&1?v.aL:v.a1,UPN,sv,ly,q(.9,1.15)),b2=pr()*TAU;
+    PS([lx-Math.cos(b2)*e,ly,lz-Math.sin(b2)*e],[lx,ly+e*.4,lz],[lx+Math.cos(b2)*e,ly,lz+Math.sin(b2)*e],e*1.2,vary(col,.2),vary(col,.4),2,.4,0,.02,.6,0);
+    if(bloom&&!j){const b=lit(v.aA,UPN,sv,ly,1.2);PS([lx,ly+.05,lz],[lx+.03,ly+e*.5,lz],[lx,ly+e,lz],e*1.1,b,mul(b,1.3),3,.2,.02,.02,.4,0)}}}
+  return null}
+ const lx=q(-.16,.16)*h,lz=q(-.16,.16)*h,top=[x+lx,y+h,z+lz],mid=[x+lx*.4+q(-.07,.07)*h,y+h*.5,z+lz*.4+q(-.07,.07)*h],r=h*q(.2,.3),n=8+Math.floor(pr()*4),a0=pr()*TAU;
+ trunk([x,y-.3,z],mid,top,h*.03+.12,sw,sv);
+ for(let i=0;i<2;i++){const st=lit(i?v.a1:v.aD,[SUNH[0]*.4,.5,SUNH[2]*.4],sv,y+h*.5),o=(i?1:-1)*(h*.03+.15);PS([x+o,y,z-o],[mid[0]-o*1.4,mid[1],mid[2]+o*1.4],[top[0]+o*.5,top[1]-h*.06,top[2]-o*.5],.1+h*.012,st,mul(st,1.25),1,.4,0,sw,.3,0)}
+ for(let i=0;i<3;i++){const a=a0+i*2.1+q(-.3,.3),d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.aL:v.a1,[d[0]*.4,.8,d[2]*.4],sv,top[1]);
+  PS(add(top,[0,-h*.07,0]),add(mad(top,d,r*.55),[0,h*.05,0]),add(mad(top,d,r*1.1),[0,-h*.06,0]),h*.07+.25,vary(col,.2),vary(col,.4),2,.45,sw,sw*1.5,.55,0)}
+ for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.3,.3),rr=r*q(.25,1.1),d=[Math.cos(a),0,Math.sin(a)],p0=add(mad(top,d,rr),[0,-h*q(.02,.1),0]),l=h*q(.3,.66),col=lit(i&1?v.aL:v.a1,[d[0]*.6,.5,d[2]*.6],sv,p0[1]-l*.5),e=[p0[0]+q(-.03,.03)*h,p0[1]-l,p0[2]+q(-.03,.03)*h];
+  PS(p0,[(p0[0]+e[0])/2+q(-.03,.03)*h,p0[1]-l*.5,(p0[2]+e[2])/2],e,.11+h*.012,vary(col,.2),vary(col,.4),1,.45,sw,sw*5,.6,0);
+  if(bloom&&pr()<.4){const b=lit(v.aA,[0,1,0],sv,e[1],1.2),k=.14+h*.02;PS(add(e,[0,-k,0]),add(e,[k*.2,0,0]),add(e,[0,k,0]),k*2,b,mul(b,1.3),3,.2,sw*5,sw*5,.4,0)}}
+ return[h*2,r*1.8]}
+/* ribbed and fat: at full height a column with ribs down its length, spines on them and an arm or two that turn up; low, a barrel */
+function ribT(x,y,z,h,v,s,bloom){const tall=h>3,sv=sunVis(x,y+h*.6,z),sx=SUNH[0],sz=SUNH[2];
+ const body=(a,m,b,w)=>{const d=lit(mix3(v.aD,v.a1,.8),[-sx*.3,.45,-sz*.3],sv,m[1],1.25),l=lit(v.aL,SUN,sv,m[1],1.1);PS(a,m,b,w,vary(d,.15),vary(d,.3),0,.35,0,0,0,0);
+  for(let j=-1;j<2;j++){const o=[(sz*j*.3+sx*.15)*w,0,(-sx*j*.3+sz*.15)*w],c=j?mix3(d,l,.45):l;PS(add(a,o),add(m,o),add(b,[o[0]*.5,0,o[2]*.5]),w*.17,c,mul(c,1.2),1,.55,0,0,0,0)}
+  for(let j=0;j<3;j++){const p=curveAt(a,m,b,q(.2,.95)),sd=pr()<.5?1:-1,o=[sz*sd*w*.5,0,-sx*sd*w*.5];PS(add(p,o),add(p,[o[0]*1.3,w*.1,o[2]*1.3]),add(p,[o[0]*1.8,w*.2+.05,o[2]*1.8]),.05+w*.05,l,l,1,.5,0,0,0,0)}};
+ const bud=(p,e)=>{const b=lit(v.aA,[0,1,0],sv,p[1],1.25);PS(add(p,[0,-e*.4,0]),add(p,[e*.2,e*.2,0]),add(p,[0,e,0]),e*1.8,b,mul(b,1.3),3,.2,0,0,.4,0)};
+ if(!tall){const r=h*q(.34,.46)+.18,tp=[x,y+r*1.5,z];body([x,y-.1,z],[x+q(-.03,.03),y+r*.75,z],tp,r*1.7);if(bloom||s.v[3]>.5)bud(tp,r*.24+.05);return null}
+ const w=h*.1*q(.85,1.15)+.3,tp=[x+q(-.03,.03)*h,y+h,z+q(-.03,.03)*h];body([x,y-.4,z],[x,y+h*.5,z],tp,w);if(bloom)bud(tp,w*.45);
+ for(let i=0,n=s.v[1]>.35?1+(pr()<.5?1:0):0;i<n;i++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],ay=y+h*q(.3,.5),r=w*.9+h*.08,e=[x+d[0]*r,ay+h*q(.25,.4),z+d[2]*r];body([x+d[0]*w*.3,ay,z+d[2]*w*.3],[x+d[0]*r*1.05,ay+h*.04,z+d[2]*r*1.05],e,w*.7);if(bloom&&pr()<.6)bud(e,w*.35)}
+ return[h*1.9,w*1.6]}
+/* one great leaf: at full height a stalk that carries a single leaf like a sail; low, one broad leaf held to the light. The blade lies in a plane of its own;
+   the midrib and the veins face the eye, so that the leaf is never lost when it is seen edge on */
+function sailT(x,y,z,h,v,s,bloom){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],sv=sunVis(x,y+h*.7,z),tall=h>3,sw=h*.012,nn=norm([-d[2],.25,d[0]]);
+ const tk=tall?h*q(.28,.4):h*.25,base=[x,y+tk,z],lean=h*q(.05,.2),tip=[x+d[0]*lean,y+h,z+d[2]*lean],L=h-tk,w=L*q(.42,.56),mid=[x+d[0]*lean*.3,y+tk+L*.5,z+d[2]*lean*.3];
+ if(tall)trunk([x,y-.3,z],[x,y+tk*.5,z],base,h*.04+.12,sw*.3,sv);else{const st=lit(v.aD,[0,.5,.8],sv,y+tk*.5);PS([x,y-.05,z],[x,y+tk*.5,z],base,.1+h*.03,st,mul(st,1.25),1,.3,0,sw*.3,.2,0)}
+ const ln=norm([nn[0]*.5,.7,nn[2]*.5]),col=lit(v.a1,ln,sv,mid[1],1.05),lt=lit(v.aL,ln,sv,mid[1],1.15),j=PS(base,mid,tip,w,vary(col,.15),vary(lt,.25),2,.4,sw*.3,sw*2,.75,0);lie(PL,j,nn);
+ const rb=lit(mix3(v.aL,v.aA,.25),SUN,sv,mid[1],1.2);PS(base,mid,tip,.07+L*.022,rb,mul(rb,1.25),1,.6,sw*.3,sw*2,.4,0);
+ for(let i=0;i<(tall?4:2);i++){const t=q(.2,.8),p=curveAt(base,mid,tip,t),sd=i&1?1:-1,e=[p[0]+d[0]*w*.42*sd,p[1]+L*.12,p[2]+d[2]*w*.42*sd],c=i&1?lt:lit(v.aD,nn,sv,p[1]);PS(p,[(p[0]+e[0])/2,(p[1]+e[1])/2+L*.02,(p[2]+e[2])/2],e,.06+L*.02,c,mul(c,1.2),1,.6,sw*t,sw*2*t,.5,0)}
+ if(bloom){const b=lit(v.aA,[0,1,0],sv,base[1],1.2),e=.2+h*.03;PS(add(base,[0,-e*.2,0]),add(base,[e*.3,e*.5,0]),add(base,[0,e*1.3,0]),e*1.3,b,mul(b,1.3),3,.2,sw*.3,sw*.3,.4,0)}
+ return tall?[h*2,w*.9]:null}
+/* canes: a grove of thin jointed stems, each with a tuft of narrow leaves at its head; low, a clump of reeds with dark heads */
+function caneT(x,y,z,h,v,s,bloom){const tall=h>3,sv=sunVis(x,y+h*.7,z),n=tall?4+Math.floor(pr()*3):4+Math.floor(pr()*2),sw=h*.02;
+ for(let i=0;i<n;i++){const bx=x+(i?q(-.14,.14)*h+q(-.3,.3):0),bz=z+(i?q(-.14,.14)*h+q(-.3,.3):0),by=i?H(bx,bz):y,hh=h*(i?q(.6,1):1),a=pr()*TAU,ln=hh*q(.04,.16),tp=[bx+Math.cos(a)*ln,by+hh,bz+Math.sin(a)*ln],md=[bx+Math.cos(a)*ln*.3,by+hh*.55,bz+Math.sin(a)*ln*.3],
+   st=lit(mix3(v.a1,v.aL,tall?.5:.15),[SUNH[0]*.5,.4,SUNH[2]*.5],sv,by+hh*.5,i&1?.9:1.1),w=tall?.1+h*.014:.08+h*.025;
+  PS([bx,by-.2,bz],md,tp,w,vary(st,.15),vary(st,.3),tall?0:1,.4,0,sw,.2,0);
+  if(tall){for(let j=1;j<3;j++){const p=curveAt([bx,by,bz],md,tp,j/3+q(-.05,.05)),dk=mul(st,.55);PS([p[0]-w*.6,p[1],p[2]],p,[p[0]+w*.6,p[1]+.02,p[2]],.07,dk,dk,0,.5,sw*j/3,sw*j/3,0,0)}
+   for(let j=0;j<3;j++){const b2=a+q(-1.2,1.2)+j*2.1,l=h*q(.1,.2),c=lit(j&1?v.aL:v.a1,[Math.cos(b2)*.4,.8,Math.sin(b2)*.4],sv,tp[1]);PS(tp,[tp[0]+Math.cos(b2)*l*.6,tp[1]+l*.15,tp[2]+Math.sin(b2)*l*.6],[tp[0]+Math.cos(b2)*l,tp[1]-l*.45,tp[2]+Math.sin(b2)*l],l*.2+.06,vary(c,.2),vary(c,.4),2,.5,sw,sw*2,.75,0)}
+   if(bloom&&pr()<.5){const b=lit(v.aA,[0,1,0],sv,tp[1],1.2);PS(tp,add(tp,[.05,h*.04,0]),add(tp,[.1,h*.09,0]),.12+h*.012,b,mul(b,1.3),1,.4,sw,sw*1.4,.5,0)}}
+  else if(i<3){const hd=lit(bloom?v.aA:v.aD,UPN,sv,tp[1],bloom?1.1:.9);PS([tp[0],tp[1]-hh*.24,tp[2]],[tp[0],tp[1]-hh*.1,tp[2]],[tp[0],tp[1]+.02,tp[2]],.13+hh*.04,hd,mul(hd,1.2),0,.3,sw*.8,sw,.2,0)}}
+ return tall?[h*2,h*.16+.6]:null}
+/* the bloom of a herb at the head of its stem (tip), e large: a flower, a tassel that hangs, a fruit; petals that close and open (the stroke
+   shader folds a stroke whose first sway is below zero); a head of fluff, pale and round, with a few seeds standing out of it */
+const FLUFF=[.93,.9,.82];
+function bloomAt(bl,tip,a,e,b,sv,sw){
+ if(bl===2)PS(tip,add(tip,[Math.cos(a)*e,-e*.6,Math.sin(a)*e]),add(tip,[Math.cos(a)*e*1.3,-e*2.2,Math.sin(a)*e*1.3]),e*.7,b,mul(b,1.3),1,.3,sw,sw*1.4,.5,0);
+ else if(bl===4)for(let k=0;k<4;k++){const a2=a+k*TAU/4,c=Math.cos(a2)*e,sn=Math.sin(a2)*e;PS(tip,add(tip,[c*.6,e*.3,sn*.6]),add(tip,[c*1.25,e*.12,sn*1.25]),e*.75,k&1?b:mul(b,.85),mul(b,1.3),2,.3,-1,sw,.5,0)}
+ else if(bl===5){const p=lit(FLUFF,UPN,sv,tip[1],1.1);PS(add(tip,[0,-e*.9,0]),add(tip,[e*.2,0,0]),add(tip,[0,e*.9,0]),e*2.1,mul(p,.9),p,3,.6,sw,sw,.9,0);
+  for(let k=0;k<3;k++){const a2=a+k*2.1,c=Math.cos(a2)*e,sn=Math.sin(a2)*e;PS(tip,add(tip,[c*.7,e*.5,sn*.7]),add(tip,[c*1.4,e*(.6+.3*k),sn*1.4]),.03+e*.12,p,p,1,.7,sw,sw*1.5,.8,0)}}
+ else PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*(bl===3?1.4:2.1),b,mul(b,1.3),3,.2,sw,sw,.5,0)}
 /* old trees and young ones: most near their full height, some half grown */
 const grown=()=>pr()<.3?.42+.35*pr():.75+.5*pr();
 /* What stands rooted in a place, drawn from what it is: a thing of the vents, of the rot, an animal that has settled, or a plant, whose
@@ -459,8 +517,14 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
      PS([bx,y-.1,bz],[bx+q(-.1,.1),y+h*.5,bz],[bx+q(-.15,.15),y+h,bz],.55+sz*.3,col,vary(col,.35),0,.3,0,.03,.2,0);
      const dk=lit(v.aD,[0,1,0],sv,y+h,.7);PS([bx-.18,y+h,bz],[bx,y+h+.03,bz],[bx+.18,y+h,bz],.36,dk,dk,3,.2,.03,.03,0,0)}}
    return null}
-  if(inn&I.GAS){/* a floating garden: pads lying on the water, floats that hold them up, roots hanging under them */
-   const sy=SEA+.06,n=4+(g[0]*3|0),sv=shadeAt(x,z);
+  if(inn&I.GAS){const sy=SEA+.06,n=4+(g[0]*3|0),sv=shadeAt(x,z);
+   if(s.kind==='pad'){/* floating pads: a few great round leaves flat on the water, each with a notch, a bud standing among them, a stalk going down */
+    for(let i=0;i<3;i++){const cx=x+(i?q(-2.6,2.6):0),cz=z+(i?q(-2.6,2.6):0),r=q(1,1.7)*(1+sz*.8),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,[0,1,0],sv,sy,q(.85,1.1)),dk=lit(v.aD,[0,1,0],sv,sy,.8);
+     let j=PS([cx-ex,sy,cz-ez],[cx,sy+.03,cz],[cx+ex,sy,cz+ez],r*1.9,col,vary(col,.25),3,.3,.06,.06,0,0);lie(PL,j,[0,1,0]);
+     j=PS([cx,sy+.02,cz],[cx+ez*.3,sy+.03,cz-ex*.3],[cx+ez*.95,sy+.02,cz-ex*.95],r*.16,dk,dk,1,.5,.06,.06,0,0);lie(PL,j,[0,1,0]);
+     if(!i){const b=lit(v.aA,[0,1,0],sv,sy+.5,1.2),e=.3+.2*sz,bx=cx+ex*1.2,bz=cz+ez*1.2;PS([bx,sy,bz],[bx+.04,sy+e,bz],[bx,sy+e*2,bz],e*1.3,b,mul(b,1.3),3,.25,.06,.1,.5,0)}
+     const rc=lit(v.aD,[0,.5,.5],1,sy-1);PS([cx,sy-.05,cz],[cx+q(-.3,.3),sy-1.2,cz],[cx+q(-.6,.6),sy-2.2-sz*3,cz+q(-.4,.4)],.1,rc,rc,1,.4,.06,.3,.3,0)}return null}
+   /* a floating garden: pads lying on the water, floats that hold them up, roots hanging under them */
    for(let i=0;i<n;i++){const cx=x+q(-2.4,2.4),cz=z+q(-2.4,2.4),r=q(.7,1.4)*(1+sz),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,[0,1,0],sv,sy,q(.85,1.1));
     const j=PS([cx-ex,sy,cz-ez],[cx,sy+.03,cz],[cx+ex,sy,cz+ez],r*1.3,col,vary(col,.3),3,.3,.1,.1,0,0);lie(PL,j,[0,1,0]);
     if(i<3){const c=lit(v.aL,SUN,sv,sy+.3,1.15),e=.4+.25*sz;PS([cx,sy+.02,cz],[cx+.03,sy+e*.5,cz],[cx,sy+e,cz],e,c,mul(c,1.3),3,.3,.1,.14,.8,0);
@@ -474,8 +538,11 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
      /* the habit shows in what a stem carries: blades, bladders, discs */
      if(hb===4||hb===8){const e=l*.3;PS(add(p,[d[0]*e,-e,d[2]*e]),add(p,[d[0]*e*1.1,0,d[2]*e*1.1]),add(p,[d[0]*e,e,d[2]*e]),e*2,vary(col,.2),vary(col,.4),3,.4,sw*t,sw*t,.7,0)}
      else PS(p,add(mad(p,d,l*.5),[0,l*(hb===5?.05:.35),0]),add(mad(p,d,l),[0,l*(hb===5?0:.15),0]),l*(hb===5?.7:.42),vary(col,.2),vary(col,.4),2,.45,sw*t,sw*t*1.4,.6,0)}}return null}
-  {const n=4+(g[0]*3|0),sv=sunVis(x,y+1,z);for(let i=0;i<n;i++){const a=pr()*TAU,len=Math.min((1.2+sz*5)*q(.6,1.3),top),lean=q(.15,.5)*len,d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.aL:v.a1,[d[0]*.3,.9,d[2]*.3],sv,y+len*.5,q(.7,1.15)),tip=[x+d[0]*lean,y+len,z+d[2]*lean];
-    PS([x+d[0]*.1,y-.05,z+d[2]*.1],[x+d[0]*lean*.3,y+len*.6,z+d[2]*lean*.3],tip,hb===3?.34+len*.03:.2+len*.035,col,vary(col,.4),hb===3?0:1,.35,0,len*.12,.6,0);
+  if(hb===9||hb===12){/* sea grass: a tuft of many narrow blades that lean one way with the water */
+   const sv=sunVis(x,y+1,z),a0=pr()*TAU;for(let i=0;i<9;i++){const bx=x+q(-1.1,1.1),bz=z+q(-1.1,1.1),by=H(bx,bz),a=a0+q(-.5,.5),len=Math.min((1.4+sz*4)*q(.6,1.2),SEA-.5-by),lean=q(.2,.5)*len,col=lit(i%3?v.a1:v.aL,[0,.9,.3],sv,by+len*.5,q(.7,1.15));
+    if(len>.3)PS([bx,by-.05,bz],[bx+Math.cos(a)*lean*.3,by+len*.6,bz+Math.sin(a)*lean*.3],[bx+Math.cos(a)*lean,by+len,bz+Math.sin(a)*lean],.1+len*.02,col,vary(col,.4),1,.4,0,len*.16,.6,0)}return null}
+  {const n=hb===11?2:4+(g[0]*3|0),sv=sunVis(x,y+1,z);for(let i=0;i<n;i++){const a=pr()*TAU,len=Math.min((1.2+sz*5)*q(.6,1.3),top),lean=q(.15,.5)*len,d=[Math.cos(a),0,Math.sin(a)],col=lit(i&1?v.aL:v.a1,[d[0]*.3,.9,d[2]*.3],sv,y+len*.5,q(.7,1.15)),tip=[x+d[0]*lean,y+len,z+d[2]*lean];
+    PS([x+d[0]*.1,y-.05,z+d[2]*.1],[x+d[0]*lean*.3,y+len*.6,z+d[2]*lean*.3],tip,hb===3||hb===10?.34+len*.03:hb===11?.5+len*.14:.2+len*.035,col,vary(col,.4),hb===3||hb===10?0:hb===11?2:1,.35,0,len*.12,.6,0);
     if(hb===4||hb===8||hb===5){const e=.16+len*.05;PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*(hb===5?3:2),vary(col,.2),mul(col,1.25),hb===5?2:3,.3,len*.12,len*.12,.7,0)}
     else if(hb===7)PS(tip,add(tip,[d[0]*len*.12,len*.06,d[2]*len*.12]),add(tip,[d[0]*len*.1,-len*.1,d[2]*len*.1]),.14+len*.02,col,vary(col,.3),1,.4,len*.12,len*.14,.6,0)}}
   return null}
@@ -490,11 +557,29 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
     if(i<2){const c=lit(v.aA,m,sv,cy,1.2);PS([cx+ex*.2,cy,cz+ez*.2],[cx+ex*.2,cy+.1,cz+ez*.2],[cx+ex*.2,cy+.2,cz+ez*.2],.16,c,mul(c,1.2),3,.2,0,0,0,0)}}return null}
   if(hb===3||hb===8){for(let i=0;i<3;i++){const cx=x+q(-1.2,1.2),cz=z+q(-1.2,1.2),cy=H(cx,cz),r=q(.45,.85)*(1+sz),col=lit(i&1?v.aL:v.a1,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,cy+r*.5,q(.85,1.1));
     PS([cx-r,cy+r*.15,cz],[cx,cy+r*.75,cz],[cx+r,cy+r*.15,cz],r*1.1,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return null}
+  if(hb===9){/* a hanging moss with nothing to hang from: pale tufts whose threads trail over the ground */
+   for(let i=0;i<4;i++){const cx=x+q(-1.3,1.3),cz=z+q(-1.3,1.3),cy=H(cx,cz),r=q(.4,.8),col=lit(mix3(i&1?v.aL:v.a1,[.5,.52,.46],.35),n,sv,cy,q(.9,1.15));
+    PS([cx-r,cy+.1,cz],[cx,cy+r*.6,cz],[cx+r,cy+.1,cz],r*.9,vary(col,.15),vary(col,.3),2,.5,0,0,.3,0);
+    for(let k=0;k<3;k++){const a=pr()*TAU,l=r*q(1,2),ex=cx+Math.cos(a)*l,ez=cz+Math.sin(a)*l;PS([cx,cy+r*.5,cz],[cx+Math.cos(a)*l*.5,cy+r*.5,cz+Math.sin(a)*l*.5],[ex,H(ex,ez)+.05,ez],.06,col,vary(col,.3),1,.6,0,.03,.5,0)}}return null}
   for(let i=0;i<4;i++){const dx=q(-1.3,1.3),dz=q(-1.3,1.3),r=q(.55,1.15),a=pr()*TAU,cx=x+dx,cz=z+dz,cy=H(cx,cz)+.12,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,n,sv,cy,q(.85,1.1));
    const j=PS([cx-ex,cy,cz-ez],[cx,cy+.04,cz],[cx+ex,cy,cz+ez],r*1.5,col,vary(col,.3),3,.3,0,0,0,0);lie(PL,j,n)}return null}
- if(sz>.52){const h=(4+sz*12)*grown();
-  switch(hb){case 3:return pillar(x,y,z,h,v,s,bl);case 4:return bulbT(x,y,z,h,v,s,bl);case 5:return capT(x,y,z,h,v,s,bl,false);case 6:return fanT(x,y,z,h,v,s,bl,false);case 7:return coilT(x,y,z,h,v,s,bl);case 8:return globeT(x,y,z,h,v,s,bl);
-   case 1:return fan(x,y,z,h*.62,h*.3,v,false,bl);default:return g[2]>.6?spire(x,y,z,h,v):parasol(x,y,z,h,v,bl)}}
+ if(sz>.52){let h=(4+sz*12)*grown(),y0=y,sh;const cr=s.b[5],vb=bl===5?Object.assign({},v,{aA:mul(FLUFF,.62)}):v;
+  if(s.b[4]===1){/* stilt roots: the tree stands on a ring of arching legs, in the tide or beside it */
+   const lift=h*q(.18,.26),n=5+(pr()*3|0),a0=pr()*TAU,sv=sunVis(x,y+lift,z),dk=lit(BK,[-SUNH[0],.1,-SUNH[2]],sv,y+lift*.5),li=lit(mix3(BK,[.5,.3,.16],.5),SUN,sv,y+lift*.5,1.1);
+   for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.3,.3),r=h*q(.13,.22)+.4,ex=x+Math.cos(a)*r,ez=z+Math.sin(a)*r,c=i&1?dk:li;PS([x,y+lift+.15,z],[x+Math.cos(a)*r*.7,y+lift*.8,z+Math.sin(a)*r*.7],[ex,Math.min(H(ex,ez),y)-.3,ez],.1+h*.014,vary(c,.2),vary(c,.35),1,.4,0,0,0,0)}
+   y0=y+lift;h-=lift*.6}
+  if(cr===2){PWY=y0+h*.5;PWX=x;PWZ=z}
+  switch(hb){case 3:sh=pillar(x,y0,z,h,vb,s,bl);break;case 4:sh=bulbT(x,y0,z,h,vb,s,bl);break;case 5:sh=capT(x,y0,z,h,vb,s,bl,false);break;case 6:sh=fanT(x,y0,z,h,vb,s,bl,false);break;case 7:sh=coilT(x,y0,z,h,vb,s,bl);break;case 8:sh=globeT(x,y0,z,h,vb,s,bl);break;
+   case 9:sh=vineT(x,y0,z,h,vb,s,bl);break;case 10:sh=ribT(x,y0,z,h,vb,s,bl);break;case 11:sh=sailT(x,y0,z,h,vb,s,bl);break;case 12:sh=caneT(x,y0,z,h,vb,s,bl);break;
+   case 1:sh=fan(x,y0,z,h*.62,h*.3,vb,false,bl);break;default:sh=g[2]>.6?spire(x,y0,z,h,vb):parasol(x,y0,z,h,vb,bl)}
+  PWY=1e9;
+  if(cr===1){/* a weeping crown: curtains of thin strokes hang from it and go with the wind */
+   const sv=sunVis(x,y0+h*.8,z),n=11+(pr()*5|0),a0=pr()*TAU,sw=h*.012;
+   for(let i=0;i<n;i++){const a=a0+i*TAU/n+q(-.3,.3),c=Math.cos(a),sn=Math.sin(a),r=h*q(.14,.34),p0=[x+c*r,y0+h*q(.66,.9),z+sn*r],l=h*q(.36,.66),col=lit(i&1?v.aL:v.a1,[c*.6,.5,sn*.6],sv,p0[1]-l*.5);
+    PS(p0,[p0[0]+c*h*.03,p0[1]-l*.45,p0[2]+sn*h*.03],[p0[0]+c*h*.02,Math.max(p0[1]-l,y+.3),p0[2]+sn*h*.02],.16+h*.018,vary(col,.2),vary(col,.4),1,.45,sw,sw*5,.6,0)}}
+  else if(cr===2&&sh)sh=[sh[0]*.75,sh[1]*1.5];
+  return sh}
+ if(s.kind==='reed'){caneT(x,y,z,.9+sz*2.2+pr()*.5,v,s,bl);return null}
  if(s.kind==='grass'){/* grass: tussocks of thin blades that bow with the wind, a tassel or two above each */
   const sv=shadeAt(x,z);for(let i=0;i<3;i++){const bx=x+q(-1.6,1.6),bz=z+q(-1.6,1.6),by=H(bx,bz),h=.6+sz*1.8+pr()*.5;
    for(let k=0;k<6;k++){const a=pr()*TAU,d=[Math.cos(a),0,Math.sin(a)],lean=q(.15,.6)*h,l=h*q(.7,1),col=lit(k&1?v.aL:v.a1,[d[0]*.3,.8,d[2]*.3],sv,by+1,q(.85,1.1)),tip=[bx+d[0]*lean,by+l,bz+d[2]*lean];
@@ -502,13 +587,11 @@ function plant(s,v,x,y,z,top){BK=mix3(s.v[4]>.66?ASHBARK:BARK,v.aD,.15+.5*s.v[3]
     if(k<2){const b=lit(v.aA,[0,1,0],sv,by+h,1.1);PS(tip,add(tip,[d[0]*h*.08,h*.1,d[2]*h*.08]),add(tip,[d[0]*h*.22,h*.08,d[2]*h*.22]),.14+sz*.1,b,mul(b,1.25),1,.4,h*.1,h*.14,.5,0)}}}return null}
  if(seed){const sv=shadeAt(x,z);for(let i=0;i<4;i++){const bx=x+q(-1.3,1.3),bz=z+q(-1.3,1.3),by=H(bx,bz),h=.5+sz*1.6+pr()*.5,a=pr()*TAU,lean=q(.05,.3)*h,tip=[bx+Math.cos(a)*lean,by+h,bz+Math.sin(a)*lean],st=lit(v.a1,[0,.6,.8],sv,by+1),e=.2+sz*.12;
    PS([bx,by-.05,bz],[bx+Math.cos(a)*lean*.3,by+h*.55,bz+Math.sin(a)*lean*.3],tip,.13,st,mul(st,1.3),1,.3,0,h*.07,.5,0);
-   const b=lit(i&1?v.aA:v.aL,[0,1,0],sv,by+h,1.2);
-   if(bl===2)PS(tip,add(tip,[Math.cos(a)*e,-e*.6,Math.sin(a)*e]),add(tip,[Math.cos(a)*e*1.3,-e*2.2,Math.sin(a)*e*1.3]),e*.7,b,mul(b,1.3),1,.3,h*.07,h*.1,.5,0);
-   else PS(add(tip,[0,-e,0]),add(tip,[e*.2,0,0]),add(tip,[0,e,0]),e*(bl===3?1.4:2.1),b,mul(b,1.3),3,.2,h*.07,h*.07,.5,0);
+   bloomAt(bl,tip,a,e,lit(i&1?v.aA:v.aL,[0,1,0],sv,by+h,1.2),sv,h*.07);
    PS([bx,by+h*.3,bz],[bx+.2,by+h*.5,bz+.1],[bx+.45,by+h*.42,bz+.2],.2,st,mul(st,1.4),2,.4,0,.03,.6,0)}return null}
  const h=.9+sz*2.2+pr()*.5,low=f=>{for(let i=0;i<2;i++){const bx=x+(i?q(-1.4,1.4):0),bz=z+(i?q(-1.4,1.4):0);f(bx,i?H(bx,bz):y,bz,h*(i?q(.6,.9):1))}};
  switch(hb){case 2:low((a,b,c,d)=>fan(a,b,c,d*.6,d*.6,v,false,false));break;case 3:pillar(x,y,z,h,v,s,0);break;case 4:bulbT(x,y,z,h,v,s,0);break;case 5:low((a,b,c,d)=>capT(a,b,c,d,v,s,false,false));break;
-  case 6:low((a,b,c,d)=>fanT(a,b,c,d,v,s,0,false));break;case 7:low((a,b,c,d)=>coilT(a,b,c,d,v,s,0));break;case 8:low((a,b,c,d)=>globeT(a,b,c,d,v,s,0));break;default:fan(x,y,z,.3+sz*.5,1.2+sz*3,v,true,false)}
+  case 6:low((a,b,c,d)=>fanT(a,b,c,d,v,s,0,false));break;case 7:low((a,b,c,d)=>coilT(a,b,c,d,v,s,0));break;case 8:low((a,b,c,d)=>globeT(a,b,c,d,v,s,0));break;case 9:vineT(x,y,z,h,v,s,0);break;case 10:low((a,b,c,d)=>ribT(a,b,c,d*.7,v,s,0));break;case 11:low((a,b,c,d)=>sailT(a,b,c,d,v,s,0));break;case 12:caneT(x,y,z,h,v,s,0);break;default:fan(x,y,z,.3+sz*.5,1.2+sz*3,v,true,false)}
  return null}
 function plantRegion(r){
  if(!r.pl){const L=layer(96);r.pl={L,M:hang(strokeMesh(L,lifeMat),7)}}
@@ -557,7 +640,8 @@ function lowPlant(s,v,x,y,z,zone,sv,n,top){
   if(hb===6){/* a small sea fan */
    const a=pr()*TAU,d=[Math.cos(a),Math.sin(a)],l=hm*.8;for(let i=0;i<4;i++){const t=(i/3-.5)*2.1+q(-.1,.1),col=up(i&1?v.aL:v.a1,l*.5);PS([x,y-.05,z],[x+d[0]*Math.sin(t)*l*.5,y+Math.cos(t)*l*.55,z+d[1]*Math.sin(t)*l*.5],[x+d[0]*Math.sin(t)*l,y+Math.cos(t)*l,z+d[1]*Math.sin(t)*l],l*.16+.05,col,vary(col,.35),2,.45,0,l*.05,.8,0)}return}
   /* sea grass and weed: blades that go with the water; the habit shows in what they carry */
-  const nb=3+(g[0]*2.2|0);for(let i=0;i<nb;i++){const h=hm*q(.55,1),col=up(i&1?v.aL:v.a1,h*.5),tip=blade(q(-.7,.7),q(-.7,.7),pr()*TAU,h,q(.1,.45)*h,hb===3?.16+h*.04:.09+h*.035,col,hb===3?0:1,h*.14,.6);
+  if(hb===9||hb===12){/* sea grass: narrow blades that all lean one way */const a0=pr()*TAU;for(let i=0;i<6;i++){const h=hm*q(.6,1.25);blade(q(-.8,.8),q(-.8,.8),a0+q(-.5,.5),h,q(.2,.5)*h,.07+h*.02,up(i%3?v.a1:v.aL,h*.5),1,h*.16,.6)}return}
+  const nb=hb===11?2:3+(g[0]*2.2|0);for(let i=0;i<nb;i++){const h=hm*q(.55,1),col=up(i&1?v.aL:v.a1,h*.5),tip=blade(q(-.7,.7),q(-.7,.7),pr()*TAU,h,q(.1,.45)*h,hb===3||hb===10?.16+h*.04:hb===11?.3+h*.14:.09+h*.035,col,hb===3||hb===10?0:hb===11?2:1,h*.14,.6);
    if((hb===4||hb===8)&&i<2)knob(tip,.09+h*.06,col,h*.14,.7);else if(hb===5&&i<2)PS([tip[0]-.16-h*.08,tip[1],tip[2]],[tip[0],tip[1]+.04,tip[2]],[tip[0]+.16+h*.08,tip[1],tip[2]],.2+h*.1,col,vary(col,.3),2,.4,h*.14,h*.14,.6,0)}return}
  if(s.guild===0){/* on the rot: a pale pad on the ground and little caps on it; some give light */
   const pale=mix3(WHITE,v.aL,.4),gl=(inn&I.GLOW)?1:0;mat(0,0,q(.4,.75),on(pale,q(.55,.75)),.1,.4,1);
@@ -570,6 +654,12 @@ function lowPlant(s,v,x,y,z,zone,sv,n,top){
   if(hb===3||hb===8){/* cushions: tight humps, lit on the side of the sun */
    const nc=2+(pr()<.5?1:0);for(let i=0;i<nc;i++){const dx=q(-.75,.75),dz=q(-.75,.75),r=q(.32,.68)*(1+sz*.5),by=gy(dx,dz),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,by+r*.5,q(.85,1.1));
     PS([x+dx-ex,by+r*.1,z+dz-ez],[x+dx,by+r*.72,z+dz],[x+dx+ex,by+r*.1,z+dz+ez],r*1.05,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return}
+  if(hb===9){const pale=c=>mix3(c,[.5,.52,.46],.35);
+   if(top>0){/* a hanging moss under a crown: beards of thread that hang from the boughs and go with the wind */
+    for(let i=0;i<3;i++){const dx=q(-.9,.9),dz=q(-.9,.9),ty=y+top+q(0,1.2),l=Math.min(q(1.1,2.8),ty-y-.5),col=lit(pale(i&1?v.aL:v.a1),UPN,sv,ty-l*.5,q(.9,1.15));
+     if(l>.4)PS([x+dx,ty,z+dz],[x+dx+q(-.1,.1),ty-l*.5,z+dz+q(-.1,.1)],[x+dx+q(-.15,.15),ty-l,z+dz+q(-.15,.15)],.1+l*.03,col,vary(col,.3),1,.6,.02,.1+l*.08,.6,0)}return}
+   /* with nothing to hang from: a pale tuft whose threads trail over the ground */
+   mat(0,0,q(.4,.7),on(pale(v.a1)),.1,.5);for(let i=0;i<3;i++){const a=pr()*TAU,l=q(.5,1.2),c=Math.cos(a),sn=Math.sin(a),col=on(pale(i&1?v.aL:v.a1));PS([x,y+.25,z],[x+c*l*.5,gy(c*l*.5,sn*l*.5)+.22,z+sn*l*.5],[x+c*l,gy(c*l,sn*l)+.05,z+sn*l],.06,col,vary(col,.3),1,.6,0,.03,.5,0)}return}
   /* moss: mats that creep over the ground, a lighter and a darker one on the first */
   mat(0,0,q(.7,1.25),on(v.a1),.1,.3);mat(q(-.9,.9),q(-.9,.9),q(.4,.8),on(v.aL),.12,.35);if(pr()<.5)mat(q(-.9,.9),q(-.9,.9),q(.3,.6),on(v.aD,q(.9,1.1)),.13,.4);return}
  const tree=sz>.52,k=(tree?.75:1)*(.7+.6*sz),seed=!!(inn&I.SEED),bl=seed?s.b[6]||1:0;
@@ -577,6 +667,12 @@ function lowPlant(s,v,x,y,z,zone,sv,n,top){
   mat(0,0,q(.55,.95),on(mix3(v.a1,v.aD,.5),q(.8,1)),.08,.5);
   for(let i=0;i<4;i++){const h=q(.5,1.15)*k,a=pr()*TAU,tip=blade(q(-.4,.4),q(-.4,.4),a,h,q(.15,.6)*h,.08+h*.025,up(i&1?v.aL:v.a1,h*.5),1,h*.1,.7);
    if(!i){const b=up(v.aA,h,1.1);PS(tip,[tip[0]+Math.cos(a)*h*.08,tip[1]+h*.1,tip[2]+Math.sin(a)*h*.08],[tip[0]+Math.cos(a)*h*.22,tip[1]+h*.08,tip[2]+Math.sin(a)*h*.22],.12+sz*.08,b,mul(b,1.25),1,.4,h*.1,h*.14,.5,0)}}return}
+ if(!tree&&hb===12){/* reeds: a clump of thin stems, some with a head */
+  const nb=3+(pr()*2|0);for(let i=0;i<nb;i++){const h=q(.7,1.5)*k,tip=blade(q(-.5,.5),q(-.5,.5),pr()*TAU,h,q(.04,.26)*h,.08+h*.02,up(i&1?v.aL:v.a1,h*.5),1,h*.06,.5);
+   if(i<2){const hd=up(bl?v.aA:v.aD,h,bl?1.1:.9);PS([tip[0],tip[1]-h*.24,tip[2]],[tip[0],tip[1]-h*.11,tip[2]],[tip[0],tip[1]+.02,tip[2]],.13+h*.03,hd,mul(hd,1.2),0,.3,h*.05,h*.06,.2,0)}}return}
+ if(!tree&&seed&&bl>3){/* low leaves, and over them blooms that close and open, or heads of fluff */
+  mat(0,0,q(.6,1.05),on(mix3(v.a1,v.aD,.3),q(.8,1)),.08,.4);
+  for(let i=0;i<3;i++){const h=q(.2,.5)*k,tip=blade(q(-.8,.8),q(-.8,.8),pr()*TAU,h,h*.15,.05+h*.03,up(v.a1,h*.5),1,.02,.4);bloomAt(bl,tip,pr()*TAU,(.09+sz*.09+.05*pr()),lit(i===2?v.aL:v.aA,N3,sv,tip[1],q(1,1.25)),sv,.03)}return}
  if(!tree&&seed){/* a carpet of one flower: low leaves and the blooms over them */
   mat(0,0,q(.6,1.05),on(mix3(v.a1,v.aD,.3),q(.8,1)),.08,.4);const nb=3+(pr()<.5?1:0);
   for(let i=0;i<nb;i++){const dx=q(-.95,.95),dz=q(-.95,.95),h=q(.12,.4)*k,e=(.07+sz*.08+.06*pr())*(bl===3?.75:1),p=[x+dx,gy(dx,dz)+h,z+dz],b=lit(i%3===2?v.aL:v.aA,[0,1,0],sv,p[1],q(1,1.25)),a=pr()*TAU,c=Math.cos(a)*e,sn=Math.sin(a)*e;
@@ -595,6 +691,14 @@ function lowPlant(s,v,x,y,z,zone,sv,n,top){
   case 7:{/* fiddleheads: stems that curl over at the top */const nb=2+(pr()<.5?1:0);for(let i=0;i<nb;i++){const h=q(.35,.85)*k,a=pr()*TAU,col=up(i&1?v.a1:v.aL,h*.5),tip=blade(i?q(-.5,.5):0,i?q(-.5,.5):0,a,h,h*.2,.07+h*.04,col,1,h*.05,.4),c=Math.cos(a),sn=Math.sin(a);
     PS(tip,[tip[0]+c*h*.26,tip[1]+h*.1,tip[2]+sn*h*.26],[tip[0]+c*h*.2,tip[1]-h*.2,tip[2]+sn*h*.2],.07+h*.05,col,vary(col,.3),1,.4,h*.05,h*.07,.5,0)}break}
   case 8:{/* a low bush: a few touches of leaf that run into each other, dark below and light on top */for(let i=0;i<3;i++){const dx=i?q(-.28,.28)+(i>1?SUNH[0]*.12:0):0,dz=i?q(-.28,.28)+(i>1?SUNH[2]*.12:0):0,r=(i>1?q(.13,.2):q(.26,.42))*k;knob([x+dx,gy(dx,dz)+(i>1?q(.45,.7)*k:r*(i?q(1,1.4):.8)),z+dz],r,lit(i>1?(g[3]>.6?v.aA:v.aL):i?v.a1:mix3(v.a1,v.aD,.5),[SUNH[0]*.4,.8,SUNH[2]*.4],sv,y+r,q(.85,1.1)),.02,.5)}break}
+  case 9:{/* a creeper: runners over the ground, a leaf here and there */for(let i=0;i<2;i++){const a=pr()*TAU,l=q(.8,1.6)*k,c=Math.cos(a),sn=Math.sin(a),bd=q(-.3,.3)*l,mx=c*l*.5-sn*bd,mz=sn*l*.5+c*bd,st=on(v.aD,1.1);
+    PS([x,y+.06,z],[x+mx,gy(mx,mz)+.12,z+mz],[x+c*l,gy(c*l,sn*l)+.05,z+sn*l],.07,st,mul(st,1.25),1,.4,0,0,0,0);
+    for(let j=0;j<2;j++){const t=q(.3,1),dx=c*l*t+q(-.1,.1),dz=sn*l*t+q(-.1,.1),e=q(.13,.22)*k,b2=pr()*TAU,p=[x+dx,gy(dx,dz)+.1,z+dz],col=on(j?v.aL:v.a1);PS([p[0]-Math.cos(b2)*e,p[1],p[2]-Math.sin(b2)*e],[p[0],p[1]+e*.4,p[2]],[p[0]+Math.cos(b2)*e,p[1],p[2]+Math.sin(b2)*e],e*1.2,col,vary(col,.35),2,.4,0,.02,.6,0)}}break}
+  case 10:{/* a little barrel: a fat body with a pale rib and a bud */for(let i=0;i<2;i++){const dx=i?q(-.6,.6):0,dz=i?q(-.6,.6):0,r=q(.2,.36)*k*(i?.7:1),by=gy(dx,dz),d=lit(mix3(v.aD,v.a1,.8),[-SUNH[0]*.3,.45,-SUNH[2]*.3],sv,by+r,1.25),l=up(v.aL,r,1.1);
+    PS([x+dx,by-.05,z+dz],[x+dx,by+r*.8,z+dz],[x+dx,by+r*1.6,z+dz],r*1.7,d,vary(d,.3),0,.35,0,0,0,0);PS([x+dx+SUNH[0]*r*.3,by,z+dz+SUNH[2]*r*.3],[x+dx+SUNH[0]*r*.4,by+r*.8,z+dz+SUNH[2]*r*.4],[x+dx+SUNH[0]*r*.15,by+r*1.5,z+dz+SUNH[2]*r*.15],r*.3,l,mul(l,1.2),1,.55,0,0,0,0);
+    if(!i&&g[3]>.5)knob([x,by+r*1.7,z],r*.22+.03,up(v.aA,r*2,1.2),0,.4)}break}
+  case 11:{/* one broad leaf on a short stalk, held to the light */const a=pr()*TAU,c=Math.cos(a),sn=Math.sin(a),h=q(.5,.95)*k,w=h*q(.5,.7),nn=norm([-sn,.25,c]),base=[x,y+h*.2,z],tip=[x+c*h*.25,y+h,z+sn*h*.25],mid=[x+c*h*.08,y+h*.6,z+sn*h*.08],col=lit(v.a1,[nn[0]*.5,.7,nn[2]*.5],sv,y+h*.5,q(.9,1.1)),rb=up(v.aL,h*.5,1.15);
+    PS([x,y-.04,z],[x,y+h*.1,z],base,.07,on(v.aD),on(v.aD),1,.3,0,0,.2,0);const j=PS(base,mid,tip,w,col,vary(lit(v.aL,nn,sv,y+h*.5,1.1),.25),2,.4,0,h*.04,.75,0);lie(PL,j,nn);PS(base,mid,tip,.05+h*.03,rb,mul(rb,1.25),1,.6,0,h*.04,.4,0);break}
   case 2:{/* a shrub: leaves that stand up from one foot */const nb=4;for(let i=0;i<nb;i++){const h=q(.35,.8)*k,a=i*TAU/nb+q(-.4,.4),col=up(i&1?v.aL:v.a1,h*.5);blade(0,0,a,h,h*q(.3,.7),.16+h*.14,col,2,h*.05,.6)}break}
   default:{/* a rosette of fronds that arch out from the middle and come down again */
    const nb=4+(pr()<.5?1:0),a0=pr()*TAU;for(let i=0;i<nb;i++){const a=a0+i*TAU/nb+q(-.25,.25),c=Math.cos(a),sn=Math.sin(a),l=q(.5,1.05)*k,col=lit(i&1?v.aL:v.a1,[c*.4,.85,sn*.4],sv,y+l*.3,q(.85,1.1));
@@ -610,7 +714,7 @@ function lowSites(r){const w=r.lw,k=r.k,x0=(k%RG)*RS-WS/2,z0=(k/RG|0)*RS-WS/2,cs
   w.A[i]=h2(k*LN+i,37);w.K[i]=.3+3*h2(k*LN+i,53)**2}}   /* K: how many of a lineage the region must hold for this site to keep one: as a lineage dwindles its plants go one by one, not all on the day it dies out */
 /* which lineage a free site goes to: each has a field of its own over the land, and the strongest there takes the site, so that one
    kind holds a patch and the patches have ragged edges */
-const LLs=[],LLw=[],LRs=[],LRw=[],LSs=[],LSw=[],LIVE=new Set();
+const LLs=[],LLw=[],LRs=[],LRw=[],LSs=[],LSw=[],LIVE=new Set(),CNP=[0];
 function lowPick(ss,ww,x,z,i,k,need){let best=null,bs=-1;for(let j=0;j<ss.length;j++){const s=ss[j];if(s.pop[k]<need)continue;const sc=ww[j]*(.3+vn(x*.07+s.id*13.7,z*.07+s.id*5.3)+.3*h2(i,s.id));if(sc>bs){bs=sc;best=s}}return best}
 /* bring a region's sites up to date (from sync, about once a second): what no longer belongs there begins to fade, a free site that
    the ground and the region's growth allow is given to a lineage. fresh: the layer is new, so everything is drawn on together */
@@ -618,8 +722,8 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
  if(w.wipe){if(time-w.wipe<3.2)return;lowSites(r);w.S.fill(null);w.V.fill(null);w.D.fill(0);w.wipe=0;w.dirty=true}
  LLs.length=LLw.length=LRs.length=LRw.length=LSs.length=LSw.length=0;LIVE.clear();
  for(const s of S.sp){const p=s.pop[k];if(p<.3)continue;const v=vis(s);if(!v.sess)continue;LIVE.add(s);if(p<.5)continue;const i=s.inn,wt=Math.pow(p,.3);
-  if(i&I.LAND){const tree=(i&I.VASC)&&s.size>(s.guild?.52:.5);LLs.push(s);LLw.push(tree?wt*.3:wt);if((i&I.VASC)&&!tree&&s.guild===1){LRs.push(s);LRw.push(wt)}}
-  else if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT))){LSs.push(s);LSw.push(wt)}}
+  if(i&I.LAND){const tree=(i&I.VASC)&&s.size>(s.guild?.52:.5);LLs.push(s);LLw.push(tree?wt*.3:wt);if((i&I.VASC)&&!tree&&s.guild===1){LRs.push(s);LRw.push(s.b[0]===12?wt*4:wt)}}
+  else if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT))){LSs.push(s);LSw.push(s.kind==='seagrass'?wt*2.5:wt)}}
  const young=time-T0<7;
  for(let i=0;i<LN;i++){const x=w.X[i],z=w.Z[i],e=w.Y[i]-sea,zone=e>.5?0:e>-.5?1:e<-.9&&e>-7.5?2:3;let d=0;
   if(zone===0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(w.N1[i]-.5)*5))*(1-smooth(.5,.8,1-w.NY[i]));d=covAt(covL,x,z)*w.P[i]*(1-sn)*smooth(.5,1.8,e)}
@@ -631,9 +735,11 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
   if(cur){
    if(w.D[i]>0){if(time-w.D[i]<3)continue;w.S[i]=null;w.V[i]=null;w.D[i]=0;w.dirty=true}
    else{/* what no longer belongs here withers over some seconds, a lineage that is gone altogether over ten: a patch of one kind does not go out like a lamp */
-    if(!LIVE.has(cur)||cur.pop[k]<w.K[i]||vis(cur)!==w.V[i]||zone!==w.Zn[i]||w.A[i]>d*1.2+.04){w.D[i]=time+Math.random()*(LIVE.has(cur)?4:10);w.dirty=true}continue}}
+    if(!LIVE.has(cur)||cur.pop[k]<w.K[i]||vis(cur)!==w.V[i]||zone!==w.Zn[i]||w.A[i]>d*1.2+.04||zone===0&&w.TP[i]>0&&canopy(x,z)<-1e8){w.D[i]=time+Math.random()*(LIVE.has(cur)?4:10);w.dirty=true}continue}}
   if(w.A[i]>=d)continue;const ss=zone===0?LLs:zone===1?LRs:LSs;if(!ss.length)continue;
   const s=lowPick(ss,zone===0?LLw:zone===1?LRw:LSw,x,z,i,k,w.K[i]*1.6+.2);if(!s)continue;w.S[i]=s;w.V[i]=vis(s);w.Zn[i]=zone;w.D[i]=0;w.SV[i]=shadeAt(x,z);w.TP[i]=sea-.45-w.Y[i];
+  /* a hanging moss hangs where a crown stands over its site: from where that crown begins (TP, which on land has no other use) */
+  if(zone===0&&s.kind==='beard'&&canopy(x,z,CNP)>-1e8)w.TP[i]=Math.max(1.5,CNP[0]-w.Y[i]);
   w.T[i]=young?Math.max(time,T0+4.5)+Math.random()*2.5:time+Math.random()*(fresh?.3:2.5);w.dirty=true}}
 /* a region's low growth as strokes: always the same gestures for the same site and lineage, so it can be laid out again at any time */
 function lowRegion(r){const w=r.lw,L=w.L;L.n=0;PL=L;
@@ -1222,10 +1328,20 @@ function drawMotes(dt,time){
    ===================================================================== */
 const parts=[],FIRE1=[1.9,.6,.12],FIRE2=[2.4,1.5,.45];
 function part(x,y,z,vx,vy,vz,life,size,c,type,grav,al){if(parts.length<2600)parts.push({x,y,z,vx,vy,vz,life,max:life,size,c,type,grav,al:al||1,sd:Math.random()})}
+/* fluff: a seed head lets go of a speck now and then, from plants near the eye, and the wind takes it */
+let fluffT=0;
+function fluff(time){if(time<fluffT)return;fluffT=time+.3;
+ for(let t=0;t<8;t++){const x=cam.x+(Math.random()-.5)*120,z=cam.z+(Math.random()-.5)*120;if(Math.abs(x)>236||Math.abs(z)>236)continue;
+  const k=clamp(Math.floor((z+WS/2)/RS),0,RG-1)*RG+clamp(Math.floor((x+WS/2)/RS),0,RG-1),w=reg[k].lw;let s=null,fx=0,fy=0,fz=0;
+  if((t&1)||!w){const i=k*SLOTS+(Math.random()*SLOTS|0);s=slotS[i];if(s&&!(slotD[i]>0)){fx=slotX[i];fz=slotZ[i];fy=slotY[i]+(s.size>.52?slotH[i]*.7:1)}}
+  else{const i=Math.random()*LN|0;s=w.S[i];if(s&&!(w.D[i]>0)){fx=w.X[i];fz=w.Z[i];fy=w.Y[i]+.4}}
+  if(!s||s.b[6]!==5||s.guild!==1||!(s.inn&I.SEED)||fy<SEA)continue;
+  part(fx+(Math.random()-.5),fy,fz+(Math.random()-.5),.5+Math.random()*.6,.22+Math.random()*.3,.2+Math.random()*.4,7+Math.random()*6,.09+Math.random()*.06,lit(FLUFF,UPN,shadeAt(fx,fz),fy,1.1),2,-.03);return}}
 function drawParts(dt){
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts[i]=parts[parts.length-1];parts.pop();continue}
   p.vy-=p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const f=p.life/p.max;
   if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f);
+  else if(p.type===2){const r=p.size,sw=Math.sin(p.sd*40+p.life*1.3)*.15;put(MOVING,p.x+sw-cU[0]*r,p.y-cU[1]*r,p.z-cU[2]*r,p.x+sw+cR[0]*r*.1,p.y,p.z+cR[2]*r*.1,p.x+sw+cU[0]*r,p.y+cU[1]*r,p.z+cU[2]*r,r*2,p.c,p.c,3,0,.6,Math.min(1,(1-f)*6)*Math.min(1,f*4)*.8,p.sd)}
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
    const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92,rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
    for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
@@ -1290,14 +1406,15 @@ export function sync(time){
  order.length=0;for(const r of reg){const st=staleness(r);if(st>.11)order.push([st/(1+r.d*.004),r])}
  if(order.length){order.sort((a,b)=>b[0]-a[0]);const n=Math.min(order.length,order.length>50?10:2);for(let i=0;i<n;i++)paintRegion(order[i][1],0,time)}
  /* rooted things */
- const sea=SEA,ls_=[],ll=[];
- for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ws=0,wl=0,ch=false,cl=0,cs=0;
+ const sea=SEA,ls_=[],ll=[],lt=[];
+ for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;lt.length=0;let ts=0,tl=0,ws=0,wl=0,tt=0,wt=0,ch=false,cl=0,cs=0;
   for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;const i=s.inn;
-   if(i&I.LAND){ll.push(s);tl+=p;wl+=turn(p);cl+=(i&I.VASC)&&s.size>(s.guild?.52:.5)?p*.3:p}else{ls_.push(s);ts+=p;ws+=turn(p);if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT)))cs+=p}}
+   if(i&I.LAND){ll.push(s);tl+=p;wl+=turn(p);if(s.kind==='stilt'){lt.push(s);tt+=p;wt+=turn(p)}cl+=(i&I.VASC)&&s.size>(s.guild?.52:.5)?p*.3:p}else{ls_.push(s);ts+=p;ws+=turn(p);if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT)))cs+=p}}
   /* how much low growth a region carries, on land and on the bed of its shallows: the first settlers show, 50 fill it (trees count for less) */
   covL[k]=Math.min(1,Math.pow(cl/50,.6));covS[k]=Math.min(1,Math.pow(cs/50,.6));
-  for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,list=wet?ls_:dry?ll:null,tot=wet?ts:tl;let pick=null;
-   if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
+  /* a place in the tide, down to 2.6 under the water, goes to a tree on stilt roots where one lives; otherwise the wet places are the sea's */
+  for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,st=!dry&&y>sea-2.6&&lt.length>0,list=st?lt:wet?ls_:dry?ll:null,tot=st?tt*3:wet?ts:tl;let pick=null;
+   if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(st?wt:wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
@@ -1416,7 +1533,7 @@ export function render(time,dt){
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
  const under=ey<SEA;U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
- MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);stepHunts(dt,time);stepRaids(dt,time);
+ MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);fluff(time);stepHunts(dt,time);stepRaids(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  for(let i=actors.length-1;i>=0;i--){const a=actors[i];stepActor(a,dt,time);if(a.sc<=0&&a.dying){actors[i]=actors[actors.length-1];actors.pop();continue}
   if(a.camp)campFire(a,dt,time);
