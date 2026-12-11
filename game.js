@@ -602,10 +602,11 @@ function trigger(t){
  /* what you set off yourself shows at once, and is told at once whatever its size; nature's own events wait for the camera (watch) */
  for(const e of S.fx)startFx(e);S.fx.length=0;
  {const l=S.log[S.log.length-1];if(l&&l.c==='event'&&caps.now(2,clock))showNews(l.s,15)}
- for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=true;setTimeout(()=>{for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=false},3500);save()}
+ for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=true;clearTimeout(evT);evT=setTimeout(()=>{for(const id of['evMeteor','evVolcano','evSolar'])$(id).disabled=false},3500);save()}
 $('evMeteor').addEventListener('click',()=>trigger('meteor'));$('evVolcano').addEventListener('click',()=>trigger('volcano'));$('evSolar').addEventListener('click',()=>trigger('solar'));
 
 /* ---------- interface ---------- */
+let evT=0;
 function yearsText(t){const y=t/TOTAL*GYR*1e9;return y<5e5?'Year zero':y<1e9?Math.round(y/1e6)+' million years':(y/1e9).toFixed(2)+' billion years'}
 let shownEra=-2,shownNews=-1,seenNews=0,logN=-1,markN=-1,newsT=0,newsS=0,newsW='',newsOff=0,eraT=0,tab='life',treeT=0,caps=capGate();
 const ERA_SEC=16,AWAY='The world moved on while you were away…';
@@ -638,7 +639,7 @@ function readNews(quiet){const n=Math.min(S.news-seenNews,S.log.length,quiet?60:
    changes over only when three readings in a row ask for it; while it cannot, at once */
 const inkers=[];   /* a part's first reading in a world that comes is taken at once, under the curtain (now) */
 function inker(key,el,seen){const I={key,el,seen,inked:false,ask:0,v:null,now:true};inkers.push(I);return I}
-function inkUnder(I){const r=I.el.getBoundingClientRect();if(r.width<2||r.height<2)return;
+function inkUnder(I,r=I.el.getBoundingClientRect()){if(r.width<2||r.height<2)return;
  const m=24,v=lightUnder(I.key,r.left-m,r.top-m,r.width+2*m,r.height+2*m);if(!v||v===I.v)return;I.v=v;
  const want=I.inked?v.hi>.08:v.hi>.12;
  if(want!==I.inked){if(!I.seen()||I.now||++I.ask>=3){I.inked=want;I.ask=0;I.el.classList.toggle('ink',I.inked)}}else I.ask=0;I.now=false;
@@ -649,9 +650,13 @@ inker('title',$('title'),awakeNow);inker('signs',$('controls'),awakeNow);inker('
 /* lightness to the value on the screen, where the haze is blended */
 const enc=l=>l<=.0031308?l*12.92:1.055*l**(1/2.4)-.055,INK21=enc(.21);
 let writeT=0;function written(L){clearTimeout(writeT);L.classList.remove('write');void L.offsetWidth;L.classList.add('write');writeT=setTimeout(()=>L.classList.remove('write'),6000)}
+/* text and style are written only where they changed, and the parts under which the light is read are measured before anything is written, so that
+   this runs without forcing the browser to lay out the page again in between */
+const setText=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 function updateHud(now){
+ const rects=inkers.map(I=>I.el.getBoundingClientRect());
  dress();
- $('clock').textContent=yearsText(S.tick);
+ setText('clock',yearsText(S.tick));
  /* the era's name and what it means come up when a world is entered and when the era changes, stay for ERA_SEC seconds
     and go again; they are also there while the frame shows (CSS) and for as long as the world is paused */
  /* the close of the story is told with the closing panorama (auto), or here and now where the eye is not on its way to it */
@@ -663,7 +668,7 @@ function updateHud(now){
    $('name').textContent=end?'The story is told':c?c[0]:CHEMN[Math.min(5,S.chem)];$('cap').textContent=end||(c?c[1]:CHEM[Math.min(5,S.chem)]);L.classList.remove('swap');if(!wait)written(L);eraT=wait?0:performance.now()+(end?END_SEC:ERA_SEC)*1000;lastHud=0};
   if(first)put();else{L.classList.add('swap');setTimeout(put,720)}}
  L.classList.toggle('show',paused||now<eraT);
- for(const I of inkers)inkUnder(I);
+ inkers.forEach((I,i)=>inkUnder(I,rects[i]));
  /* catching up on a long absence: say so, and keep the news of those ages for the field notes */
  if(!paused&&tickAcc>=300){shownNews=S.news;showNews(AWAY,1.5)}
  else{
@@ -673,17 +678,22 @@ function updateHud(now){
    for(const l of n?S.log.slice(-n):[]){const w=capWorth(S,l);if(w&&(!drift.on||l.c!=='mile'&&l.c!=='kind')&&caps.ask(w,clock,l.s))showNews(l.s,15)}}
   const s=caps.take(clock);if(s)showNews(s,15)}
  if(newsT&&now>newsT){$('news').classList.remove('on');newsT=0;newsOff=now}
- const den=Math.max(TOTAL,S.tick);$('fill').style.width=(S.tick/den*100).toFixed(2)+'%';
- $('pace').textContent=S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'The story is told';
- if(S.log.length+S.tick*0!==markN||S.tick>TOTAL){markN=S.log.length;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" data-t="${l.t}" data-tip="${l.s.replace(/"/g,'&quot;')}"></b>`;
+ const den=Math.max(TOTAL,S.tick),fw=(S.tick/den*100).toFixed(2)+'%';if($('fill').style.width!==fw)$('fill').style.width=fw;
+ setText('pace',S.tick<TOTAL?`${P.dur>=60?P.dur/60+'-hour':P.dur+'-minute'} story · ${Math.floor(S.tick/TOTAL*100)}%`:'The story is told');
+ if(S.news!==markN){markN=S.news;let h='';for(const l of S.log)if(l.c==='mile'||l.c==='event'||(l.c==='era'&&/life/i.test(l.s)))h+=`<b class="${l.c==='event'?'ev':''}" style="left:${(l.t/den*100).toFixed(2)}%" data-t="${l.t}" data-tip="${l.s.replace(/"/g,'&quot;')}"></b>`;
   const was=tipOf&&tipOf.parentNode===$('marks')?tipOf.dataset.t+tipOf.dataset.tip:null;$('marks').innerHTML=h;
   if(was!==null){const b=[...$('marks').children].find(b=>b.dataset.t+b.dataset.tip===was);if(b){tipOf=b;if($('tip').classList.contains('on')){b.classList.add('lit');b.setAttribute('aria-describedby','tip')}}else tipOff()}}
  if(cardOn())fillCard();
  if($('side').hidden)return;
  if(tab==='life'){
-  let n=0;for(const s of S.sp)if(s.est)n++;$('sN').textContent=n;$('sX').textContent=S.extinct;{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;$('sO').textContent=(g*100).toFixed(g<.1?1:0)+'%';$('sOl').textContent=(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air'}$('sT').textContent=Math.round(S.Tg)+' °C';
-  const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1;
-  $('spList').innerHTML=top.length?top.map(s=>`<button class="sp" type="button" data-id="${s.id}"><i style="background:${vis(s).dot}"></i><b>${s.name}</b><span>${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}${preyName(s)}</span><u style="width:${Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)}%"></u></button>`).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
+  let n=0;for(const s of S.sp)if(s.est)n++;setText('sN',String(n));setText('sX',String(S.extinct));{const g=S.ch4>S.o2?S.ch4:S.o2>.004?S.o2:S.h2;setText('sO',(g*100).toFixed(g<.1?1:0)+'%');setText('sOl',(S.ch4>S.o2?'methane':S.o2>.004?'oxygen':'hydrogen')+' in the air')}setText('sT',Math.round(S.Tg)+' °C');
+  const top=S.sp.filter(s=>s.est).sort((a,b)=>b.tot-a.tot).slice(0,12),mx=top.length?top[0].tot:1,L=$('spList'),
+   row=s=>[`${kindN(s.kind)} · ${placeName(S,s.kmax|0).replace('the ','')}${preyName(s)}`,Math.max(4,Math.sqrt(s.tot/mx)*100).toFixed(0)+'%'],
+   ids=top.length?top.map(s=>s.id+':'+s.name+':'+vis(s).dot).join():S.alive?'-1':'-2';
+  /* the list is made again only when other lineages are on it or their order changed; otherwise each row is brought up to date where it is,
+     so that a row under the pointer or with the keyboard's focus stays the same element */
+  if(L.dataset.ids!==ids){L.dataset.ids=ids;L.innerHTML=top.length?top.map(s=>{const[t,w]=row(s);return`<button class="sp" type="button" data-id="${s.id}"><i style="background:${vis(s).dot}"></i><b>${s.name}</b><span>${t}</span><u style="width:${w}"></u></button>`}).join(''):`<p class="empty">${S.alive?'The first cells are finding their feet.':'Nothing lives here yet. Watch the vents and the shorelines.'}</p>`}
+  else top.forEach((s,i)=>{const b=L.children[i],[t,w]=row(s),sp=b.querySelector('span'),u=b.querySelector('u');if(sp.textContent!==t)sp.textContent=t;if(u.style.width!==w)u.style.width=w})}
  else if(tab==='log'){if(logN!==S.news){logN=S.news;$('logList').innerHTML=(endV?`<li class="era"><time>${yearsText(S.tick)}</time>${endV.text}</li>`:'')+S.log.slice(-140).reverse().map(l=>`<li class="${l.c}"><time>${yearsText(l.t)}</time>${l.s}</li>`).join('')}}
  else if(tab==='tree'&&now-treeT>1500){treeT=now;drawTree()}}
 $('spList').addEventListener('click',e=>{const b=e.target.closest('.sp');if(!b)return;const s=S.sp.find(q=>q.id===+b.dataset.id);if(!s)return;
@@ -765,7 +775,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&mode==='run'){if(cardOn())hideCard();else if(!$('menu').hidden){showMenu(false);$('btnMore').focus()}else if(!$('side').hidden)toggleNotes();return}
  const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(['w','a','s','d','q','e','shift','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);touchCam();hideCard();if(k.startsWith('arrow'))e.preventDefault();return}
- if(mode!=='run')return;
+ if(mode!=='run'||e.repeat)return;   /* a key held down sets off one event, and flips pause, notes, drift or the interface once */
  if(k===' '&&tg!=='BUTTON'){e.preventDefault();if(!endV)setPaused(!paused)}else if(k==='1')trigger('meteor');else if(k==='2')trigger('volcano');else if(k==='3')trigger('solar');
  else if(k==='n')toggleNotes();else if(k==='f')toggleDrift();else if(k==='h')document.body.classList.toggle('bare')});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -953,6 +963,7 @@ function lived(real){beat();const up=awake/1000;awake=0;return real>2?Math.min(r
 /* what the last ticks brought: news for the camera, events for the painter. big: the world is catching up on a long absence */
 function happen(big){if(S.news!==seenNews)readNews(big);if(S.fx.length){for(const e of S.fx)if(!big||e.t==='life')startFx(e,big?0:watch(e,clock));S.fx.length=0}
  if(mode==='run'&&!endV&&over(S))theEnd()}   /* the story is over, or the world that was opened is one whose story was over already */
+let saveK='';
 function frame(now){
  requestAnimationFrame(frame);
  /* a frame-rate limit skips whole frames: a few ms of slack, or a 60 Hz screen would give 20 instead of 30 */
@@ -969,7 +980,7 @@ function frame(now){
  steer(dt,clock);
  if(clock-lastSync>1.1){sync(clock);lastSync=clock}
  frameNo++;paint(dt);
- if(mode==='run'){if(now-lastHud>300){lastHud=now;updateHud(now)}if(now-lastSave>20000){lastSave=now;save()}}}
+ if(mode==='run'){if(now-lastHud>300){lastHud=now;updateHud(now)}if(now-lastSave>20000){lastSave=now;const k=S.P.seed+'|'+S.tick+'|'+paused+'|'+speed+'|'+endAt+'|'+Math.floor(tickAcc)+'|'+S.news;if(k!==saveK){saveK=k;save()}}}}   /* a world that stands still (paused, or its story told) is not written again and again */
 
 $('pSeed').value=P.seed;forecast();resize();
 /* a world that is under way is simply there again, where it was left: it has waited. The setup screen is for the

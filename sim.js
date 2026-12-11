@@ -412,7 +412,10 @@ function calcSuit(S,s){
   if(air){if(!gas&&(e>0)!==!!land)b=.45}
   else if(e>0){if(!land)b=e<tid?.35:0}else if(land)b=e>-tid?(stilt?1.1:.6):stilt&&e>-tid-2.5?.6:.03;   /* a tree on stilt roots is at home where the tide comes and goes */
   if(b===0){q[k]=0;continue}
-  const gf=air?1:S.gf[k],T=air&&e<=0?S.Tg+5*S.lat[k]:S.temp[k],dT=(T-s.topt)/tt,dH=(S.hab[k]-s.hab)/ht;let v=b*pk*sh*Math.exp(-dT*dT-dH*dH);
+  const gf=air?1:S.gf[k],T=air&&e<=0?S.Tg+5*S.lat[k]:S.temp[k],dT=(T-s.topt)/tt,dH=(S.hab[k]-s.hab)/ht,ex=-dT*dT-dH*dH;
+  /* far from what it can bear it comes out under .004 whatever follows, so it is 0 without the rest: all the factors below and before
+     together are at most 4.6 (b 1.1, pk 1.5, purple 1.8, reef 1.15 and 1.35), and 4.6*e^-7.5 is .0025. A new factor has to keep to that bound */
+  if(ex<-7.5){q[k]=0;continue}let v=b*pk*sh*Math.exp(ex);
   /* its own gas feeds it; oxygen burns whatever breathes something else, or nothing at all */
   const o=S.o2*gf;if(br){if(need>0)v*=smooth(need*.4,need,gl*gf);if(br>1)v*=1-.9*smooth(.02,.1,o)}else if(purple||!(inn&I.PHOTO))v*=1-(purple?.85:.95)*smooth(.015,.08,o);
   if(purple)v*=Math.min(1.8,red+1.2*S.vent[k]);

@@ -306,7 +306,7 @@ const SG=new Float32Array(8);
 function staleness(r){regionSig(r,SG);const s=r.sig,a=Math.max(SG[3],s[3]);return(Math.abs(SG[0]-s[0])+Math.abs(SG[1]-s[1])+Math.abs(SG[2]-s[2]))*a*4+Math.abs(SG[3]-s[3])*1.6+Math.abs(SG[4]-s[4])*2+Math.abs(SG[5]-s[5])*.5+Math.abs(SG[6]-s[6])*.7+Math.abs(SG[7]-s[7])*1.4}
 /* paint one region: fresh 2 at the start of a world (a bare canvas), 1 when its ground changed shape (quickly, in any order),
    0 to work it over in place (a slow pass across it). In 1 and 0 a stroke keeps its old colour until the brush comes to it. */
-function paintRegion(r,fresh,time){
+function paintRegion(r,fresh,time){r.due=false;   /* whatever painted it, a repaint that waited for it is done */
  buildGround(r.k,0,G0,r.k*N0,fresh,time);g0M.sync(r.k*N0,N0);
  if(r.l1&&r.l1.ok){buildGround(r.k,1,r.l1.L,0,fresh,time);r.l1.M.sync()}
  if(r.l2){buildGround(r.k,2,r.l2.L,0,fresh,time);r.l2.M.sync()}
@@ -813,10 +813,10 @@ const LLs=[],LLw=[],LRs=[],LRw=[],LSs=[],LSw=[],LIVE=new Set(),CNP=[0];
 function lowPick(ss,ww,x,z,i,k,need){let best=null,bs=-1;for(let j=0;j<ss.length;j++){const s=ss[j];if(s.pop[k]<need)continue;const sc=ww[j]*(.3+vn(x*.07+s.id*13.7,z*.07+s.id*5.3)+.3*h2(i,s.id));if(sc>bs){bs=sc;best=s}}return best}
 /* bring a region's sites up to date (from sync, about once a second): what no longer belongs there begins to fade, a free site that
    the ground and the region's growth allow is given to a lineage. fresh: the layer is new, so everything is drawn on together */
-function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
+function lowSync(r,time,fresh,ses){const w=r.lw,k=r.k,sea=SEA;   /* ses: the rooted lineages, in the order of S.sp, where sync has them already */
  if(w.wipe){if(time-w.wipe<3.2)return;lowSites(r);w.S.fill(null);w.V.fill(null);w.D.fill(0);w.wipe=0;w.dirty=true}
  LLs.length=LLw.length=LRs.length=LRw.length=LSs.length=LSw.length=0;LIVE.clear();
- for(const s of S.sp){const p=s.pop[k];if(p<.3)continue;const v=vis(s);if(!v.sess)continue;LIVE.add(s);if(p<.5)continue;const i=s.inn,wt=Math.pow(p,.3);
+ for(const s of ses||S.sp){const p=s.pop[k];if(p<.3||!ses&&!vis(s).sess)continue;LIVE.add(s);if(p<.5)continue;const i=s.inn,wt=Math.pow(p,.3);
   if(i&I.LAND){const tree=(i&I.VASC)&&s.size>(s.guild?.52:.5);LLs.push(s);LLw.push(tree?wt*.3:wt);if((i&I.VASC)&&!tree&&s.guild===1){LRs.push(s);LRw.push(s.b[0]===12?wt*4:wt)}}
   else if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT))){LSs.push(s);LSw.push(s.kind==='seagrass'?wt*2.5:wt)}}
  const young=time-T0<7;
@@ -1124,14 +1124,14 @@ function newShoal(s,v,k,key,time){const m=v.mv[0],c=CROWD[m],p=s.pop[k],n=clamp(
  if(m<3)h.nd=2*h.dr+.4;if(!findSpot(h,T3))return null;h.x=h.tx=T3[0];h.y=h.ty=T3[1];h.z=h.tz=T3[2];const an=Math.random()*TAU;h.hx=Math.cos(an);h.hz=Math.sin(an);
  for(let j=0;j<TRAIL;j++){const o=j*5,l=j*TS*h.spd;h.path[o]=h.x-h.hx*l;h.path[o+1]=h.y;h.path[o+2]=h.z-h.hz*l;h.path[o+3]=h.hx;h.path[o+4]=h.hz}
  for(let i=0;i<MEM;i++){const o=i*5;h.mem[o]=Math.random();h.mem[o+1]=Math.sqrt(Math.random());h.mem[o+2]=Math.random()*TAU;h.mem[o+3]=Math.random()*TAU;h.mem[o+4]=.75+.45*Math.random();h.out[i]=-999}
- SHOALS.push(h);return h}
+ h.pos.fill(-1e4);SHOALS.push(h);return h}
 /* which crowds there are: near the eye, where the lineage lives. One that has come stays until it is far behind */
 const shoalKeys=new Set(),shoalOf=new Map();
 function syncShoals(time){let total=0;shoalKeys.clear();shoalOf.clear();const live=new Set(S.sp);
  for(const h of SHOALS){if(!h.dying&&(!live.has(h.s)||vis(h.s)!==h.v||h.s.pop[h.k]<.25||Math.hypot(h.x-cam.x,h.z-cam.z)>245))h.dying=true;if(h.dying)continue;total+=h.n;shoalKeys.add(h.key);shoalOf.set(h.s.id,(shoalOf.get(h.s.id)||0)+1)}
  if(total>MAXM){let fh=null,fd=0;for(const h of SHOALS){if(h.dying)continue;const d=Math.hypot(h.x-cam.x,h.z-cam.z);if(d>fd){fd=d;fh=h}}if(fh)fh.dying=true;return}
  for(const key of nearK){const k=key%NR,d=(key-k)/NR;if(d>175)break;
-  for(const s of S.sp){const star=s.id===STAR;if(!s.est||s.pop[k]<.6||!star&&total>MAXM-60)continue;const v=vis(s);if(v.sess||!v.crowd)continue;const id=s.id*NR+k;if(shoalKeys.has(id)||hr(k*3+1,s.id)>(star?1:.4+.4*Math.min(1,s.pop[k]/12)))continue;
+  for(const s of CRW){const star=s.id===STAR;if(!s.est||s.pop[k]<.6||!star&&total>MAXM-60)continue;const v=vis(s);const id=s.id*NR+k;if(shoalKeys.has(id)||hr(k*3+1,s.id)>(star?1:.4+.4*Math.min(1,s.pop[k]/12)))continue;
    let c=shoalOf.get(s.id)||0;if(star){let n=0;for(const h of SHOALS)if(h.s===s&&Math.hypot(h.x-rcx(k),h.z-rcz(k))<60)n++;if(n>1||c>14)continue}else if(c>=((v.mv[0]===2||v.mv[0]===5)?5:4))continue;   /* where the eye goes to see a lineage, its crowds are there */
    
    const h=newShoal(s,v,k,id,time);if(h){total+=h.n;shoalKeys.add(id);shoalOf.set(s.id,c+1)}}}}
@@ -1146,13 +1146,13 @@ function stepShoal(h,dt,time){const c=CROWD[h.m];h.tt-=dt;
  h.pt-=dt;if(h.pt<=0){h.pt+=TS;if(h.pt<0)h.pt=TS;h.path.copyWithin(5,0,(TRAIL-1)*5);const p=h.path,late=TS-h.pt,bk=bar?0:late*h.sp;p[0]=h.x-h.hx*bk;p[1]=h.y-h.hy*bk;p[2]=h.z-h.hz*bk;p[3]=h.hx;p[4]=h.hz}
  const p=S.sp.length?h.s.pop[h.k]:0,want=Math.min(MEM,h.n);h.nn+=clamp((p>.25?want:0)-h.nn,-dt*2,dt*2);
  h.sc=h.dying?h.sc-dt*.35:Math.min(1,h.sc+dt*.3)}
-const FOES=[],MA={s:null,v:null,m:0,x:0,y:0,z:0,hx:1,hy:0,hz:0,L:1,sc:1,sd:0,ph:0,born:0,eat:0,down:0,lit:false,g:0};
+const FOES=[],HUNTERS=[],MA={s:null,v:null,m:0,x:0,y:0,z:0,hx:1,hy:0,hz:0,L:1,sc:1,sd:0,ph:0,born:0,eat:0,down:0,lit:false,g:0};
 function drawShoal(h,time,cosView,under){
  const c=CROWD[h.m],ml=h.ml,v=h.v,m=h.m,dx=h.x-cam.x,dy=h.y-cam.y,dz=h.z-cam.z,d=Math.hypot(dx,dy,dz),R=h.rad*1.4+c[2]*h.spd+5;
  if(d>232||under&&(d>85+R||h.y>SEA+R))return;
  if(dx*cF[0]+dy*cF[1]+dz*cF[2]<d*cosView-R){const my=2*SEA-h.y-cam.y;if(m!==5||under||dx*cF[0]+my*cF[1]+dz*cF[2]<Math.hypot(dx,my,dz)*cosView-R)return}
  h.seen=time;FOES.length=0;
- for(const a of actors)if(a.L>ml*1.25&&a.s.guild===3&&a.m>1&&Math.abs(a.x-h.x)<R+5&&Math.abs(a.z-h.z)<R+5&&FOES.length<12)FOES.push(a);
+ for(const a of HUNTERS)if(a.L>ml*1.25&&Math.abs(a.x-h.x)<R+5&&Math.abs(a.z-h.z)<R+5&&FOES.length<12)FOES.push(a);
  const lod=d<90?1:lerp(1,.5,smooth(90,200,d)),fade=1-smooth(190,232,d),P=h.path,e=TS-h.pt,frq=m<2?1.1:m===5?clamp(6.5/Math.sqrt(ml),5,9):clamp(5/Math.sqrt(ml),3,8),near=8+ml*9,mid=16+ml*16,br=.8+.2*Math.sin(time*.3+h.sd*9);
  for(let i=0,n=Math.min(MEM,Math.ceil(h.nn));i<n;i++){const o=i*5,M=h.mem,u=M[o];
   let s=clamp(h.nn-i,0,1)*clamp(n*lod-i,0,1)*fade*smooth(0,1,clamp(h.sc*1.6-.6*u,0,1));const gone=time-h.out[i];if(gone<60)s*=Math.max(0,1-gone*1.8);else if(gone<64)s*=(gone-60)/4;
@@ -1161,23 +1161,23 @@ function drawShoal(h,time,cosView,under){
   const line=v.kind==='liner',lag=line?(i+.5)/h.n*7:u*c[2];let x,y,z,hx,hz;   /* line flyers are few and follow one another along the way the flock has come */
   if(lag<e||e<1e-4&&lag<TS){const f=e>1e-4?lag/e:0;x=lerp(h.x,P[0],f);y=lerp(h.y,P[1],f);z=lerp(h.z,P[2],f);hx=lerp(h.hx,P[3],f);hz=lerp(h.hz,P[4],f)}
   else{const q=(lag-e)/TS,j=Math.min(TRAIL-2,q|0),f=Math.min(1,q-j),a=j*5;x=lerp(P[a],P[a+5],f);y=lerp(P[a+1],P[a+6],f);z=lerp(P[a+2],P[a+7],f);hx=lerp(P[a+3],P[a+8],f);hz=lerp(P[a+4],P[a+9],f)}
-  {const n=Math.hypot(hx,hz)||1;hx/=n;hz/=n}
+  {const n=Math.sqrt(hx*hx+hz*hz)||1;hx/=n;hz/=n}
   const ph=M[o+3],r=M[o+1]*h.rad*(v.still?1.3:br*(1-.35*u)*(line?.1:1)),phi=M[o+2]+c[5]*time*(h.sd<.5?1:-1)+.5*Math.sin(time*.35+lag*.8),lat=r*Math.cos(phi)+.16*ml*Math.sin(time*.9+ph),up=r*Math.sin(phi)*.55+.12*ml*Math.sin(time*1.1+ph*2);
   let hide=0;if(v.still){x=h.x+r*Math.cos(M[o+2]);z=h.z+r*Math.sin(M[o+2]);hx=Math.cos(ph);hz=Math.sin(ph)}   /* each has its hole, where it stays */
   else{x-=hz*lat;z+=hx*lat;if(m!==3&&m!==4)y+=up}
   /* what it keeps away from: hunters, and the eye */
-  const br_=h.brave[i]=clamp(h.brave[i]+(i===h.tgt?.02:-.02),0,1);if(br_<1)for(const a of FOES){const ax=x-a.x,ay=(y-a.y)*1.2,az=z-a.z,l=Math.hypot(ax,ay,az)+.01,K=1.6+a.L*1.1;if(l<K&&v.still)hide=Math.max(hide,smooth(0,.5,1-l/K)*(1-br_));else if(l<K){const k=(K-l)*(K-l)/K/(l+.7*K)*2*(1-br_)*clamp(a.sc,0,1);x+=ax*k;if(m!==3&&m!==4)y+=ay*k;z+=az*k}}
-  {const ax=x-cam.x,ay=y-cam.y,az=z-cam.z,l=Math.hypot(ax,ay,az)+.01,K=5+ml*3;if(l<K){const k=v.still?0:(K-l)/l*.8;x+=ax*k;z+=az*k;s*=smooth(1.2,3.2,l)}}
+  const br_=h.brave[i]=clamp(h.brave[i]+(i===h.tgt?.02:-.02),0,1);if(br_<1)for(const a of FOES){const ax=x-a.x,ay=(y-a.y)*1.2,az=z-a.z,l=Math.sqrt(ax*ax+ay*ay+az*az)+.01,K=1.6+a.L*1.1;if(l<K&&v.still)hide=Math.max(hide,smooth(0,.5,1-l/K)*(1-br_));else if(l<K){const k=(K-l)*(K-l)/K/(l+.7*K)*2*(1-br_)*clamp(a.sc,0,1);x+=ax*k;if(m!==3&&m!==4)y+=ay*k;z+=az*k}}
+  {const ax=x-cam.x,ay=y-cam.y,az=z-cam.z,l=Math.sqrt(ax*ax+ay*ay+az*az)+.01,K=5+ml*3;if(l<K){const k=v.still?0:(K-l)/l*.8;x+=ax*k;z+=az*k;s*=smooth(1.2,3.2,l)}}
   const g=H(x,z);
   if(m<3){const q=.2+.25*ml,lo=g+q,hi=SEA-q;s*=clamp((hi-lo)*2,0,1);if(lo<hi)y=clamp(y,lo,hi)}
   else if(m===3){y=g+.15;s*=clamp((SEA-.5-g)*2,0,1)}else if(m===4){y=g;s*=clamp((g-SEA-.1)*3,0,1)}else y=Math.max(y,Math.max(g,SEA)+1);
   const w=i*3;if(s<.04){h.pos[w+1]=-1e4;continue}h.pos[w]=x;h.pos[w+1]=y;h.pos[w+2]=z;
-  const ex=x-cam.x,ey=y-cam.y,ez=z-cam.z,D=Math.hypot(ex,ey,ez);if(m!==5&&ex*cF[0]+ey*cF[1]+ez*cF[2]<D*cosView-ml*3)continue;
+  const ex=x-cam.x,ey=y-cam.y,ez=z-cam.z,D=Math.sqrt(ex*ex+ey*ey+ez*ez);if(m!==5&&ex*cF[0]+ey*cF[1]+ez*cF[2]<D*cosView-ml*3)continue;
   /* it turns its head a little the way it is winding */
-  const tw=clamp(-r*Math.sin(phi)*c[5]*(h.sd<.5?1:-1)/(h.spd+.3),-.8,.8)+.12*Math.sin(time*.8+ph),fx=hx-hz*tw,fz=hz+hx*tw,fn=Math.hypot(fx,fz)||1,L=ml*M[o+4]*s,sd=(ph*.159+i*.0137)%1,aph=ph+time*frq*(.9+.2*u);
+  const tw=clamp(-r*Math.sin(phi)*c[5]*(h.sd<.5?1:-1)/(h.spd+.3),-.8,.8)+.12*Math.sin(time*.8+ph),fx=hx-hz*tw,fz=hz+hx*tw,fn=Math.sqrt(fx*fx+fz*fz)||1,L=ml*M[o+4]*s,sd=(ph*.159+i*.0137)%1,aph=ph+time*frq*(.9+.2*u);
   if(D<mid){const A=MA;A.s=h.s;A.v=v;A.m=m;A.x=x;A.y=y;A.z=z;A.hx=fx/fn;A.hy=h.hy*.6;A.hz=fz/fn;A.L=L;A.sd=sd;A.ph=aph;A.g=g;A.hide=hide;A.roll=v.kind==='roller'?smooth(-.15,.15,Math.sin(time*.16+ph)):0;const full=D<near&&fullN<45;if(full)fullN++;drawActor(A,time,!full);continue}
   /* two or three marks of the brush */
-  if(MOVING.n>MOVING.max-40)return;
+  if(MOVING.n>MOVING.max-40){for(let q=i+1;q<n;q++)h.pos[q*3+1]=-1e4;return}   /* the rest are not drawn: no raid goes for where they were */
   px=x;py=y;pz=z;LL=L;SD=sd;SN=0;AB=0;fx_=fx/fn;fz_=fz/fn;fy_=0;rx_=-fz_;rz_=fx_;ux_=0;uy_=1;uz_=0;lightAt(x,y,z);
   if(m===5){const fa=Math.sin(aph)*.7,cf=Math.cos(fa)*.95,sf=Math.sin(fa)*.95;ls(.38,0,0,-.42,0,0,.1,.05,v.a1);ls(.05,0,.02,-.16,cf,sf,.15,.03,v.aL);ls(.05,0,.02,-.16,-cf,sf,.15,.03,v.aL);if(v.kind==='lanternfly')dab(-.34,0,0,.05+.05*(.5+.5*Math.sin(aph*.13+sd*40)),v.c2,1.3,3)}
   else if(v.kind==='seahorse'){ls(.08,0,.42,-.02,0,-.2,.13,.08,v.a1);ls(-.02,0,-.2,-.16,0,-.42,.05,.02,v.aL)}
@@ -1646,25 +1646,32 @@ function stepLava(dt,time){const E=S.W.edits,soon=time>=lavaT||lavaT-time>1,done
 const turn=p=>Math.pow(p,.22);
 const want=new Map(),have=new Map(),tally=new Map(),nearK=[],order=[];
 const bulk=v=>Math.pow(v.L/2.2,1.2);
+/* what sync asks of each lineage over and over, region by region, sorted out once a call. Every list keeps the order of S.sp, so every sum
+   below is taken in the same order as when each region asked vis itself, and comes out the same to the last bit */
+const VS=[],VA=[],VF=[],SES=[],AN=[],ANV=[],BG=[],BGV=[],BGB=[],CRW=[],SPID=new Map(),lsT=[],llT=[],ltT=[];
 export function sync(time){
  const sp=S.sp;NOW=time;
+ VS.length=VA.length=VF.length=SES.length=AN.length=ANV.length=BG.length=BGV.length=BGB.length=CRW.length=0;SPID.clear();
+ for(const s of sp){const v=vis(s);if(!SPID.has(s.id))SPID.set(s.id,s);if(!(s.guild>=2||(s.inn&I.MOTILE)?!v.sess:v.pl)){VS.push(s);VA.push(v.a1);VF.push(s.guild===0?.5:s.kind==='lichen'?.6:1)}
+  if(v.sess){SES.push(s);continue}AN.push(s);ANV.push(v);if(v.L>2.2){BG.push(s);BGV.push(v);BGB.push(bulk(v))}if(v.crowd)CRW.push(s)}
  /* what grows where, as a tint for the ground and the shallows */
- for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(const s of sp){const p=s.pop[k];if(p<=.2)continue;const v=vis(s);if(s.guild>=2||(s.inn&I.MOTILE)?!v.sess:v.pl)continue;const c=v.a1,w=s.guild===0?p*.5:s.kind==='lichen'?p*.6:p;r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
+ for(let k=0;k<NR;k++){let r=0,g=0,b=0,t=0;for(let j=0;j<VS.length;j++){const p=VS[j].pop[k];if(p<=.2)continue;const c=VA[j],w=p*VF[j];r+=c[0]*w;g+=c[1]*w;b+=c[2]*w;t+=w}
   const o=k*4;if(t>0){veg[o]=r/t;veg[o+1]=g/t;veg[o+2]=b/t}veg[o+3]=Math.min(1,t/55);iceData[k]=S.ice[k]&&S.e[k]<0?255:0}
  texIce.needsUpdate=true;
  /* regions whose look has moved on are worked over again, the most changed first; many at once after a long absence */
- order.length=0;for(const r of reg){const st=staleness(r);if(st>.11)order.push([st/(1+r.d*.004),r])}
- if(order.length){order.sort((a,b)=>b[0]-a[0]);const n=Math.min(order.length,order.length>50?10:2);for(let i=0;i<n;i++)paintRegion(order[i][1],0,time)}
+    /* they wait in DUE and render paints one a frame, within its time for owed work: two or ten at once were 2 to 17 ms in this one frame */
+ order.length=0;for(const r of reg){if(r.due)continue;const st=staleness(r);if(st>.11)order.push([st/(1+r.d*.004),r])}
+ if(order.length){order.sort((a,b)=>b[0]-a[0]);const n=Math.min(order.length,order.length>50?10:2);for(let i=0;i<n;i++){const r=order[i][1];r.due=true;DUE.push(r)}}
  /* rooted things */
  const sea=SEA,ls_=[],ll=[],lt=[];
- for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;lt.length=0;let ts=0,tl=0,ws=0,wl=0,tt=0,wt=0,ch=false,cl=0,cs=0;
-  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;const i=s.inn;
-   if(i&I.LAND){ll.push(s);tl+=p;wl+=turn(p);if(s.kind==='stilt'){lt.push(s);tt+=p;wt+=turn(p)}cl+=(i&I.VASC)&&s.size>(s.guild?.52:.5)?p*.3:p}else{ls_.push(s);ts+=p;ws+=turn(p);if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT)))cs+=p}}
+ for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;lt.length=0;lsT.length=llT.length=ltT.length=0;let ts=0,tl=0,ws=0,wl=0,tt=0,wt=0,ch=false,cl=0,cs=0;
+  for(const s of SES){const p=s.pop[k];if(p<.5)continue;const i=s.inn,tp=turn(p);   /* turn(p) once: the places below ask it of every lineage again */
+   if(i&I.LAND){ll.push(s);llT.push(tp);tl+=p;wl+=tp;if(s.kind==='stilt'){lt.push(s);ltT.push(tp);tt+=p;wt+=tp}cl+=(i&I.VASC)&&s.size>(s.guild?.52:.5)?p*.3:p}else{ls_.push(s);lsT.push(tp);ts+=p;ws+=tp;if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT)))cs+=p}}
   /* how much low growth a region carries, on land and on the bed of its shallows: the first settlers show, 50 fill it (trees count for less) */
   covL[k]=Math.min(1,Math.pow(cl/50,.6));covS[k]=Math.min(1,Math.pow(cs/50,.6));
   /* a place in the tide, down to 2.6 under the water, goes to a tree on stilt roots where one lives; otherwise the wet places are the sea's */
-  for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,st=!dry&&y>sea-2.6&&lt.length>0,list=st?lt:wet?ls_:dry?ll:null,tot=st?tt*3:wet?ts:tl;let pick=null;
-   if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(st?wt:wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
+  for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,st=!dry&&y>sea-2.6&&lt.length>0,list=st?lt:wet?ls_:dry?ll:null,lT=st?ltT:wet?lsT:llT,tot=st?tt*3:wet?ts:tl;let pick=null;
+   if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(st?wt:wet?ws:wl);for(let q=0;q<list.length;q++){x-=lT[q];if(x<=0){pick=list[q];break}}if(!pick)pick=list[list.length-1]}
    if(pick&&list===ll&&S.raw[k]>0&&tooNew(pick,rawAt(slotX[i],slotZ[i])))pick=null;
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
@@ -1672,24 +1679,24 @@ export function sync(time){
    if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;slotG[i]=0;slotR[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
  for(let k=0;k<NR;k++){const i=k%RG,j=k/RG|0;let any=0;for(let b=Math.max(0,j-1);b<=Math.min(RG-1,j+1)&&!any;b++)for(let a=Math.max(0,i-1);a<=Math.min(RG-1,i+1);a++)if(covL[b*RG+a]>0||covS[b*RG+a]>0){any=1;break}lowAny[k]=any}
- for(const r of reg)if(r.lw)lowSync(r,time,false);
+ for(const r of reg)if(r.lw)lowSync(r,time,false,SES);
  reefSync(time,false);
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
     are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
  /* What is large fills the picture, so a region has room for only so many: one of four units, two of two and a half; of a giant it is
     by a fixed chance in some regions and not in others. Small animals are not counted: they come in crowds (syncShoals). */
- want.clear();have.clear();tally.clear();nearK.length=0;let nl=0;for(const s of sp)if(s.est&&!vis(s).sess)nl++;
+ want.clear();have.clear();tally.clear();nearK.length=0;let nl=0;for(const s of AN)if(s.est)nl++;
  const share=clamp(MAXA*1.1/Math.max(10,nl),9,40);
  for(let k=0;k<NR;k++){const d=Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z);if(d<260)nearK.push(Math.round(d)*NR+k)}nearK.sort((a,b)=>a-b);
  for(const key of nearK){const k=key%NR,d=(key-k)/NR,lod=d<120?1:d<200?.5:.25;
-  let big=0;for(const s of sp){if(s.pop[k]<.6)continue;const v=vis(s);if(!v.sess&&v.L>2.2)big+=showN(s,v,k)*bulk(v)}const fit=Math.min(1,2/(big+.001));
-  for(const s of sp){if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=vis(s);if(v.sess)continue;let n=showN(s,v,k)*(v.L>2.2&&s.id!==STAR?fit:1)*lod;n=Math.floor(n+hr(k,s.id));   /* the odd one by a fixed chance for this place, so that it does not come and go */
+  let big=0;for(let j=0;j<BG.length;j++){const s=BG[j];if(s.pop[k]<.6)continue;big+=showN(s,BGV[j],k)*BGB[j]}const fit=Math.min(1,2/(big+.001));
+  for(let j=0;j<AN.length;j++){const s=AN[j];if(s.pop[k]<.6&&k!==(s.kmax|0)&&k!==thinK.get(s.id))continue;const v=ANV[j];let n=showN(s,v,k)*(v.L>2.2&&s.id!==STAR?fit:1)*lod;n=Math.floor(n+hr(k,s.id));   /* the odd one by a fixed chance for this place, so that it does not come and go */
   if(n<=0)continue;
    {const got=tally.get(s.id)||0;n=Math.min(n,(Math.max(2,share*(v.L>6?.16:v.L>3.5?.3:v.crowd?.4:1)|0))*(s.id===STAR?2:1)-got);if(n<=0)continue;tally.set(s.id,got+n)}
    want.set(s.id*NR+k,n)}}
  for(const a of actors){if(a.dying)continue;const n=(have.get(a.key)||0)+1;if(n>(want.get(a.key)||0)||a.v.kind!==a.s.kind)a.dying=true;else have.set(a.key,n)}
- if(actors.length<MAXA||STAR)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR,cap=MAXA+(id===STAR?12:0);if(actors.length>=cap)continue;let s=null;for(const qq of sp)if(qq.id===id){s=qq;break}if(!s)continue;for(let i=h;i<n&&actors.length<cap;i++)if(!spawn(s,k,key,time))break}
+ if(actors.length<MAXA||STAR)for(const[key,n]of want){const h=have.get(key)||0;if(h>=n)continue;const k=key%NR,id=(key-k)/NR,cap=MAXA+(id===STAR?12:0);if(actors.length>=cap)continue;const s=SPID.get(id);if(!s)continue;for(let i=h;i<n&&actors.length<cap;i++)if(!spawn(s,k,key,time))break}
  syncShoals(time);
  if(groups.size>600)groups.clear();if(thinK.size>300)thinK.clear()}
 
@@ -1781,7 +1788,7 @@ export function setWorld(world,time){
  S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);DAY=dayFor(S.P);HOUR=hourNow();owing=0;setLight();GROW=growFor(S.P,DAY.name);paintSky();VC.clear();thinK.clear();
  RAWV.h=S.W.raw;GR.h.set(S.W.h);GRAT.set(GR.h);MVK.fill(0);MV.hv=S.W.hv;MV.on=false;MV.row=HN;LAVA.length=0;uploadHeights();bakeShade();regGround();S.terrainDirty=false;veg.fill(0);terrainShape();paintRim();iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
- covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);reefSync(time,true);
+ covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);DUE.length=0;for(const r of reg)paintRegion(r,2,time);reefSync(time,true);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape at once: an impact. Regions that moved are painted over, on their new shape. */
@@ -1848,6 +1855,7 @@ function dayLight(dt){const h=hourNow(),d=Math.abs(h-HOUR);
  const t0=performance.now();let n=Math.min(40,Math.ceil(owing*CHORES.length*Math.min(1,dt*.7)));
  while(n-->0&&performance.now()-t0<.7){if(chore>=CHORES.length)chores();const[what,i]=CHORES[chore++];CHORE[what](i);owing=Math.max(0,owing-1/CHORES.length)}}
 
+const DUE=[];
 const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function seen(r,mir){sph.center.set(r.cx,mir?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
@@ -1875,11 +1883,13 @@ export function render(time,dt){
   if(a.L>1&&d2<(2.5+1.6*a.L)*(2.5+1.6*a.L)){const k=smooth(.8+.6*a.L,2.5+1.6*a.L,Math.sqrt(d2));for(let i=a.m0;i<a.m1;i++)MOVING.a[i*NF+23]*=k}
   if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
+ HUNTERS.length=0;for(const a of actors)if(a.s.guild===3&&a.m>1)HUNTERS.push(a);   /* what crowds keep away from (drawShoal) */
  for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}h.m0=MOVING.n;drawShoal(h,time,cosView,under);h.m1=MOVING.n;h.mt=time}
  stepFx(dt,time);stepLava(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  giveWay(time);
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
- {const t0=performance.now(),lowR=lowReach()+30;   /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
+ {const t0=performance.now(),lowR=lowReach()+30;while(DUE.length){const r=DUE.shift();if(r.due){paintRegion(r,0,time);break}}   /* one stale region a frame; its brush pass takes some four seconds, so a frame or two later cannot be seen */
+    /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
   for(const r of reg){r.d=Math.hypot(r.cx-ex,r.cy-ey,r.cz-ez);if(r.l2){n2++;if(r.d>fd){fd=r.d;far2=r}}if(r.lw&&r.d>fl){fl=r.d;farL=r}}
   for(let pass=0;pass<24&&performance.now()-t0<5;pass++){best=null;bd=1e9;let what=0;
    for(const r of reg){const w=r.pdirty?1:!r.l1||!r.l1.ok?2:!r.l2&&r.d<70&&detail>0?3:!r.lw?(LOWON&&r.d<lowR&&lowAny[r.k]?4:0):r.lw.dirty?5:0;if(!w)continue;const d=r.d+(w===2?60:0);if(d<bd){bd=d;best=r;what=w}}
