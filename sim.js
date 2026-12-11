@@ -540,6 +540,9 @@ function makeRoom(S,d,par,kf){const sp=S.sp,cnt={};let top='',tn=0,ns=0;
  if(!w)return false;
  if(!sk)for(const s of pool)if(s!==w)nov=Math.min(nov,unlike(d,s));
  if(!d.gain&&w.tot>12&&!(own&&d.suit[kf]>best*1.25)&&!(!sk&&(speck(w)||nov>wd*1.3+.25)))return false;
+ /* a lineage that makes way for a newcomer is not lost to an event: an aftermath that is being counted (S.pending) does not count it, or every
+    small meteor of a full world was told as a great dying, with a chapter of its own */
+ if(w.est)for(const p of S.pending)p.ext++;
  kill(S,w);return true}
 /* The governor. A story should keep bringing something new, but not the same things in the same order: so what is behind is the
    number of firsts a world has had, not any one of them. Each step still has a time before which it is unlikely. */
