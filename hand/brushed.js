@@ -79,10 +79,10 @@ const sign=(n,a,b)=>[`--i-${n}`,144,144,seeds[n],g=>{for(const[d,w]of SIGN[n])al
 /* a colour of light as one of the page: its brightest part full */
 const bright=c=>{const m=Math.max(...c);return c.map(v=>255*Math.pow(Math.max(0,v)/m,1/2.2))};
 /* the same hue, dark: its brightest part is top, and it keeps k of its colour */
-const dark=(c,top,k)=>{const m=Math.max(...c),l=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.pow((l+(v-l)*k)/m,1/1.6)*top)};
+const dark=(c,top,k)=>{const m=Math.max(...c),l=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.pow((l+(v-l)*k)/m,1/1.5)*top)};
 function colours(sky){const at=i=>[sky[i*3],sky[i*3+1],sky[i*3+2]],add=(a,b,k)=>a.map((v,i)=>v+b[i]*k),
- side=at(3),top=at(9),core=at(11);   /* the horizon toward the sun, overhead, and the light round the sun */
- return{gold:bright(core).map((v,i)=>i===2?v*.86:v),sh:dark(add(top,side,.36),24,.8),deep:dark(add(top,at(1),.5),74,1)}}
+ side=at(3),top=at(9),core=at(11);   /* the horizon toward the sun (and at(1) away from it), overhead, and the light round the sun */
+ return{gold:bright(core).map((v,i)=>i===2?v*.86:v),sh:dark(add(at(1),side,.16),24,.9),deep:dark(add(top,at(1),.5),74,1)}}
 async function dress(sky){const me=++job,c=colours(sky),n3=c=>c.map(v=>Math.round(v)).join();
  ROOT.setProperty('--gold',css(c.gold));ROOT.setProperty('--sh',n3(c.sh));
  const jobs=[['--card',680,640,41,(g,W,H)=>patch(g,W,H,c.sh,mix(c.sh,c.deep,.5),7)],['--notes',900,640,43,(g,W,H)=>patch(g,W,H,lum(c.sh,.45),lum(c.sh,.9),7)],
