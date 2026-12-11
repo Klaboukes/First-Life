@@ -12,6 +12,8 @@
                                 (more than a minute or two: in pieces, or the console gives up waiting)
      WATCH.world(11211, 5)      goes to a world at an hour of its story (with sliders if wanted: {pOcean: 80})
      WATCH.sheet(2, 2); WATCH.add('a label'); ...; WATCH.hide()      a sheet of pictures over the page, for one screenshot
+     WATCH.green()              the eye ten units over the middle plain where something grows, and the share of the ground within 40
+                                units that has something low on it; WATCH.cover(x, z) counts at any place, WATCH.plains() lists the plains
 
    Nothing is saved from the moment it is loaded until the page is reloaded, so the world kept in this browser stays as it was. */
 (() => {
@@ -77,5 +79,56 @@
   }
   function sheet(c = 2, r = 2) { if (!sh) { sh = Object.assign(document.createElement('canvas'), { width: 1280, height: 800 }); sh.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99999;background:#000'; sg = sh.getContext('2d'); document.body.append(sh); } cols = c; rows = r; cell = 0; sg.fillStyle = '#000'; sg.fillRect(0, 0, 1280, 800); sh.hidden = false; }
   function add(label = '') { const w = 1280 / cols, h = 800 / rows, x = cell % cols * w, y = (cell / cols | 0) * h, high = Math.min(pic.height, pic.width * h / w); FL.warp(.05); sg.drawImage(pic, 0, (pic.height - high) / 2, pic.width, high, x, y, w - 3, h - 3); sg.font = '20px sans-serif'; sg.fillStyle = '#000a'; sg.fillRect(x, y, sg.measureText(label).width + 14, 28); sg.fillStyle = '#fff'; sg.fillText(label, x + 7, y + 20); cell++; }
-  window.WATCH = { world, run, sums, limits, go, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; } };
+  /* How much of the ground has something low on it (increment 21 of the roadmap). The ground within rad units of a point is cut into
+     cells of one unit; the dry ones are counted (0.3 above the sea and up), and of those the ones that a low mark of a living thing
+     touches. A mark is a stroke of a region's plants (pl) or of its low growth (lw); it is low when its start, middle and end are all
+     within 2.5 units of the ground under them, so a trunk and a crown are not; it has to be drawn already, not on its way out, and not
+     thinned away by its distance from an eye that hangs `up` units above the point (the rule of the stroke shader for a layer with
+     uLod, here in the same numbers). It touches the cells that five points along it fall in, and for a broad dab those whose middle
+     lies within half its width of such a point. What is counted is paint that is there, not how much of a cell it fills. */
+  function cover(x, z, rad = 40, up = 10) {
+    const P = FL.paint, sea = FL.S.sea, H = FL.hAt, now = FL.clock, N = 2 * rad, hit = new Uint8Array(N * N), ey = H(x, z) + up; let strokes = 0;
+    const mark = (px, pz) => { const i = Math.floor(px - x + rad), j = Math.floor(pz - z + rad); if (i >= 0 && j >= 0 && i < N && j < N) hit[j * N + i] = 1; };
+    for (const r of P.reg) {
+      if (Math.abs(r.cx - x) > rad + 16 || Math.abs(r.cz - z) > rad + 16) continue;
+      for (const lay of [r.pl, r.lw]) {
+        if (!lay || !lay.L.n) continue; const a = lay.L.a, lod = lay.M.material.uniforms.uLod, thin = !!lay.M.material.defines.THIN;
+        for (let s = 0; s < lay.L.n; s++) {
+          const o = s * 32, ax = a[o], ay = a[o + 1], az = a[o + 2], bx = a[o + 8], by = a[o + 9], bz = a[o + 10], cx = a[o + 4], cy = a[o + 5], cz = a[o + 6], w = a[o + 3];
+          if (a[o + 23] <= 0 || a[o + 11] > now - .5 || a[o + 28] > 0) continue;
+          const mx = ax * .25 + cx * .5 + bx * .25, my = ay * .25 + cy * .5 + by * .25, mz = az * .25 + cz * .5 + bz * .25;
+          if (ay - H(ax, az) > 2.5 || by - H(bx, bz) > 2.5 || my - H(mx, mz) > 2.5 || my < sea) continue;
+          if (thin) { const d = Math.hypot(mx - x, my - ey, mz - z) * (.85 + .3 * ((a[o + 7] * 5.31) % 1)); if (d > (lod.value.x + lod.value.y) / 2) continue; }
+          strokes++;
+          for (let t = 0; t <= 1; t += .25) {
+            const u = 1 - t, px = ax * u * u + cx * 2 * u * t + bx * t * t, pz = az * u * u + cz * 2 * u * t + bz * t * t; mark(px, pz);
+            if (w > 1) for (let dx = -Math.ceil(w / 2); dx <= Math.ceil(w / 2); dx++) for (let dz = -Math.ceil(w / 2); dz <= Math.ceil(w / 2); dz++) { const qx = Math.floor(px + dx) + .5, qz = Math.floor(pz + dz) + .5; if (Math.hypot(qx - px, qz - pz) <= w / 2) mark(qx, qz); }
+          }
+        }
+      }
+    }
+    let cells = 0, on = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const px = x - rad + i + .5, pz = z - rad + j + .5; if (Math.hypot(px - x, pz - z) > rad || H(px, pz) < sea + .3) continue; cells++; if (hit[j * N + i]) on++; }
+    return { dryCells: cells, withSomethingLow: on, share: cells ? +(on / cells).toFixed(3) : 0, marks: strokes };
+  }
+  /* The plains of the open world where something grows: regions that are dry all over and nearly flat (8 units from lowest to highest),
+     in which the rooted plants of the land number 22 or more (half of what fills a region's places), the most grown first */
+  function plains() {
+    const S = FL.S, out = [];
+    for (const r of FL.paint.reg) {
+      if (!(r.lo > S.sea + 1) || r.hi - r.lo > 8) continue; let p = 0;
+      for (const s of S.sp) if (s.pop[r.k] >= .5 && FL.paint.rooted(s) === 2) p += s.pop[r.k];
+      if (p >= 22) out.push({ k: r.k, x: r.cx, z: r.cz, plants: Math.round(p) });
+    }
+    return out.sort((a, b) => b.plants - a.plants);
+  }
+  /* green(): the eye goes ten units above the middle plain of the open world (which: 0 the most grown, .5 the middle one, 1 the least), the
+     painter gets twelve seconds to lay everything in, and cover() counts. Returns the place too, for a look or a bench there. */
+  function green(which = .5, rad = 40) {
+    const list = plains(); if (!list.length) return { plains: 0 };
+    const p = list[Math.min(list.length - 1, Math.round(which * (list.length - 1)))], y = FL.hAt(p.x, p.z);
+    FL.look(p.x, y + 10, p.z, p.x + 30, y + 2, p.z + 18); FL.warp(12);
+    return Object.assign({ plains: list.length, x: p.x, z: p.z, plants: p.plants }, cover(p.x, p.z, rad));
+  }
+  window.WATCH = { world, run, sums, limits, go, report: () => JSON.stringify(R), sheet, add, hide: () => { if (sh) sh.hidden = true; }, cover, plains, green };
 })();

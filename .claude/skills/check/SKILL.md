@@ -45,6 +45,8 @@ Look at it: `FL.look(x,y,z, tx,ty,tz)` for a place, `FL.shoot(kind,x,z)` for a s
 
 Several on one sheet, for one screenshot: `WATCH.world(number, hour)`, `WATCH.sheet(3, 2)`, `WATCH.add('label')`, `WATCH.hide()`.
 
+Green ground: `WATCH.green()` puts the eye ten units over the middle plain of the open world where something grows and says what share of the ground within 40 units has something low on it (`WATCH.cover(x, z)` for any place; how it counts is written over it in `tools/watch.js`). It was 61 to 75% in six late worlds (4 to 8% before the low growth), and 51 to 75% over three plains in each (`WATCH.green(0)` the most grown, `WATCH.green(1)` the least).
+
 Flicker: `FL.probe(60, .5, .4, 256, 192)` on a still camera. It was 0.0 to 0.1; moving it counts plain motion too, so it proves little there.
 
 ## Camera
@@ -82,7 +84,7 @@ The setup screen does not scroll at 1366×640, 1024×480, 640×280 and 375×660.
 | `FL.cam`, `FL.drift`, `FL.clock`, `FL.tree` | the eye, the drifting camera, the clock, the tree of life as laid out |
 | `FL.ended`, `FL.endView()`, `FL.finale()` | whether the story is over (the world stands still from tick 20000, so `FL.tick` does nothing more); the closing panorama; go there again, which returns the closing sentence |
 | `FL.bench(n)`, `FL.probe(n, x, y, w, h, move)`, `FL.counts()` | milliseconds a frame; flicker of a patch (x, y as fractions from the lower left, w, h in pixels); strokes |
-| `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor |
+| `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor; `.low(false)` leaves the low growth out, `.low(true)` puts it back |
 
 A call that takes over half a minute fails: do it in pieces.
 

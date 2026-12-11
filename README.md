@@ -24,6 +24,8 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Pause | Space |
 | Hide the interface | H |
 
+Fly low and the ground between the trees is alive too: crusts, mosses, creepers, grasses and little flowers of whatever lives there, reeds along the shore and weed on the bed of the shallows.
+
 A meteor lands where you are looking. Every event draws a random strength, so the same button can be a local nuisance or a mass extinction, and which lineages suffer depends on their size, habitat, shells and the ozone layer.
 
 A story has an end. Its last hour is calm: nature sends only small events. When the time is up the camera goes to a last panorama and one caption says how far this world came; after that the world stands still, while the picture goes on moving, and it opens like that the next time.

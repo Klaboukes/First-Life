@@ -521,6 +521,131 @@ function plantRegion(r){
   else SHADE.a[o+23]=0}
  r.pl.M.sync();r.pdirty=false;shadeDirty=true}
 let shadeDirty=false;
+
+/* ---------- low growth: what covers the ground between the places of the trees ----------
+   A layer of its own, built only for the regions round the eye. A region has LG by LG sites on a loose grid, and a site holds one
+   small plant of a few strokes: a crust, a cushion, a creeping mat, a rosette, a tussock, a flower's carpet, pads and caps on the rot,
+   reeds where the ground meets the water, weed and sea grass on the bed of the shallows. Which sites are taken says the ground
+   (patches with bare ground between them: P, from the same noise as the tint the ground strokes take, so that from far off the
+   tint stands for them) and how much grows in the region (covL, covS, read between region centres). Whose plant it is: a lineage
+   that lives in the region, the same one over a patch some units wide (lowPick), so its colours and forms are the world's own. A
+   site keeps its lineage for as long as that one lives there (w.S: who stands where can be read from it); a plant that goes fades,
+   one that comes is drawn on. The marks thin out with their distance from the eye (THIN in the stroke shader, uLod of lowMat). */
+const LG=16,LN=LG*LG,covL=new Float32Array(NR),covS=new Float32Array(NR),lowAny=new Uint8Array(NR),UPN=[0,.92,.38],N3=[0,1,0];
+const lowMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(44,58)}}});
+let LOWON=true,nLow=0;
+const lowReach=()=>lowMat.uniforms.uLod.value.y/.85;   /* beyond this no low mark shows */
+function covAt(c,x,z){const fx=clamp((x+WS/2)/RS-.5,0,RG-1.001),fz=clamp((z+WS/2)/RS-.5,0,RG-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,a=j*RG+i;return(c[a]*(1-u)+c[a+1]*u)*(1-v)+(c[a+RG]*(1-u)+c[a+RG+1]*u)*v}
+/* One small plant at (x,y,z), on ground that faces n. zone: 0 dry land, 1 the water's edge, 2 the bed of the shallows; top: how high it
+   may stand there (the water above it); sv: how much sun the place gets */
+function lowPlant(s,v,x,y,z,zone,sv,n,top){
+ const sz=s.size,inn=s.inn,hb=s.b[0],g=s.v,gy=(dx,dz)=>y-(n[0]*dx+n[2]*dz)/n[1];
+ /* a patch lying on the ground: a mat, a crust, a pad */
+ const mat=(dx,dz,r,col,up,dry,round)=>{const a=pr()*TAU,sh=round||pr()<.4?3:0,l=sh?r:r*1.25,ex=Math.cos(a)*l,ez=Math.sin(a)*l,b=q(-.3,.3)*l,
+  j=PS([x+dx-ex,gy(dx-ex,dz-ez)+up,z+dz-ez],[x+dx-ez*b/l,gy(dx,dz)+up+.02,z+dz+ex*b/l],[x+dx+ex,gy(dx+ex,dz+ez)+up,z+dz+ez],sh?r*q(1.25,1.7):r*q(.8,1.25),col,vary(col,.3),sh,sh?dry:dry+.2,0,0,0,0);lie(PL,j,n)};
+ /* a blade, a stem, a peg: from the ground at (dx,dz) up to h, leaning out by lean toward a; returns its tip */
+ const blade=(dx,dz,a,h,lean,w,col,shape,sway,trans)=>{const ca=Math.cos(a),sa=Math.sin(a),by=gy(dx,dz),tip=[x+dx+ca*lean,by+h,z+dz+sa*lean];PS([x+dx,by-.04,z+dz],[x+dx+ca*lean*.3,by+h*.62,z+dz+sa*lean*.3],tip,w,col,vary(col,.35),shape,.35,0,sway,trans,0);return tip};
+ /* a round touch at p: a bloom, a bladder, a cup */
+ const knob=(p,e,col,sway,trans,gl)=>PS([p[0],p[1]-e,p[2]],[p[0]+e*.2,p[1],p[2]],[p[0],p[1]+e,p[2]],e*2,col,mul(col,1.25),3,.25,sway,sway,trans,gl||0);
+ const on=(c,k)=>lit(c,n,sv,y,k===undefined?q(.85,1.1):k),up=(c,h,k)=>lit(c,UPN,sv,y+h,k===undefined?q(.85,1.1):k);
+ if(zone===1){/* reeds: thin stems in a clump at the water's edge, some with a dark head */
+  const nb=3+(pr()*3|0);for(let i=0;i<nb;i++){const h=q(1.1,2.2)*(.75+.5*sz),tip=blade(q(-.7,.7),q(-.7,.7),pr()*TAU,h,q(.04,.26)*h,.09+h*.02,up(i&1?v.aL:v.a1,h*.5),1,h*.06,.5);
+   if(i<2){const hd=up(v.aD,h,.9);PS([tip[0],tip[1]-h*.24,tip[2]],[tip[0],tip[1]-h*.11,tip[2]],[tip[0],tip[1]+.02,tip[2]],.15+h*.03,hd,mul(hd,1.2),0,.3,h*.05,h*.06,.2,0)}}return}
+ if(zone===2){const hm=Math.max(.2,Math.min(top,.5+sz*1.7));
+  if(s.guild===0){/* a mould of the sea: pale threads, each with a knot */
+   for(let i=0;i<3;i++){const h=hm*q(.4,.8),tip=blade(q(-.6,.6),q(-.6,.6),pr()*TAU,h,q(.1,.4)*h,.08,up(mix3(WHITE,v.aL,.5),h,.8),1,.08,.3);knob(tip,.1+sz*.1,up(v.a1,h),.08,.2,(inn&I.GLOW)?1:0)}return}
+  if(hb===6){/* a small sea fan */
+   const a=pr()*TAU,d=[Math.cos(a),Math.sin(a)],l=hm*.8;for(let i=0;i<4;i++){const t=(i/3-.5)*2.1+q(-.1,.1),col=up(i&1?v.aL:v.a1,l*.5);PS([x,y-.05,z],[x+d[0]*Math.sin(t)*l*.5,y+Math.cos(t)*l*.55,z+d[1]*Math.sin(t)*l*.5],[x+d[0]*Math.sin(t)*l,y+Math.cos(t)*l,z+d[1]*Math.sin(t)*l],l*.16+.05,col,vary(col,.35),2,.45,0,l*.05,.8,0)}return}
+  /* sea grass and weed: blades that go with the water; the habit shows in what they carry */
+  const nb=3+(g[0]*2.2|0);for(let i=0;i<nb;i++){const h=hm*q(.55,1),col=up(i&1?v.aL:v.a1,h*.5),tip=blade(q(-.7,.7),q(-.7,.7),pr()*TAU,h,q(.1,.45)*h,hb===3?.16+h*.04:.09+h*.035,col,hb===3?0:1,h*.14,.6);
+   if((hb===4||hb===8)&&i<2)knob(tip,.09+h*.06,col,h*.14,.7);else if(hb===5&&i<2)PS([tip[0]-.16-h*.08,tip[1],tip[2]],[tip[0],tip[1]+.04,tip[2]],[tip[0]+.16+h*.08,tip[1],tip[2]],.2+h*.1,col,vary(col,.3),2,.4,h*.14,h*.14,.6,0)}return}
+ if(s.guild===0){/* on the rot: a pale pad on the ground and little caps on it; some give light */
+  const pale=mix3(WHITE,v.aL,.4),gl=(inn&I.GLOW)?1:0;mat(0,0,q(.4,.75),on(pale,q(.55,.75)),.1,.4,1);
+  for(let i=0;i<2;i++){const h=q(.22,.55)*(.7+sz),r=h*q(.5,.8)+.08,tip=blade(q(-.6,.6),q(-.6,.6),pr()*TAU,h,h*.15,.06+h*.07,up(pale,h*.5,.7),0,0,0),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=gl?mul(v.c2,1.1):up(i?v.a1:v.aL,h);
+   PS([tip[0]-ex,tip[1]-r*.2,tip[2]-ez],[tip[0],tip[1]+r*.3,tip[2]],[tip[0]+ex,tip[1]-r*.2,tip[2]+ez],r*1.1,col,vary(col,.3),2,.4,0,0,.3,gl)}return}
+ if(!(inn&I.VASC)){
+  if(s.kind==='lichen'){/* crusts: pale at the rim, a darker heart, now and then a bright cup */
+   for(let i=0;i<2;i++){const dx=q(-.85,.85),dz=q(-.85,.85),r=q(.32,.8);mat(dx,dz,r,on(mix3(i?v.aL:v.a1,[.42,.43,.38],.35),q(.95,1.2)),.1,.45,1);if(pr()<.7)mat(dx,dz,r*.45,on(mix3(v.a1,v.aD,.4),q(.8,1)),.13,.5,1);
+    if(!i&&pr()<.35)knob([x+dx,gy(dx,dz)+.16,z+dz],.08,on(v.aA,1.2),0,0)}return}
+  if(hb===3||hb===8){/* cushions: tight humps, lit on the side of the sun */
+   const nc=2+(pr()<.5?1:0);for(let i=0;i<nc;i++){const dx=q(-.75,.75),dz=q(-.75,.75),r=q(.32,.68)*(1+sz*.5),by=gy(dx,dz),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=lit(i&1?v.aL:v.a1,[SUNH[0]*.4,.8,SUNH[2]*.4],sv,by+r*.5,q(.85,1.1));
+    PS([x+dx-ex,by+r*.1,z+dz-ez],[x+dx,by+r*.72,z+dz],[x+dx+ex,by+r*.1,z+dz+ez],r*1.05,vary(col,.15),vary(col,.3),2,.35,0,0,.2,0)}return}
+  /* moss: mats that creep over the ground, a lighter and a darker one on the first */
+  mat(0,0,q(.7,1.25),on(v.a1),.1,.3);mat(q(-.9,.9),q(-.9,.9),q(.4,.8),on(v.aL),.12,.35);if(pr()<.5)mat(q(-.9,.9),q(-.9,.9),q(.3,.6),on(v.aD,q(.9,1.1)),.13,.4);return}
+ const tree=sz>.52,k=(tree?.75:1)*(.7+.6*sz),seed=!!(inn&I.SEED),bl=seed?s.b[6]||1:0;
+ if(!tree&&s.kind==='grass'){/* a tussock: turf, blades that bow with the wind, a tassel */
+  mat(0,0,q(.55,.95),on(mix3(v.a1,v.aD,.5),q(.8,1)),.08,.5);
+  for(let i=0;i<4;i++){const h=q(.5,1.15)*k,a=pr()*TAU,tip=blade(q(-.4,.4),q(-.4,.4),a,h,q(.15,.6)*h,.08+h*.025,up(i&1?v.aL:v.a1,h*.5),1,h*.1,.7);
+   if(!i){const b=up(v.aA,h,1.1);PS(tip,[tip[0]+Math.cos(a)*h*.08,tip[1]+h*.1,tip[2]+Math.sin(a)*h*.08],[tip[0]+Math.cos(a)*h*.22,tip[1]+h*.08,tip[2]+Math.sin(a)*h*.22],.12+sz*.08,b,mul(b,1.25),1,.4,h*.1,h*.14,.5,0)}}return}
+ if(!tree&&seed){/* a carpet of one flower: low leaves and the blooms over them */
+  mat(0,0,q(.6,1.05),on(mix3(v.a1,v.aD,.3),q(.8,1)),.08,.4);const nb=3+(pr()<.5?1:0);
+  for(let i=0;i<nb;i++){const dx=q(-.95,.95),dz=q(-.95,.95),h=q(.12,.4)*k,e=(.07+sz*.08+.06*pr())*(bl===3?.75:1),p=[x+dx,gy(dx,dz)+h,z+dz],b=lit(i%3===2?v.aL:v.aA,[0,1,0],sv,p[1],q(1,1.25)),a=pr()*TAU,c=Math.cos(a)*e,sn=Math.sin(a)*e;
+   /* a bloom is a touch of the brush, not a bead: short and broad, or a tassel that hangs */
+   if(bl===2)PS(p,[p[0]+c,p[1]-e*.5,p[2]+sn],[p[0]+c*1.3,p[1]-e*1.8,p[2]+sn*1.3],e*.8,b,mul(b,1.3),1,.3,.03,.05,.5,0);
+   else PS([p[0]-c,p[1]-e*.25,p[2]-sn],[p[0],p[1]+e*.2,p[2]],[p[0]+c,p[1]-e*.25,p[2]+sn],e*q(1,1.5),b,mul(b,1.3),bl===3?2:0,q(.3,.55),.03,.03,.5,0)}return}
+ /* the others by their habit, over the low leaves they stand in; a tree's seedling is the low form of its habit */
+ if(hb>1)mat(q(-.3,.3),q(-.3,.3),q(.5,.95),on(mix3(v.a1,v.aD,.45),q(.75,.95)),.08,.45);
+ switch(hb){
+  case 3:{/* pegs */const nb=2+(pr()<.5?1:0);for(let i=0;i<nb;i++){const h=q(.3,.8)*k;blade(i?q(-.6,.6):0,i?q(-.6,.6):0,pr()*TAU,h,h*.06,.13+h*.13,up(mix3(v.aD,v.a1,i?.6:.85),h*.5),0,0,0)}break}
+  case 4:{/* little bladders on threads */for(let i=0;i<2;i++){const h=q(.3,.7)*k,tip=blade(i?q(-.6,.6):0,i?q(-.6,.6):0,pr()*TAU,h,h*.2,.06,up(v.aD,h*.5),1,h*.05,.2);knob([tip[0],tip[1]+.1+h*.16,tip[2]],.1+h*.2,up(i?v.a1:v.aL,h,1.05),h*.05,.85)}break}
+  case 5:{/* small caps */for(let i=0;i<2;i++){const h=q(.25,.6)*k,r=h*q(.55,.85)+.08,tip=blade(i?q(-.65,.65):0,i?q(-.65,.65):0,pr()*TAU,h,h*.12,.06+h*.06,up(v.aD,h*.5),0,0,0),a=pr()*TAU,ex=Math.cos(a)*r,ez=Math.sin(a)*r,col=up(i?v.a1:v.aL,h);
+    PS([tip[0]-ex,tip[1]-r*.2,tip[2]-ez],[tip[0],tip[1]+r*.3,tip[2]],[tip[0]+ex,tip[1]-r*.2,tip[2]+ez],r*1.1,col,vary(col,.3),2,.4,0,0,.3,0)}break}
+  case 6:{/* a small fan of ribs in one plane */const a=pr()*TAU,d=[Math.cos(a),Math.sin(a)],l=q(.5,.95)*k;for(let i=0;i<4;i++){const t=(i/3-.5)*2.2+q(-.1,.1),col=up(i&1?v.aL:v.a1,l*.5);
+    PS([x,y,z],[x+d[0]*Math.sin(t)*l*.5,y+Math.cos(t)*l*.55+.05,z+d[1]*Math.sin(t)*l*.5],[x+d[0]*Math.sin(t)*l,y+Math.cos(t)*l+.05,z+d[1]*Math.sin(t)*l],l*.2+.05,col,vary(col,.35),2,.45,0,l*.04,.8,0)}break}
+  case 7:{/* fiddleheads: stems that curl over at the top */const nb=2+(pr()<.5?1:0);for(let i=0;i<nb;i++){const h=q(.35,.85)*k,a=pr()*TAU,col=up(i&1?v.a1:v.aL,h*.5),tip=blade(i?q(-.5,.5):0,i?q(-.5,.5):0,a,h,h*.2,.07+h*.04,col,1,h*.05,.4),c=Math.cos(a),sn=Math.sin(a);
+    PS(tip,[tip[0]+c*h*.26,tip[1]+h*.1,tip[2]+sn*h*.26],[tip[0]+c*h*.2,tip[1]-h*.2,tip[2]+sn*h*.2],.07+h*.05,col,vary(col,.3),1,.4,h*.05,h*.07,.5,0)}break}
+  case 8:{/* a low bush: a few touches of leaf that run into each other, dark below and light on top */for(let i=0;i<3;i++){const dx=i?q(-.28,.28)+(i>1?SUNH[0]*.12:0):0,dz=i?q(-.28,.28)+(i>1?SUNH[2]*.12:0):0,r=(i>1?q(.13,.2):q(.26,.42))*k;knob([x+dx,gy(dx,dz)+(i>1?q(.45,.7)*k:r*(i?q(1,1.4):.8)),z+dz],r,lit(i>1?(g[3]>.6?v.aA:v.aL):i?v.a1:mix3(v.a1,v.aD,.5),[SUNH[0]*.4,.8,SUNH[2]*.4],sv,y+r,q(.85,1.1)),.02,.5)}break}
+  case 2:{/* a shrub: leaves that stand up from one foot */const nb=4;for(let i=0;i<nb;i++){const h=q(.35,.8)*k,a=i*TAU/nb+q(-.4,.4),col=up(i&1?v.aL:v.a1,h*.5);blade(0,0,a,h,h*q(.3,.7),.16+h*.14,col,2,h*.05,.6)}break}
+  default:{/* a rosette of fronds that arch out from the middle and come down again */
+   const nb=4+(pr()<.5?1:0),a0=pr()*TAU;for(let i=0;i<nb;i++){const a=a0+i*TAU/nb+q(-.25,.25),c=Math.cos(a),sn=Math.sin(a),l=q(.5,1.05)*k,col=lit(i&1?v.aL:v.a1,[c*.4,.85,sn*.4],sv,y+l*.3,q(.85,1.1));
+    PS([x+c*.05,y+.03,z+sn*.05],[x+c*l*.5,gy(c*l*.5,sn*l*.5)+l*.42,z+sn*l*.5],[x+c*l,gy(c*l,sn*l)+l*.08,z+sn*l],l*.3,vary(col,.2),vary(col,.4),2,.5,.01,l*.05,.75,0)}}}}
+/* the fixed side of a region's sites: where each is, how its ground lies, and how well the ground there takes growth */
+function lowSites(r){const w=r.lw,k=r.k,x0=(k%RG)*RS-WS/2,z0=(k/RG|0)*RS-WS/2,cs=RS/LG;
+ for(let i=0;i<LN;i++){const x=clamp(x0+(i%LG+h2(k*LN+i,11))*cs,-236,236),z=clamp(z0+((i/LG|0)+h2(k*LN+i,23))*cs,-236,236),n=nrm(x,z),sl=1-n[1],X=x+NOX,Z=z+NOZ,n3=vn(X*.9,Z*.9),n4=fbm(X*.33+9,Z*.33,2);
+  let grow=1;for(const v of S.W.volc)grow=Math.min(grow,smooth(.3,.62,Math.hypot(x-v.x,z-v.z)/v.R));
+  w.X[i]=x;w.Z[i]=z;w.Y[i]=H(x,z);w.NX[i]=n[0];w.NY[i]=n[1];w.NZ[i]=n[2];w.N1[i]=fbm(X*.11,Z*.11,3);
+  /* patches: bare where the small noise is high (as the ground's tint thins there), wider gaps in poor spots, none on steep ground or a cone's top */
+  w.P[i]=smooth(0,.25,.68+.3*vn(X*.045+31,Z*.045+7)-n4+(n3-.5)*.1)*(1-smooth(.4,.7,sl))*grow;
+  w.E[i]=smooth(.4,.58,vn(X*.16+5,Z*.16+50))*grow;   /* reeds stand in clumps along the shore */
+  w.A[i]=h2(k*LN+i,37);w.K[i]=.3+3*h2(k*LN+i,53)**2}}   /* K: how many of a lineage the region must hold for this site to keep one: as a lineage dwindles its plants go one by one, not all on the day it dies out */
+/* which lineage a free site goes to: each has a field of its own over the land, and the strongest there takes the site, so that one
+   kind holds a patch and the patches have ragged edges */
+const LLs=[],LLw=[],LRs=[],LRw=[],LSs=[],LSw=[],LIVE=new Set();
+function lowPick(ss,ww,x,z,i,k,need){let best=null,bs=-1;for(let j=0;j<ss.length;j++){const s=ss[j];if(s.pop[k]<need)continue;const sc=ww[j]*(.3+vn(x*.07+s.id*13.7,z*.07+s.id*5.3)+.3*h2(i,s.id));if(sc>bs){bs=sc;best=s}}return best}
+/* bring a region's sites up to date (from sync, about once a second): what no longer belongs there begins to fade, a free site that
+   the ground and the region's growth allow is given to a lineage. fresh: the layer is new, so everything is drawn on together */
+function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
+ if(w.wipe){if(time-w.wipe<3.2)return;lowSites(r);w.S.fill(null);w.V.fill(null);w.D.fill(0);w.wipe=0;w.dirty=true}
+ LLs.length=LLw.length=LRs.length=LRw.length=LSs.length=LSw.length=0;LIVE.clear();
+ for(const s of S.sp){const p=s.pop[k];if(p<.3)continue;const v=vis(s);if(!v.sess)continue;LIVE.add(s);if(p<.5)continue;const i=s.inn,wt=Math.pow(p,.3);
+  if(i&I.LAND){const tree=(i&I.VASC)&&s.size>(s.guild?.52:.5);LLs.push(s);LLw.push(tree?wt*.3:wt);if((i&I.VASC)&&!tree&&s.guild===1){LRs.push(s);LRw.push(wt)}}
+  else if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT))){LSs.push(s);LSw.push(wt)}}
+ const young=time-T0<7;
+ for(let i=0;i<LN;i++){const x=w.X[i],z=w.Z[i],e=w.Y[i]-sea,zone=e>.5?0:e>-.5?1:e<-.9&&e>-7.5?2:3;let d=0;
+  if(zone===0){const T=S.Tg+7*z/240-.38*e,sn=(1-smooth(-6,-1.5,T+(w.N1[i]-.5)*5))*(1-smooth(.5,.8,1-w.NY[i]));d=covAt(covL,x,z)*w.P[i]*(1-sn)*smooth(.5,1.8,e)}
+  else if(zone===1)d=covAt(covL,x,z)*w.E[i]*.8;
+  else if(zone===2)d=covAt(covS,x,z)*w.P[i]*smooth(7.5,4.5,-e)*.85;
+  /* nothing grows on ground that an impact or lava has scorched, until that wears off (the same texture the ground strokes darken by) */
+  if(d>0&&fxLive){const o=(clamp((z/WS+.5)*FXN|0,0,FXN-1)*FXN+clamp((x/WS+.5)*FXN|0,0,FXN-1))*4;d*=1-smooth(40,130,Math.max(fxData[o],fxData[o+1]))}
+  const cur=w.S[i];
+  if(cur){
+   if(w.D[i]>0){if(time-w.D[i]<3)continue;w.S[i]=null;w.V[i]=null;w.D[i]=0;w.dirty=true}
+   else{/* what no longer belongs here withers over some seconds, a lineage that is gone altogether over ten: a patch of one kind does not go out like a lamp */
+    if(!LIVE.has(cur)||cur.pop[k]<w.K[i]||vis(cur)!==w.V[i]||zone!==w.Zn[i]||w.A[i]>d*1.2+.04){w.D[i]=time+Math.random()*(LIVE.has(cur)?4:10);w.dirty=true}continue}}
+  if(w.A[i]>=d)continue;const ss=zone===0?LLs:zone===1?LRs:LSs;if(!ss.length)continue;
+  const s=lowPick(ss,zone===0?LLw:zone===1?LRw:LSw,x,z,i,k,w.K[i]*1.6+.2);if(!s)continue;w.S[i]=s;w.V[i]=vis(s);w.Zn[i]=zone;w.D[i]=0;w.SV[i]=shadeAt(x,z);w.TP[i]=sea-.45-w.Y[i];
+  w.T[i]=young?Math.max(time,T0+4.5)+Math.random()*2.5:time+Math.random()*(fresh?.3:2.5);w.dirty=true}}
+/* a region's low growth as strokes: always the same gestures for the same site and lineage, so it can be laid out again at any time */
+function lowRegion(r){const w=r.lw,L=w.L;L.n=0;PL=L;
+ for(let i=0;i<LN;i++){const s=w.S[i];if(!s)continue;N3[0]=w.NX[i];N3[1]=w.NY[i];N3[2]=w.NZ[i];pr=mkRng(r.k*7919+i*131+s.id*31);PB=w.T[i];PN=0;PD=w.D[i];
+  lowPlant(s,w.V[i],w.X[i],w.Y[i],w.Z[i],w.Zn[i],w.SV[i],N3,w.TP[i])}
+ w.M.sync();w.dirty=false}
+function lowLayer(r,time){const L=layer(1100),f=()=>new Float32Array(LN);
+ r.lw={L,M:hang(strokeMesh(L,lowMat,4),8.5),S:new Array(LN).fill(null),V:new Array(LN).fill(null),Zn:new Uint8Array(LN),T:f(),D:f(),X:f(),Z:f(),Y:f(),NX:f(),NY:f(),NZ:f(),N1:f(),P:f(),E:f(),A:f(),K:f(),SV:f(),TP:f(),dirty:false,wipe:0};
+ nLow++;lowSites(r);lowSync(r,time,true);lowRegion(r)}
+function lowDrop(r){scene.remove(r.lw.M);r.lw.M.geometry.dispose();r.lw=null;nLow--}
+/* the ground under a region moved: its low growth fades, and is laid out again on the new ground */
+function lowWipe(r,time){const w=r.lw;w.wipe=time;for(let i=0;i<LN;i++)if(w.S[i])w.D[i]=w.D[i]>0?Math.min(w.D[i],time):time;w.dirty=true}
 /* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
 const tall=s=>{const i=s.inn;if(s.guild>=2)return 1.5;if(i&I.LAND)return(i&I.VASC)&&s.size>(s.guild?.52:.5)?(4+s.size*12)*(s.guild&&s.b[0]===1?.8:1.25):1.5;return s.guild===1&&!(i&I.GAS)&&s.b[0]!==6&&s.size>.5?4+s.size*14:1.5};
 /* the top of the trees round a point, or far below if there are none: an eye inside a crown sees only a wall of leaves.
@@ -1166,8 +1291,11 @@ export function sync(time){
  if(order.length){order.sort((a,b)=>b[0]-a[0]);const n=Math.min(order.length,order.length>50?10:2);for(let i=0;i<n;i++)paintRegion(order[i][1],0,time)}
  /* rooted things */
  const sea=SEA,ls_=[],ll=[];
- for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ws=0,wl=0,ch=false;
-  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;if(s.inn&I.LAND){ll.push(s);tl+=p;wl+=turn(p)}else{ls_.push(s);ts+=p;ws+=turn(p)}}
+ for(let k=0;k<NR;k++){ls_.length=0;ll.length=0;let ts=0,tl=0,ws=0,wl=0,ch=false,cl=0,cs=0;
+  for(const s of sp){const p=s.pop[k];if(p<.5||!vis(s).sess)continue;const i=s.inn;
+   if(i&I.LAND){ll.push(s);tl+=p;wl+=turn(p);cl+=(i&I.VASC)&&s.size>(s.guild?.52:.5)?p*.3:p}else{ls_.push(s);ts+=p;ws+=turn(p);if(s.guild<2&&!(i&I.GAS)&&(s.guild===1||(i&I.ROT)))cs+=p}}
+  /* how much low growth a region carries, on land and on the bed of its shallows: the first settlers show, 50 fill it (trees count for less) */
+  covL[k]=Math.min(1,Math.pow(cl/50,.6));covS[k]=Math.min(1,Math.pow(cs/50,.6));
   for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,list=wet?ls_:dry?ll:null,tot=wet?ts:tl;let pick=null;
    if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
    const cur=slotS[i];
@@ -1175,6 +1303,8 @@ export function sync(time){
    if(cur===pick)continue;
    if(cur){slotD[i]=time;ch=true}else{slotS[i]=pick;slotH[i]=pick?tall(pick):0;slotT[i]=Math.max(time,T0+4.5)+Math.random()*2.5;slotD[i]=0;ch=true}}
   if(ch)reg[k].pdirty=true}
+ for(let k=0;k<NR;k++){const i=k%RG,j=k/RG|0;let any=0;for(let b=Math.max(0,j-1);b<=Math.min(RG-1,j+1)&&!any;b++)for(let a=Math.max(0,i-1);a<=Math.min(RG-1,i+1);a++)if(covL[b*RG+a]>0||covS[b*RG+a]>0){any=1;break}lowAny[k]=any}
+ for(const r of reg)if(r.lw)lowSync(r,time,false);
  /* moving things, only near the eye; of swimmers as many as the region has water for: its full number where half of it is deep enough */
  /* No lineage takes more than its share of the picture, however many of it there are: the fewer lineages a world has, the more of each
     are shown, and of large animals fewer than of small. The regions nearest the eye are served first. */
@@ -1251,19 +1381,19 @@ export function pace(ms,lim,steady){gov.budget=1000/(lim||60);if(!steady||ms>250
 export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt([.7e6,1.3e6,2.1e6][detail]/(iw*ih*dpr*dpr)))*gov.q;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 /* Light draws fewer pixels, leaves out the finest ground strokes and keeps fewer animals in view */
-export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
+export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;lowMat.uniforms.uLod.value.set(n?44:32,n?58:44);if(actors.length>MAXA)actors.length=MAXA;gov.wait=gov.rest=1;gov.judge=false;gov.ban=gov.off=-1e9;gov.changes--;govSet(0,NOW)}
 
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
  S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);setLight(S.P);paintSky();VC.clear();thinK.clear();
  uploadHeights();bakeShade();regGround();S.terrainDirty=false;terrainShape();veg.fill(0);iceData.fill(0);texIce.needsUpdate=true;
- for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}r.pdirty=false}
- G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
+ for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
+ covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
 /* the ground changed shape: an impact or a lava field. Regions that moved are painted over, on their new shape. */
 function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
- for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true}}paintFixed()}
+ for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true;if(r.lw)lowWipe(r,time)}}paintFixed()}
 /* the air and the water take their colour from the state of the world */
 /* Before there is oxygen the sky has one hue, that of the haze. All the way there (uAir 0) the picture is a brown veil with no
    colour left in it, so a young world starts AIR0 of the way to clear air and oxygen brings the rest. */
@@ -1302,13 +1432,14 @@ export function render(time,dt){
  for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}drawShoal(h,time,cosView,under)}
  stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
- {const t0=performance.now();let best=null,bd=1e9,n2=0,far2=null,fd=0;
-  for(const r of reg){r.d=Math.hypot(r.cx-ex,r.cy-ey,r.cz-ez);if(r.l2){n2++;if(r.d>fd){fd=r.d;far2=r}}}
+ {const t0=performance.now(),lowR=lowReach()+30;   /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
+  for(const r of reg){r.d=Math.hypot(r.cx-ex,r.cy-ey,r.cz-ez);if(r.l2){n2++;if(r.d>fd){fd=r.d;far2=r}}if(r.lw&&r.d>fl){fl=r.d;farL=r}}
   for(let pass=0;pass<24&&performance.now()-t0<5;pass++){best=null;bd=1e9;let what=0;
-   for(const r of reg){const w=r.pdirty?1:!r.l1||!r.l1.ok?2:!r.l2&&r.d<70&&detail>0?3:0;if(!w)continue;const d=r.d+(w===2?60:0);if(d<bd){bd=d;best=r;what=w}}
+   for(const r of reg){const w=r.pdirty?1:!r.l1||!r.l1.ok?2:!r.l2&&r.d<70&&detail>0?3:!r.lw?(LOWON&&r.d<lowR&&lowAny[r.k]?4:0):r.lw.dirty?5:0;if(!w)continue;const d=r.d+(w===2?60:0);if(d<bd){bd=d;best=r;what=w}}
    if(!best)break;
-   if(what===1)plantRegion(best);else if(what===2){if(best.l1){buildGround(best.k,1,best.l1.L,0,time-T0<7?2:1,time);best.l1.M.sync();best.l1.ok=true}else best.l1=fineLayer(best,1,time)}else{best.l2=fineLayer(best,2,time);n2++}}
+   if(what===1)plantRegion(best);else if(what===2){if(best.l1){buildGround(best.k,1,best.l1.L,0,time-T0<7?2:1,time);best.l1.M.sync();best.l1.ok=true}else best.l1=fineLayer(best,1,time)}else if(what===3){best.l2=fineLayer(best,2,time);n2++}else if(what===4)lowLayer(best,time);else lowRegion(best)}
   if(n2>26&&far2&&far2.d>110){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}
+  if(farL&&(fl>lowR+70||nLow>44&&fl>lowR+25))lowDrop(farL);   /* low growth that the eye has left behind */
   if(shadeDirty){shadeM.sync();shadeDirty=false}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
  /* the card's own time for a frame, when the browser can give it: one query at a time, answered a few frames later */
@@ -1319,20 +1450,26 @@ export function render(time,dt){
  /* the mirror image: the same world upside down, seen with the same eye. Not needed from under water. */
  if(!under){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);
   for(const m of coarseInMirror)m.coarse(1);
-  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.pl){r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0;r.pl.M.coarse(2)}}
+  for(const r of reg){const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.lw)r.lw.M.visible=false;if(r.pl){r.pl.M.visible=v&&r.d<260&&r.pl.L.n>0;r.pl.M.coarse(2)}}
   renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;for(const m of coarseInMirror)m.coarse(0)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
- const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
- for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1*gov.q?0:r.d*zf<LOD2*gov.q?1:2)}}
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180),lowV=lowReach()+22;
+ for(const r of reg){const v=seen(r,false);if(r.l1){r.l1.M.visible=v&&r.l1.ok&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&detail>0&&r.d<62+r.rad;if(r.pl){r.pl.M.visible=v&&r.pl.L.n>0&&(!under||r.d<330);r.pl.M.coarse(r.d*zf<LOD1*gov.q?0:r.d*zf<LOD2*gov.q?1:2)}
+  /* low growth is small: the full stroke only right under the eye, then half its pieces, then one */
+  if(r.lw){r.lw.M.visible=v&&LOWON&&r.lw.L.n>0&&r.d<lowV;r.lw.M.coarse(r.d*zf<28*gov.q?0:r.d*zf<52*gov.q?1:2)}}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam);
  if(gopen){gl.endQuery(gext.TIME_ELAPSED_EXT);gopen=false;gwait=true}}
 
 /* for the console, through FL in game.js */
 export const debug={U,renderer,scene,camera,reg,gov,govFeed,HUNTS,SPEARS,SHOALS,RAIDS,
+ /* whether a lineage stands rooted: 0 no, 1 in the sea, 2 on land (tools/watch.js counts plains by it) */
+ rooted:s=>vis(s).sess?(s.inn&I.LAND?2:1):0,
+ /* low(false) leaves the low growth out of the picture and low(true) puts it back, to time a frame with and without it */
+ low(on){if(on!==undefined)LOWON=!!on;return LOWON},
  /* light() tells which light this world has; light('golden'|'rose'|'silver'|'ember'|'jade') lays it in again in that look, light(null) in its own */
- light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
+ light(n){if(n!==undefined){FORCE=n;setWorld(S,NOW)}return LIGHT.desc},counts:()=>({ground0:G0.n,ground1:reg.filter(r=>r.l1).length*N1,ground2:reg.filter(r=>r.l2).length*N2,plants:reg.reduce((s,r)=>s+(r.pl?r.pl.L.n:0),0),low:reg.reduce((s,r)=>s+(r.lw?r.lw.L.n:0),0),lowRegions:nLow,water:WATER.n,sky:SKY.n,moving:MOVING.n,glow:GLOW.n,actors:actors.length,hunts:HUNTS.length,shoals:SHOALS.length,members:SHOALS.reduce((s,h)=>s+h.n,0),raids:RAIDS.length,calls:renderer.info.render.calls}),
  bench(n,time){const gl=renderer.getContext(),px=new Uint8Array(4);render(time,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const a=performance.now();for(let k=0;k<n;k++){render(time+k/60,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}renderer.getDrawingBufferSize(size);return{ms:+((performance.now()-a)/n).toFixed(2),w:size.x,h:size.y}},
  probe(n,x,y,w,h,time,step){const gl=renderer.getContext(),f=[];renderer.getDrawingBufferSize(size);for(let k=0;k<n;k++){render(step?step():time+k/60,1/60);const b=new Uint8Array(w*h*4);gl.readPixels(Math.round(x*size.x),Math.round(y*size.y),w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const l=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=(b[i*4]+b[i*4+1]+b[i*4+2])/3;f.push(l)}
   let s=0;for(let k=2;k<n;k++){const a=f[k-2],b=f[k-1],c=f[k];for(let i=0;i<c.length;i++)s+=Math.abs(c[i]-2*b[i]+a[i])}return s/((n-2)*w*h)}};
