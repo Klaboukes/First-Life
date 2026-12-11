@@ -215,7 +215,7 @@ function dice(P){const r=mkRng(P.seed*4099+7),g=s=>clamp(Math.exp(gauss(r)*s),.1
 /* ---------- the cast of a world: the kinds that are at home in it, some thirty of all there are, of which two dozen live at the end ----------
    It is what a world is known by. The cast comes from the number and the planet (TASTE), by a generator of its own, so it is not saved and takes
    nothing from S.R. A branch that would make a body of some other kind is thrown again and mostly comes to nothing (fits, speciate), so a stranger is a find:
-   one or two in a story.
+   some two in a story.
    Every place is filled, and by a road that can be walked: the sea has a plant of its own, the land its lichen, something low, something with stems and trees,
    and the animals begin with a body that rests, one that moves and one that sees, of the world's one to three plans, and go ashore as what that plan becomes there.
    TASTE: how much a kind favours a wet planet, a hot one and one with a methane sky (below zero: a dry, a cold one, oxygen) */
