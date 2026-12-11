@@ -1,6 +1,6 @@
 // First Life, the play: camera, clock, saving and the interface. sim.js is the world, paint.js paints it.
 import {TOTAL,TAU,rcx,rcz,hAt,clamp,NR,saveSim,newSim,loadSim,evMeteor,evVolcano,evSolar,GYR,CHEMN,CHAP,CHEM,KIND,SAVEV,placeName,I,simTick,smooth,HN,WS,regOf,over,roll} from './sim.js';
-import {cv,cam,cF,cR,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
+import {cv,cam,cF,cR,cU,camBasis,vis,setWorld,sync,render,startFx,resize,setDetail,actors,debug,SUNAZ,canopy,subject,whereToSee,pace} from './paint.js';
 import {kindW,kindAt,weigh,capWorth,capGate,closing} from './story.js';
 const $=id=>document.getElementById(id);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -314,33 +314,113 @@ function auto(dt,time){
  cam.pitch=ease(cam.pitch,tp,drift,'wp',2.6,dt,Math.min(tilt+(TILT-tilt)*sl,Math.sqrt(Math.max(.01,.0841-pan*pan))));
  cam.fov=ease(cam.fov,sh.until?sh.fov:FOV,drift,'wf',3,dt,4-3*sl);
  return hh-sea}
+/* ---------- the hand ----------
+   Steering by hand is as smooth as the drift: nothing the hand does moves the eye at once. What it asks for is kept (H) and worked off.
+   Looking: a drag asks for an angle (ry, rp), which is fed over a few frames into what there still is to turn (yaw, pitch); a spring (TURN)
+   turns the eye by it, so the picture comes along softly and glides on a little when it is let go (gy, gp: the pace the drag had).
+   Flying: the keys, the wheel and a slide over the land together ask for a velocity, and the eye's own goes over to it by a second spring
+   (FLY), which speeds up and slows down by no more than 26 units/s² in the first second after the hand took over and 60 from then on.
+   How fast the keys fly goes with the height over the ground (keyPace). The wheel and a pinch owe a way toward what the pointer is on, a part
+   of the distance to it (reach); a drag with the right button, or with two fingers, owes the way by which the land follows it (slide); a
+   double click flies there in an arc (flyTo). On its way the eye sees the ground coming and rises over it in time, slower toward a steep
+   slope, comes to rest softly at the edge of the world, and keeps HOLD off the surface of the water until it is asked through (pass): then
+   it goes through at one steady pace (PASS) under the veil.
+   Its speeds are the drift's own (cam.vx, vy, vz and drift.wy, wp), so the hand takes over, and hands back, at the speed the eye has. One that
+   is still going fast when it is let go to the drift (the F key) is first slowed down here (loose in steer). */
+const TURN=.2,FLY=.4,HOLD=2,PASS=1.3,WASHED=1.4;
+const H={on:false,t0:0,ax:0,ay:0,az:0,yaw:0,pitch:0,ry:0,rp:0,gy:0,gp:0,kr:0,kv:0,ox:0,oy:0,oz:0,sx:0,sz:0,fly:null,pass:0,dip:0,dipT:-9};
+const part=(dt,tau)=>1-Math.exp(-dt/tau);
+/* where the ray through a point of the window (pixels) goes, and what it meets: the ground, or the water from above. [x, y, z, how far], or null for the sky */
+function ray(px,py){const t=Math.tan(cam.fov*Math.PI/360),a=(px/innerWidth*2-1)*t*innerWidth/innerHeight,b=(1-py/innerHeight*2)*t,d=[0,1,2].map(i=>cF[i]+cR[i]*a+cU[i]*b),l=Math.hypot(d[0],d[1],d[2]);return d.map(v=>v/l)}
+function hitRay(d){const at=t=>cam.y+d[1]*t-Math.max(hAt(S.W,cam.x+d[0]*t,cam.z+d[2]*t),cam.y>S.sea?S.sea:-1e9);
+ for(let t=1,o=0;t<520;o=t,t+=1+t*.012){if(Math.abs(cam.x+d[0]*t)>236||Math.abs(cam.z+d[2]*t)>236)return null;
+  if(at(t)<0){for(let i=0;i<8;i++){const m=(o+t)/2;if(at(m)<0)t=m;else o=m}return[cam.x+d[0]*t,cam.y+d[1]*t,cam.z+d[2]*t,t]}}
+ return null}
+function aimPoint(){const h=hitRay(cF);return h?[h[0],h[2]]:null}
+function keyPace(){const g=hAt(S.W,cam.x,cam.z),h=cam.y-g;return(cam.y<S.sea?clamp(4+.5*h,5,11):clamp(6+.4*(cam.y-Math.max(g,S.sea)),6.5,36))*(keys.has('shift')?2.6:1)}
+/* toward what lies under that point of the window (n>0: so many notches of the wheel), or away from it */
+function reach(px,py,n){const d=ray(px,py),h=hitRay(d),far=clamp(h?h[3]-2:90,0,150),s=n>0?far*(1-Math.exp(-.13*n)):Math.max(far,8)*.15*n;H.fly=null;
+ H.ox+=d[0]*s;H.oy+=d[1]*s;H.oz+=d[2]*s;const l=Math.hypot(H.ox,H.oy,H.oz),m=30;if(l>m){H.ox*=m/l;H.oy*=m/l;H.oz*=m/l}
+ if(Math.abs(d[1])>.4&&Math.abs(cam.y-S.sea)<HOLD+1.5){H.dip=Math.sign(d[1]*n);H.dipT=clock}}   /* steeply at the water from close by: through it */
+/* the land under the hand goes along with it */
+let grab=null;
+function slide(px,py,dx,dy){if(!grab){const d=ray(px,py),h=hitRay(d);grab={far:clamp(h?h[3]:60,4,130),steep:clamp(-d[1],.3,1)}}
+ const k=grab.far*2*Math.tan(cam.fov*Math.PI/360)/innerHeight,l=Math.hypot(cF[0],cF[2])||1,fx=cF[0]/l,fz=cF[2]/l,f=dy*k/grab.steep;H.fly=null;
+ H.sx+=fx*f-cR[0]*dx*k;H.sz+=fz*f-cR[2]*dx*k;const m=26,o=Math.hypot(H.sx,H.sz);if(o>m){H.sx*=m/o;H.sz*=m/o}}
+/* to the place under that point of the window: the eye comes to stand before it, on the side it is on already */
+function flyTo(px,py){const h=hitRay(ray(px,py));if(!h)return false;const W=S.W,sea=S.sea,under=cam.y<sea,[x,y,z,far]=h,a=Math.atan2(cam.z-z,cam.x-x),rad=clamp(far*.3,9,36),tx=clamp(x+Math.cos(a)*rad,-230,230),tz=clamp(z+Math.sin(a)*rad,-230,230),g=hAt(W,tx,tz);
+ const ty=under?Math.min(Math.max(g+rad*.3,g+2.5),sea-HOLD-.3):sightH({x,y:y+1,z},tx,tz,Math.max(g,sea)+clamp(rad*.42,4.5,14));
+ if(under&&g+2.5>sea-HOLD)return false;
+ touchCam();H.fly={x,y:y+1,z,tx,ty,tz,t:clock};H.ox=H.oy=H.oz=H.sx=H.sz=0;return true}
+function byHand(dt,time){const W=S.W,sea=S.sea,under=cam.y<sea,free=!drifting();   /* free: it is the hand that steers, not the drift that waits for the eye to slow down */
+ if(!H.on)Object.assign(H,{on:true,t0:time,ax:0,ay:0,az:0,yaw:drift.wy*TURN/2,pitch:drift.wp*TURN/2,gy:0,gp:0,kr:0,kv:0,ox:0,oy:0,oz:0,sx:0,sz:0,pass:0});
+ let f=0,r=0,u=0,k=0;
+ if(free){if(keys.has('w')||keys.has('arrowup'))f++;if(keys.has('s')||keys.has('arrowdown'))f--;if(keys.has('d'))r++;if(keys.has('a'))r--;if(keys.has('e'))u++;if(keys.has('q'))u--;if(keys.has('arrowright'))k++;if(keys.has('arrowleft'))k--}
+ if(f||r||u||k||H.ry||H.rp||!free)H.fly=null;
+ /* looking */
+ {const n=part(dt,.045),y=H.ry*n,p=H.rp*n;H.ry-=y;H.rp-=p;if(Math.abs(H.ry)+Math.abs(H.rp)<1e-5)H.ry=H.rp=0;H.yaw+=y;H.pitch+=p;
+  if(ptrs.size){const m=part(dt,.08);H.gy+=(y/dt-H.gy)*m;H.gp+=(p/dt-H.gp)*m}else{H.yaw+=H.gy*dt;H.pitch+=H.gp*dt;const m=1-part(dt,.28);H.gy*=m;H.gp*=m}
+  H.kr=ease(H.kr,k*.95,H,'kv',.35,dt,4);H.yaw+=H.kr*dt;H.yaw=clamp(H.yaw,-1.4,1.4);H.pitch=clamp(H.pitch,-1.35-cam.pitch,1.35-cam.pitch)}
+ let vx=0,vy=0,vz=0,tau=TURN,top=3;
+ if(H.fly){const o=H.fly,dx=o.tx-cam.x,dz=o.tz-cam.z,l=Math.hypot(dx,dz),sp=Math.min(22,l/1.7),hh=o.ty+Math.min(26,Math.max(0,l-22)*.2);touchCam();
+  if(l>.01){vx=dx/l*sp;vz=dz/l*sp}vy=clamp((hh-cam.y)/1.6,-8,8);const qx=o.x-cam.x,qz=o.z-cam.z,q=Math.hypot(qx,qz);tau=1.3;top=.5;
+  if(q>2){H.yaw=wrap(Math.atan2(qx,-qz)-cam.yaw);H.pitch=clamp(Math.atan2(o.y-cam.y,q),-1.2,.6)-cam.pitch}
+  if(l<1.2&&Math.abs(o.ty-cam.y)<1&&Math.abs(H.yaw)<.03||time-o.t>40){H.fly=null;H.yaw=drift.wy*TURN/2;H.pitch=drift.wp*TURN/2}}
+ {const y=cam.yaw,p=cam.pitch;cam.yaw=ease(y,y+H.yaw,drift,'wy',tau,dt,top);cam.pitch=ease(p,p+H.pitch,drift,'wp',tau,dt,top);H.yaw-=cam.yaw-y;H.pitch-=cam.pitch-p}
+ cam.fov=ease(cam.fov,FOV,drift,'wf',2,dt,8);
+ /* flying: what is asked for */
+ const sp=f||r||u?keyPace():0,ky=(cF[1]*f+u*.7)*sp;vx+=(cF[0]*f+cR[0]*r)*sp;vy+=ky;vz+=(cF[2]*f+cR[2]*r)*sp;
+ {const n=part(dt,.45),m=part(dt,.14);vx+=(H.ox*n+H.sx*m)/dt;vy+=H.oy*n/dt;vz+=(H.oz*n+H.sz*m)/dt;H.ox*=1-n;H.oy*=1-n;H.oz*=1-n;H.sx*=1-m;H.sz*=1-m}
+ /* what the world allows: the ground ahead, over the next two and a half seconds and the next few units */
+ const va=Math.hypot(cam.vx,cam.vz),wa=Math.hypot(vx,vz);let slow=1e9,lift=-1e9,gMax=-1e9;
+ const g0=hAt(W,cam.x,cam.z)+2.2;lift=(g0-cam.y)/.6;
+ if(va>.3||wa>.3){const s=va>.3?va:wa,ux=va>.3?cam.vx/va:vx/wa,uz=va>.3?cam.vz/va:vz/wa;
+  for(const d of[1.5,4,8,.4*s,.8*s,1.2*s,1.6*s,2*s,2.5*s]){const x=clamp(cam.x+ux*d,-238,238),z=clamp(cam.z+uz*d,-238,238),g=hAt(W,x,z)+2.2,c=g-cam.y;gMax=Math.max(gMax,g);if(c<=0)continue;
+   lift=Math.max(lift,c/Math.max(.3,d/Math.max(s,2)-.35,c/13));slow=Math.min(slow,7*d/c)}}   /* it climbs at 7 units a second */
+ /* through the water's surface, when the keys (or the wheel, steeply) ask for it, or where the bed comes up to it */
+ const ask=Math.abs(ky)>1.2?Math.sign(ky):time-H.dipT<.7?H.dip:0,off=cam.y-sea;
+ if(!H.pass){if(!under&&ask<0&&off<HOLD+.6&&g0<sea-HOLD-.4)H.pass=-1;else if(under&&(ask>0&&off>-HOLD-.6||Math.max(g0,gMax)>sea-HOLD&&off>-HOLD-1.5&&va+wa>.5||g0>sea-HOLD))H.pass=1}
+ if(H.pass<0&&g0>sea-HOLD)H.pass=1;
+ if(H.pass&&H.pass*off>=HOLD)H.pass=0;
+ if(H.pass){vy=H.pass*PASS;if(H.pass>0)vy=Math.max(vy,Math.min(lift,PASS*2));slow=Math.min(slow,6);drift.wash=Math.min(1,drift.wash+dt/WASHED)}
+ else{drift.wash=Math.max(0,drift.wash-dt/(WASHED*1.6));vy=Math.max(vy,lift);if(under)vy=Math.min(vy,(-HOLD-off)/.6);else vy=Math.max(vy,(HOLD-off)/.6)}
+ vy=Math.min(vy,(186-cam.y)/.8);
+ {const l=Math.hypot(vx,vz),m=Math.min(60,Math.max(slow,.8));if(l>m){vx*=m/l;vz*=m/l}
+  const e=1.3;vx=clamp(vx,(-233-cam.x)/e,(233-cam.x)/e);vz=clamp(vz,(-233-cam.z)/e,(233-cam.z)/e)}
+ /* ...and the eye goes over to it */
+ {let dx=cam.vx-vx,dy=cam.vy-vy,dz=cam.vz-vz;const l=Math.hypot(dx,dy,dz),m=(26+(free?34*smooth(1,2.5,time-H.t0):0))*FLY;if(l>m){dx*=m/l;dy*=m/l;dz*=m/l}
+  const px=cam.vx,py=cam.vy,pz=cam.vz;cam.vx=ease(px,px-dx,H,'ax',FLY,dt,1e3);cam.vy=ease(py,py-dy,H,'ay',FLY*.75,dt,1e3);cam.vz=ease(pz,pz-dz,H,'az',FLY,dt,1e3);
+  cam.x+=cam.vx*dt;cam.y+=cam.vy*dt;cam.z+=cam.vz*dt}
+ /* when the eye is let go again it takes up what it was left looking at, from where it was left */
+ if(free){if(drift.shot){owe(drift.shot,time);drift.shot=null;drift.queue=drift.queue.filter(v=>v.w>=3)}if(drift.on){const p=aimPoint();drift.keep=p?[p[0],p[1]]:null}}
+ return H.pass||cam.vy}
 function steer(dt,time){
- let want=0;
- if(drifting()&&mode!=='x')want=auto(dt,time);
- else{
-  let f=0,r=0,u=0;if(keys.has('w')||keys.has('arrowup'))f++;if(keys.has('s')||keys.has('arrowdown'))f--;if(keys.has('d'))r++;if(keys.has('a'))r--;if(keys.has('e'))u++;if(keys.has('q'))u--;
-  if(keys.has('arrowleft'))cam.yaw-=dt*1.2;if(keys.has('arrowright'))cam.yaw+=dt*1.2;
-  const sp=(keys.has('shift')?52:17)*(cam.y<S.sea?.7:1),k=Math.min(1,dt*5);
-  cam.vx+=((cF[0]*f+cR[0]*r)*sp-cam.vx)*k;cam.vy+=((cF[1]*f+u)*sp-cam.vy)*k;cam.vz+=((cF[2]*f+cR[2]*r)*sp-cam.vz)*k;
-  cam.x+=cam.vx*dt;cam.y+=cam.vy*dt;cam.z+=cam.vz*dt;want=cam.vy;
-  /* when the camera is let go again it takes up what it was left looking at, from where it was left */
-  drift.wy=drift.wp=0;cam.fov=ease(cam.fov,FOV,drift,'wf',2,dt,8);drift.wash=Math.max(0,drift.wash-dt/WASH);
-  if(drift.shot){owe(drift.shot,time);drift.shot=null;drift.queue=drift.queue.filter(v=>v.w>=3)}if(drift.on){const p=aimPoint();drift.keep=p?[p[0],p[1]]:null}}
+ if(keys.size||ptrs.size&&H.drag)touchCam();
+ const loose=H.on&&drifting()&&(Math.hypot(cam.vx,cam.vy,cam.vz)>14||Math.hypot(drift.wy,drift.wp)>.15),want=drifting()&&!loose?(H.on=false,auto(dt,time)):byHand(dt,time);
  cam.wash=drift.wash;cam.x=clamp(cam.x,-236,236);cam.z=clamp(cam.z,-236,236);cam.pitch=clamp(cam.pitch,-1.45,1.45);
  const g=hAt(S.W,cam.x,cam.z)+1.3;if(cam.y<g){cam.y=g;if(cam.vy<0)cam.vy=0}if(cam.y>190)cam.y=190;
  if(Math.abs(cam.y-S.sea)<.35)cam.y=S.sea+((Math.abs(want)>.3?want<0:cam.y<S.sea)?-.35:.35)}
 function touchCam(){drift.manual=clock}
-const ptrs=new Map();let pinch=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY,0]);cv.classList.add('drag');pinch=0});
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;p[2]+=Math.hypot(dx,dy);if(p[2]<5&&ptrs.size<2)return;touchCam();
- if(ptrs.size>=2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch){const m=(d-pinch)*.25;cam.x+=cF[0]*m;cam.y+=cF[1]*m;cam.z+=cF[2]*m}pinch=d}
- else{cam.yaw-=dx*.004;cam.pitch+=dy*.004}});
-const ptrUp=e=>{const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);pinch=0;if(!ptrs.size)cv.classList.remove('drag');
- /* no mouse to move: a tap on the picture that was not a drag brings the frame, a second one sends it away */
- if(p&&p[2]<5&&e.type==='pointerup'&&e.pointerType!=='mouse'){if(document.body.classList.contains('awake'))rest(true);else wake(6000)}};
-cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);
-cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();const m=-e.deltaY*.06;cam.vx+=cF[0]*m;cam.vy+=cF[1]*m;cam.vz+=cF[2]*m},{passive:false});
-function aimPoint(){for(let t=3;t<520;t+=2){const x=cam.x+cF[0]*t,y=cam.y+cF[1]*t,z=cam.z+cF[2]*t;if(Math.abs(x)>232||Math.abs(z)>232)break;if(y<Math.max(hAt(S.W,x,z),cam.y>S.sea?S.sea:-1e9))return[x,z]}return null}
+/* Pointers on the picture: where each is, how far it went (under 5 pixels it is a click or a tap), whether it slides (the right button).
+   One finger looks, two together slide over the land and pinch. A second click (or tap) close by within TWICE ms flies there */
+const ptrs=new Map(),TWICE=380;let pinch=null,tap={t:-1e4,x:0,y:0},flownT=-1e4,tapT=0;
+const mid=()=>{const[a,b]=[...ptrs.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
+cv.addEventListener('pointerdown',e=>{if(e.button===1)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,far:0,slide:e.button===2});cv.classList.add('drag');grab=null;pinch=ptrs.size>1?mid():null});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.far+=Math.hypot(dx,dy);if(p.far<5&&ptrs.size<2)return;touchCam();H.drag=true;
+ if(ptrs.size>1){const m=mid(),o=pinch||m;pinch=m;slide(m.x,m.y,m.x-o.x,m.y-o.y);if(o.d>20&&m.d>20)reach(m.x,m.y,clamp(Math.log(m.d/o.d),-.5,.5)*7.5)}
+ else if(p.slide)slide(p.x,p.y,dx,dy);
+ else{const k=.0035*cam.fov/FOV;H.ry-=dx*k;H.rp+=dy*k}});
+const ptrUp=e=>{const p=ptrs.get(e.pointerId);if(!p)return;const was=ptrs.size;ptrs.delete(e.pointerId);pinch=null;grab=null;if(!ptrs.size){cv.classList.remove('drag');H.drag=false}
+ if(p.far>=5||was>1){flownT=performance.now();return}
+ if(e.type!=='pointerup'||p.slide)return;
+ const t=performance.now(),twice=t-tap.t<TWICE&&Math.hypot(p.x-tap.x,p.y-tap.y)<24;tap=twice?{t:-1e4,x:0,y:0}:{t,x:p.x,y:p.y};
+ clearTimeout(tapT);if(twice&&mode==='run'&&flyTo(p.x,p.y)){flownT=t;return}
+ /* no mouse to move: a tap on the picture that was not a drag brings the frame, a second one sends it away; it waits a moment for a second tap close by, which flies there and shows nothing */
+ if(e.pointerType!=='mouse'&&!twice)tapT=setTimeout(()=>{if(document.body.classList.contains('awake'))rest(true);else wake(6000)},TWICE)};
+cv.addEventListener('pointerup',ptrUp);cv.addEventListener('pointercancel',ptrUp);cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* a notch of the wheel is 100 pixels, or three lines; a pinch on a touchpad comes as small turns of the wheel with Ctrl */
+cv.addEventListener('wheel',e=>{e.preventDefault();touchCam();flownT=performance.now();reach(e.clientX,e.clientY,clamp(-e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1)*(e.ctrlKey?5:1)/100,-3,3))},{passive:false});
 
 /* ---------- the close ----------
    When the story is over (over in sim.js) the eye goes to the world's best panorama, and when it has arrived one caption closes the
@@ -547,8 +627,10 @@ function rest(now){clearTimeout(awakeT);
  if(now!==true){const idle=performance.now()-wokeT,H=$('hud');
   if(lastPT==='mouse'&&idle<12000&&H.querySelector('.controls:hover,.menu:hover,.timeline:hover')||(kbd&&H.contains(document.activeElement)||!$('menu').hidden)&&idle<20000){awakeT=setTimeout(rest,1000);return}}
  showMenu(false);document.body.classList.remove('awake')}
-/* some browsers send a move when the page changes under a pointer that lies still: only a move to another place counts */
-window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first&&!person())wake()});
+/* some browsers send a move when the page changes under a pointer that lies still: only a move to another place counts. The mouse that
+   moves a little while one flies (the keys, the wheel, just after a drag) does not bring the frame either */
+const flying=()=>keys.size>0||performance.now()-flownT<700;
+window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||Math.abs(e.screenX-seenX)+Math.abs(e.screenY-seenY)<3)return;const first=seenX<0;seenX=e.screenX;seenY=e.screenY;lastPT='mouse';if(!first&&!e.buttons&&!person()&&!flying())wake()});
 window.addEventListener('pointerdown',e=>{lastPT=e.pointerType;kbd=false;if(person())return;if(!$('menu').hidden&&!e.target.closest('#menu,#btnMore'))showMenu(false);if($('hud').contains(e.target))wake(lastPT==='mouse'?3200:6000)},true);
 $('hud').addEventListener('focusin',()=>{if(kbd)wake()});$('hud').addEventListener('change',()=>wake());
 $('btnMore').addEventListener('click',()=>{showMenu($('menu').hidden);wake()});
@@ -742,10 +824,10 @@ camBasis();
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}render(clock,.05)}},
- look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
+ look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;cam.vx=cam.vy=cam.vz=drift.wy=drift.wp=0;H.on=false;H.fly=null;H.ry=H.rp=0;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
  bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},
  /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
- morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
+ morn:{get end(){return endAt},set end(v){endAt=v;save()},get hand(){return hand},set hand(v){hand=v},get guest(){return!!guest},get owed(){return owed},get busy(){return swapping},person,toPast,toToday,readPast,dayOf},endView,finale:()=>{drift.on=true;drift.manual=-99;startVisit({t:'end',w:9,text:closing(S),tick:S.tick,next:0,tries:3,seen:0,told:true},clock);return closing(S)},cam,drift,hand:H,trigger,get actors(){return actors},tick:n=>{for(let i=0;i<n;i++)simTick(S)},
  /* an event as nature sends them, at a random place: the camera gets to turn to it first */
  event:(t,m=.5)=>{if(t==='meteor')evMeteor(S,(Math.random()-.5)*380,(Math.random()-.5)*380,m,false);else if(t==='volcano')evVolcano(S,Math.random()*S.W.volc.length|0,m,false);else evSolar(S,m,false)},set speed(v){speed=v}};
 requestAnimationFrame(frame);

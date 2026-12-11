@@ -15,8 +15,11 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Action | Control |
 | --- | --- |
 | Look around | Drag |
-| Fly | W A S D (arrow keys move and turn) |
-| Sink and rise | Q and E |
+| Go nearer, or back off | The wheel, toward what the pointer is on (a pinch on a touch screen) |
+| Slide over the land | Drag with the right button (two fingers) |
+| Fly to a place | Double click it (tap it twice) |
+| Fly | W A S D (arrow keys move and turn): slow among the plants, brisk high up |
+| Sink and rise | Q and E, also through the surface of the sea |
 | Hurry | Shift |
 | Meteor, eruption, solar storm | 1, 2, 3 or the buttons |
 | Field notes (species, chronicle, tree of life) | N |
@@ -25,6 +28,8 @@ You shape a young planet, then let it run while you get on with your day. Over t
 | Hide the interface | H |
 
 Fly low and the ground between the trees is alive too: crusts, mosses, creepers, grasses and little flowers of whatever lives there, reeds along the shore and weed on the bed of the shallows.
+
+Nothing you do moves the picture with a jerk: it comes along softly and glides on a little. Let go, and after 22 seconds the camera drifts on by itself, beginning with what you were looking at.
 
 Left alone, the camera drifts like somebody in no hurry: in a story of four or eight hours it stays with one view for a couple of minutes. It watches the life of the sea from just over the water, and goes under only for a great first that cannot be seen from above.
 
