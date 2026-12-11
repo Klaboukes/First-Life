@@ -900,7 +900,7 @@ function settle(S,o){const R=S.R,k=o.k,fit=S.sp.filter(s=>s.est&&s.guild===1&&(s
  for(const[key,f,what]of[['li',s=>!(s.inn&I.VASC),'The first green on the new island: ${n} takes hold on the bare rock.'],['fe',s=>(s.inn&I.VASC)&&!(s.inn&I.WOOD),''],['tr',s=>s.inn&I.WOOD,'Trees on the new island. ${n} has found the soil deep enough.']]){
   if(o[key])continue;const s=fit.find(s=>f(s)&&s.pop[k]>4);if(!s)continue;o[key]=S.tick;if(what)say(S,'mile',what.replace('${n}',s.name),k,s.id)}}
 /* the ground, at the head of a tick */
-function ground(S){const t=S.tick,W=S.W;if(t%GT)return;let sea=0;if(t%ET===0)W.seas.push(sea=r3(S.sea));
+function ground(S){const t=S.tick,W=S.W;if(t%GT)return;isles(S);let sea=0;if(t%ET===0)W.seas.push(sea=r3(S.sea));
  if(!groundStep(W,t,sea))return;regionElev(S);
  /* a reef that has come to stand dry wears away, also where nobody builds */
  if(t%ET===0){let any=false;const z=S.reef.z;W.reefs.forEach((o,i)=>{if(z[i]&&S.sea-hAt(W,o.x,o.z)<.9){z[i]=Math.max(0,z[i]-125);any=true}});if(any)reefCover(S)}}
