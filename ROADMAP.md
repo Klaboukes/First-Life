@@ -18,8 +18,8 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | look |
 | 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | look |
 | 7 | [Life sooner](#7-life-sooner) | medium | | look |
-| 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | to do |
-| 18 | [Click a creature](#18-click-a-creature) | medium | 17 | to do |
+| 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | look |
+| 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
 | 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | to do |
 | 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
@@ -400,3 +400,5 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **21, Green ground** (11 December 2026). Low growth of the region's own lineages between the trees: 3 to 8% of the ground near the eye had something low before, 51 to 75% now in six late worlds (62 to 70% in one nobody tuned on), and 4% to 16% in a young world with its first lichens, for 0.1 to 0.5 ms a frame. The far ground strokes were left as they were.
 - **22, More kinds of life** (11 December 2026). From 76 kinds to 105, sixteen plants and thirteen animals, every one met in 48 worlds; sun sails in 13 of them (2 before) and reef minds in 12 (3). Two worlds have 57% of their kinds in common; `rolled` is as it was; a frame costs no more. The motions (hopping, rolling, rising from the sand) were seen in stills only.
 - **6, Longer shots, fewer dives** (11 December 2026). 28 shots an hour where there were 80 (25 to 33 in a watch), hardly a trip through the surface where there were 24 (1.7 in the hours of the first firsts), all eleven big firsts of the watches shown. The camera itself changes the brightness by 24 at most; an animal flying past the lens still does more (42), which is for increment 11.
+- **17, Steering that feels good** (11 December 2026). The largest jump from one frame to the next: a notch of the wheel 5.5 units/s, now 0.4; a pinch 179, now 0.4; a drag 241°/s, now 3.6. With Shift and random other keys at once, 7 frames in 72,000 still pass 2 units/s. Not tried on a real touch screen.
+- **18, Click a creature** (11 December 2026). 92 of 94 clicks in two late worlds named the right one, 34 of 34 in the one nobody tuned on; the tree opens with the descent lit, also for a lineage that died meanwhile. A look takes 1.3 ms, up to eight a second while the mouse moves. Not tried on a real touch screen.
