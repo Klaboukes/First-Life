@@ -298,8 +298,8 @@ const seaM=hang(new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Mat
   /* from below: a bright ceiling, which runs out softly along the shore as the surface does from above */
   if(uUnder>.5){float g=.2+.5*smoothstep(.3,.75,nz.r*.55+texture(tNoise,vW.xz*.05-vec2(0.,uTime*.006)).g*.45),a=smoothstep(0.,.1,depth);
    oCol=vec4(hazed(ceiling(vd,g),vW)*a,a);return;}
-  float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.));
-  vec3 c=mix(uWaterC*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*.21)*.92;
+  float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.))*(1.-.45*shoal(depth));   /* over the shallows the eye sees through to the sand */
+  vec3 c=mix(waterBody(depth)*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*mix(.21,.11,shoal(depth)))*.92;
   /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
   vec4 nf=texture(tNoise,vW.xz*.06+vec2(uTime*.002,0.));
   float lap=.5+.5*sin(uTime*.45+vW.x*.21+vW.z*.17+nz.r*5.),reach=.1+.22*lap+(nz.g-.5)*.3;

@@ -93,9 +93,12 @@ vec3 ceiling(vec3 d,float n){vec3 s=skyBase(normalize(vec3(d.x,.3+.5*d.y,d.z)));
  return mix(uLit*(.72+.6*n),s*.8+uLit*.4,smoothstep(.4,.95,n)*.55+smoothstep(.5,.9,d.y+(n-.5)*.2)*.3)+uBeam*pow(max(dot(d,uSunW),0.),14.)*2.*n;}
 /* the net of light that the surface throws on the sea bed: where two slow noises are alike, a line of light */
 float lightNet(vec2 p){float a=texture(tNoise,p*.05+vec2(uTime*.0045,uTime*.003)).r,b=texture(tNoise,p*.064+vec2(.37-uTime*.004,uTime*.005)).g;return sq(smoothstep(.5,1.,1.-abs(a-b)*4.));}
+/* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
+float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
+vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
 vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
  if(uUnder>.5)return mix(c*mix(vec3(1.),uLit/max(dot(uLit,vec3(.3,.5,.2)),.01),.3),waterFog(v),1.-exp(-sq(d/27.)));
- c=mix(c,uWaterC,1.-exp(-max(uSea-p.y,0.)*.12));
+ {float dp=max(uSea-p.y,0.);c=mix(c,waterBody(dp),1.-exp(-dp*.12));}
  float f=1.-exp(-d*uHaze*(1.+3.*uDust)*(.3+.7*exp(-abs(p.y-uSea)*.022)));
  return mix(c,skyBase(normalize(vec3(v.x,.035,v.z)))*.92,f);}
 `;
@@ -121,15 +124,15 @@ float prof(float t,float sh){
 float h11(float x){return fract(sin(x*127.1+1.3)*43758.5453);}
 #ifdef WATER
 /* a fleck of water takes its colour from the mirror image, a little above or below where it lies: that is what ripples do */
-vec3 waterCol(vec3 M,float k){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec2 s=cp.xy/max(cp.w,.01)*.5+.5;
+vec3 waterCol(vec3 M,float k,float depth){vec4 cp=projectionMatrix*viewMatrix*vec4(M,1.);vec2 s=cp.xy/max(cp.w,.01)*.5+.5;
  vec3 vd=normalize(M-cameraPosition);float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.));
  float r1=h11(k*5.3),r2=h11(k*8.9+.3)-.5;
  vec2 off=vec2((r1-.5)*.035,r2>0.?r2*r2*4.*uRipple:-r2*r2*.5);
  vec3 refl=textureLod(tRefl,clamp(s+off,.003,.997),1.5).rgb;
- return mix(uWaterC*.7,refl,F)*(.86+.28*r1);}
+ return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth)))*(.86+.28*r1);}
 #endif
 void main(){
- float surf=0.;
+ float surf=0.,deep=99.;
  vec3 A=a0.xyz,C=a1.xyz,B=a2.xyz,N=a5.xyz;float w=a0.w,seed=a1.w,birth=a2.w,shape=a3.w,op=a5.w,hasOld=0.;
  vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.),old2=vec3(0.);
  float dur=.45+.8*h11(seed*3.7);
@@ -160,12 +163,13 @@ void main(){
  {float T=a2.x;vec2 ctr=a0.xy;ctr+=floor((cameraPosition.xz-ctr)/T+.5)*T;
   vec3 Mw=vec3(ctr.x,uSea+.04,ctr.y);float dc=distance(Mw,cameraPosition),len=a0.z*clamp(dc/(a2.z*.45),.45,1.6);w*=clamp(dc/(a2.z*.45),.45,1.6);
   op*=smoothstep(a2.y*.72,a2.y,dc)*(1.-smoothstep(a2.z*.8,a2.z,dc));
-  float depth=uSea-groundH(ctr),k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
+  float depth=uSea-groundH(ctr);deep=depth;float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
   /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-  surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13));
-  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);op*=mix(1.-.7*k,.72,surf)*(1.-iceAt(ctr));if(k>0.)shape=surf>.4?0.:2.;
+  surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13));vec2 g=vec2(0.);
+  if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
+  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf)*(1.-iceAt(ctr));if(k>0.)shape=surf>.4?0.:2.;
   vec2 vh=normalize(ctr-cameraPosition.xz+vec2(1e-4)),dr=vec2(-vh.y,vh.x);dr=dr*cos(a1.y)+vec2(-dr.y,dr.x)*sin(a1.y);
-  if(surf>0.){vec2 g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));
+  if(surf>0.){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
   A=Mw-vec3(dr.x,0.,dr.y)*len*.5;B=Mw+vec3(dr.x,0.,dr.y)*len*.5;C=Mw+vec3(-dr.y,0.,dr.x)*a1.x*len;N=vec3(0.,1.,0.);birth=a2.w+uT0;}
 #endif
@@ -225,7 +229,11 @@ void main(){
 #ifdef SUBMERGE
  if(uUnder>.5&&min(A.y,B.y)>uSea+.3){gl_Position=vec4(2.,2.,2.,1.);return;}
  /* seen from the air, a thing under water sinks out of sight with its depth */
+#ifdef SHOAL
+ if(uUnder<.5)op*=exp(-max(uSea-M.y,0.)*.1);   /* a reef is what one sees best through the water */
+#else
  if(uUnder<.5)op*=exp(-max(uSea-M.y,0.)*.17);
+#endif
 #endif
 #endif
 #endif
@@ -236,7 +244,7 @@ void main(){
  vec3 pale=vec3(.84,.6,.42)*uTint*(1.-.5*min(uDust,1.))*(.8+.35*h11(seed*5.3));
  if(uUnder>.5){vec3 vd=normalize(M-cameraPosition);float r1=h11(seed*5.3+cyc*.61),r2=h11(seed*5.3+(cyc-1.)*.61);   /* from below: the light of the sky on it */
   c1=hazed(ceiling(vd,r1),M)*(.9+.2*r1);old=hazed(ceiling(vd,r2),M)*(.9+.2*r2);c2=c1*1.1;}
- else{c1=hazed(mix(waterCol(M,seed+cyc*.61),pale,surf*.62),M);old=hazed(mix(waterCol(M,seed+(cyc-1.)*.61),pale,surf*.62),M);c2=c1*1.12;}
+ else{c1=hazed(mix(waterCol(M,seed+cyc*.61,deep),pale,surf*.62),M);old=hazed(mix(waterCol(M,seed+(cyc-1.)*.61,deep),pale,surf*.62),M);c2=c1*1.12;}
 #endif
 #ifndef SKY
  A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;

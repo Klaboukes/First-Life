@@ -174,11 +174,22 @@ function genWorld(P){
     The belts are hills, not mountains: low (mA), few, broad-backed and with a long foot, and away from the
     shore the small crinkle of the outline's noise is left out of the height (ES), which is what makes a plain lie flat. */
  const n4=noise2(P.seed+313),n5=noise2(P.seed+419),r2=mkRng(P.seed*31+7),rel=clamp(.1+.7*P.geo+(r2()-.5)*.6,0,1),mA=8+14*rel,bx=r2()*40,bz=r2()*40;
- const up=e=>.18*e+.15*(e<12?0:e>40?e-26:28*Math.pow((e-12)/28,3)*(1-(e-12)/56)),dn=d=>.22*d+.95*(d<1?0:d>17?d-9:16*Math.pow((d-1)/16,3)*(1-(d-1)/32));
+ const up=e=>.18*e+.15*(e<12?0:e>40?e-26:28*Math.pow((e-12)/28,3)*(1-(e-12)/56)),n6=noise2(P.seed+523),n7=noise2(P.seed+631);
  const N=HN*HN,E=new Float32Array(N),M=new Float32Array(N),T=new Float32Array(N),B=new Float32Array(N),ES=new Float32Array(N),bw=13,bs=[],SH=outline(P),lie=x=>{const v=x.slice().sort();return v[v.length*(1-clamp(lerp(.405,.163,P.ocean)+(r2()-.5)*.11,.1,.5))|0]};
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1,o=j*HN+i;
   const g=SH.at(nx,nz);E[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,5)-.5)*SH.n+g;ES[o]=(fbm(n1,nx*1.45+ox,nz*1.45+oz,2)-.5)*SH.n+g}
  {const c=lie(E);for(let o=0;o<N;o++){E[o]-=c;ES[o]-=c;M[o]=E[o]>0?1:0}}
+ /* The bed of the sea. A broad shelf lies round the land: the water down to 8 units takes SHELF of the map (some 28%), wide before one coast and narrow before another (wide),
+    and how far out that reaches (DS, in the units of e0) is again a quantile. From the beach it goes down as gently as the land behind it comes up, lies flat as a
+    lagoon some four units deep, rises a little to a broken bar of sand near the shelf's edge and in banks here and there, which just reach the surface, and then
+    goes down in a long slope into the deep. t: how far out on the shelf a place lies, 0 at the beach and 1 at its edge */
+ const wide=new Float32Array(N),dist=[],SHELF=.285+.04*r2();
+ for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const o=j*HN+i;if(E[o]>0)continue;const nx=i/(HN-1)*2-1,nz=j/(HN-1)*2-1;wide[o]=lerp(1.5,.6,smooth(.3,.7,fbm(n6,nx*1.7+bx,nz*1.7+bz,2)));dist.push(-E[o]*wide[o])}
+ dist.sort((a,b)=>a-b);const DS=Math.max(6,dist[Math.min(dist.length-1,SHELF*N|0)]);
+ const bed=(o,nx,nz)=>{const d=-E[o]*wide[o],t=d/DS;if(t>=1){const x=d-DS;return 8+.35*x+.8*(x-8*(1-Math.exp(-x/8)))}
+  const flat=4.4*(1-Math.exp(-.27*d/4.4)),e=flat+(8-4.4*(1-Math.exp(-.27*DS/4.4)))*Math.pow(smooth(.5,1.04,t)/smooth(.5,1.04,1),1.2)+2*smooth(.06,.4,t)*(1-smooth(.45,.8,t)),q=(t-.64)/.17,
+   bar=Math.exp(-q*q)*smooth(.49,.76,fbm(n7,nx*3.2+bz,nz*3.2+bx,2)),bank=smooth(.1,.4,t)*(1-smooth(.65,1,t))*smooth(.55,.84,fbm(n7,nx*5+bx,nz*5+bz,2));
+  return lerp(e,Math.min(e,-.15),clamp(Math.max(bar*1.15,bank),0,1))};
  for(let p=0;p<3;p++){
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,i-bw),d1=Math.min(HN-1,i+bw);d<=d1;d++)q+=M[j*HN+d];T[j*HN+i]=q/(2*bw+1)}
   for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){let q=0;for(let d=Math.max(0,j-bw),d1=Math.min(HN-1,j+bw);d<=d1;d++)q+=T[d*HN+i];M[j*HN+i]=q/(2*bw+1)}}
@@ -188,8 +199,8 @@ function genWorld(P){
   if(e0>0){const rid=1-Math.abs(2*fbm(n2,nx*1.6+oz,nz*1.6+ox,2)-1),upl=smooth(.42,.84,fbm(n5,nx*2.2+bz,nz*2.2+bx,2));
    const es=lerp(e0,Math.max(2,.25*e0+.75*ES[o]),smooth(.56,.86,m));
    e=up(es)+smooth(.58,.98,m)*(4+8*upl*upl)+smooth(.82,.995,m)*smooth(bq-.17,bq+.21,B[o])*mA*(.45+.55*Math.pow(rid,1.4))}
-  else e=-dn(-e0);
-  h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*smooth(3,16,Math.abs(e0)))}
+  else e=-bed(o,nx,nz);
+  h[o]=sea+e+(n3(nx*11,nz*11)-.5)*1.6*(.2+.8*(e0>0?smooth(3,16,e0):.5*smooth(3,8,-e)+.5*smooth(8,20,-e)))}
  const W={P,h,shape:SH.kind,sea0:sea,volc:[],vents:[],edits:[]};
  const nv=1+(P.geo>.4?1:0)+(P.geo>.8?1:0);
  for(let v=0;v<nv;v++){let x=0,z=0;for(let t=0;t<40;t++){x=(r()-.5)*WS*.62;z=(r()-.5)*WS*.62;if(W.volc.every(o=>Math.hypot(o.x-x,o.z-z)>120))break}
