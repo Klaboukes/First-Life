@@ -1700,33 +1700,38 @@ export function sync(time){
 const rtOpt={type:THREE.HalfFloatType,samples:4,depthBuffer:true,magFilter:THREE.LinearFilter,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true};
 const picture=new THREE.WebGLRenderTarget(4,4,rtOpt),mirror=new THREE.WebGLRenderTarget(4,4,rtOpt);U.tRefl.value=mirror.texture;
 const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-/* THE WATERLINE. Over the water and under it are two pictures with nothing in common, and where the eye goes through the surface the one must not cut to the other. So the last
-   picture before that is kept (before), and for SWEEP seconds the line of the water goes across the new one, up where the eye goes down and down where it comes up: below the line
-   is what one sees in the water, above it what one sees in the air. The kept picture stands still but for the turning of the eye, which it follows (uTurn) */
-const before=new THREE.WebGLRenderTarget(4,4,{...rtOpt,samples:0,depthBuffer:false}),uLine={value:9},uTurn={value:new THREE.Matrix3()},SWEEP=[1.7,3],LN0={t:-99,sec:1,under:null,x:0,y:0,z:0,p:new THREE.Matrix3(),w:new THREE.Matrix3()};   /* SWEEP: where the hand steers, and where the eye drifts */
+/* THROUGH THE SURFACE. Over the water and under it are two pictures with nothing in common, and where the eye goes through the surface the one must not cut to the other. So the last
+   picture before that is kept (before), and over SWEEP seconds the other side is painted over it, stroke by stroke: short dabs lying a little aslant all over the picture, each
+   at a moment of its own, quickest at first and slowing toward the end, and each laid on over a fifth of that time. No line moves over the picture, which the eye took for a
+   fall or a lift. The kept picture stands still but for the turning of the eye, which it follows (uTurn) */
+const before=new THREE.WebGLRenderTarget(4,4,{...rtOpt,samples:0,depthBuffer:false}),uMix={value:9},uTurn={value:new THREE.Matrix3()},SWEEP=[.8,2],LN0={t:-99,sec:1,under:null,x:0,y:0,z:0,p:new THREE.Matrix3(),w:new THREE.Matrix3()};   /* SWEEP: where the hand steers, and where the eye drifts */
 const keepScene=new THREE.Scene();keepScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture}},depthTest:false,depthWrite:false,
  vertexShader:`out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`layout(location=0) out highp vec4 oCol;in vec2 vUv;uniform sampler2D tPic;void main(){oCol=textureLod(tPic,vUv,0.);}`})));
 const M3A=new THREE.Matrix3(),M3B=new THREE.Matrix3();
-/* called for every frame when the eye stands where it will be painted from; the picture still holds the frame before */
-function waterline(under,time){const c=LN0,far=Math.hypot(cam.x-c.x,cam.y-c.y,cam.z-c.z)>4;c.x=cam.x;c.y=cam.y;c.z=cam.z;
+/* called for every frame when the eye stands where it will be painted from; the picture still holds the frame before. The crossing is taken
+   to have begun .08 s before, so that already the first frame on the other side shows its first dabs and no frame is the one before again */
+function crossing(under,time){const c=LN0,far=Math.hypot(cam.x-c.x,cam.y-c.y,cam.z-c.z)>4;c.x=cam.x;c.y=cam.y;c.z=cam.z;
  const t=Math.tan(camera.fov*Math.PI/360),e=camera.matrixWorld.elements,lens=M3A.set(t*camera.aspect,0,0,0,t,0,0,0,-1),turn=M3B.set(e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]);   /* a point of the window as a direction before the eye, and that as one in the world */
  if(far)c.t=-99;   /* a cut to somewhere else */
- else if(c.under!==null&&under!==c.under){before.setSize(picture.width,picture.height);renderer.setRenderTarget(before);renderer.render(keepScene,postCam);c.t=time;c.sec=SWEEP[cam.soft?1:0];c.w.copy(c.p)}
+ else if(c.under!==null&&under!==c.under){before.setSize(picture.width,picture.height);renderer.setRenderTarget(before);renderer.render(keepScene,postCam);c.t=time-.08;c.sec=SWEEP[cam.soft?1:0];c.w.copy(c.p)}
  c.under=under;turn.multiply(lens);c.p.copy(turn).invert();
- const k=(time-c.t)/c.sec;if(k<0||k>=1){uLine.value=9;return}
- const l=(k+smooth(0,1,k))*.75-.25;uLine.value=under?l:1-l;uTurn.value.copy(c.w).multiply(turn)}
-postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,tWas:{value:before.texture},uLine,uTurn,uDeep:U.uDeep,uLit:U.uLit},depthTest:false,depthWrite:false,
+ const k=(time-c.t)/c.sec;if(k<0||k>=1){uMix.value=9;return}
+ uMix.value=1-(1-k)*(1-k);uTurn.value.copy(c.w).multiply(turn)}   /* at full pace from the first frame, slowing toward the last: the moment of going through is never a still one */
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{tPic:{value:picture.texture},uRes:U.uRes,tNoise:U.tNoise,uExpo:U.uExpo,uGlow:U.uGlow,uFlash:U.uFlash,uUnder:U.uUnder,uTime:U.uTime,tWas:{value:before.texture},uMix,uTurn,uDeep:U.uDeep,uLit:U.uLit},depthTest:false,depthWrite:false,
  vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
- fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise,tWas;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uLine;uniform vec3 uDeep,uLit;uniform mat3 uTurn;float sq(float x){return x*x;}
+ fragmentShader:/* glsl */`layout(location=0) out highp vec4 oCol;uniform sampler2D tPic,tNoise,tWas;uniform vec2 uRes;uniform float uExpo,uGlow,uFlash,uUnder,uTime,uMix;uniform vec3 uDeep,uLit;uniform mat3 uTurn;float sq(float x){return x*x;}
  /* a picture, and the light that spreads a little in its varnish: the brightest paint glows into what is next to it */
  vec3 look(sampler2D t,vec2 uv){vec3 g=(textureLod(t,uv,3.).rgb+textureLod(t,uv,4.).rgb+textureLod(t,uv,5.).rgb+textureLod(t,uv,6.5).rgb)*.25;return textureLod(t,uv,0.).rgb+max(g-.42,0.)*uGlow;}
- void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes;float wet=uUnder,y=0.;
-  /* how far this point is under the line of the water (THE WATERLINE): a long swell, with the edge of a brush */
-  if(uLine<5.){y=uLine-uv.y+.03*sin(uv.x*5.+uTime*1.1)+.014*sin(uv.x*13.-uTime*1.7)+(texture(tNoise,vec2(uv.x*.9,uv.y*2.4)).r-.5)*.1;wet=smoothstep(-.07,.07,y);}
-  uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014*wet;
+ void main(){vec2 q=gl_FragCoord.xy,uv=q/uRes,u0=uv;
+  if(uUnder>.5)uv+=vec2(sin(uv.y*26.+uTime*1.3),cos(uv.x*22.+uTime*1.1))*.0014;
   vec3 c=look(tPic,uv);
-  if(uLine<5.){vec3 d=uTurn*vec3(uv*2.-1.,1.);vec3 was=look(tWas,clamp(d.xy/max(d.z,.1)*.5+.5,vec2(.001),vec2(.999)));c=mix(was,c,uUnder>.5?wet:1.-wet);
-   c=mix(c,mix(uDeep,uLit,.55),.5*wet*exp(-sq(max(y,0.)/.16)));}   /* the water is thickest along its edge */
+  /* THROUGH THE SURFACE: the strokes of the other side. The noise is turned into the share of the picture below it (its spread measured: a logistic of
+     scale .114 about .442), so that each dab's moment is spread evenly over the crossing, and the first frame shows none of them and the last all */
+  if(uMix<5.){vec2 s=vec2(u0.x*uRes.x/uRes.y,u0.y);s=vec2(s.x*.95+s.y*.31,s.y*.95-s.x*.31);
+   float n=texture(tNoise,vec2(s.x,s.y*4.)).r*.75+texture(tNoise,vec2(s.x*4.,s.y*17.)+.37).g*.25,r=1./(1.+exp(-(n-.442)/.114));
+   float a=smoothstep(r-.1,r+.1,uMix*1.2-.1);
+   vec3 d=uTurn*vec3(u0*2.-1.,1.);vec3 was=look(tWas,clamp(d.xy/max(d.z,.1)*.5+.5,vec2(.001),vec2(.999)));c=mix(was,c,a);
+   c=mix(c,mix(uDeep,uLit,.55),.12*sq(4.*a*(1.-a)));}   /* a dab that is being laid on is still wet with the water */
   c*=uExpo;c=c*(1.+uFlash*1.5)+uFlash*vec3(.5,.34,.18);
   /* roll the brightest paint off without bleaching it: the curve works on the strongest channel and the hue is kept */
   float m=max(max(c.r,c.g),max(c.b,1e-4)),tm=m*(2.51*m+.03)/(m*(2.43*m+.59)+.14);
@@ -1850,7 +1855,7 @@ export function render(time,dt){
  const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  camBasis();camera.position.set(ex,ey,ez);camera.lookAt(ex+cF[0],ey+cF[1],ez+cF[2]);camera.updateMatrixWorld();
- const under=ey<SEA;waterline(under,time);U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;dayLight(dt);air(1-Math.exp(-dt*.5));
+ const under=ey<SEA;crossing(under,time);U.uUnder.value=under?1:0;U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);U.uFlash.value=flash;dayLight(dt);air(1-Math.exp(-dt*.5));
  /* this frame's moving strokes and lights */
  MOVING.n=0;GLOW.n=0;fullN=0;drawMotes(dt,time);fluff(time);stepHunts(dt,time);stepRaids(dt,time);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
