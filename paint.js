@@ -11,7 +11,7 @@
 // EVENTS      impacts, eruptions, storms
 // THE EASEL   the passes, the camera, what game.js calls
 import * as THREE from 'three';
-import {WS,HN,RG,NR,RS,TAU,TOTAL,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter} from './sim.js';
+import {WS,HN,RG,NR,RS,TAU,TOTAL,clamp,lerp,smooth,mix3,hsl,mkRng,hAt,rcx,rcz,I,eats,hunter,over,hilltop} from './sim.js';
 import {NF,layer,room,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat} from './brush.js';
 
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -86,10 +86,10 @@ function setLight(){const L=LIGHT=mixLook(DAY.a,DAY.b,Math.pow(HOUR,1.5)),d=aim(
  for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i];SMOKE[i]=[1.5,1.1,.9][i]*(L.sun[i]+L.amb[i])/(GOLDEN.sun[i]+GOLDEN.amb[i])}   /* SMOKE: the light on smoke and ash (drawParts) */
  const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SUNAZ=DAY.az;SHK=clamp(GK/(d[1]/hl),.4,1.9);   /* SHK: how much longer a shadow is than in the golden hour */
  U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3))}
-const shade=new Float32Array(HN*HN);
-function sunVis(x,y,z){let v=1;const W=S.W;
- for(let k=1;k<=26;k++){const d=k*k*.6+1.5,g=hAt(W,x+SUN[0]*d,z+SUN[2]*d),py=y+SUN[1]*d;v=Math.min(v,clamp((py-g)/(d*.045)+.55,0,1));if(v<=0)return 0}return v}
-function bakeShade(j0=0,j1=HN){const W=S.W,c=WS/(HN-1);for(let j=j0;j<j1;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2;shade[j*HN+i]=sunVis(x,W.h[j*HN+i]+.4,z)}}
+const shade=new Float32Array(HN*HN),GR={h:new Float32Array(HN*HN)};
+function sunVis(x,y,z){let v=1;
+ for(let k=1;k<=26;k++){const d=k*k*.6+1.5,g=hAt(GR,x+SUN[0]*d,z+SUN[2]*d),py=y+SUN[1]*d;v=Math.min(v,clamp((py-g)/(d*.045)+.55,0,1));if(v<=0)return 0}return v}
+function bakeShade(j0=0,j1=HN){const c=WS/(HN-1);for(let j=j0;j<j1;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2;shade[j*HN+i]=sunVis(x,GR.h[j*HN+i]+.4,z)}}
 function shadeAt(x,z){const fx=clamp((x/WS+.5)*(HN-1),0,HN-1.001),fz=clamp((z/WS+.5)*(HN-1),0,HN-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,o=j*HN+i;return(shade[o]*(1-u)+shade[o+1]*u)*(1-v)+(shade[o+HN]*(1-u)+shade[o+HN+1]*u)*v}
 /* Paint for a surface: its own colour under this light. Light wraps a little round the form. Under water the
    sun is spread and filtered: no hard shade, less red, dimmer with depth. */
@@ -106,10 +106,11 @@ function relit(L,from,n){const a=L.a,u=L.u;if(u)for(let i=from;i<from+n;i++){con
  for(let e=0;e<3;e++){const c=u[p+e]*LV[e];a[o+12+e]=c;a[o+16+e]=c*u[p+3]}}}
 /* the height of the ground; outside the map the sea bed goes on (bedH): from the height at the edge it goes over to BED, the middle of what lies along the edges, and down in
    a long slope into the dark. groundH in brush.js has the same rule, but for the swells */
+/* GR.h is the ground as the picture shows it, which goes slowly after the world's own (moveGround) */
 let BED=-30;
-const H=(x,z)=>x>=-HALF&&x<=HALF&&z>=-HALF&&z<=HALF?hAt(S.W,x,z):bedH(x,z);
-function bedH(x,z){const cx=clamp(x,-HALF,HALF),cz=clamp(z,-HALF,HALF),d=Math.hypot(x-cx,z-cz);return lerp(BED,hAt(S.W,cx,cz),Math.exp(-d/45))-d*.1+(fbm(x*.03+NOX,z*.03+NOZ,2)-.5)*9*smooth(0,50,d)}
-function bedLevel(){const h=S.W.h;let s=0;for(let i=0;i<HN;i++)s+=h[i]+h[(HN-1)*HN+i]+h[i*HN]+h[i*HN+HN-1];BED=Math.min(s/(4*HN),SEA-12);U.uBed.value=BED}
+const H=(x,z)=>x>=-HALF&&x<=HALF&&z>=-HALF&&z<=HALF?hAt(GR,x,z):bedH(x,z);
+function bedH(x,z){const cx=clamp(x,-HALF,HALF),cz=clamp(z,-HALF,HALF),d=Math.hypot(x-cx,z-cz);return lerp(BED,hAt(GR,cx,cz),Math.exp(-d/45))-d*.1+(fbm(x*.03+NOX,z*.03+NOZ,2)-.5)*9*smooth(0,50,d)}
+function bedLevel(){const h=GR.h;let s=0;for(let i=0;i<HN;i++)s+=h[i]+h[(HN-1)*HN+i]+h[i*HN]+h[i*HN+HN-1];BED=Math.min(s/(4*HN),SEA-12);U.uBed.value=BED}
 function nrm(x,z){const e=1.6,dx=H(x-e,z)-H(x+e,z),dz=H(x,z-e)-H(x,z+e),l=Math.hypot(dx,2*e,dz);return[dx/l,2*e/l,dz/l]}
 
 /* ---------- what the ground is made of ---------- */
@@ -156,12 +157,14 @@ function coneAt(x,z,n3){CN[0]=CN[1]=CN[2]=0;for(const v of S.W.volc){const dx=x-
   const rc=.1*v.R,ux=dx/(d+.01),uz=dz/(d+.01),t1=vn(ux*2.3+v.x*.37+40,uz*2.3+v.z*.37),t2=vn(ux*7+v.z*.21,uz*7+v.x*.21+11);
   const reach=rc*(2.1+3.6*t1*t1+.9*t2),cap=1-smooth(reach*.62,reach,d+(n3-.5)*1.6),g=(d-rc*1.1)/(rc*.55);
   if(cap>CN[0]){CN[0]=cap;CN[3]=t2}CN[1]=Math.max(CN[1],Math.exp(-g*g));CN[2]=Math.max(CN[2],1-smooth(.5*rc,.95*rc,d))}}
+/* how new the rock is (W.raw in sim.js): 1 where lava has just run. And what can root on it: lichens and mosses almost at once, what has stems later, trees last */
+const RAWV={h:null},rawAt=(x,z)=>hAt(RAWV,x,z),tooNew=(s,w)=>w>((s.inn&I.WOOD)?.16:(s.inn&I.VASC)?.3:.9);
 function groundAlb(x,z,h,ny){const e=h-SEA,sl=1-ny,X=x+NOX,Z=z+NOZ,n1=fbm(X*.11,Z*.11,3),n2=vn(X*.035+3,Z*.035),n3=vn(X*.9,Z*.9),n4=fbm(X*.33+9,Z*.33,2);
  const rock=mix3(PAL.rockA,PAL.rockB,smooth(.3,.7,n2+(n1-.5)*.6));let c=mix3(rock,[rock[0]*1.2+.04,rock[1]*1.2+.04,rock[2]*1.2+.04],smooth(14,42,e+n1*10));
  c=e>0?mix3(PAL.sand,c,smooth(.6,4.5,e+(n1-.5)*4)):mix3(PAL.sand,mix3(PAL.sand,PAL.bed,.62),smooth(1,20,-e+(n1-.5)*8));   /* the bed: sand, which goes over into the blue mud of the deep */
  c=mix3(c,e>0?mul(rock,.55):mix3(c,rock,.8),smooth(e>0?.2:.28,e>0?.48:.6,sl+(n3-.5)*.12));
  {const band=vn(h*.3+n1*3+NOX,n2*4),k=1+(band-.5)*.5*smooth(.1,.3,sl);c=[c[0]*k*(1+(n2-.5)*.24),c[1]*k,c[2]*k*(1-(n2-.5)*.3)]}   /* strata on the slopes, a warm and a cool side to the land */
- coneAt(x,z,n3);const cap=CN[0];
+ coneAt(x,z,n3);{const w=smooth(.08,.62,rawAt(x,z)+(n3-.5)*.16+(n4-.5)*.3);if(w>CN[0]){CN[0]=w;CN[3]=n4}}const cap=CN[0];   /* new rock is black, and weathers to the colour of the land in patches */
  if(cap>0){const k=.75+.5*CN[3];c=mix3(c,[(rock[0]*.22+.03)*k,(rock[1]*.2+.026)*k,(rock[2]*.23+.036)*k],cap*.94);
   if(CN[1]>.02)c=mix3(c,mix3([.56,.5,.44],[.76,.64,.3],smooth(.42,.62,n4)),CN[1]*(.7+.3*n3));
   if(CN[2]>0)c=mix3(c,mix3([.045,.04,.045],[.24,.085,.05],smooth(.5,.72,n4)),CN[2])}
@@ -181,7 +184,7 @@ const hang=(mesh,order)=>{mesh.renderOrder=order;mesh.frustumCulled=false;scene.
 const h16=new Uint16Array(HN*HN),texH=new THREE.DataTexture(h16,HN,HN,THREE.RedFormat,THREE.HalfFloatType);texH.magFilter=texH.minFilter=THREE.LinearFilter;U.tH.value=texH;
 const FXN=128,fxData=new Uint8Array(FXN*FXN*4),texFx=new THREE.DataTexture(fxData,FXN,FXN);texFx.magFilter=texFx.minFilter=THREE.LinearFilter;U.tFx.value=texFx;let fxDirty=true,fxLive=false;
 const iceData=new Uint8Array(NR),texIce=new THREE.DataTexture(iceData,RG,RG,THREE.RedFormat);texIce.magFilter=texIce.minFilter=THREE.LinearFilter;U.tIce.value=texIce;
-function uploadHeights(){const h=S.W.h;for(let i=0;i<h16.length;i++)h16[i]=THREE.DataUtils.toHalfFloat(h[i]);texH.needsUpdate=true}
+function uploadHeights(){const h=GR.h;for(let i=0;i<h16.length;i++)h16[i]=THREE.DataUtils.toHalfFloat(h[i]);texH.needsUpdate=true}
 
 /* ---------- the sky: long strokes on a dome, swept round the sun; repainted by the brush, and turned with the sun as it sinks ---------- */
 const SKY=layer(3700),AUR=layer(380),FARL=layer(560);
@@ -242,7 +245,7 @@ const groundMat=[strokeMat(COMMON,['WORLD','GROUND','REPAINT'],{blend:true,minPx
  strokeMat(COMMON,['WORLD','GROUND','REPAINT','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(100,135)}}}),
  strokeMat(COMMON,['WORLD','GROUND','REPAINT','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(46,62)}}})];
 const g0M=hang(strokeMesh(G0,groundMat[0],4),4);
-const reg=[];for(let k=0;k<NR;k++)reg.push({k,cx:rcx(k),cz:rcz(k),cy:0,rad:30,hsum:0,sig:new Float32Array(6),l1:null,l2:null,pl:null,pdirty:false,d:0,vis:true,visM:true});
+const reg=[];for(let k=0;k<NR;k++)reg.push({k,cx:rcx(k),cz:rcz(k),cy:0,rad:30,hsum:0,sig:new Float32Array(8),l1:null,l2:null,pl:null,pdirty:false,d:0,vis:true,visM:true});
 function coprime(n){let s=Math.round(n*.618);const g=(a,b)=>b?g(b,a%b):a;while(g(s,n)!==1)s++;return s}
 /* which way the sand of the sea bed runs: in long ripples that wander, one way over a wide stretch */
 const bedRun=(x,z)=>vn((x+NOX)*.012,(z+NOZ)*.012)*TAU;
@@ -272,7 +275,7 @@ for(let i=0;i<TG*TG;i++){terEase[i*2]=-1e6;terEase[i*2+1]=1}
  for(let k=0;k<NR;k++)vertsOf.push([]);const c=WS/(HN-1);
  for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const x=i*c-WS/2,z=j*c-WS/2,k=clamp(Math.floor((z+WS/2)/RS),0,RG-1)*RG+clamp(Math.floor((x+WS/2)/RS),0,RG-1);vertsOf[k].push(j*HN+i)}
  hang(new THREE.Mesh(terGeo,plainMat(COMMON,
-  `in vec3 color;in vec3 was;in vec2 ease;out vec3 vC;out vec3 vW;void main(){vC=mix(was,color,smoothstep(0.,1.,(uTime-ease.x)*ease.y));vW=position;vec3 p=position;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  `in vec3 color;in vec3 was;in vec2 ease;out vec3 vC;out vec3 vW;void main(){vC=mix(was,color,smoothstep(0.,1.,(uTime-ease.x)*ease.y));vec3 p=position;if(max(abs(p.x),abs(p.z))<WS*.5+.01)p.y=groundH(p.xz);vW=p;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   `uniform vec4 uRing;in vec3 vC;in vec3 vW;void main(){if(uMirror<0.&&vW.y<uSea)discard;vec3 c=vC*(.82+.36*texture(tNoise,vW.xz*.021).r);
    vec4 fx=texture(tFx,vW.xz/WS+.5);c=mix(c,vec3(.014,.011,.012),fx.r*.92)+vec3(2.8,.72,.1)*fx.g*fx.g+uRing.w*exp(-sq((length(vW.xz-uRing.xy)-uRing.z)/5.))*vec3(1.6,1.2,.7);
    c=hazed(c*(1.-.55*min(uDust,1.)),vW);
@@ -284,10 +287,10 @@ const toneU=new Float32Array(TG*TG*7);
 function tone(q,x,z){const h=H(x,z),n=nrm(x,z),a=groundAlb(x,z,h,n[1]),u=q*7;for(let e=0;e<3;e++){toneU[u+e]=a[e]*.92;toneU[u+3+e]=n[e]}toneU[u+6]=h;toneLit(q,x,z)}
 function toneLit(q,x,z){const u=q*7;lightOn(toneU[u+3],toneU[u+4],toneU[u+5],shadeAt(x,z),toneU[u+6]);for(let e=0;e<3;e++)terCol[q*3+e]=toneU[u+e]*LV[e]}
 function toneRow(j){for(let i=0;i<TG;i++)toneLit(j*TG+i,gridAt(i),gridAt(j));toneSend(terGeo.attributes.color,j*TG*3,TG*3)}
-function terrainShape(){const W=S.W;bedLevel();
+/* the points of the map itself take their height from the texture of heights (groundH); these are the ones past it */
+function terrainShape(){bedLevel();
  for(let j=0;j<TG;j++)for(let i=0;i<TG;i++){const o=(j*TG+i)*3,ii=i-EDGE,jj=j-EDGE,x=gridAt(i),z=gridAt(j);
-  terPos[o]=x;terPos[o+2]=z;if(ii>=0&&jj>=0&&ii<HN&&jj<HN)terPos[o+1]=W.h[jj*HN+ii];
-  else{terPos[o+1]=bedH(x,z);tone(j*TG+i,x,z)}}
+  terPos[o]=x;terPos[o+2]=z;if(!(ii>=0&&jj>=0&&ii<HN&&jj<HN)){terPos[o+1]=bedH(x,z);tone(j*TG+i,x,z)}}
  terGeo.attributes.position.needsUpdate=true;toneSend(terGeo.attributes.color,0,terCol.length)}
 /* a region's flat tone, going over to it in sec seconds from the colour that shows now (0: at once) */
 function terrainColour(k,time,sec){const c=WS/(HN-1),A=terGeo.attributes;let at=0,run=0;   /* run: how many points of this row came before */
@@ -296,10 +299,11 @@ function terrainColour(k,time,sec){const c=WS/(HN-1),A=terGeo.attributes;let at=
   else{terEase[e]=-1e6;terEase[e+1]=1}
   tone(q,i*c-WS/2,j*c-WS/2);
   if(v+1>=HN*HN||vertsOf[k][at+1]!==v+1){toneSend(A.color,(q-run)*3,run*3+3);toneSend(A.was,(q-run)*3,run*3+3);toneSend(A.ease,(q-run)*2,run*2+2);run=0}else run++;at++}}
-function regionShape(r){const W=S.W;let s=0,lo=1e9,hi=-1e9;for(const v of vertsOf[r.k]){const h=W.h[v];s+=h;if(h<lo)lo=h;if(h>hi)hi=h}r.lo=lo;r.hi=hi;r.cy=(lo+hi)/2;r.rad=26+(hi-lo)/2+16;return s}
-function regionSig(r,out){const o=r.k*4,e=S.rElev[r.k]-SEA,T=S.Tg+7*r.cz/240-.38*Math.max(e,0);out[0]=veg[o];out[1]=veg[o+1];out[2]=veg[o+2];out[3]=veg[o+3];out[4]=r.hi>SEA?1-smooth(-6,-1.5,T):0;out[5]=r.lo<SEA+1&&r.hi>SEA-1?SEA:0}
-const SG=new Float32Array(6);
-function staleness(r){regionSig(r,SG);const s=r.sig,a=Math.max(SG[3],s[3]);return(Math.abs(SG[0]-s[0])+Math.abs(SG[1]-s[1])+Math.abs(SG[2]-s[2]))*a*4+Math.abs(SG[3]-s[3])*1.6+Math.abs(SG[4]-s[4])*2+Math.abs(SG[5]-s[5])*.5}
+function regionShape(r){let s=0,lo=1e9,hi=-1e9;for(const v of vertsOf[r.k]){const h=GR.h[v];s+=h;if(h<lo)lo=h;if(h>hi)hi=h}r.lo=lo;r.hi=hi;r.cy=(lo+hi)/2;r.rad=26+(hi-lo)/2+16;return s}
+function regionSig(r,out){const o=r.k*4,e=S.rElev[r.k]-SEA,T=S.Tg+7*r.cz/240-.38*Math.max(e,0);out[0]=veg[o];out[1]=veg[o+1];out[2]=veg[o+2];out[3]=veg[o+3];out[4]=r.hi>SEA?1-smooth(-6,-1.5,T):0;out[5]=r.lo<SEA+1&&r.hi>SEA-1?SEA:0;
+ let h=0,w=0;for(const v of vertsOf[r.k]){h+=clamp(GR.h[v]-S.W.sea0,-5,9);w+=RAWV.h[v]}out[6]=h/vertsOf[r.k].length;out[7]=w/vertsOf[r.k].length}   /* how high it lies and how much of it is new rock */
+const SG=new Float32Array(8);
+function staleness(r){regionSig(r,SG);const s=r.sig,a=Math.max(SG[3],s[3]);return(Math.abs(SG[0]-s[0])+Math.abs(SG[1]-s[1])+Math.abs(SG[2]-s[2]))*a*4+Math.abs(SG[3]-s[3])*1.6+Math.abs(SG[4]-s[4])*2+Math.abs(SG[5]-s[5])*.5+Math.abs(SG[6]-s[6])*.7+Math.abs(SG[7]-s[7])*1.4}
 /* paint one region: fresh 2 at the start of a world (a bare canvas), 1 when its ground changed shape (quickly, in any order),
    0 to work it over in place (a slow pass across it). In 1 and 0 a stroke keeps its old colour until the brush comes to it. */
 function paintRegion(r,fresh,time){
@@ -822,13 +826,13 @@ function lowSync(r,time,fresh){const w=r.lw,k=r.k,sea=SEA;
   else if(zone===2)d=covAt(covS,x,z)*Math.min(1,w.P[i]*1.2)*smooth(14,7,-e)*.95*(1-.6*S.reef.c[k]);   /* a reef leaves the weed less room */
   /* nothing grows on ground that an impact or lava has scorched, until that wears off (the same texture the ground strokes darken by) */
   if(d>0&&fxLive){const o=(clamp((z/WS+.5)*FXN|0,0,FXN-1)*FXN+clamp((x/WS+.5)*FXN|0,0,FXN-1))*4;d*=1-smooth(40,130,Math.max(fxData[o],fxData[o+1]))}
-  const cur=w.S[i];
+  const cur=w.S[i],rw=zone<2&&S.raw[k]>0?rawAt(x,z):0;
   if(cur){
    if(w.D[i]>0){if(time-w.D[i]<3)continue;w.S[i]=null;w.V[i]=null;w.D[i]=0;w.dirty=true}
    else{/* what no longer belongs here withers over some seconds, a lineage that is gone altogether over ten: a patch of one kind does not go out like a lamp */
-    if(!LIVE.has(cur)||cur.pop[k]<w.K[i]||vis(cur)!==w.V[i]||zone!==w.Zn[i]||w.A[i]>d*1.2+.04||zone===0&&w.TP[i]>0&&canopy(x,z)<-1e8){w.D[i]=time+Math.random()*(LIVE.has(cur)?4:10);w.dirty=true}continue}}
+    if(!LIVE.has(cur)||cur.pop[k]<w.K[i]||vis(cur)!==w.V[i]||zone!==w.Zn[i]||w.A[i]>d*1.2+.04||rw>0&&tooNew(cur,rw)||zone===0&&w.TP[i]>0&&canopy(x,z)<-1e8){w.D[i]=time+Math.random()*(LIVE.has(cur)?4:10);w.dirty=true}continue}}
   if(w.A[i]>=d)continue;const ss=zone===0?LLs:zone===1?LRs:LSs;if(!ss.length)continue;
-  const s=lowPick(ss,zone===0?LLw:zone===1?LRw:LSw,x,z,i,k,w.K[i]*1.6+.2);if(!s)continue;w.S[i]=s;w.V[i]=vis(s);w.Zn[i]=zone;w.D[i]=0;w.SV[i]=shadeAt(x,z);w.TP[i]=sea-.45-w.Y[i];
+  const s=lowPick(ss,zone===0?LLw:zone===1?LRw:LSw,x,z,i,k,w.K[i]*1.6+.2);if(!s||rw>0&&tooNew(s,rw))continue;w.S[i]=s;w.V[i]=vis(s);w.Zn[i]=zone;w.D[i]=0;w.SV[i]=shadeAt(x,z);w.TP[i]=sea-.45-w.Y[i];
   /* a hanging moss hangs where a crown stands over its site: from where that crown begins (TP, which on land has no other use) */
   if(zone===0&&s.kind==='beard'&&canopy(x,z,CNP)>-1e8)w.TP[i]=Math.max(1.5,CNP[0]-w.Y[i]);
   w.T[i]=young?Math.max(time,T0+4.5)+Math.random()*2.5:time+Math.random()*(fresh?.3:2.5);w.dirty=true}}
@@ -849,17 +853,18 @@ function lowDrop(r){scene.remove(r.lw.M);r.lw.M.geometry.dispose();r.lw=null;nLo
    so that only what changed is painted again. reefSync brings them up to date about once a second and lets nothing jump: a head grows and is worn down by easing
    (RF.g, how large it shows), a region's heads take on the colours of the lineage that builds there (RF.c: five of them, its own and two to either side of its hue: reefCols), and go pale in most of a minute when none does any more.
    A head stands on the bed and never reaches the surface, whatever the sea does. */
-const RN=8,REEFL=layer(1100*RN),reefMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','SHOAL','LENS 1.','THIN','FORM'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(120,170)}}}),reefM=hang(strokeMesh(REEFL,reefMat,4),8.4),reefs=new THREE.Object3D();reefM.visible=false;scene.add(reefs);
+const RN=8,REEFL=layer(1200*RN),reefMat=strokeMat(COMMON,['WORLD','MORTAL','SUBMERGE','SHOAL','LENS 1.','THIN','FORM'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(120,170)}}}),reefM=hang(strokeMesh(REEFL,reefMat,4),8.4),reefs=new THREE.Object3D();reefM.visible=false;scene.add(reefs);
 /* The layer is one, but it is drawn region by region, so that what the eye does not see costs nothing: a mesh for each region with places in it, that reads its own
    stretch of the layer (W.reefs goes by region). reefM itself is not drawn, it only keeps the layer */
 function reefMeshes(){for(const m of reefs.children)m.geometry.dispose();reefs.clear();const G=reefM.geometry,ib=reefM.userData.ib;
- S.W.reefAt.forEach((l,k)=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',G.getAttribute('position'));g.setIndex(G.index);for(let j=0;j<8;j++)g.setAttribute('a'+j,new THREE.InterleavedBufferAttribute(ib,4,l[0]*RN*NF+j*4));g.instanceCount=l.length*RN;
-  const m=new THREE.Mesh(g,reefMat);m.frustumCulled=false;m.renderOrder=8.4;m.userData.r=reg[k];reefs.add(m)})}
+ RF.v=S.W.reefV;S.W.reefAt.forEach((all,k)=>{for(let at=0;at<all.length;){let to=at+1;while(to<all.length&&all[to]===all[to-1]+1)to++;const l=all.slice(at,to);at=to;   /* the places that came with an island stand at the end of the layer: a mesh of their own */
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',G.getAttribute('position'));g.setIndex(G.index);for(let j=0;j<8;j++)g.setAttribute('a'+j,new THREE.InterleavedBufferAttribute(ib,4,l[0]*RN*NF+j*4));g.instanceCount=l.length*RN;
+  const m=new THREE.Mesh(g,reefMat);m.frustumCulled=false;m.renderOrder=8.4;m.userData.r=reg[k];reefs.add(m)}})}
 /* which of them this frame shows, and how fine (the ranges of strokeMesh's index: a stroke in four pieces, two or one) */
 const REEFP=[[0,24],[24,12],[36,6]];
 function reefShow(under,zf){const any=REEFON&&!!RF.any;reefs.visible=any;if(!any)return;reefMat.uniforms.uLod.value.set(under?45:120,under?68:170);
  for(const m of reefs.children){const r=m.userData.r,v=!!RF.on[r.k]&&r.d<(under?80:200)+r.rad&&seen(r,false);m.visible=v;if(v){const p=REEFP[r.d*zf<45*gov.q?0:r.d*zf<90*gov.q?1:2];m.geometry.setDrawRange(p[0],p[1])}}}
-const RF={W:null,g:null,t:null,c:new Float32Array(NR*15),live:new Float32Array(NR*15),on:new Uint8Array(NR),last:new Float64Array(NR),q:0,at:0,sea:0,n:0},CORALINE=[.6,.57,.5];let REEFON=true;
+const RF={W:null,v:0,mv:new Uint8Array(NR),g:null,t:null,c:new Float32Array(NR*15),live:new Float32Array(NR*15),on:new Uint8Array(NR),last:new Float64Array(NR),q:0,at:0,sea:0,n:0},CORALINE=[.6,.57,.5];let REEFON=true;
 function reefCols(s,v){const h=hueOf(s);return[v.a1,v.aL,v.aA,mul(hsl(h+55,.55,.56),.62),mul(hsl(h-65,.5,.6),.62)]}
 /* one head: form 0 round, 1 shelves, 2 branches, 3 a fan; g how large (0 to 1), top how high it may stand, C its colours, sv how much sun. At most RN strokes */
 function reefHead(form,x,y,z,g,top,C,sv){const k=pr(),m=pr(),main=k<.36?0:k<.5?1:k<.64?2:k<.83?3:4,c0=mix3(C[main],C[0],.25*m),c1=mix3(C[1],C[main],.55),c2=C[main===2?0:2],a0=pr()*TAU,room_=Math.max(.05,top),S1=(1.05+1.15*pr()*pr())*Math.pow(g,.8);
@@ -883,7 +888,8 @@ function reefPaint(i){const o=S.W.reefs[i],g=RF.g[i],a=REEFL.a,f0=i*RN,y=H(o.x,o
  if(sc>.01&&RF.on[o.k]){PL=REEFL;PB=RF.t[i];PN=0;PD=0;pr=mkRng(SEEDW*31+i*977+5);const c=j=>[RF.c[k+j],RF.c[k+j+1],RF.c[k+j+2]];reefHead(S.reef.f[i],o.x,y-.05,o.z,sc,top,[c(0),c(3),c(6),c(9),c(12)],shadeAt(o.x,o.z))}
  for(let n=REEFL.n;n<f0+RN;n++)a.fill(0,n*NF,n*NF+NF);REEFL.n=RF.n}
 function reefSync(time,fresh){const B=S.reef,W=S.W,n=W.reefs.length;
- if(RF.W!==W||fresh){RF.W=W;RF.g=Float32Array.from(B.z,z=>z/250);RF.t=new Float32Array(n).map(()=>T0+4.5+Math.random()*2.5);RF.on.fill(0);RF.n=n*RN;RF.at=time;REEFL.a.fill(0);REEFL.n=RF.n;fresh=true;reefMeshes()}
+ if(RF.W!==W||fresh){RF.W=W;RF.g=Float32Array.from(B.z,z=>z/250);RF.t=new Float32Array(B.z.length).map(()=>T0+4.5+Math.random()*2.5);RF.on.fill(0);RF.n=n*RN;RF.at=time;REEFL.a.fill(0);REEFL.n=RF.n;fresh=true;reefMeshes()}
+ if(RF.v!==W.reefV){RF.n=REEFL.n=n*RN;reefMeshes()}
  const dt=clamp(time-RF.at,0,5),all=fresh||Math.abs(SEA-RF.sea)>.12;RF.at=time;if(all)RF.sea=SEA;let changed=0,any=false;RF.q++;
  W.reefAt.forEach((l,k)=>{let has=false;for(const i of l)if(B.z[i]||RF.g[i]>.005){has=true;break}if(!has)return;any=true;
   /* its colours: of the lineage that builds here, or those gone pale. They go a step of the way each time, far from the eye each fourth time */
@@ -891,8 +897,8 @@ function reefSync(time,fresh){const B=S.reef,W=S.W,n=W.reefs.length;
   if(s){reefCols(s,vis(s)).forEach((c,j)=>{for(let e=0;e<3;e++)RF.live[o+j*3+e]=c[e]})}else if(!RF.on[k])for(let e=0;e<15;e++)RF.live[o+e]=CORALINE[e%3];
   if(!RF.on[k]||(k&3)===(RF.q&3)||Math.hypot(rcx(k)-cam.x,rcz(k)-cam.z)<100){let far=0;const step=RF.on[k]?clamp((time-RF.last[k])/16,0,1):1,w=s?0:.72;for(let e=0;e<15;e++){const t=RF.live[o+e]*(1-w)+CORALINE[e%3]*w*(1.1-.1*(e/3|0)),d=t-RF.c[o+e];if(Math.abs(d)>.004||step===1){far=1;RF.c[o+e]+=d*step}}if(far)move=true;RF.on[k]=1;RF.last[k]=time}
   for(const i of l){const d=B.z[i]/250-RF.g[i];let g=false;if(d!==0){if(RF.g[i]===0&&!fresh)RF.t[i]=time-9;RF.g[i]+=clamp(d,-.2*dt,.016*dt+.1*d*(d>.2?1:0));if(Math.abs(d)<.002)RF.g[i]=B.z[i]/250;g=true}
-   if(g||move||all){reefPaint(i);changed++;if(changed<60&&!all)reefM.sync(i*RN,RN)}}});
- RF.any=any;if(all||changed>=60)reefM.sync()}
+   if(g||move||all||RF.mv[k]){reefPaint(i);changed++;if(changed<60&&!all)reefM.sync(i*RN,RN)}}});
+ RF.any=any;RF.mv.fill(0);if(all||changed>=60)reefM.sync()}
 /* the ground under a region moved: its low growth fades, and is laid out again on the new ground */
 function lowWipe(r,time){const w=r.lw;w.wipe=time;for(let i=0;i<LN;i++)if(w.S[i])w.D[i]=w.D[i]>0?Math.min(w.D[i],time):time;w.dirty=true}
 /* ---------- for the camera: how high the plants stand at a place, and something alive to look at ---------- */
@@ -975,7 +981,7 @@ function findSpot(a,out,from){
  return false}
 /* how much of a region's water is deep enough: the ground at 25 points of the area its animals roam, kept until the land changes */
 const RGN=25,regH=new Float32Array(NR*RGN);
-function regGround(){for(let k=0;k<NR;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(clamp(rcx(k)+((i%5+.5)/5-.5)*RS*1.5,-234,234),clamp(rcz(k)+(((i/5|0)+.5)/5-.5)*RS*1.5,-234,234))}
+function regGround(a=0,b=NR){for(let k=a;k<b;k++)for(let i=0;i<RGN;i++)regH[k*RGN+i]=H(clamp(rcx(k)+((i%5+.5)/5-.5)*RS*1.5,-234,234),clamp(rcz(k)+(((i/5|0)+.5)/5-.5)*RS*1.5,-234,234))}
 function wetRoom(k,nd){let c=0;const lim=SEA-nd;for(let i=k*RGN,e=i+RGN;i<e;i++)if(regH[i]<lim)c++;return c/RGN}
 function spawn(s,k,key,time){
  const v=vis(s),mv=v.mv,a={s,v,k,key,m:mv[0],x:0,y:0,z:0,hx:1,hy:0,hz:0,tx:0,ty:0,tz:0,tt:0,ph:Math.random()*TAU,sc:0,dying:false,sd:Math.random(),born:time+Math.random()*1.5,
@@ -1559,7 +1565,7 @@ function drawParts(dt){
   if(p.type===0)glow(p.x,p.y,p.z,p.size*(.5+.5*f),p.c,p.al*f*smooth(p.size*.5,p.size*5+4,ed));
   else if(p.type===2){const r=p.size,sw=Math.sin(p.sd*40+p.life*1.3)*.15;put(MOVING,p.x+sw-cU[0]*r,p.y-cU[1]*r,p.z-cU[2]*r,p.x+sw+cR[0]*r*.1,p.y,p.z+cR[2]*r*.1,p.x+sw+cU[0]*r,p.y+cU[1]*r,p.z+cU[2]*r,r*2,p.c,p.c,3,0,.6,Math.min(1,(1-f)*6)*Math.min(1,f*4)*.8,p.sd)}
   else{/* smoke and ash: three curled strokes that turn slowly round the puff, lighter where they face up */
-   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*smooth(r*.6+3,r*2.4+16,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
+   const r=p.size*(1+(1-f)*1.6)*Math.min(1,f*4),sh=(.8+.4*f)*(.4+.5*shadeAt(p.x,p.z)),op=Math.min(1,f*2.5)*.92*(p.al<1?p.al*Math.min(1,(p.max-p.life)*.7):1)*smooth(r*.6+3,r*2.4+16,ed),rot=p.sd*40+(p.max-p.life)*(.2+p.sd*.3)*(p.sd>.5?1:-1);
    if(op>.01)for(let j=0;j<3;j++){const a=rot+j*2.1,m=a+1.05,b=a+2.1,k=sh*(1+.3*Math.sin(m));
     for(let e=0;e<3;e++)C1[e]=p.c[e]*k*SMOKE[e];C2[0]=C1[0]*1.35;C2[1]=C1[1]*1.35;C2[2]=C1[2]*1.35;
     const ca=Math.cos(a)*r*.7,sa=Math.sin(a)*r*.7,cm=Math.cos(m)*r*1.1,sm=Math.sin(m)*r*1.1,cb=Math.cos(b)*r*.7,sb=Math.sin(b)*r*.7;
@@ -1599,13 +1605,41 @@ function stepFx(dt,time){
      for(let j=0;j<24+50*f.m;j++){const a=Math.random()*TAU,b=Math.random()*f.rad;part(f.x+Math.cos(a)*b,y0+1+Math.random()*4,f.z+Math.sin(a)*b,Math.cos(a)*2,2.5+Math.random()*(5+9*f.m),Math.sin(a)*2,6+Math.random()*9,2+Math.random()*(2+5*f.m),wet?[.82,.86,.9]:ASH,1,0)}}}
    else if(f.age>T+1)fxs.splice(i,1)}
   else if(f.t==='volcano'){const y=H(f.x,f.z)+2;
-   if(!f.on){f.on=true;holdTerrain--;stampFx(f.x,f.z,f.R*(.45+.6*f.m),.85,1);shake=Math.max(shake,(.05+.1*f.m)*near(f.x,f.z))}
+   if(!f.on){f.on=true;holdTerrain--;stampFx(f.x,f.z,f.R*(.2+.2*f.m),.85,1);shake=Math.max(shake,(.05+.1*f.m)*near(f.x,f.z))}
    if(f.age>f.dur){fxs.splice(i,1);continue}
    const k=Math.min(1,(f.dur-f.age)/3);glow(f.x,y+2,f.z,(16+30*f.m)*k,[1,.45,.1],.8);
    let n=(14+70*f.m)*dt*k;while(n>Math.random()){n--;const a=Math.random()*TAU,u=6+Math.random()*(8+22*f.m);part(f.x,y,f.z,Math.cos(a)*u*.32,u,Math.sin(a)*u*.32,2+Math.random()*3,.9+Math.random()*1.8,[1,.5+Math.random()*.3,.15],0,10,1)}
    n=(5+14*f.m)*dt*k;while(n>Math.random()){n--;part(f.x+(Math.random()-.5)*6,y+2,f.z+(Math.random()-.5)*6,2+Math.random()*3,4+Math.random()*(4+8*f.m),(Math.random()-.5)*3,9+Math.random()*10,3+Math.random()*(3+6*f.m),ASH,1,0)}
    if(f.m>.4)shake=Math.max(shake,.035*f.m*k*near(f.x,f.z))}}
  for(const v of W.volc){const dx=v.x-cam.x,dz=v.z-cam.z;if(dx*dx+dz*dz<330*330&&Math.random()<dt*.7)part(v.x+(Math.random()-.5)*3,H(v.x,v.z)+1,v.z+(Math.random()-.5)*3,1+Math.random(),1.6+Math.random()*1.5,(Math.random()-.5),14+Math.random()*8,2.2+Math.random()*2,[.5,.48,.5],1,0)}}
+
+/* ---------- lava that runs, islands that are built ----------
+   What is under way stands in S.W.edits (groundStep in sim.js): 'l' a run of lava along the path p, 'i' an eruption of an island. LAVA keeps each with how far it has got (f: 1 when
+   it has run, 2 when it is cold), which goes smoothly where the ticks go in steps. A run of lava is touches laid along its path, one after the other: they glow as they come and darken
+   from the sides; under them the ground is lit (stampFx), and by the time they have faded the ground itself is painted black (W.raw). Where it meets the sea there is steam. */
+const LAVA=[],STEAM=[.31,.43,.51],HOT=[2.1,.72,.15],COAL=[.5,.075,.03],CRUST=[.035,.03,.034];let lavaT=0;
+function steam(x,z,r,v=1){const a=Math.random()*TAU,d=r*Math.sqrt(Math.random()),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,y=Math.max(SEA,H(px,pz))+.3;part(px,y,pz,.4+Math.random()*.8,(.7+Math.random()*1.2)*v,(Math.random()-.5)*.6,8+Math.random()*7,(1+Math.random()*1.4)*v,lit(STEAM,UPN,.6,y+1),1,0,.62)}
+function stepLava(dt,time){const E=S.W.edits,soon=time>=lavaT||lavaT-time>1,done=over(S);if(soon){lavaT=time+.5;
+  if(!done)for(let i=E.length-1;i>=0&&i>E.length-24;i--){const e=E[i];if(e.t!=='c'&&S.tick<e.at+e.dur*2&&!LAVA.some(l=>l.e===e))LAVA.push({e,f:(S.tick-e.at)/e.dur})}}
+ for(let i=LAVA.length-1;i>=0;i--){const l=LAVA[i],e=l.e;l.f=done?l.f+dt/90:l.f+(Math.min(2.1,(S.tick-e.at)/e.dur)-l.f)*(1-Math.exp(-dt/2.5));if(l.f>=2){LAVA.splice(i,1);continue}
+  if(Math.hypot(e.x-cam.x,e.z-cam.z)>340)continue;const f=l.f;
+  if(e.t==='i'){const k=clamp(Math.min(f*6,(1.15-f)*5),0,1),[x,z]=hilltop(e),g=H(x,z);if(k<=0)continue;
+   if(g>SEA-5)for(let n=dt*1.5*k;n>Math.random();n--)steam(x,z,e.r*.7,1.15);
+   if(g>SEA+.4){const b=k*smooth(SEA+.4,SEA+1.6,g);glow(x,g+1.5,z,11,FIRE1,.4*b);if(soon)stampFx(x,z,e.r*.4,0,.75*b)}
+   continue}
+  const p=e.p,n=p.length/2;
+  for(let j=0;j<n;j++){const t=f-.7*j/n;if(t<=0)break;const ag=clamp((t-.08)/.75,0,1);if(ag>=1)continue;
+   const x=p[2*j],z=p[2*j+1],y=H(x,z),q=Math.min(j+1,n-1),r=Math.max(j-1,0);
+   if(y<SEA+1.2&&y>SEA-2.5&&t<.5&&Math.random()<dt*.4)steam(x,z,e.w*.6);
+   if(y<SEA-.5)continue;
+   if(soon&&ag<.7)stampFx(x,z,e.w*.75,0,.8*smooth(0,.1,t)*(1-ag));
+   let dx=p[2*q]-p[2*r],dz=p[2*q+1]-p[2*r+1];const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+   for(let m=0;m<4;m++){const h=m-1.5,o=h*e.w*.2+(hr(j*4+m,e.at)-.5)*1.6,u=(hr(j*4+m,7)-.5)*2,grow=smooth(0,.09,t-.012*Math.abs(h)),len=(3.4+2*hr(j*4+m,3))*grow;if(len<.2)continue;
+    const heat=clamp(1-ag*(1+.45*Math.abs(h)),0,1)*(.88+.12*Math.sin(time*.4+j*1.7+m*2.3)),op=Math.min(1,grow*1.5)*(1-smooth(.6,1,ag))*.95,ax=x-dz*o+dx*(u-1.5),az=z+dx*o+dz*(u-1.5),b=(hr(j*4+m,11)-.5)*1.4,bx=ax+dx*len,bz=az+dz*len,mx=(ax+bx)/2-dz*b,mz=(az+bz)/2+dx*b;
+    const a1=smooth(0,.4,heat),a2=smooth(.35,1,heat);for(let c=0;c<3;c++){C1[c]=lerp(lerp(CRUST[c],COAL[c],a1),HOT[c],a2);C2[c]=C1[c]*lerp(.45,1.25,a2)}
+    const at=put(MOVING,ax,H(ax,az)+.2,az,mx,H(mx,mz)+.28,mz,bx,H(bx,bz)+.2,bz,.7+.9*hr(j*4+m,5),C1,C2,0,0,.45,op,hr(j*4+m,13));if(at>=0){lie(MOVING,at,nrm(mx,mz));MOVING.a[at+27]=a2*.8}}}}
+ /* a young island goes on steaming for a while */
+ const I_=S.isle,last=I_.cur||I_.old[I_.old.length-1];if(last&&last.up&&!(last.end&&S.tick-last.end>700)&&Math.hypot(last.x-cam.x,last.z-cam.z)<300&&Math.random()<dt*.5)steam(last.x,last.z,last.r*.5,.8)}
 
 /* ---------- keep the painting in step with the simulation: about once a second ---------- */
 /* how many of a region's places a rooted lineage gets: a little more where there is more of it, so that no one kind has a whole wood to itself */
@@ -1631,6 +1665,7 @@ export function sync(time){
   /* a place in the tide, down to 2.6 under the water, goes to a tree on stilt roots where one lives; otherwise the wet places are the sea's */
   for(let j=0;j<SLOTS;j++){const i=k*SLOTS+j,y=slotY[i],wet=y<sea-.9,dry=y>sea+.3,st=!dry&&y>sea-2.6&&lt.length>0,list=st?lt:wet?ls_:dry?ll:null,tot=st?tt*3:wet?ts:tl;let pick=null;
    if(list&&list.length&&slotA[i]<Math.min(.82,tot/44)){let x=slotB[i]*(st?wt:wet?ws:wl);for(const s of list){x-=turn(s.pop[k]);if(x<=0){pick=s;break}}if(!pick)pick=list[list.length-1]}
+   if(pick&&list===ll&&S.raw[k]>0&&tooNew(pick,rawAt(slotX[i],slotZ[i])))pick=null;
    const cur=slotS[i];
    if(cur&&slotD[i]>0){if(time-slotD[i]>3){slotS[i]=null;slotD[i]=0;ch=true}continue}
    if(cur===pick)continue;
@@ -1720,14 +1755,35 @@ export function setDetail(n){detail=n;MAXA=n?720:460;MAXM=n?2000:900;lowMat.unif
 /* a new world: everything is laid in again from a bare canvas */
 export function setWorld(world,time){
  S=world;SEA=S.sea;T0=NOW=time;U.uT0.value=time;U.uSea.value=SEA;palette(S.P);DAY=dayFor(S.P);HOUR=hourNow();owing=0;setLight();GROW=growFor(S.P,DAY.name);paintSky();VC.clear();thinK.clear();
- uploadHeights();bakeShade();regGround();S.terrainDirty=false;veg.fill(0);terrainShape();paintRim();iceData.fill(0);texIce.needsUpdate=true;
+ RAWV.h=S.W.raw;GR.h.set(S.W.h);GRAT.set(GR.h);MVK.fill(0);MV.hv=S.W.hv;MV.on=false;MV.row=HN;LAVA.length=0;uploadHeights();bakeShade();regGround();S.terrainDirty=false;veg.fill(0);terrainShape();paintRim();iceData.fill(0);texIce.needsUpdate=true;
  for(const r of reg){r.hsum=regionShape(r);if(r.l1){r.l1.ok=false;r.l1.M.visible=false}if(r.l2){scene.remove(r.l2.M);r.l2.M.geometry.dispose();r.l2=null}if(r.pl){r.pl.L.n=0;r.pl.M.sync()}if(r.lw)lowDrop(r);r.pdirty=false}
  covL.fill(0);covS.fill(0);lowAny.fill(0);G0.a.fill(0);for(const r of reg)paintRegion(r,2,time);reefSync(time,true);
  paintFar();initSlots();paintFixed();initMotes();
  actors.length=0;HUNTS.length=SPEARS.length=SHOALS.length=RAIDS.length=0;huntT=raidT=time+8;groups.clear();parts.length=0;fxs.length=0;holdTerrain=0;fxData.fill(0);fxDirty=true;fxLive=false;flash=0;flashT=0;shake=0;stormT=0;stormVis=0;U.uRing.value.w=0;air(1)}
-/* the ground changed shape: an impact or a lava field. Regions that moved are painted over, on their new shape. */
-function terrainChanged(time){uploadHeights();bakeShade();regGround();terrainShape();slotGround();
+/* the ground changed shape at once: an impact. Regions that moved are painted over, on their new shape. */
+function terrainChanged(time){GR.h.set(S.W.h);uploadHeights();bakeShade();regGround();slotGround();GRAT.set(GR.h);MVK.fill(0);RF.mv.fill(1);
  for(const r of reg){const s=regionShape(r);if(Math.abs(s-r.hsum)>.5){r.hsum=s;paintRegion(r,1,time);r.pdirty=true;if(r.lw)lowWipe(r,time)}}paintFixed();RF.sea=-999}
+/* ---------- the ground that moves ----------
+   Lava, islands and the weather change the world's ground by a little every ten to a hundred ticks (groundStep in sim.js). The picture goes after it so slowly that nothing is seen
+   to move: GR.h, the ground that everything here stands on, comes two thirds of the way in MVT seconds, a quarter of its rows with each frame. When the ground of a region has come
+   further from where its strokes were laid (GRAT) than shows (MVK), the strokes and what grows there are set on it again (settleOn), one region a frame: the same strokes in the same
+   colours, a hand's breadth higher or lower. Its colours follow when there is something to see in them (regionSig: how high it lies, how much is new rock), by the slow pass of the
+   brush that any change of colour gets; and the shade is worked out again, two rows a frame. */
+const MVT=14,GRAT=new Float32Array(HN*HN),MVK=new Float32Array(NR),MV={hv:0,on:false,part:0,last:[0,0,0,0],still:0,row:HN,again:false},REGV=new Uint8Array(HN*HN);
+for(let k=0;k<NR;k++)for(const v of vertsOf[k])REGV[v]=k;
+function settleOn(r){const k=r.k;
+ const lay=(L,at,n,lift)=>{const a=L.a;for(let q=at;q<at+n;q++){const o=q*NF,x0=a[o],z0=a[o+2],x2=a[o+8],z2=a[o+10];if(!(a[o+3]>0))continue;const l=lift+Math.hypot(x2-x0,z2-z0)*.012,y0=H(x0,z0)+l,y2=H(x2,z2)+l;a[o+1]=y0;a[o+9]=y2;a[o+5]=2*(H(.5*a[o+4]+.25*(x0+x2),.5*a[o+6]+.25*(z0+z2))+l)-.5*(y0+y2)}};
+ lay(G0,k*N0,N0,GLV[0].lift);g0M.sync(k*N0,N0);if(r.l1&&r.l1.ok){lay(r.l1.L,0,N1,GLV[1].lift);r.l1.M.sync()}if(r.l2){lay(r.l2.L,0,N2,GLV[2].lift);r.l2.M.sync()}
+ for(let i=k*SLOTS;i<(k+1)*SLOTS;i++){slotY[i]=H(slotX[i],slotZ[i]);if(slotS[i])r.pdirty=true}
+ const w=r.lw;if(w&&!w.wipe){for(let i=0;i<LN;i++)w.Y[i]=H(w.X[i],w.Z[i]);w.dirty=true}
+ r.hsum=regionShape(r);regGround(k,k+1);RF.mv[k]=1;for(const v of vertsOf[k])GRAT[v]=GR.h[v];MVK[k]=0}
+function moveGround(time){const W=S.W;
+ if(W.hv!==MV.hv){MV.hv=W.hv;if(!MV.on)MV.last.fill(time-1/30);MV.on=true;MV.still=0;MV.again=true}
+ if(MV.on){const p=MV.part,f=1-Math.exp(-clamp(time-MV.last[p],0,1)/MVT);MV.last[p]=time;MV.part=(p+1)%4;let any=false;
+  for(let j=p;j<HN;j+=4)for(let o=j*HN,e=o+HN;o<e;o++){const d=W.h[o]-GR.h[o];if(d===0)continue;any=true;GR.h[o]=Math.abs(d)<.001?W.h[o]:GR.h[o]+d*f;h16[o]=THREE.DataUtils.toHalfFloat(GR.h[o]);const g=Math.abs(GR.h[o]-GRAT[o]),k=REGV[o];if(g>MVK[k])MVK[k]=g}
+  if(any){MV.still=0;texH.needsUpdate=true}else if(++MV.still>8)MV.on=false}
+ {let best=-1,bs=1;for(let k=0;k<NR;k++){if(MVK[k]<.015)continue;const d=reg[k].d,q=MVK[k]/(d<60?.015:d<130?.035:.1);if(q>bs){bs=q;best=k}}if(best>=0)settleOn(reg[best])}
+ if(MV.row>=HN&&MV.again){MV.row=0;MV.again=false}if(MV.row<HN){bakeShade(MV.row,Math.min(HN,MV.row+2));MV.row+=2}}
 /* the air and the water take their colour from the state of the world */
 /* Before there is oxygen the sky has one hue, that of the haze. All the way there (uAir 0) the picture is a brown veil with no
    colour left in it, so a young world starts AIR0 of the way to clear air and oxygen brings the rest. */
@@ -1772,7 +1828,7 @@ const coarseInMirror=[g0M,skyM,farM,movingM,fixedM,shadeM],LOD1=105,LOD2=230;
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function seen(r,mir){sph.center.set(r.cx,mir?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
 export function render(time,dt){
- NOW=time;if(S.terrainDirty&&!holdTerrain){terrainChanged(time);S.terrainDirty=false}
+ NOW=time;if(S.terrainDirty){if(!holdTerrain){terrainChanged(time);S.terrainDirty=false}}else moveGround(time);
  if(Math.abs(S.sea-SEA)>.02){SEA=S.sea;U.uSea.value=SEA}
  if(fxDirty){texFx.needsUpdate=true;fxDirty=false}
  const sk=shake*(reduced?0:1),ex=cam.x+sk*(Math.sin(time*13.1)*.6+Math.sin(time*20.3+1.3)*.4),ey=cam.y+sk*.5*(Math.sin(time*15.7+2.1)*.6+Math.sin(time*23.9)*.4),ez=cam.z+sk*Math.sin(time*11.9+.7)*.7;
@@ -1797,7 +1853,7 @@ export function render(time,dt){
   if(a.v.vent&&a.m===0)glow(a.x,a.y,a.z,.9,a.v.c1,.4);
 }
  for(let i=SHOALS.length-1;i>=0;i--){const h=SHOALS[i];stepShoal(h,dt,time);if(h.sc<=0&&h.dying){SHOALS.splice(i,1);continue}h.m0=MOVING.n;drawShoal(h,time,cosView,under);h.m1=MOVING.n;h.mt=time}
- stepFx(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
+ stepFx(dt,time);stepLava(dt,time);drawParts(dt);decayFx(dt);movingM.sync();glowM.sync();
  giveWay(time);
  /* painting that is still owed: middle strokes for every region, fine strokes near the eye, plants that changed. A few each frame. */
  {const t0=performance.now(),lowR=lowReach()+30;   /* a region's low growth is laid out before any of it can show */let best=null,bd=1e9,n2=0,far2=null,fd=0,farL=null,fl=0;
