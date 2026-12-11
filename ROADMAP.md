@@ -25,7 +25,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
 | 21 | [Green ground](#21-green-ground) | medium | | look |
-| 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | to do |
+| 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | look |
 | 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | to do |
 | 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | to do |
 | 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | to do |
@@ -58,8 +58,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 | Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9; 0.57 / 0.62 / 0.65 after increment 7 | middle under 0.7 |
 | Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
 | Worlds with a mass dying in the last hour | 1 of 10; 0 of 20 after increment 3 | 0 |
-| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7 | under 35% |
-| Kinds that nearly every world has at the end | 29; 35 after increment 7 | 8 at most |
+| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7; 57% after 22 | under 35% |
+| Kinds that nearly every world has at the end | 29; 35 after increment 7; 36 after 22 | 8 at most |
 | Shots an hour | 80 | 25 to 30 |
 | Times an hour through the water's surface | 24 | 2 at most |
 | Largest change of brightness in two seconds (of 255) | 75 | under 25 |
@@ -396,3 +396,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **8, Shuffle rolls the whole planet** (11 December 2026). Ten presses gave one forecast before and ten after, with ten different panoramas. Of 100 rolled planets (`node tools/harness.js rolled`, on the pacing of increment 7) 100 get life, 99 plants on land and 99 animals on land; No. 92003 stays in the sea. So "all reach life and land" is not quite met.
 - **4, A new world in the morning** (11 December 2026). The four cases and a browser that blocks storage were tried with made-up saves and clocks: a told story makes way for a new world, an untold one goes on, and "Yesterday's world" is in the More menu. Two worlds take about 0.4 MB of storage. Not tried over a real night.
 - **21, Green ground** (11 December 2026). Low growth of the region's own lineages between the trees: 3 to 8% of the ground near the eye had something low before, 51 to 75% now in six late worlds (62 to 70% in one nobody tuned on), and 4% to 16% in a young world with its first lichens, for 0.1 to 0.5 ms a frame. The far ground strokes were left as they were.
+- **22, More kinds of life** (11 December 2026). From 76 kinds to 105, sixteen plants and thirteen animals, every one met in 48 worlds; sun sails in 13 of them (2 before) and reef minds in 12 (3). Two worlds have 57% of their kinds in common; `rolled` is as it was; a frame costs no more. The motions (hopping, rolling, rising from the sand) were seen in stills only.
