@@ -31,7 +31,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | look |
 | 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | busy |
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | look |
-| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | busy |
+| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | look |
 | 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
@@ -414,3 +414,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **19, An interface that belongs in the painting** (11 December 2026). The hand the owner chose from three trial pages: scratched letters, brushed signs for buttons, dark patches of paint under text, a chapter's name written on and dried away. The worst word stands 5.5 to 1 against the picture behind it; the setup screen fits at 640x280; nothing loads from outside. Not tried on a touch screen.
 - **14, Planets of different shapes** (11 December 2026). Five outlines drawn from the number: islands, a strait, a ring, a long coast, one continent. Steep land under 12% at worst; life ashore on all of a hundred rolled planets.
 - **23, Reefs and shallows** (11 December 2026). Shallow water 27 to 32% of the map (9 to 17 before), reef builders on 79 planets of a hundred (40 before), reefs that stay pale when they die. One world in thirty (No. 9151) now takes 2.29 hours to twenty lineages, over increment 7's two.
+- **13, Light that moves through the day** (11 December 2026). A world goes from a clear morning to a red, low evening while its story runs; the sun sinks at a fixed bearing. Nothing to be seen to change within ten seconds, and no more than +0.24 ms a frame. The interface paints its signs anew 12 to 25 times a day, one frame of some 30 ms each.
