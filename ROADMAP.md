@@ -20,7 +20,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 7 | [Life sooner](#7-life-sooner) | medium | | look |
 | 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | look |
 | 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
-| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | to do |
+| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | busy |
 | 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
 | 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
 | 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
@@ -32,7 +32,7 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
 | 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
 | 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
-| 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | to do |
+| 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
 
@@ -404,3 +404,4 @@ Each finished increment gets a line here: its number and name, the date, and its
 - **18, Click a creature** (11 December 2026). 92 of 94 clicks in two late worlds named the right one, 34 of 34 in the one nobody tuned on; the tree opens with the descent lit, also for a lineage that died meanwhile. A look takes 1.3 ms, up to eight a second while the mouse moves. Not tried on a real touch screen.
 - **9, Every world its own cast** (11 December 2026). Two worlds share 22% of their kinds (57% before), and one kind turns up nearly everywhere (36 before); all 105 were met in 24 worlds. A world's cast is 20 to 40 kinds, not the 15 to 20 that were meant. New things come slower late in the day: 1.3 firsts in the last hour, where there were 4.
 - **10, Every world its own colours** (11 December 2026). 79 to 95% of a world's plants are near its one colour (a third before), and animals keep out of it. Of six late worlds side by side two were both blue, and a teal one read as green.
+- **15, An album of worlds** (11 December 2026). Twenty pages take 285 KB beside two whole worlds of 530 KB; a full browser loses only the oldest pages, one that blocks storage only the album. Not tried in Firefox.
