@@ -27,6 +27,7 @@ Where a goal or an earlier number exists (`ROADMAP.md`, "The numbers to beat"; s
 - `sum`, `params`: every world reaches life, land plants and land animals.
 - `order 24`: lists nothing the wrong way round.
 - `div 24`: no one road much the likeliest, no kind that never shows, worlds that differ.
+- `rolled`: a hundred planets as Shuffle rolls them, sliders and all (a quarter of an hour, in the background): every one gets life and plants on land. It lists the ones that do not, with their sliders.
 
 It cuts `sim.js` at its last `export` line, so that line stays the last. For "the same worlds": run two or three numbers with different sliders some 9000 ticks on the old and the new `sim.js` and compare a hash of `W.h` and of `saveSim(S)`.
 
@@ -36,14 +37,16 @@ It cuts `sim.js` at its last `export` line, so that line stays the last. For "th
 
 1. A new world: number in, Begin, `FL.tick(12500)`, `FL.S.fx.length = 0`, `FL.warp(6)`. A young world (500 ticks) and a late one (17500), with a number nobody tuned on.
 2. An event: `FL.trigger('volcano')`, `FL.warp(5)`.
-3. Reload: the same number and tick are there again.
+3. Reload: the same number and tick are there again. (A world whose close was told does not come back: a reload then begins a new world and keeps the old one as yesterday's.)
 4. Field notes (N), the tree, the More menu.
 
 ## Picture
 
-Look at it: `FL.look(x,y,z, tx,ty,tz)` for a place, `FL.shoot(kind,x,z)` for a shot, then a screenshot. A young world, a late one, and the place the change is about, near and far, above the water and under it. Colours: one world with oxygen and one under methane, and `FL.paint.light('name')` for `golden`, `rose`, `silver`, `ember`, `jade`.
+Look at it: `FL.look(x,y,z, tx,ty,tz)` for a place, `FL.shoot(kind,x,z)` for a shot, then a screenshot. A young world, a late one, and the place the change is about, near and far, above the water and under it. Colours: one world with oxygen and one under methane, and `FL.paint.light('name')` for `golden`, `rose`, `silver`, `ember`, `jade`; `FL.paint.hour(0)`, `hour(4)` and `hour(8)` for the light of its morning, noon and evening (`hour(null)` lets it go).
 
 Several on one sheet, for one screenshot: `WATCH.world(number, hour)`, `WATCH.sheet(3, 2)`, `WATCH.add('label')`, `WATCH.hide()`.
+
+Green ground: `WATCH.green()` puts the eye ten units over the middle plain of the open world where something grows and says what share of the ground within 40 units has something low on it (`WATCH.cover(x, z)` for any place; how it counts is written over it in `tools/watch.js`). It was 61 to 75% in six late worlds (4 to 8% before the low growth), and 51 to 75% over three plains in each (`WATCH.green(0)` the most grown, `WATCH.green(1)` the least).
 
 Flicker: `FL.probe(60, .5, .4, 256, 192)` on a still camera. It was 0.0 to 0.1; moving it counts plain motion too, so it proves little there.
 
@@ -57,7 +60,8 @@ WATCH.report()
 ```
 
 - `limits`: under 27 units/s, 30 units/s², 18°/s. The step through the water's surface is counted apart.
-- `go`: calm over a longer time (shots an hour, trips through the surface, changes of brightness). Ten minutes a world at least: just after a jump in time the eye is busier than usual.
+- `go`: calm over a longer time (shots an hour, trips through the surface, changes of brightness). Ten minutes a world at least: just after a jump in time the eye is busier than usual. In a story of four or eight hours: 25 to 30 shots an hour, a trip through the surface only for a first of weight 3 that lies deep, and no change of brightness over 25 of the camera's doing (`ofTheCameraAlone`; `changes` says what each one was, `WATCH.pics` shows it, and a meteor's own light still goes over). `firstsOfWeight3` lists the big firsts that were never shown. The page has to be in view while it watches (`show_pane` and `tabs_select`): hidden, it all but stands still.
+- `await WATCH.clicks(12)` after a change to a stroke's form, to the plants, the low growth or the animals: the card has to name what was clicked, 19 times in 20 (`pick` in `paint.js`). More than some 16 at a time takes too long for one call.
 - `FL.drift.trail` says what became of each big moment of the story.
 
 Nothing is saved from the moment `watch.js` is loaded until the page is reloaded.
@@ -80,8 +84,10 @@ The setup screen does not scroll at 1366×640, 1024×480, 640×280 and 375×660.
 | `FL.visit({t:'user', k, id}, true)` | go and see a lineage |
 | `FL.event('meteor', m)`, `FL.trigger('meteor')` | an event as nature sends it, which the camera turns to first; one from the buttons |
 | `FL.cam`, `FL.drift`, `FL.clock`, `FL.tree` | the eye, the drifting camera, the clock, the tree of life as laid out |
+| `FL.ended`, `FL.endView()`, `FL.finale()` | whether the story is over (the world stands still from tick 20000, so `FL.tick` does nothing more); the closing panorama; go there again, which returns the closing sentence |
+| `FL.morn` | the new world in the morning, for trying it with made-up times: `.end` the wall time the close was told (set it back a day), `.hand` the last sign of somebody (set it back two hours), `.person()` a sign now; `.toPast()`, `.toToday()`, `.guest` for yesterday's world |
 | `FL.bench(n)`, `FL.probe(n, x, y, w, h, move)`, `FL.counts()` | milliseconds a frame; flicker of a patch (x, y as fractions from the lower left, w, h in pixels); strokes |
-| `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor |
+| `FL.paint` | uniforms, renderer, regions; `.light(name)` shows this world in that look, `null` in its own; `.gov` the governor; `.low(false)` leaves the low growth out, `.low(true)` puts it back |
 
 A call that takes over half a minute fails: do it in pieces.
 

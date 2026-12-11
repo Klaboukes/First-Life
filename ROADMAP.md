@@ -12,27 +12,27 @@ The numbers are names, not an order: the table is worked from top to bottom, and
 | --- | --- | --- | --- | --- |
 | 5 | [The game on the front page](#5-the-game-on-the-front-page) | small | | done |
 | 16 | [A shorter CLAUDE.md](#16-a-shorter-claudemd) | small | 5 | done |
-| 1 | [Fewer captions](#1-fewer-captions) | small | | to do |
-| 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | to do |
-| 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | to do |
-| 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | to do |
-| 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | to do |
-| 7 | [Life sooner](#7-life-sooner) | medium | | to do |
-| 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | to do |
-| 18 | [Click a creature](#18-click-a-creature) | medium | 17 | to do |
-| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | to do |
-| 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | to do |
-| 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | to do |
-| 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | to do |
-| 21 | [Green ground](#21-green-ground) | medium | | to do |
-| 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | to do |
-| 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | to do |
-| 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | to do |
-| 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | to do |
-| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | to do |
-| 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | to do |
-| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | to do |
-| 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | to do |
+| 1 | [Fewer captions](#1-fewer-captions) | small | | look |
+| 2 | [The world waits for you](#2-the-world-waits-for-you) | small | | look |
+| 3 | [The day has an end](#3-the-day-has-an-end) | medium | 2 | look |
+| 4 | [A new world in the morning](#4-a-new-world-in-the-morning) | medium | 2, 3 | look |
+| 6 | [Longer shots, fewer dives](#6-longer-shots-fewer-dives) | small | | look |
+| 7 | [Life sooner](#7-life-sooner) | medium | | look |
+| 17 | [Steering that feels good](#17-steering-that-feels-good) | medium | | look |
+| 18 | [Click a creature](#18-click-a-creature) | medium | 17 | look |
+| 19 | [An interface that belongs in the painting](#19-an-interface-that-belongs-in-the-painting) | large | 18 | look |
+| 12 | [Under water, without an edge](#12-under-water-without-an-edge) | large | | look |
+| 23 | [Reefs and shallows](#23-reefs-and-shallows) | large | 12 | look |
+| 8 | [Shuffle rolls the whole planet](#8-shuffle-rolls-the-whole-planet) | small | | look |
+| 21 | [Green ground](#21-green-ground) | medium | | look |
+| 22 | [More kinds of life](#22-more-kinds-of-life) | large | 21 | look |
+| 9 | [Every world its own cast](#9-every-world-its-own-cast) | large | 7, 22 | look |
+| 10 | [Every world its own colours](#10-every-world-its-own-colours) | medium | 9 | look |
+| 11 | [Nothing in front of the lens](#11-nothing-in-front-of-the-lens) | small | | look |
+| 20 | [Volcanoes that make land](#20-volcanoes-that-make-land) | large | | look |
+| 14 | [Planets of different shapes](#14-planets-of-different-shapes) | medium | 8 | look |
+| 13 | [Light that moves through the day](#13-light-that-moves-through-the-day) | large | 3 | look |
+| 15 | [An album of worlds](#15-an-album-of-worlds) | medium | 4 | look |
 
 After increment 4 it is worth having the game open for one real working day before going on. Everything below was measured or looked at in steps in the preview pane; how the motion feels over hours is something only that can tell.
 
@@ -55,14 +55,14 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 | Measure | On 10 December 2026 | Goal |
 | --- | --- | --- |
-| Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9 | middle under 0.7 |
-| Captions an hour | 35.9, of which 52% lineages that are gone | 8 at most |
-| Worlds with a mass dying in the last hour | 1 of 10 | 0 |
-| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60% | under 35% |
-| Kinds that nearly every world has at the end | 29 | 8 at most |
-| Shots an hour | 80 | 25 to 30 |
-| Times an hour through the water's surface | 24 | 2 at most |
-| Largest change of brightness in two seconds (of 255) | 75 | under 25 |
+| Hours until something with a body can be seen (earliest / middle / latest of 10) | 2.1 / 2.7 / 2.9; 0.57 / 0.62 / 0.65 after increment 7 | middle under 0.7 |
+| Captions an hour | 35.9, of which 52% lineages that are gone; 4.7 and none after increment 1 (chapters' legends now counted; the busiest single hour still has 11) | 8 at most |
+| Worlds with a mass dying in the last hour | 1 of 10; 0 of 20 after increment 3 | 0 |
+| Kinds two worlds have in common at the end (middle of all pairs of 12) | 60%; 64% after increment 7; 57% after 22; 22% after 9 | under 35% |
+| Kinds that nearly every world has at the end | 29; 35 after increment 7; 36 after 22; 1 after 9 | 8 at most |
+| Shots an hour | 80; 28 after increment 6 (25 to 32 in a watch) | 25 to 30 |
+| Times an hour through the water's surface | 24; none after increment 6 (1.7 in the hours of the first firsts, two dives in 2.4 hours); 5.4 since increment 12 lets it dive again, about twice an hour | 2 at most |
+| Largest change of brightness in two seconds (of 255) | 75; 24 of the camera's doing after increment 6, but more (42, 73) when an animal flies past right before the lens, which is for increment 11 | under 25 |
 
 ## The increments
 
@@ -100,9 +100,9 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 **Why:** at 100% the interface says "Beyond the story" and the simulation churns on without anything new. In one world of ten a mass dying took 64 of its 83 lineages twenty minutes before the end.
 
 **What to do:**
-- In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them.
+- In the last hour of the story nature sends only small events, and no mass dying is possible. Draw the same numbers from `S.R` as before and only weaken what comes of them. (As built: what the viewer sets off with the buttons is not weakened, and nature sends nothing at all in the last seven minutes, so that the air is clear at the close.)
 - At the end the camera goes to the world's best panorama and one caption closes the story: how far it came, in a sentence or two taken from what happened.
-- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news.
+- After that the simulation stands still, while the painting goes on: animals move, clouds drift, the eye wanders, no news. (As built: the event buttons, Pause and Time-lapse go away with it, in a commit of their own.)
 - `Beyond the story` becomes something kinder.
 
 **Done when:** `day` shows no mass dying in the last hour and no firsts after the end; the closing has been looked at; a world that is already past its end opens in that state.
@@ -118,6 +118,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - A page that is left open on a finished story overnight does the same on the first move of the mouse on a later day, not under somebody's eyes.
 - An unfinished story goes on where it was, as it does now.
 - The finished world is kept as a second save, and the More menu has "Yesterday's world" to look at it again.
+
+As built: "finished" is a story whose close was told, so a page closed in the seconds between the end and its caption still shows the close first. "A later day" is a day that has turned (at four in the morning) since the close was told, and an hour without anybody touching the page. The picture goes dark between two worlds. Yesterday's world is looked at, not continued: nothing of it is saved, "Back to today" returns, and today's world gets the time that passed meanwhile.
 
 **Done when:** all four have been tried with made-up saves, and a browser that blocks storage still gets the setup screen.
 
@@ -145,6 +147,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 - What is owed to the story (`stale`, `owe`) gets the time to match, so that no big first is lost.
 - Until increment 12 the eye dives only for a first of weight 3 that cannot be seen from above. Sea life is met from just over the water, and nothing wanders under.
 
+(As built: in the 4- and 8-hour stories a shot holds 2.6 times as long and turns as much slower, `LONG` in `game.js`, and what waits for the eye keeps as much longer; a first that waits no longer cuts a shot short at once, `mayCut`. The limit on diving is one number, `DIVE_W = 3`, with `DIVE_DEEP = 6` for how deep is out of sight; `DIVE_W = 0` gives the free diving back, for increment 12. Three things came on top of the recipe. With the dives gone, what changed the brightness most was the eye's own moving between shots, so in a long story it also tilts, pans, climbs, travels and changes its lens more slowly (`TILT` and the lines about `sl` in `auto`). Where the eye does go under, the water's colour washes over the picture for nine seconds on either side of the surface (`WASH`), so the rare dive does not flash either. And small events of nature's no longer call the eye away from a shot it has just begun. `watch.js` reads the eye's time from the game's clock now, says what each change of brightness over 25 was, tells an event's own light from the camera's doing, and lists the firsts of weight 3 that were never shown. A volcano was the last thing that still did it: past one the eye travels more slowly, and puffs of smoke thin out as it comes near them, which increment 11 asks for too. What is left over 25: an animal that flies past right before the lens (increment 11), and a meteor's or an eruption's own light and dust, which are the painter's and were left alone.)
+
 **Done when:** `watch.js` gives 25 to 30 shots an hour, 2 trips through the surface at most and no change of brightness over 25; every first of weight 3 is still shown (`FL.drift.trail`); the camera keeps to its limits (27 units/s, 30 units/s², 18°/s).
 
 ### 7. Life sooner
@@ -168,7 +172,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Why:** Shuffle only changes the number. Whoever presses Begin gets a mild world with half its surface sea, every time.
 
-**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants.
+**What to do:** Shuffle and a first visit roll sun, water, inner heat and moon too, the middle more often than the ends, and the length stays as it is. The sliders move along, so one can still put them where one wants. (As built: the planet is rolled from the number, `roll` in `sim.js`, so a number that Shuffle gave is the same planet for everybody; a number typed in leaves the sliders alone. The forecast got finer, five steps for sun and water, or ten presses would often have said the same. The preview of a new number is a panorama of that planet, shown at once; before, the eye stayed over one spot of sea whatever was rolled.)
 
 **Done when:** ten presses give ten clearly different forecasts and previews; a hundred rolled planets run headless all reach life and land.
 
@@ -192,7 +196,7 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Why:** every lineage drifts to a hue of its own, so a wooded coast late in the day is dots of every colour.
 
-**What to do:** a world gets a palette for what grows: two or three neighbouring hues that carry it, one that stands against them, used sparingly, all chosen to go with its light (`lightFor`). Plants are pulled toward it, flowers and animals may stand out from it. The coloured dots in the Life list come straight from a lineage's hue (`s.hue`), so they have to follow.
+**What to do:** a world gets a palette for what grows: two or three neighbouring hues that carry it, one that stands against them, used sparingly, all chosen to go with its light (`dayFor`). Plants are pulled toward it, flowers and animals may stand out from it. The coloured dots in the Life list come straight from a lineage's hue (`s.hue`), so they have to follow.
 
 **Done when:** six late worlds side by side each have a colour one can name; animals still stand out from the plants; the tree's family colours are unchanged.
 
@@ -221,6 +225,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 
 **Done when:** it has been looked at in all five looks, in a young world, under methane, deep down, and from each of the four sides and corners of the map, above the water and below it; no change of brightness over 25 in two seconds on the way in or out; a frame costs no more than it did. After that the limit on dives from increment 6 can go.
 
+(As built: the bed past the map asks only for the height at the edge (`bedH` in `paint.js`, `groundH` in `brush.js`), so increments 14 and 23 can put anything there. The limit on dives did not go altogether: with it gone the eye was under water a third of the time. `DIVE_GAP` in `game.js` lets 25 minutes pass between two dives, which is about two an hour; 0 is free diving.)
+
 ### 13. Light that moves through the day
 
 **What you will notice:** the painting has a morning and an evening, as your day has.
@@ -228,6 +234,8 @@ Worlds at default settings, an 8-hour story. `node tools/harness.js day` and `al
 **Why:** the sun stands still for as long as a world lasts. That was decided on purpose, and it keeps the picture free of flicker, but eight hours of one sunset is a lot of sunset, and nothing in the light says that the day is ending.
 
 **What to do:** first a trial, to be looked at before the rest is built. The light goes from the world's first look to its second over the story, ending low and warm, perhaps with stars for the closing. Keep the sun's bearing, so that shadows need not swing. Colours change the way a region's plants do now: repainted in place, stroke by stroke, a few regions at a time, so slowly that nobody sees it happen. The sun's height and the baked shade follow in a few steps during the day.
+
+**The trial** is `trials/light.html`: three ways a day could go, to be chosen from. What it taught: the way a region's plants change is itself to be seen (its wet paint shines), so the land has to be given its new colours in place without a brush stroke, in steps too small to see, every region once in half a minute; the sky, the water and the animals take the light anew with every frame as it is. The numbers are in `docs/checks.md`. The owner chose the second way: morning into evening, red, warm and low at the end, without stars or a night.
 
 **Done when:** the trial has been approved; then, nothing can be seen to change within any ten seconds, the flicker score of a still camera is as before, and a frame costs less than half a millisecond more.
 
@@ -387,3 +395,24 @@ Each finished increment gets a line here: its number and name, the date, and its
 
 - **5, The game on the front page** (10 December 2026). The plain address opens the game and `game.html` sends people on; tried in the pane, with everything loading. The prototype, the three studies and `vendor/oilpaint` are gone, 240 KB.
 - **16, A shorter CLAUDE.md** (10 December 2026). From 70 KB to 8: the code is described in `ARCHITECTURE.md`, the record is in `docs/checks.md`, how to test is in `/check`. The code kept for worlds saved by older versions went out with it.
+- **1, Fewer captions** (10 December 2026). `day` gives 4.7 captions an hour where there were 35.9, chapters' legends now counted, none about a lineage that is gone; the chronicle keeps every line. The rule is in `story.js`. Single hours can still pass 8: the busiest has 11, mostly the chemistry's stages in the first hour.
+- **2, The world waits for you** (10 December 2026). A save sixteen hours old opens at its tick; a tab hidden twenty minutes catches up (840 of 848 ticks); eight hours made to look like sleep are not caught up. Tried in the pane with clocks moved by hand, not with a real night.
+- **3, The day has an end** (11 December 2026). `day` gives no mass dying in the last hour in 20 worlds (1 of 10 before) and no news after the end (firsts in 9 of 10 before). The closing panorama and sentence were looked at in ten worlds, in the pane and stepped; a finished save opens finished.
+- **7, Life sooner** (11 December 2026). A body to see after 0.6 hours in the middle world (was 2.65), twenty lineages after 1.4 (3.3); more than one hour without a chapter in 2 of 30 worlds (2 of 10), so that goal is not quite met. Worlds became more alike, 64% in common (60%) and 35 kinds nearly everywhere (29): increments 22 and 9 have that to mend. With the caption rule of increment 1, 5.0 captions an hour, but the first hour of a world has up to 14, its six chapters among them.
+- **8, Shuffle rolls the whole planet** (11 December 2026). Ten presses gave one forecast before and ten after, with ten different panoramas. Of 100 rolled planets (`node tools/harness.js rolled`, on the pacing of increment 7) 100 get life, 99 plants on land and 99 animals on land; No. 92003 stays in the sea. So "all reach life and land" is not quite met.
+- **4, A new world in the morning** (11 December 2026). The four cases and a browser that blocks storage were tried with made-up saves and clocks: a told story makes way for a new world, an untold one goes on, and "Yesterday's world" is in the More menu. Two worlds take about 0.4 MB of storage. Not tried over a real night.
+- **21, Green ground** (11 December 2026). Low growth of the region's own lineages between the trees: 3 to 8% of the ground near the eye had something low before, 51 to 75% now in six late worlds (62 to 70% in one nobody tuned on), and 4% to 16% in a young world with its first lichens, for 0.1 to 0.5 ms a frame. The far ground strokes were left as they were.
+- **22, More kinds of life** (11 December 2026). From 76 kinds to 105, sixteen plants and thirteen animals, every one met in 48 worlds; sun sails in 13 of them (2 before) and reef minds in 12 (3). Two worlds have 57% of their kinds in common; `rolled` is as it was; a frame costs no more. The motions (hopping, rolling, rising from the sand) were seen in stills only.
+- **6, Longer shots, fewer dives** (11 December 2026). 28 shots an hour where there were 80 (25 to 33 in a watch), hardly a trip through the surface where there were 24 (1.7 in the hours of the first firsts), all eleven big firsts of the watches shown. The camera itself changes the brightness by 24 at most; an animal flying past the lens still does more (42), which is for increment 11.
+- **17, Steering that feels good** (11 December 2026). The largest jump from one frame to the next: a notch of the wheel 5.5 units/s, now 0.4; a pinch 179, now 0.4; a drag 241°/s, now 3.6. With Shift and random other keys at once, 7 frames in 72,000 still pass 2 units/s. Not tried on a real touch screen.
+- **18, Click a creature** (11 December 2026). 92 of 94 clicks in two late worlds named the right one, 34 of 34 in the one nobody tuned on; the tree opens with the descent lit, also for a lineage that died meanwhile. A look takes 1.3 ms, up to eight a second while the mouse moves. Not tried on a real touch screen.
+- **9, Every world its own cast** (11 December 2026). Two worlds share 22% of their kinds (57% before), and one kind turns up nearly everywhere (36 before); all 105 were met in 24 worlds. A world's cast is 20 to 40 kinds, not the 15 to 20 that were meant. New things come slower late in the day: 1.3 firsts in the last hour, where there were 4.
+- **10, Every world its own colours** (11 December 2026). 79 to 95% of a world's plants are near its one colour (a third before), and animals keep out of it. Of six late worlds side by side two were both blue, and a teal one read as green.
+- **15, An album of worlds** (11 December 2026). Twenty pages take 285 KB beside two whole worlds of 530 KB; a full browser loses only the oldest pages, one that blocks storage only the album. Not tried in Firefox.
+- **11, Nothing in front of the lens** (11 December 2026). What lives and smoke fade before the eye; ten minutes among sky jellies change the brightness by 11 at most (13 before), a late No. 11211 by 25 (26).
+- **12, Under water, without an edge** (11 December 2026). Light, distance and a bed that goes on, no edge seen; going in or out changes the brightness by 25 at most (66 before increment 6), for about the same frame time. The eye dives about twice an hour again, 5.4 trips through the surface, which is over increment 6's goal of 2.
+- **19, An interface that belongs in the painting** (11 December 2026). The hand the owner chose from three trial pages: scratched letters, brushed signs for buttons, dark patches of paint under text, a chapter's name written on and dried away. The worst word stands 5.5 to 1 against the picture behind it; the setup screen fits at 640x280; nothing loads from outside. Not tried on a touch screen.
+- **14, Planets of different shapes** (11 December 2026). Five outlines drawn from the number: islands, a strait, a ring, a long coast, one continent. Steep land under 12% at worst; life ashore on all of a hundred rolled planets.
+- **23, Reefs and shallows** (11 December 2026). Shallow water 27 to 32% of the map (9 to 17 before), reef builders on 79 planets of a hundred (40 before), reefs that stay pale when they die. One world in thirty (No. 9151) now takes 2.29 hours to twenty lineages, over increment 7's two.
+- **13, Light that moves through the day** (11 December 2026). A world goes from a clear morning to a red, low evening while its story runs; the sun sinks at a fixed bearing. Nothing to be seen to change within ten seconds, and no more than +0.24 ms a frame. The interface paints its signs anew 12 to 25 times a day, one frame of some 30 ms each.
+- **20, Volcanoes that make land** (11 December 2026). Lava runs to the sea, one or two islands rise in a story and turn green in order, rain and sea wear the land down. Land at the end 0.96 to 1.03 of the start, steep land 10.1% at worst, no cone higher than it was. Not fully shown: that nothing pops while an island grows (some jumps in the stepped picture were not traced to what made them).
