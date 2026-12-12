@@ -361,6 +361,7 @@ function newSim(P){
   sp:[],dead:[],nextId:1,innFirst:{},innBy:{},innTry:{},kinds:{},extinct:0,log:[],news:0,fx:[],pending:[],lastGone:-99,lastHunt:-999,orgMax:0,orgK:0,reef:{z:new Uint8Array(W.reefs.length+2*ISLER),f:new Uint8Array(W.reefs.length+2*ISLER),by:new Int32Array(NR),c:new Float32Array(NR),t:[0,0]},
   stats:{photoSea:0,photoLand:0,rotLand:0,landAnimal:0,weeds:0,green:0,ferns:0,trees:0,bodies:0,movers:0,ashore:0,walkers:0,oxy:0,meth:0,bio:[0,0,0,0],total:0},envT:-99,terrainDirty:true};
  for(const n of['org','orgB','nutB','rElev','lat','nut','moist','rf','vent','e','hab','temp','light','gf','Kc','Km','Kr','Ka','Kp','prod','mProd','cons','tmp','raw'])S[n]=new Float32Array(NR);
+ for(const n of['chS','chT','chD','hotT','hotA','oxB','oxP'])S[n]=new Float64Array(NR);   /* what updateEnv works out once for every lineage and every tick: calcSuit, chemStep */
  S.ice=new Uint8Array(NR);S.Kq=new Float32Array(NR*NB);S.mG=new Float32Array(NR*NB);S.bt=new Float32Array(NR*BW);
  const n=noise2(P.seed+501);
  for(let k=0;k<NR;k++){const x=rcx(k),z=rcz(k);S.lat[k]=z/(WS/2);S.nut[k]=.55+.45*n(x*.02,z*.02);S.moist[k]=clamp(.25+.95*n(x*.013+9,z*.013+3),.15,1);S.rf[k]=.75+.5*n(x*.37+31,z*.37)}
@@ -371,13 +372,22 @@ function regionElev(S){const W=S.W;
   const cx=x0+RS/2,cz=z0+RS/2;let v=0;for(const o of W.vents){const d=Math.hypot(o.x-cx,o.z-cz);v=Math.max(v,Math.exp(-d*d/600))}
   for(const o of W.volc){const d=Math.hypot(o.x-cx,o.z-cz);v=Math.max(v,.3*Math.exp(-d*d/1400))}S.vent[k]=v}}
 /* gf: how much of the air's gases reaches a place (all of it on land, less in deep water and at a vent) */
-function updateEnv(S){
+function updateEnv(S,all=true){   /* all: every lineage's suitability now (a new world, an event); otherwise half of them, in turns */
  S.envT=S.tick;let ice=0;const L0=S.L0=Math.max(.06,1-S.dust*.75);
  for(let k=0;k<NR;k++){const e=S.rElev[k]-S.sea,lat=S.lat[k];S.e[k]=e;S.hab[k]=Math.tanh(e/22);let T,fz;
   if(e>0){T=S.Tg+7*lat-.38*e;S.light[k]=L0;S.gf[k]=1;fz=T<-4}
   else{const d=-e,m=smooth(2,45,d),Ts=S.Tg+5*lat;T=lerp(Ts,4,m)+10*S.vent[k];fz=Ts<-2;S.light[k]=L0*Math.exp(-d/16)*(fz?.3:1);S.gf[k]=lerp(1,.4,m)*(1-.8*S.vent[k])}
   S.temp[k]=T;S.ice[k]=fz?1:0;if(fz)ice++}
- S.iceFrac=ice/NR;for(const s of S.sp)calcSuit(S,s)}
+ S.iceFrac=ice/NR;
+ /* what depends only on the place, worked out here once instead of for every lineage (calcSuit) and every tick (chemStep). The air and the
+    warmth used are those of this pass, at most 8 ticks old when a lineage's suitability is made between two passes */
+ const gv=.4+1.2*S.P.geo,td=.25+1.3*S.P.tide;
+ for(let k=0;k<NR;k++){const e=S.e[k],T=S.temp[k],Ta=S.Tg+5*S.lat[k],sh=Math.exp(-e*e/30),sf=e<0?Math.exp(e/12):Math.exp(-e/5),o=S.o2*S.gf[k];
+  S.chS[k]=3.6e-4*S.rf[k]*(1.6*S.vent[k]*gv+sh*td+.22*sf);S.chT[k]=T<-2?.6:T>75?.25:.6+.4*clamp(T/40,0,1);S.chD[k]=2.1e-4*(T<0?.35:1+Math.max(0,(T-45)/25));
+  S.hotT[k]=(1-smooth(42,58,T))*smooth(-28,-8,T);S.hotA[k]=(1-smooth(42,58,Ta))*smooth(-28,-8,Ta);S.oxB[k]=smooth(.02,.1,o);S.oxP[k]=smooth(.015,.08,o)}
+ S.oxB1=smooth(.02,.1,S.o2);S.oxP1=smooth(.015,.08,S.o2);   /* for what flies: all of the air reaches it */
+ /* a lineage's suitability is made again every 8 ticks, half of them in each pass of 4: it was a third of a tick, every 4 ticks for all */
+ const half=all?-1:(S.envN=(S.envN||0)+1)&1;for(const s of S.sp)if(half<0||(s.id&1)===half)calcSuit(S,s)}
 
 /* ---------- species ---------- */
 const TREE=['','treefern','tree','pillar','','captree','fantree','','globe','liana','thorn','sailtree','cane'],HERB=['','fern','shrub','spike','','umbel','fanleaf','','bush','creeper','barrel','bigleaf','reed'];
@@ -444,9 +454,9 @@ function calcSuit(S,s){
      together are at most 4.6 (b 1.1, pk 1.5, purple 1.8, reef 1.15 and 1.35), and 4.6*e^-7.5 is .0025. A new factor has to keep to that bound */
   if(ex<-7.5){q[k]=0;continue}let v=b*pk*sh*Math.exp(ex);
   /* its own gas feeds it; oxygen burns whatever breathes something else, or nothing at all */
-  const o=S.o2*gf;if(br){if(need>0)v*=smooth(need*.4,need,gl*gf);if(br>1)v*=1-.9*smooth(.02,.1,o)}else if(purple||!(inn&I.PHOTO))v*=1-(purple?.85:.95)*smooth(.015,.08,o);
+  if(br){if(need>0)v*=smooth(need*.4,need,gl*gf);if(br>1)v*=1-.9*(air?S.oxB1:S.oxB[k])}else if(purple||!(inn&I.PHOTO))v*=1-(purple?.85:.95)*(air?S.oxP1:S.oxP[k]);
   if(purple)v*=Math.min(1.8,red+1.2*S.vent[k]);
-  if(!hardy)v*=(1-smooth(42,58,T))*smooth(-28,-8,T);
+  if(!hardy)v*=air&&e<=0?S.hotA[k]:S.hotT[k];
   if(e>0){const m=S.moist[k];v*=air?lerp(.8,1,m):plant?((inn&I.VASC)?lerp(.45,1,m):m*m):lerp(.6,1,m);if(S.ice[k])v*=air?.5:.12}
   /* new rock is settled in the old order: a crust, then mosses, then what has stems, trees last. And there is little to eat on it */
   if(land&&S.raw[k]>.03){const w=S.raw[k];v*=plant?((inn&I.WOOD)?1-smooth(.12,.26,w):(inn&I.VASC)?1-smooth(.28,.48,w):s.kind==='lichen'?1:1-smooth(.55,.8,w)):1-.7*smooth(.3,.7,w)}
@@ -705,10 +715,8 @@ function speciate(S){
 /* ---------- chemistry before (and under) life. On a planet without life it runs PRE times as fast, so that the first cell comes within a quarter of an hour of an 8-hour story ---------- */
 const PRE=3.2;
 function chemStep(S){
- const P=S.P,org=S.org,gv=.4+1.2*P.geo,td=.25+1.3*P.tide,pre=S.alive?1:PRE;let mx=0,mk=0;
- for(let k=0;k<NR;k++){const e=S.e[k],T=S.temp[k],sh=Math.exp(-e*e/30),sf=e<0?Math.exp(e/12):Math.exp(-e/5);
-  const src=3.6e-4*S.rf[k]*(1.6*S.vent[k]*gv+sh*td+.22*sf)+S.orgB[k]*.004;
-  const tf=T<-2?.6:T>75?.25:.6+.4*clamp(T/40,0,1),dec=2.1e-4*(T<0?.35:1+Math.max(0,(T-45)/25));
+ const org=S.org,pre=S.alive?1:PRE;let mx=0,mk=0;
+ for(let k=0;k<NR;k++){const src=S.chS[k]+S.orgB[k]*.004,tf=S.chT[k],dec=S.chD[k];   /* the parts that depend on the place alone: updateEnv */
   let o=org[k];o+=pre*src*tf*(1-o)-dec*o;if(!S.alive&&o>.3)o+=pre*.015*(o-.3)*(1-o)*tf*S.rf[k];
   org[k]=o>1?1:o;S.orgB[k]*=.994;S.nutB[k]*=.9985;if(o>mx){mx=o;mk=k}}
  S.orgMax=mx;S.orgK=mk;if(S.alive)return;
@@ -943,7 +951,7 @@ function nature(S){
 
 function simTick(S){
  if(over(S))return;
- S.tick++;ground(S);globals(S);if(S.tick-S.envT>=4)updateEnv(S);chemStep(S);
+ S.tick++;ground(S);globals(S);if(S.tick-S.envT>=4)updateEnv(S,false);chemStep(S);
  if(S.alive){
   if(S.sp.length){popStep(S);hunting(S);if(S.tick&1)disperse(S);census(S);speciate(S);reefs(S)}
   if(!S.sp.length){S.alive=false;S.chem=5;const st=S.stats;st.photoSea=st.photoLand=st.rotLand=st.landAnimal=st.oxy=st.meth=st.total=st.weeds=st.green=st.ferns=st.trees=st.bodies=st.movers=st.ashore=st.walkers=0;say(S,'era','Nothing is left alive. The chemistry starts over.')}}
