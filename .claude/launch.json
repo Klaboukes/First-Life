@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "first-life",
+      "name": "painted-world",
       "runtimeExecutable": "python",
       "runtimeArgs": ["tools/serve.py"],
       "port": 8765
