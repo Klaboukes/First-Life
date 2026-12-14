@@ -1,9 +1,10 @@
 // The animals: a few strokes each, painted again every frame where they are by then. Herds graze and amble over the open land,
 // birds cross the sky in lines or sail on the air, waders stand in the shallows, swans drift on the water, and far out a whale shows
-// its back now and then. Nobody is in a hurry.
+// its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish drift.
+// Nobody is in a hurry.
 import {TAU,SEA,WS,lerp,smooth,mul,mkRng} from './world.js';
-import {layer,put,lie,strokeMesh,strokeMat} from './brush.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,SUNH,SHL,cam,cF,hooks,hang,COMMON} from './paint.js';
+import {layer,put,lie,strokeMesh,strokeMat,U} from './brush.js';
+import {W,T0,H,nrm,lit,shadeAt,groundAlb,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON} from './paint.js';
 
 const SC=1.35,BS=1.9;   /* animals and birds are painted somewhat larger than life, so that they read from where the eye is */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -14,14 +15,14 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
 const UP=[0,.85,0];
 
 /* the stroke being put down: all of an animal's strokes keep their own seed, so its paint does not crawl as it moves */
-let OP=1,BT=0,SD=0,sk=0,DIST=0;
+let OP=1,BT=0,SD=0,sk=0,DIST=0,SIGHT=1e9;   /* SIGHT: under water, how far off a thing can still be seen */
 const P=(a,m,b,w,c1,c2,shape,dry)=>put(AL,a[0],a[1],a[2],m[0],m[1],m[2],b[0],b[1],b[2],w,c1,c2,shape,BT,dry,OP,(SD+(sk++)*.0731)%1);
 const vis=(x,y,z,far,cv)=>{const vx=x-cam.x,vy=y-cam.y,vz=z-cam.z,d=Math.hypot(vx,vy,vz);DIST=d;return d<far&&(d<25||(vx*cF[0]+vy*cF[1]+vz*cF[2])/d>cv-.12)};
 
 /* may this kind stand or swim here? */
 function fits(d,x,z){if(Math.abs(x)>WS*.47||Math.abs(z)>WS*.47)return false;const e=H(x,z)-SEA,f=d.form;
- if(f==='quad')return(d.hab==='shore'?e>.35&&e<4.5:e>.9)&&nrm(x,z)[1]>.92;
- if(f==='wader')return d.hab==='shore'?e>.3&&e<3:e<-.05&&e>-.7;
+ if(f==='quad')return(d.hab==='shore'?e>.35&&e<4.5:d.hab==='crag'?e>8:e>.9)&&nrm(x,z)[1]>(d.hab==='crag'?.7:.92);
+ if(f==='wader')return d.hab==='shore'?e>.3&&e<3:d.hab==='meadow'?e>.9&&nrm(x,z)[1]>.92:e<-.05&&e>-.7;
  if(f==='swim')return e<-.9;
  return e<-5}
 
@@ -156,16 +157,68 @@ function whales(G,d,time,dt,cv){const sz=d.size*SC*.9,c=cap(lit(d.col,UP,1,SEA+1
    for(let s=-1;s<=1;s+=2)P([fx,SEA,fz],[fx+rx*s*hk*.2,SEA+hk*.7,fz+rz*s*hk*.2],[fx+rx*s*hk*.9,SEA+hk*.95,fz+rz*s*hk*.9],hk*.42+.05,c,c,2,.3)}}}
 
 /* DOLPHINS: a pod that travels, each one leaping clear of the water in its turn */
-function dolphins(G,d,time,dt,cv){const sz=d.size*SC*1.1,R=30,th=G.list[0].ph+time*3/R,cx=G.x+Math.cos(th)*R,cz=G.z+Math.sin(th)*R,h=th+Math.PI/2,dx=Math.cos(h),dz=Math.sin(h);
- if(H(cx,cz)>SEA-3||!vis(cx,SEA,cz,420,cv-.2))return;const c=cap(lit(d.col,UP,1,SEA+1)),lo=SEA-.05;
+function dolphins(G,d,time,dt,cv){const riv=d.hab==='channel',sz=d.size*SC*1.1,R=riv?5:30,th=G.list[0].ph+time*(riv?.5:3)/R,cx=G.x+Math.cos(th)*R,cz=G.z+Math.sin(th)*R,h=th+Math.PI/2,dx=Math.cos(h),dz=Math.sin(h);
+ if(H(cx,cz)>SEA-(riv?1.6:3)||!vis(cx,SEA,cz,420,cv-.2))return;const c=cap(lit(d.col,UP,1,SEA+1)),lo=SEA-.05;
  for(const a of G.list){const per=4.5+a.r*5,u=((time+a.r2*50)%per)/1.4;if(u>1)continue;
-  const fw=(a.sd-.5)*14+u*sz*2.4-sz*1.2,sd=(a.r-.5)*12,x=cx+dx*fw-dz*sd,z=cz+dz*fw+dx*sd,hm=sz*.6,y=SEA+4*u*(1-u)*hm-.15,vy=4*(1-2*u)*hm,vx=sz*2.4,l=Math.hypot(vx,vy),tx=vx/l,ty=vy/l,hl=sz*.5;
+  const fw=(a.sd-.5)*(riv?5:14)+u*sz*2.4-sz*1.2,sd=(a.r-.5)*(riv?3:12),x=cx+dx*fw-dz*sd,z=cz+dz*fw+dx*sd,hm=sz*.6,y=SEA+4*u*(1-u)*hm-.15,vy=4*(1-2*u)*hm,vx=sz*2.4,l=Math.hypot(vx,vy),tx=vx/l,ty=vy/l,hl=sz*.5;
   SD=a.sd;sk=0;P([x-dx*tx*hl,Math.max(lo,y-ty*hl),z-dz*tx*hl],[x,Math.max(lo,y+sz*.06),z],[x+dx*tx*hl,Math.max(lo,y+ty*hl),z+dz*tx*hl],sz*.26,c,mul(c,1.25),2,.25)}}
 
-const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins};
+/* UNDER WATER. A FISH: a body pointed at both ends, a tail fin that beats, and what its kind has besides: the fin of a shark, the flat
+   flukes of a whale or a seal, a blunt head */
+function fish(x,y,z,h,S,d,c1,c2,ct,wag,far){const dx=Math.cos(h),dz=Math.sin(h),D=S*(d.deep||.3),pt=(fw,up,sd)=>[x+dx*fw-dz*sd,y+up,z+dz*fw+dx*sd];
+ if(d.blunt)P(pt(S*.5,0,0),pt(S*.1,0,0),pt(-S*.42,0,wag*.4),D*1.1,c1,c2,1,.3);
+ else P(pt(-S*.4,0,wag*.4),pt(0,0,0),pt(S*.5,0,0),D*(d.deep>.6?1.25:1.15),c1,c2,d.deep>.6?3:2,.3);
+ if(d.fluke){if(!far)for(let s=-1;s<=1;s+=2)P(pt(-S*.38,0,wag*.4),pt(-S*.46,0,wag*.7+s*S*.06),pt(-S*.5,0,wag+s*S*.15),S*.06,c1,c1,1,.3)}
+ else P(pt(-S*.6,0,wag*1.2),pt(-S*.48,0,wag*.8),pt(-S*.34,0,wag*.35),D*.8,ct,ct,1,.35);
+ if(far)return;
+ /* near by: the paler belly of the kinds that have one, and the fin on a shark's back */
+ if(d.col2&&(d.deep||.3)<.45)P(pt(-S*.3,-D*.26,wag*.3),pt(0,-D*.34,0),pt(S*.38,-D*.2,0),D*.42,c2,c2,2,.4);
+ if(d.shark)P(pt(S*.06,D*.4,0),pt(0,D*.75,0),pt(-S*.1,D*1.15,0),S*.13,c1,c1,1,.3)}
+/* how large a thing of the sea is painted: the small ones more above their size than the large */
+const seaSize=s=>s*1.3+.3;
+/* the floor under a swimmer, looked up now and then: it keeps clear of the reef without asking at every frame */
+function floorAt(a,x,z,dt){a.t-=dt;if(a.t<=0||a.gy===undefined){a.t=.7+a.r;a.gy=H(x,z)}return a.gy}
+/* A SCHOOL goes round its own stretch of water as one, long and loose; the kinds that hover hang over one place, each fish drifting about on its own */
+function schools(G,d,time,dt,cv){const g=G.g,S=seaSize(d.size),n=G.list.length,sp=d.speed||1.5,th=g.ph+g.dir*time*sp/g.rad;
+ if(d.hover){P0[0]=g.cx;P0[1]=g.cz}else path(g,th,P0);
+ const cx=P0[0],cz=P0[1],gy=Math.min(H(cx,cz)+g.alt,SURF-1.5-S*.5);G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.3);
+ const len=Math.cbrt(n)*S*2.6+S*2,wid=Math.cbrt(n)*S*1.2+S*.5;
+ if(!vis(cx,G.y,cz,SIGHT+len+g.rad*(d.hover?1:0),cv-.45))return;
+ const c1=cap(lit(d.col,UP,1,G.y)),c2=d.col2?cap(lit(d.col2,UP,1,G.y)):mul(c1,1.15),ct=d.tail?cap(lit(d.tail,UP,1,G.y)):mul(c1,.85),wq=clamp(2.6/Math.sqrt(S),1.2,4.5),low=g.alt<8;
+ for(const a of G.list){let x,y,z,h;const s=S*a.s;
+  if(d.hover){const an=a.ph+Math.sin(time*.05*(.5+a.r)+a.ph*3)*1.2,rr=g.rad*Math.sqrt(a.r2)*(.75+.25*Math.sin(time*.07+a.ph*5));
+   x=cx+Math.cos(an)*rr;z=cz+Math.sin(an)*rr;y=G.y+(a.sd-.5)*g.alt*.8+Math.sin(time*.11+a.ph*2)*.4;h=an+(a.male?1:-1)*Math.PI/2+Math.sin(time*.13+a.ph)*.8}
+  else{const lag=(a.r-.5)*len,thi=th-g.dir*lag/g.rad;path(g,thi,P1);path(g,thi+g.dir*.012,P2);h=Math.atan2(P2[1]-P1[1],P2[0]-P1[0]);
+   const lat=(a.r2-.5)*wid*2+Math.sin(time*.17+a.ph)*s*.8;x=P1[0]-Math.sin(h)*lat;z=P1[1]+Math.cos(h)*lat;y=G.y+(a.sd-.5)*wid*1.2+Math.sin(time*.23+a.ph*3)*s*.5;h+=Math.sin(time*.3+a.ph*2)*.12}
+  if(low){const want=Math.max(y,floorAt(a,x,z,dt)+s*.8);a.y=a.y?a.y+(want-a.y)*Math.min(1,dt*1.5):want;y=a.y}
+  const dist=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(dist>SIGHT)continue;
+  SD=a.sd;sk=0;fish(x,y,z,h,s,d,c1,c2,ct,Math.sin(time*wq*(.8+.4*a.r)+a.ph*7)*s*.07,dist>40+s*30)}}
+/* RAYS AND TURTLES: they sail round on slow wings */
+function glides(G,d,time,dt,cv){const g=G.g,S=seaSize(d.span);
+ for(let i=0;i<G.list.length;i++){const a=G.list[i],rr=g.rad*(.45+.55*a.r),dir=a.male?1:-1,be=a.ph+dir*time*(d.shell?1.1:2.2)/rr,x=g.cx+(a.r2-.5)*40+Math.cos(be)*rr,z=g.cz+(a.sd-.5)*40+Math.sin(be)*rr,h=be+dir*Math.PI/2;
+  const gy=Math.min(floorAt(a,x,z,dt)+g.alt+i*2+Math.sin(time*.05+a.ph)*2,SURF-2);a.y=a.y?a.y+(gy-a.y)*Math.min(1,dt*.3):gy;
+  if(!vis(x,a.y,z,SIGHT,cv))continue;
+  const y=a.y,cb=cap(lit(d.col,UP,1,y)),fl=Math.sin(time*(d.shell?.9:.7)+a.ph*5),dx=Math.cos(h),dz=Math.sin(h),rx=-dz,rz=dx;SD=a.sd;sk=0;
+  if(d.shell){const cs=cap(lit(d.shell,UP,1,y));
+   P([x-dx*S*.3,y,z-dz*S*.3],[x,y+S*.05,z],[x+dx*S*.3,y,z+dz*S*.3],S*.5,cs,mul(cs,1.25),3,.3);
+   P([x+dx*S*.3,y,z+dz*S*.3],[x+dx*S*.38,y+S*.02,z+dz*S*.38],[x+dx*S*.48,y+S*.03,z+dz*S*.48],S*.14,cb,cb,3,.3);
+   for(let s=-1;s<=1;s+=2)P([x+dx*S*.2+rx*s*S*.15,y,z+dz*S*.2+rz*s*S*.15],[x+dx*S*.25+rx*s*S*.4,y+fl*S*.1,z+dz*S*.25+rz*s*S*.4],[x+dx*S*.05+rx*s*S*.62,y+fl*S*.22,z+dz*S*.05+rz*s*S*.62],S*.13,cb,cb,1,.35)}
+  else{P([x-dx*S*.22,y,z-dz*S*.22],[x,y,z],[x+dx*S*.26,y,z+dz*S*.26],S*.34,cb,mul(cb,1.2),3,.3);
+   for(let s=-1;s<=1;s+=2)P([x+dx*S*.05,y,z+dz*S*.05],[x+rx*s*S*.26,y+fl*S*.1,z+rz*s*S*.26],[x+rx*s*S*.5-dx*S*.08,y+fl*S*.24,z+rz*s*S*.5-dz*S*.08],S*.3,cb,mul(cb,1.15),1,.3);
+   P([x-dx*S*.2,y,z-dz*S*.2],[x-dx*S*.45,y,z-dz*S*.45],[x-dx*S*.75,y,z-dz*S*.75],S*.03,cb,cb,1,.4)}}}
+/* JELLYFISH: a bell that opens and closes, and what trails under it; they go where the water goes */
+function jellies(G,d,time,dt,cv){const g=G.g,S=seaSize(d.size),o=OP;OP=o*.78;
+ for(const a of G.list){const rr=g.rad*Math.sqrt(a.r2),an=a.ph+time*.004*(a.male?1:-1),x=g.cx+Math.cos(an)*rr+Math.sin(time*.03+a.ph*3)*1.5,z=g.cz+Math.sin(an)*rr+Math.cos(time*.027+a.ph*2)*1.5;
+  if(a.gy===undefined)a.gy=H(x,z);const y=Math.min(a.gy+g.alt*(.5+a.r)+Math.sin(time*.06+a.ph)*1.2,SURF-1.5);if(!vis(x,y,z,SIGHT*.8,cv))continue;
+  const pu=Math.sin(time*(.9+.4*a.r)+a.ph*4),s=S*a.s,w=s*(1+.14*pu),hh=s*(.62-.1*pu),c=cap(lit(d.col,UP,1,y)),tl=s*(d.long?2.8:1.2);SD=a.sd;sk=0;
+  P([x,y-hh*.5,z],[x,y,z],[x,y+hh*.5,z],w,c,mul(c,1.2),3,.3);
+  for(let k=-1;k<=1;k++){const ox=k*w*.22,sw=Math.sin(time*.5+a.ph*3+k)*s*.12;P([x+ox,y-hh*.35,z],[x+ox+sw,y-hh*.35-tl*.5,z],[x+ox-sw,y-hh*.35-tl*(1-.1*pu),z],s*.07,c,c,1,.5)}}
+ OP=o}
+
+const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins,school:schools,glide:glides,jelly:jellies};
 hooks.step=(dt,time,cv)=>{AL.n=0;CL.n=0;PL.n=0;if(!W)return;dt=Math.min(dt||0,.1);
  /* the animals come last, when the land has been painted */
- OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;
+ OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
  if(OP>0)for(const G of ALL)DRAW[G.d.form](G,G.d,time,dt,cv);
  aM.sync();cM.sync();pM.sync()};
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));

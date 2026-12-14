@@ -1,7 +1,8 @@
 # A painted world
 
 A picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
-the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it.
+the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it. Some worlds
+lie under water: a reef, a kelp forest, the deep.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world.
@@ -32,18 +33,33 @@ The seed is in the address after `#`, so a world can be kept or passed on as a l
 
 ## What there is
 
-Nine regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic tundra,
-the hills of Japan, and prairie. Each has its seasons, its own trees, shrubs, grasses and flowers, and its own animals: herds
-that graze, birds in flight, waders in the shallows, swans and ducks on the water, whales and dolphins out at sea.
-All of them are real species; `nature.js` is the list.
+Fourteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic
+tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, and three under water: a coral reef of the
+Coral Triangle, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
+trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
+ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
+jellyfish. All of them are real species; `nature.js` is the list. A world takes some of its region's kinds: about eight trees
+and shrubs, six grasses and flowers and ten animals.
+
+A world also has a shape, and a region has the shapes that suit it:
+
+| Shape | What it is |
+| --- | --- |
+| island, bay, lakes, archipelago, atoll | Land with the sea all round |
+| coast, delta | A shore with the land behind it; in a delta a river parts into arms |
+| plain, hills, river, wetland | Meadows with ponds, rolling hills, a river through its meadows, as much water as land |
+| valley | A valley floor with mountains standing round it, snow on the tops |
+| reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
+
+In all but the first row the land goes on past what the eye visits, to the horizon.
 
 ## The files
 
 | File | What it holds |
 | --- | --- |
 | `index.html`, `main.js` | The page, the drifting eye, the keys |
-| `world.js` | A world from a seed: land, light, season, where each plant and animal is |
-| `nature.js` | The regions and their plants and animals |
+| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is |
+| `nature.js` | The regions, the shapes their worlds can have, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `paint.js` | Sky, land, water, light, and the picture as a whole |
 | `flora.js`, `fauna.js` | How plants and animals are painted |

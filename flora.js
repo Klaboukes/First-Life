@@ -1,10 +1,11 @@
 // What grows: trees and shrubs as masses of leaf, each kind in the form it has on Earth, their shadows on the ground,
 // and the low growth of the meadow: grass that leans with the wind, reeds along the water, flowers in fields.
+// Under water the same hands paint what stands on the sea floor: corals, sea fans, sponges, kelp, sea grass.
 // Every form is a handful of strokes: a trunk, limbs, and dabs of leaf lit as one body.
 import * as THREE from 'three';
-import {RS,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from './world.js';
+import {RS,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from './world.js';
 import {layer,put,lie,more,strokeMesh,strokeMat} from './brush.js';
-import {W,T0,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,hooks,hang,COMMON,add,mad,norm,LOWREACH} from './paint.js';
+import {W,T0,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,add,mad,norm,LOWREACH} from './paint.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.']),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
 const lowMat=strokeMat(COMMON,['WORLD','LENS 1.','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(LOWREACH*.6,LOWREACH*.95)}}});
@@ -19,6 +20,8 @@ const vary=(c,k)=>{const a=1+(pr()-.5)*k,b=(pr()-.5)*k*.5;return[c[0]*a*(1+b),c[
 const one=c=>c?(Array.isArray(c[0])?c[Math.floor(pr()*c.length)]:c):null;
 /* the middle of a stroke that turns a corner at c */
 const elbow=(a,c,b)=>[.5*c[0]+.25*(a[0]+b[0]),.5*c[1]+.25*(a[1]+b[1]),.5*c[2]+.25*(a[2]+b[2])];
+/* a place on the stroke that runs from a through m (its middle) to b */
+const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+(2*m[i]-.5*(a[i]+b[i]))*2*s*t+b[i]*t*t;return o};
 
 /* a trunk: its shaded body, and the side the sun is on */
 function trunk(b,m,t,w,sw,sv,bark,bark2){const dk=lit(bark,[-SUNH[0],.15,-SUNH[2]],sv,m[1]);
@@ -73,12 +76,16 @@ const FORMS={
  /* a broadleaf tree: a trunk, limbs, a crown of several rounded masses; bare in winter, in blossom in spring where it is that kind */
  round(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),bloom=one(f.bloom),r=h*d.w*q(.85,1.1),th=h*q(.28,.4),lx=q(-.06,.06)*h,lz=q(-.06,.06)*h,sw=h*.012,top=[x+lx,y+th+r*.3,z+lz];
   trunk([x,y-.3,z],[x+lx*.5+(d.gnarl?q(-.5,.5):0),y+th*.55,z+lz*.5],top,h*.045+.14+(d.gnarl?.1:0),sw*.3,sv,d.trunk);
+  /* a mangrove stands on roots that arch out of its trunk and down into the mud */
+  if(d.stilts){const bk=lit(d.trunk,[0,.3,0],sv*.7,y+1),n=4+Math.floor(pr()*3);
+   for(let i=0;i<n;i++){const a=pr()*TAU,o=h*q(.1,.2),y0=y+th*q(.35,.8),ex=x+Math.cos(a)*o,ez=z+Math.sin(a)*o;PS([x+lx*.4,y0,z+lz*.4],[x+Math.cos(a)*o*.75,y0-th*.04,z+Math.sin(a)*o*.75],[ex,Math.min(y,H(ex,ez))-.4,ez],h*.012+.07,bk,mul(bk,1.3),1,.4,0,0,0,0)}}
   const cy=y+h-r*.78,nL=3+Math.floor(pr()*3),a0=pr()*TAU,lf=leaf&&vary(leaf,.16);
   for(let k=0;k<nL;k++){const a=a0+k/nL*TAU+q(-.3,.3),o=k?r*q(.38,.6):0,c=[x+lx+Math.cos(a)*o,cy+(k?q(-.25,.3):.35)*r,z+lz+Math.sin(a)*o],lr=r*(k?q(.5,.66):.7);
    if(k&&(k<3||!leaf)){const bk=lit(d.trunk,[-SUNH[0],.2,-SUNH[2]],sv,c[1]);PS(top,[(top[0]+c[0])/2,(top[1]+c[1])/2-r*.1,(top[2]+c[2])/2],c,h*.02+.08,bk,mul(bk,1.3),1,.4,sw*.3,sw*.8,0,0)}
    if(leaf){mass(c,lr,lr*.8,d.airy?3:5,lf,sv*(1-.35*den*(k?1:0)),sw,{size:d.airy?.5:.66,core:d.airy?0:1});
     if(bloom)mass(c,lr,lr*.8,d.airy?3:4,bloom,sv,sw,{size:.45,lights:1,trans:.25,glow:.2,core:0})}
-   else twigs(c,lr,d.trunk,sv,sw);
+   /* bare wood, and on some kinds the blossom or the fruit before the leaf */
+   else{twigs(c,lr,d.trunk,sv,sw);if(bloom)mass(c,lr,lr*.8,3,bloom,sv,sw,{size:.4,lights:1,trans:.25,glow:.25,core:0})}
    if(W.snow&&(d.leaf.all||!leaf)&&k<2)snowCap(c,lr,lr*.6,sv,sw)}},
  /* a birch or an aspen: a slender pale trunk with dark marks, a light crown that hangs */
  birch(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),sw=h*.016,lx=q(-.07,.07)*h,lz=q(-.07,.07)*h,top=[x+lx,y+h*.94,z+lz],mid=[x+lx*.35+q(-.03,.03)*h,y+h*.5,z+lz*.35],w=h*.022+.1;
@@ -118,15 +125,16 @@ const FORMS={
    if(leaf)mass(e,l*.42,l*.3,3,leaf,sv,h*.008,{size:.7,lights:1});
    else for(let k=0;k<2;k++){const a2=a+q(-.9,.9),e2=[e[0]+Math.cos(a2)*l*.35,e[1]+l*q(.1,.4),e[2]+Math.sin(a2)*l*.35];PS(e,[(e[0]+e2[0])/2,(e[1]+e2[1])/2+l*.05,(e[2]+e2[2])/2],e2,.09,c,mul(c,1.2),1,.5,0,h*.006,0,0)}}},
  /* a palm: a thin trunk that bows, and fronds that arch out of its head and move with the wind */
- palm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),la=pr()*TAU,ln=d.stout?q(0,.05):q(.08,.3),sw=h*.02,top=[x+Math.cos(la)*ln*h,y+h*(d.stout?.72:.86),z+Math.sin(la)*ln*h],mid=[x+Math.cos(la)*ln*h*.25,y+h*.45,z+Math.sin(la)*ln*h*.25];
+ palm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),la=pr()*TAU,ln=d.stout||d.low?q(0,.05):q(.08,.3),sw=h*.02,top=d.low?[x,y+h*.05,z]:[x+Math.cos(la)*ln*h,y+h*(d.stout?.72:.86),z+Math.sin(la)*ln*h],mid=[x+Math.cos(la)*ln*h*.25,y+h*.45,z+Math.sin(la)*ln*h*.25];
   const bk=lit(d.trunk,[-SUNH[0]*.6,.3,-SUNH[2]*.6],sv,mid[1]),br=lit(mul(d.trunk,1.3),SUN,sv,mid[1]);
-  PS([x,y-.3,z],mid,top,d.stout?h*.06+.25:h*.022+.16,bk,br,0,.3,0,sw,0,0);
-  const n=d.stout?13:10,L=h*d.w*q(.85,1.1),a0=pr()*TAU;
-  for(let i=0;i<n;i++){const a=a0+i/n*TAU+q(-.25,.25),hi=i%3===0,up=hi?q(.5,.9):q(-.05,.35),dx=Math.cos(a),dz=Math.sin(a),l=L*q(.8,1.1)*(hi?.7:1);
+  /* low: no trunk to speak of, the fronds stand up out of the mud */
+  if(!d.low)PS([x,y-.3,z],mid,top,d.stout?h*.06+.25:h*.022+.16,bk,br,0,.3,0,sw,0,0);
+  const n=d.stout?13:10,L=(d.low?h*1.35:h*d.w)*q(.85,1.1),a0=pr()*TAU;
+  for(let i=0;i<n;i++){const a=a0+i/n*TAU+q(-.25,.25),hi=d.low?i%4!==0:i%3===0,up=hi?q(.5,.9):q(-.05,.35),dx=Math.cos(a),dz=Math.sin(a),l=L*q(.8,1.1)*(hi?.7:1);
    const pm=[top[0]+dx*l*.5,top[1]+l*(.22+up*.5),top[2]+dz*l*.5],pe=[top[0]+dx*l*(hi?.6:1),top[1]+l*(hi?.85:up*.4-.34),top[2]+dz*l*(hi?.6:1)];
    const c=lit(leaf,[dx*.5,.75,dz*.5],sv,pm[1],q(.85,1.2)),c2=lit(leaf,[dx*.5,-.2,dz*.5],sv*.6,pm[1],.8);
    PS(top,pm,pe,l*.24,i%2?c:mix3(c,c2,.5),vary(mul(c,1.25),.2),2,.4,sw,sw*2.2,.6,0)}
-  if(!d.stout){const cc=lit([.12,.09,.05],[0,.2,0],sv,top[1]);PS([top[0]-.25,top[1]-.25,top[2]],[top[0],top[1]-.45,top[2]],[top[0]+.25,top[1]-.25,top[2]],.5,cc,mul(cc,1.3),3,.3,sw,sw,0,0)}},
+  if(!d.stout&&!d.low){const cc=lit([.12,.09,.05],[0,.2,0],sv,top[1]);PS([top[0]-.25,top[1]-.25,top[2]],[top[0],top[1]-.45,top[2]],[top[0]+.25,top[1]-.25,top[2]],.5,cc,mul(cc,1.3),3,.3,sw,sw,0,0)}},
  /* bamboo: a clump of tall canes with light leaves in their upper half */
  bamboo(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),n=6+Math.floor(pr()*4),sw=h*.03;
   for(let i=0;i<n;i++){const bx=x+q(-1.8,1.8),bz=z+q(-1.8,1.8),hh=h*q(.7,1.05),a=pr()*TAU,ln=hh*q(.06,.2),top=[bx+Math.cos(a)*ln,y+hh,bz+Math.sin(a)*ln],mid=[bx+Math.cos(a)*ln*.2,y+hh*.55,bz+Math.sin(a)*ln*.2];
@@ -144,10 +152,38 @@ const FORMS={
   for(let i=0;i<na;i++){const a=pr()*TAU,dx=Math.cos(a),dz=Math.sin(a),y0=y+h*q(.3,.55),r=w*q(1.6,2.4),hh=h*q(.2,.38),dk=lit(col,[dx*.5,.3,dz*.5],sv,y0+hh*.5),p0=[x+dx*w*.3,y0,z+dz*w*.3],p2=[x+dx*r,y0+hh,z+dz*r];
    PS(p0,elbow(p0,[x+dx*r*1.05,y0-hh*.08,z+dz*r*1.05],p2),p2,w*.72,dk,mul(dk,1.3),0,.3,0,0,0,0)}},
  /* an ocotillo: long wands from one foot, tipped with red in spring */
- wands(x,y,z,h,f,sv){const d=f.def,bloom=one(f.bloom),n=7+Math.floor(pr()*5),sw=h*.012;
-  for(let i=0;i<n;i++){const a=pr()*TAU,sp=q(.12,.42)*h,hh=h*q(.7,1.05),e=[x+Math.cos(a)*sp,y+hh,z+Math.sin(a)*sp],m=[x+Math.cos(a)*sp*.35,y+hh*.55,z+Math.sin(a)*sp*.35],c=lit(d.trunk,[Math.cos(a)*.5,.5,Math.sin(a)*.5],sv,m[1],q(.85,1.2));
-   PS([x,y-.1,z],m,e,.11+h*.006,c,mul(c,1.3),1,.4,0,sw,0,0);
-   if(bloom){const b=lit(bloom,SUN,sv,e[1],1.1);PS([e[0],e[1]-.1,e[2]],[e[0]+.03,e[1]+.15,e[2]],[e[0]+Math.cos(a)*.1,e[1]+.45,e[2]+Math.sin(a)*.1],.3,b,mul(b,1.2),2,.3,sw,sw*1.3,.3,.3)}}},
+ wands(x,y,z,h,f,sv){const d=f.def,bloom=one(f.bloom),n=d.twigs?d.twigs+Math.floor(pr()*3):7+Math.floor(pr()*5),sw=h*.012,wk=d.thick||1,ts=Math.min(1,h/3);
+  for(let i=0;i<n;i++){const a=pr()*TAU,sp=q(.12,.42)*h*(d.twigs?d.w*2:1),hh=h*q(.7,1.05),e=[x+Math.cos(a)*sp,y+hh,z+Math.sin(a)*sp],m=[x+Math.cos(a)*sp*.35,y+hh*.55,z+Math.sin(a)*sp*.35],c=lit(d.trunk,[Math.cos(a)*.5,.5,Math.sin(a)*.5],sv,m[1],q(.85,1.2));
+   PS([x,y-.1,z],m,e,(.11+h*.006)*wk*(d.twigs?ts*1.4:1),c,mul(c,1.3),1,.4,0,sw,0,0);
+   if(bloom){const b=lit(bloom,SUN,sv,e[1],1.1);PS([e[0],e[1]-.1*ts,e[2]],[e[0]+.03,e[1]+.15*ts,e[2]],[e[0]+Math.cos(a)*.1,e[1]+.45*ts,e[2]+Math.sin(a)*.1],.3*ts*(d.twigs?1.3:1),b,mul(b,1.2),2,.3,sw,sw*1.3,.3,.3)}}},
+ /* a mound on the sea floor: a brain coral, a boulder coral, a sponge. A dark body and the light on its top. knobs: all lumps; tall: a barrel with a dark mouth */
+ dome(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),rx=h*d.w*.5*q(.85,1.15);
+  const dk=lit(leaf,[-SUNH[0]*.4,.45,-SUNH[2]*.4],sv*.75,y+h*.5,.84),lt=lit(leaf,[SUNH[0]*.5,.7,SUNH[2]*.5],sv,y+h*.7,1.1);
+  if(d.tall){const mo=lit(mul(leaf,.3),[0,1,0],sv*.4,y+h);
+   PS([x,y-.1,z],[x,y+h*.5,z],[x,y+h,z],rx*2,dk,mul(dk,1.25),0,.25,0,0,0,0);
+   PS([x+SUNH[0]*rx*.4,y,z+SUNH[2]*rx*.4],[x+SUNH[0]*rx*.45,y+h*.5,z+SUNH[2]*rx*.45],[x+SUNH[0]*rx*.35,y+h*.95,z+SUNH[2]*rx*.35],rx*.8,lt,mul(lt,1.2),0,.5,0,0,0,0);
+   PS([x,y+h*.9,z],[x,y+h*.97,z],[x,y+h*1.04,z],rx*1.5,mo,mo,3,.3,0,0,0,0);return}
+  PS([x,y-h*.15,z],[x,y+h*.42,z],[x,y+h,z],rx*2.1,dk,vary(mul(dk,1.2),.15),3,.3,0,0,0,0);
+  const n=d.knobs?7:5;
+  for(let i=0;i<n;i++){const a=pr()*TAU,o=i?q(.25,.85):0,dx=Math.cos(a)*o,dz=Math.sin(a)*o,r=(d.knobs?rx*q(.35,.55):rx*q(.45,.75)),p=[x+dx*rx,y+h*(1-o*o*.55)*q(.62,.82),z+dz*rx],c=lit(vary(leaf,.14),[dx*.6,.8,dz*.6],sv,p[1],q(.9,1.15));
+   PS([p[0],p[1]-r*.36,p[2]],[p[0]+q(-.1,.1)*r,p[1],p[2]],[p[0],p[1]+r*.36,p[2]],r*(d.knobs?1.1:1.5),c,vary(mul(c,1.2),.2),3,.35,0,0,.1,0)}},
+ /* a sea fan: branches that spread in one plane, across the swell, and a breath of colour between them for the mesh */
+ fan(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),a=pr()*TAU,dx=Math.cos(a),dz=Math.sin(a),R=h*d.w*.5,sw=h*.03,n=4+Math.floor(pr()*3);
+  {const g=lit(leaf,[0,.6,0],sv,y+h*.5,.8),i=PS([x,y+h*.1,z],[x,y+h*.55,z],[x,y+h,z],R*1.9,g,g,4,.3,0,sw,.5,0);TL.a[i+23]=.5}
+  for(let i=0;i<n;i++){const t=(i+.5)/n*2-1,sp=t*R*q(.8,1.1),hh=h*(1-.3*t*t)*q(.8,1.05),c=lit(vary(leaf,.15),[dx*t*.5,.6,dz*t*.5],sv,y+hh*.6,q(.9,1.2)),sg=t<0?-1:1;
+   PS([x,y-.05,z],[x+dx*sp*.3,y+hh*.5,z+dz*sp*.3],[x+dx*sp,y+hh,z+dz*sp],.05+h*.03,c,mul(c,1.25),1,.4,0,sw,.4,0);
+   const m=[x+dx*sp*.42,y+hh*.6,z+dz*sp*.42],s2=sp+sg*R*q(.15,.35);PS(m,[x+dx*(sp*.42+s2)*.5,y+hh*.8,z+dz*(sp*.42+s2)*.5],[x+dx*s2,y+hh*q(.85,1),z+dz*s2],.04+h*.022,c,mul(c,1.2),1,.45,sw*.5,sw,.4,0)}},
+ /* kelp: a long stem that rises from the rock toward the day and leans with the swell, blades all along it; where it reaches the surface
+    it streams out under it. bulb: a float on top that carries the blades */
+ kelp(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),room=Math.max(SURF-.7-y,2),hh=Math.min(h,room),up=hh>=room-.01,a=pr()*TAU,ln=hh*q(.05,.15),sw=hh*.06;
+  const b=[x,y-.1,z],tp=[x+Math.cos(a)*ln,y+hh,z+Math.sin(a)*ln],md=[x+Math.cos(a)*ln*.35+q(-.5,.5),y+hh*.5,z+Math.sin(a)*ln*.35+q(-.5,.5)],st=lit(d.trunk,[0,.5,0],sv,y+hh*.5,.9);
+  PS(b,md,tp,.1+h*.006,st,mul(st,1.3),1,.3,0,sw,.3,0);
+  const blade=(p,a2,l,dn,t)=>{const c=lit(vary(leaf,.16),[Math.cos(a2)*.5,.6,Math.sin(a2)*.5],sv,p[1],q(.85,1.2));
+   PS(p,[p[0]+Math.cos(a2)*l*.5,p[1]+l*.1*dn,p[2]+Math.sin(a2)*l*.5],[p[0]+Math.cos(a2)*l*.92,p[1]-l*.42*dn,p[2]+Math.sin(a2)*l*.92],l*.28,c,mul(c,1.25),2,.45,sw*t,sw*t*1.5,.7,0)};
+  if(d.bulb){const c=lit(leaf,[0,.7,0],sv,tp[1],1.1);PS([tp[0],tp[1]-.3,tp[2]],tp,[tp[0],tp[1]+.3,tp[2]],.55,c,mul(c,1.2),3,.3,sw,sw,.3,0);
+   for(let i=0;i<5;i++)blade(tp,CUR+q(-.5,.5),h*q(.2,.34),q(.3,1),1)}
+  else{const n=Math.round(5+hh*.4);for(let i=0;i<n;i++){const t=q(.12,1);blade(along(b,md,tp,t),pr()*TAU,(1.2+h*.05)*q(.7,1.3),1,t)}
+   if(up)for(let i=0;i<3;i++)blade([tp[0]+q(-.6,.6),tp[1]+q(-.2,.2),tp[2]+q(-.6,.6)],CUR+q(-.4,.4),h*q(.14,.26),.15,1)}},
  /* a shrub: one low mass, with its bloom on it where it has one; a mangrove stands on stilts in the water */
  shrub(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),bloom=one(f.bloom),rx=h*d.w*.5*q(.85,1.2),ry=h*.5,sw=h*.02,c=[x,y+ry*.9,z];
   if(d.stilts){const bk=lit(d.trunk,[0,.3,0],sv,SEA+.5);for(let i=0;i<4;i++){const a=pr()*TAU,o=rx*q(.6,1.1);PS([x,y+ry*.8,z],[x+Math.cos(a)*o*.7,y+ry*.6,z+Math.sin(a)*o*.7],[x+Math.cos(a)*o,y-.5,z+Math.sin(a)*o],.1,bk,mul(bk,1.3),1,.4,0,0,0,0)}c[1]+=ry*.4}
@@ -168,13 +204,24 @@ function boulder(b,sv){const s=b.s,g=W.ground,n=1+Math.floor(pr()*2.4);
 function castShade(x,z,len,wid,op){if(shadeAt(x,z)<.35)return;const sx=x+SUNH[0]*len*.12,sz=z+SUNH[2]*len*.12,ex=x-SUNH[0]*len,ez=z-SUNH[2]*len,mx=(sx+ex)/2,mz=(sz+ez)/2,hm=H(mx,mz);if(hm<SEA+.15)return;
  const n=nrm(mx,mz),c=lit(groundAlb(mx,mz,hm,n[1]),n,0,hm,.8),i=put(SL,sx,H(sx,sz)+.28,sz,mx,hm+.3,mz,ex,Math.max(H(ex,ez),SEA)+.28,ez,wid,c,mul(c,1.12),4,PB-.3,.3,op,pr());lie(SL,i,n)}
 
+/* a plant far off, past the edge of the map where the eye never comes: its dark body and the light on it, two or three strokes */
+function farForm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf)||mix3(d.trunk,[.3,.26,.22],.4),bare=!f.leaf,sw=h*.012,w=d.w||.3;
+ const dk=lit(leaf,[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*.55,y+h*.5,.82),lt=lit(leaf,[SUNH[0]*.6,.7,SUNH[2]*.6],sv,y+h*.7,1.08),dry=bare?.85:.35;
+ if(d.form==='spire'||d.form==='column'||d.form==='bamboo'||d.form==='cactus'||d.form==='kelp'||d.form==='wands'){const r=h*Math.min(w,.3)*1.1;
+  PS([x,y,z],[x,y+h*.5,z],[x,y+h,z],r*2,dk,vary(mul(dk,1.2),.15),1,dry,0,sw,.15,0);
+  PS([x+SUNH[0]*r*.4,y+h*.1,z+SUNH[2]*r*.4],[x+SUNH[0]*r*.45,y+h*.5,z+SUNH[2]*r*.45],[x+SUNH[0]*r*.1,y+h*.95,z+SUNH[2]*r*.1],r,lt,mul(lt,1.2),1,dry+.15,0,sw,.25,0);return}
+ const low=d.small||d.form==='dome'||d.form==='fan',r=h*w*.5,ry=low?h*.5:Math.min(r*.8,h*.45),cy=low?y+h*.5:y+h-ry;
+ if(!low){const bk=lit(d.trunk,[-SUNH[0],.2,-SUNH[2]],sv,y+h*.3);PS([x,y-.2,z],[x,y+(cy-y)*.5,z],[x,cy,z],h*.045+.14,bk,mul(bk,1.3),1,.3,0,0,0,0)}
+ PS([x,cy-ry*.8,z],[x,cy,z],[x,cy+ry*.8,z],r*2.1,dk,vary(mul(dk,1.2),.15),3,dry,sw*.8,sw,.2,0);
+ PS([x+SUNH[0]*r*.35,cy-ry*.1,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.35,cy+ry*.3,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.3,cy+ry*.75,z+SUNH[2]*r*.3],r*1.3,lt,vary(mul(lt,1.15),.2),3,dry+.1,sw*.8,sw,.3,0)}
+let CUR=0;   /* which way the swell carries what floats under the surface */
 /* a region's trees, shrubs and boulders, and their shadows */
-hooks.plants=(r,early,time)=>{const list=W.plantsIn[r.k],B=W.biomeDef;TL=layer(Math.max(64,list.length*26));SL=layer(Math.max(16,list.length+8));
+hooks.plants=(r,early,time)=>{const list=W.plantsIn[r.k],B=W.biomeDef;TL=layer(Math.max(64,list.length*(r.rim?8:26)));SL=layer(Math.max(16,list.length+8));CUR=mkRng(W.seed*5+2)()*TAU;
  for(const p of list){pr=mkRng(p.r*1e9);const f=W.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
   PB=early?T0+4+pr()*4.5:time+pr()*1.5;
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
-  FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);
-  const wide=d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'?h*d.w*.9:h*d.w*1.7;
+  if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70)farForm(p.x,p.y,p.z,h,f,sv);else FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);
+  const wide=d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'||d.form==='kelp'||d.form==='fan'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'||d.form==='dome'?h*d.w*.9:h*d.w*1.7;
   castShade(p.x,p.z,Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
  for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;pr=mkRng(b.r*1e9);PB=early?T0+3.5+pr()*3:time+pr();boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
  const tm=hang(strokeMesh(TL,treeMat,8),7),sm=hang(strokeMesh(SL,shadeMat,4),4.5);return{Ms:[tm,sm]}};
@@ -183,8 +230,9 @@ hooks.plants=(r,early,time)=>{const list=W.plantsIn[r.k],B=W.biomeDef;TL=layer(M
    the wind; reeds stand along the water; flowers stand where their kind has its fields (paint.js tints the ground there), in the open,
    under the trees or along the shore. Lavender grows in rows. */
 hooks.low=(r,early,time)=>{const L=layer(2400),R=mkRng(r.k*977+W.seed*13),B=W.biomeDef,cs=1.7,n=Math.round(RS/cs),x0=r.cx-RS/2,z0=r.cz-RS/2;TL=L;pr=R;
- const grass=W.low.find(l=>l.def.kind==='grass'),reed=W.low.find(l=>l.def.kind==='reed'),flowers=W.low.filter(l=>l.def.kind!=='grass'&&l.def.kind!=='reed');
- const rowA=mkRng(W.seed*5+1)()*TAU,rc=Math.cos(rowA),rs=Math.sin(rowA),colOf=d=>d.col&&!Array.isArray(d.col)?(d.col[W.season]||d.col.all):d.col;
+ /* the grasses of the meadow (a world has two, each with its own stretches), the reed, and what stands in fields of its own: flowers, sea grass */
+ const meadow=l=>l.def.kind==='grass'&&l.def.where!=='field',grasses=W.low.filter(meadow),reed=W.low.find(l=>l.def.kind==='reed'),flowers=W.low.filter(l=>!meadow(l)&&l.def.kind!=='reed');
+ const rowA=mkRng(W.seed*5+1)()*TAU,rc=Math.cos(rowA),rs=Math.sin(rowA);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){let x=x0+(i+R())*cs,z=z0+(j+R())*cs;const h=H(x,z),e=h-SEA;if(e<-.4)continue;
   const nn=nrm(x,z);if(nn[1]<.86)continue;const sv=shadeAt(x,z);PB=early?T0+7+R()*3.5:time+R()*1.2;
   /* reeds: clumps in the shallows and on the wet shore */
@@ -193,6 +241,7 @@ hooks.low=(r,early,time)=>{const L=layer(2400),R=mkRng(r.k*977+W.seed*13),B=W.bi
   if(e<.9)continue;
   const wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
   /* grass: tufts in the colour of the meadow, lighter at the tip */
+  const grass=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0];
   if(grass&&R()<(grass.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e)){const d=grass.def,hh=q(d.h[0],d.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2));
    const al=W.snow?[.5,.42,.26]:meadowAlb(x,z),c=lit(al,[nn[0],nn[1],nn[2]],sv,h,q(.95,1.2)),c2=[c[0]*1.22+.01,c[1]*1.2+.01,c[2]*1.1];
    for(let k=0;k<3;k++){const a=R()*TAU,ln=hh*q(.15,.6),bx=x+q(-.55,.55),bz=z+q(-.55,.55),by=H(bx,bz),bh=hh*q(.7,1.15);
@@ -204,7 +253,10 @@ hooks.low=(r,early,time)=>{const L=layer(2400),R=mkRng(r.k*977+W.seed*13),B=W.bi
    else m=smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8;
    if(m<=0||R()>m*fl.amount)continue;
    const col=colOf(d),hh=q(d.h[0],d.h[1]),c=lit(col,[SUNH[0]*.3,.9,SUNH[2]*.3],sv,h,q(.85,1.15)),c2=[c[0]*1.2+.02,c[1]*1.2+.02,c[2]*1.2+.02];
-   if(d.kind==='cushion'){
+   /* sea grass: blades in its own green, that lean with the swell */
+   if(d.kind==='grass'){for(let k=0;k<3;k++){const a=R()*TAU,ln=hh*q(.2,.6),bx=x+q(-.55,.55),bz=z+q(-.55,.55),by=H(bx,bz),bh=hh*q(.7,1.2);
+     PS([bx,by-.05,bz],[bx+Math.cos(a)*ln*.3,by+bh*.6,bz+Math.sin(a)*ln*.3],[bx+Math.cos(a)*ln,by+bh,bz+Math.sin(a)*ln],.07+bh*q(.08,.13),c,c2,1,.45,0,bh*.4,.4,0)}}
+   else if(d.kind==='cushion'){
     if(d.rows){const u=x*rc+z*rs,v=Math.round((z*rc-x*rs)/2.3)*2.3+q(-.12,.12);x=u*rc-v*rs;z=u*rs+v*rc}
     const y=H(x,z),l=d.rows?.8:q(.35,.6),dx=d.rows?rc:Math.cos(R()*TAU),dz=d.rows?rs:Math.sin(R()*TAU);
     PS([x-dx*l,y+hh*.45,z-dz*l],[x,y+hh*.75,z],[x+dx*l,y+hh*.45,z+dz*l],hh*1.5+.25,c,c2,3,.4,0,.04,.2,.3)}

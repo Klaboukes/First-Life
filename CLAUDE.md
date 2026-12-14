@@ -11,8 +11,10 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; movement is slow. They notice flicker at once.
 - **Rough brush strokes**: an impression of living things, a handful of strokes each, not models. No close-ups of animals.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
-- **Worlds that differ**, each fixed by its seed. Few large animals; crowds only of small ones.
-- **Gentle land:** beaches, plains, low hills. Steep mountains read as a fault.
+- **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
+  water), and in which of the region's kinds live there. Few large animals; crowds only of small ones.
+- **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
+  they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
   a small laptop (1366x768).
 - **Light on the machine:** it runs beside other work, so 30 frames a second is the standard. Weigh any new cost per frame
@@ -46,3 +48,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   in acceleration is a fault even at low speed.
 - **The water's edge** is the sea sheet fading out with the depth read from the height texture, not the sheet cutting the land;
   surf is water flecks that turn pale along the shore.
+- **The ground has one height**, on the map and past its edge: `groundAt` in `world.js`. `groundH` in `brush.js` is the same sum
+  for the water's edge; change one and the other must follow.
+- **Under water** (`W.under`) the floor is the land: nothing lies below `SEA`, the surface is `W.surf`, and there is no sea sheet
+  and no mirror. What differs is in the light: `uUnder` in the shaders, `UNDER` in `lightOn`.
