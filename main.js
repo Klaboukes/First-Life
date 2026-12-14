@@ -12,7 +12,7 @@ const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
 /* THE EYE. It goes round the land in a wide, wandering loop, low over the water and the fields, and looks across the land to a place
    that moves ahead of it. Everything it does is a slow sum of sines, so it never starts, stops or turns suddenly. Dragging turns the
    head; let go and it finds its way back. */
-const eye={t:0,cx:0,cz:0,R0:140,R1:22,R2:12,p1:0,p2:0,p3:0,p4:0,dir:1,period:780,y:30,lookY:4,yawOff:0,pitchOff:0,held:false,idle:9,pause:false};
+const eye={t:0,cx:0,cz:0,R0:140,R1:22,R2:12,p1:0,p2:0,p3:0,p4:0,dir:1,period:780,y:30,lookY:4,yawOff:0,pitchOff:0,held:false,idle:9,pause:false,vy:0,vl:0};
 function ground(x,z){return Math.abs(x)<HALF&&Math.abs(z)<HALF?Math.max(hAt(W,x,z),SEA):SEA}
 function setEye(){const R=mkRng(W.seed*77+5);let sx=0,sz=0,n=0,s2=0;const h=W.h,c=WS/(HN-1);
  for(let j=0;j<HN;j+=4)for(let i=0;i<HN;i+=4)if(h[j*HN+i]>SEA+.5){sx+=i*c-HALF;sz+=j*c-HALF;n++}
@@ -31,7 +31,9 @@ function place(dt,first){const e=eye;if(e.fixed)return;if(!e.pause)e.t+=dt;
  const want=g+wd+9+8*(.5+.5*Math.sin(th*2+e.p3))+6*(.5+.5*Math.sin(th*5+e.p4));
  /* where it looks: across the land, to a place that goes ahead of it on a smaller loop */
  const la=th+e.dir*(.95+.3*Math.sin(th*3+e.p4)),lr=e.R0*(.3+.14*Math.sin(th*2+e.p2)),lx=e.cx+Math.cos(la)*lr,lz=e.cz+Math.sin(la)*lr,ly=ground(lx,lz)+3;
- const k=first?1:1-Math.exp(-dt/5);e.y+=(want-e.y)*k;e.lookY+=(ly-e.lookY)*k;
+ /* height and gaze follow as a damped spring, so that neither ever starts or stops at once: a step in the ground ahead becomes a slow swell */
+ if(first){e.y=want;e.vy=0;e.lookY=ly;e.vl=0}
+ else{const w=.5,h=Math.min(dt,.1);e.vy+=(w*w*(want-e.y)-2*w*e.vy)*h;e.y+=e.vy*h;e.vl+=(w*w*(ly-e.lookY)-2*w*e.vl)*h;e.lookY+=e.vl*h}
  cam.x=x;cam.z=z;cam.y=e.y;
  const dx=lx-x,dz=lz-z,dy=e.lookY-e.y;
  /* the head: turned by hand, and from five seconds after the hand lets go it finds its way back */
