@@ -108,6 +108,18 @@ Still owed: the owner asked that evening for a picture of every kind that is pai
 was built. There are 62 four-legged kinds; the owner has seen about ten. The rest follow on sheets of six, each kind in a
 world where it lives.
 
+2026-12-15: the pictures are made, all 62 kinds, each in a world where it lives (17 seeds), on eleven sheets of six with the
+kind's name and seed under each (`%TEMP%\painted-world-shots\sheets`, not in the repo). The eye was set by hand with
+`PW.portrait`, closer and lower than it drifts; it now also steers round trees, shrubs and other animals and looks from the
+side. One picture the eye made on its own is with them (a lioness on seed 30, small, from above). The kinds were only looked
+at, not changed. The weakest, in their own worlds: the hares (mountain, European, jackrabbit, Arctic), a level barrel on four
+equal straight legs with the head held out like a piglet's, no long hind legs or feet, no rounded crouch, the ears standing
+like horns; the monkeys (Japanese and rhesus macaque, olive baboon), which walk as a dog or a piglet, arms no longer than
+legs, a tube of a muzzle, no tail carried in an arch, never sitting; the lynx and the bobcat, a pig's head (a tube snout
+with a ring nose, small ears, no tufts), a piglet's body and no spots; the cheetah's and the tiger's head the same tube
+less so; the raccoon dog, a slim pinkish fox with no dark mask or legs and too long a snout; the marmot, a pale piglet on
+legs; the muskox, a dark barrel with the head and horns lost in it. Each waits for the owner, kind by kind.
+
 To look for: each kind in motion through the lens. Through the eye's own lens a bison stands about 70 px high and is seen
 from above: whether that is close enough to be worth the detail.
 
