@@ -122,6 +122,17 @@ function step(dt){now+=dt;
  place(dt,false);paint.render(now,dt)}
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
+/* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */
+async function shot(name){paint.render(now,0);const blob=await new Promise(r=>paint.debug.renderer.domElement.toBlob(r,'image/jpeg',.9));return(await fetch('/shot?name='+encodeURIComponent(name),{method:'POST',body:blob})).text()}
+/* the eye set before a herd of a kind, for its picture: on the side the sun is, low, at a place the land does not hide it from; o.k the herd, o.pick the next best place,
+   o.d how far, o.up how high in the animal's own heights (tall grass hides small kinds from low down), o.fov the lens */
+function portrait(name,o={}){const hs=herds().filter(h=>h.name.toLowerCase().includes(name.toLowerCase()));if(!hs.length)return null;
+ const h=hs[o.k||0],H=paint.H,S=paint.SUNH,d=o.d||Math.max(h.r*2.4+h.size*3,h.size*8),ty=h.y+h.size*.55,c=[];
+ for(let a=0;a<16;a++){const an=a/16*Math.PI*2,x=h.x+Math.cos(an)*d,z=h.z+Math.sin(an)*d,y=Math.max(Math.max(H(x,z),0)+1.2+h.size*.5,h.y+h.size*(o.up||1.3));let block=0;
+  for(let t=.15;t<.95;t+=.1)if(H(x+(h.x-x)*t,z+(h.z-z)*t)>y+(ty-y)*t-.3)block++;
+  c.push({x,y,z,block,sc:Math.cos(an)*S[0]+Math.sin(an)*S[2]-block*5-(y-h.y)/d*2})}
+ c.sort((p,q)=>q.sc-p.sc);const b=c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
+ PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block}}
 /* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
    PW.another(n,{biome,layout,season}) that world as another kind */
-window.PW={census,herds,near,look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
+window.PW={census,herds,near,shot,portrait,look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
