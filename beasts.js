@@ -116,7 +116,7 @@ export function amble(G,a,d,dt,fits){const S=d.size*a.s,B=frame(d);if(!a.ft)stan
  const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;
  a.cl+=(ds+Math.abs(a.w)*dt*.3*d.len*S)/(Lc*(.55+.45*Math.min(1,a.v/vn)));
  a.walk+=((a.st===1?1:0)-a.walk)*Math.min(1,dt*1.2);
- const kg=Math.min(1,dt*1.3);a.g1+=((a.st!==1&&a.gz?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ const kg=Math.min(1,dt*1.3);a.g1+=((a.st!==1&&a.gz&&!d.nograze?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
  step(a,d,S,B,dt,vn,Lc)}
 
 /* THE PAINT. A stroke through three points, each given along the body, up, and to its right, in metres from where the animal stands;
