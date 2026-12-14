@@ -3,21 +3,46 @@
 A seeded, procedurally painted world to watch: rough brush strokes, real plants and animals of one region of the Earth, a slow
 drifting eye. No game, no story, no simulation. See `README.md` for what it does and which file holds what.
 
-## What matters
+The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 and is kept only as a reference, at tag
+`pre-reset-2026-12-14` and branch `old-world-quiet-trial`. Do not read it for direction.
 
-- It is for relaxing viewing. Nothing may flash, pop, flicker or jolt; movement is slow.
-- It must read as a painting: marks are brush strokes, not models. Plants and animals are a handful of strokes each.
-- A seed fixes the world: land, light, season, species and their places come from `world.js` alone. Painting uses its own dice
-  and never changes the world object.
-- Plants and animals are real species with their scientific names (`nature.js`).
-- Light on the machine: 30 frames a second, no build step, plain ES modules, three.js from `vendor/`.
+## What the owner wants
 
-## Running and checking
+- **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; movement is slow. They notice flicker at once.
+- **Rough brush strokes**: an impression of living things, a handful of strokes each, not models. No close-ups of animals.
+- **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
+- **Worlds that differ**, each fixed by its seed. Few large animals; crowds only of small ones.
+- **Gentle land:** beaches, plains, low hills. Steep mountains read as a fault.
+- **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
+  a small laptop (1366x768).
+- **Light on the machine:** it runs beside other work, so 30 frames a second is the standard. Weigh any new cost per frame
+  against that.
 
-- `python tools/serve.py` serves the folder without caching (port 8765, or `PORT`).
-- `node --check <file>` after an edit; there is no test suite.
-- In the browser, `window.PW` helps to look at a world: `PW.look(x,y,z,yaw,pitch,fov)` fixes the eye and `PW.free()` lets it
-  drift again, `PW.run(seconds,fps)` runs frames by hand (a page in the background gets about one frame a second),
-  `PW.census()` lists the animal groups and where they are, `PW.another()` opens a new world.
-- A world is chosen with the address: `/#41` opens seed 41. After changing the hash, reload the page.
-- Judge changes by eye, in motion, in several regions and seasons; a still picture of one world proves little.
+## Working here
+
+- `python tools/serve.py` serves the folder without caching (port 8765, or the one in `PORT`); a plain server keeps running old
+  modules for minutes. `.claude/launch.json` does this for the preview pane.
+- **Showing a change:** when it is ready to be looked at, open it in Firefox without being asked:
+  `Start-Process firefox 'http://localhost:8765/'` (on the port the server has). The pane is for measuring; the owner looks in
+  Firefox. First make sure nothing can show old code: one server only, run from this checkout. Stop a server left from an
+  earlier session of this project; leave other projects' servers alone.
+- Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
+- No build step, plain ES modules, three.js from `vendor/`. A library or more files are fine when they make it better.
+- A line goes into this file only if every session needs it.
+
+## Rules
+
+- **A seed fixes the world.** Land, light, season, species and their places come from `world.js` and its own generator alone.
+  Painting and the eye use `Math.random` or their own `mkRng`, and never change the world object, or the same seed stops giving
+  the same world. Changing what a seed gives between versions is fine.
+- **Nothing may pop.** A new mark is drawn on from its `birth` second; sky and water are repainted over their old colour.
+  Animals fade in after the land is painted. Keep to that when adding things: it is what keeps the picture free of flicker.
+- **A colour that belongs to the light** does not go into a shader or a stroke as a plain number: it comes from the world's
+  light (`LIGHT` and `lit` in `paint.js`, `uSky` and `uTint` in the shaders), or it is right in one light only.
+- **In the shaders, no value may run away.** Never give `pow` a base that can be negative, not even by rounding: the result is
+  not a number. Clamp what a soft stroke puts out: on a sliver of a triangle seen edge-on, the coordinates at a sample lie far
+  outside the stroke. One such pixel is smeared by the glow into a blob, or by the mirror into boxes on the water.
+- **The eye is measured, not judged by eye:** speed, acceleration and turn, over a whole loop (`/check` has the numbers). A jump
+  in acceleration is a fault even at low speed.
+- **The water's edge** is the sea sheet fading out with the depth read from the height texture, not the sheet cutting the land;
+  surf is water flecks that turn pale along the shore.
