@@ -128,15 +128,27 @@ try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAni
 catch(e){console.error(e);$('err').style.display='flex'}
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */
 async function shot(name){paint.render(now,0);const blob=await new Promise(r=>paint.debug.renderer.domElement.toBlob(r,'image/jpeg',.9));return(await fetch('/shot?name='+encodeURIComponent(name),{method:'POST',body:blob})).text()}
-/* the eye set before a herd of a kind, for its picture: on the side the sun is, low, at a place the land does not hide it from; o.k the herd, o.pick the next best place,
-   o.d how far, o.up how high in the animal's own heights (tall grass hides small kinds from low down), o.fov the lens */
-function portrait(name,o={}){const hs=herds().filter(h=>h.name.toLowerCase().includes(name.toLowerCase()));if(!hs.length)return null;
- const h=hs[o.k||0],H=paint.H,S=paint.SUNH,d=o.d||Math.max(h.r*2.4+h.size*3,h.size*8),ty=h.y+h.size*.55,c=[];
- for(let a=0;a<16;a++){const an=a/16*Math.PI*2,x=h.x+Math.cos(an)*d,z=h.z+Math.sin(an)*d,y=Math.max(Math.max(H(x,z),0)+1.2+h.size*.5,h.y+h.size*(o.up||1.3));let block=0;
-  for(let t=.15;t<.95;t+=.1)if(H(x+(h.x-x)*t,z+(h.z-z)*t)>y+(ty-y)*t-.3)block++;
-  c.push({x,y,z,block,sc:Math.cos(an)*S[0]+Math.sin(an)*S[2]-block*5-(y-h.y)/d*2})}
- c.sort((p,q)=>q.sc-p.sc);const b=c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
- PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block}}
+/* the eye set before a herd of a kind, for its picture: on the side the sun is, low, at a place the land and the plants do not hide it from; o.k the herd (else the one seen best), o.pick the next best place,
+   from the side where it can, o.d how far (12 of its heights unless the herd is wide: a longer lens keeps flowers at the eye's feet small), o.up how high in the animal's
+   own heights (tall grass hides small kinds from low down), o.fov the lens */
+function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCase().includes(name.toLowerCase()));if(!hs.length)return null;
+ const H=paint.H,S=paint.SUNH;
+ function view(h){const d=o.d||Math.max(h.r*2.4+h.size*3,h.size*12),ty=h.y+h.size*.55,c=[];
+  /* trees and shrubs near the herd, each as a post of its height and crown: one across the line of sight hides it as a hill does, one in the herd hides some of it from anywhere */
+  const posts=[];let among=0;for(const p of W.plants){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>d+h.r+8)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0);
+   if(ph>h.size*.8&&e<h.r+1)among++;posts.push([p.x,p.z,p.y,ph,Math.max(.4,ph*(D.w||.3)*.6)])}
+  for(const g of all)if(g.name!==h.name&&!g.up===!h.up)for(const a of g.mem)if(Math.hypot(a.x-h.x,a.z-h.z)<d+h.r)posts.push([a.x,a.z,a.y,g.size,g.size*.6]);   /* and animals of other kinds */
+  for(let a=0;a<16;a++){const an=a/16*Math.PI*2,x=h.x+Math.cos(an)*d,z=h.z+Math.sin(an)*d,y=Math.max(Math.max(H(x,z),0)+1.2+h.size*.5,h.y+h.size*(o.up||1.3));let block=0;
+   for(let t=.15;t<.95;t+=.1)if(H(x+(h.x-x)*t,z+(h.z-z)*t)>y+(ty-y)*t-.3)block++;
+   const vx=h.x-x,vz=h.z-z,end=Math.max(.3,1-h.r*.6/d);
+   for(const [px,pz,py,ph,pr] of posts){const t=((px-x)*vx+(pz-z)*vz)/(d*d);if(t<0||t>end)continue;const ly=y+(ty-y)*t;
+    if(Math.hypot(x+vx*t-px,z+vz*t-pz)<pr+h.size*.3&&ly>py-.2&&ly<py+ph)block+=t<.4?3:2}
+   let side=0;for(const m of h.mem)if(m.h!==undefined)side+=Math.abs(Math.sin(an-m.h))/h.mem.length;   /* from the side, where its build shows */
+   c.push({x,y,z,block,sc:Math.cos(an)*S[0]+Math.sin(an)*S[2]+side*1.2-block*5-(y-h.y)/d*2})}
+  c.sort((p,q)=>q.sc-p.sc);return{h,d,ty,c,among,sc:c[0].sc-among*4+Math.min(h.n,6)*.3}}
+ /* o.k a herd by its number; else the herd that is seen best */
+ const v=o.k!==undefined?view(hs[o.k]):hs.map(view).sort((p,q)=>q.sc-p.sc)[0],{h,d,ty}=v,b=v.c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
+ PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
 /* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
    PW.another(n,{biome,layout,season}) that world as another kind */
 window.PW={census,herds,near,shot,portrait,look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
