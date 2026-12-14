@@ -149,8 +149,11 @@ const terPos=new Float32Array(TG*TG*3),terCol=new Float32Array(TG*TG*3),terGeo=n
 {const idx=new Uint32Array((TG-1)*(TG-1)*6);let q=0;for(let j=0;j<TG-1;j++)for(let i=0;i<TG-1;i++){const a=j*TG+i;idx[q++]=a;idx[q++]=a+TG;idx[q++]=a+1;idx[q++]=a+1;idx[q++]=a+TG;idx[q++]=a+TG+1}
  terGeo.setAttribute('position',new THREE.BufferAttribute(terPos,3));terGeo.setAttribute('color',new THREE.BufferAttribute(terCol,3));terGeo.setIndex(new THREE.BufferAttribute(idx,1));
  hang(new THREE.Mesh(terGeo,plainMat(COMMON,
-  `in vec3 color;out vec3 vC;out vec3 vW;void main(){vC=color;vec3 p=position;vW=p;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  `in vec3 vC;in vec3 vW;void main(){if(uMirror<0.&&vW.y<uSea)discard;vec3 c=vC*(.82+.36*texture(tNoise,vW.xz*.021).r);
+  /* centroid: the colour is read inside the triangle. Read at the middle of the pixel it is carried on past the edge of a triangle that covers
+     only a corner of it: far ground seen flat is all slivers, and past a sliver that has one corner in the sun and one in the shade the colour
+     came out negative (to -1.6), or far too bright */
+  `in vec3 color;centroid out vec3 vC;out vec3 vW;void main(){vC=color;vec3 p=position;vW=p;p.y=uSea+(p.y-uSea)*uMirror;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  `centroid in vec3 vC;in vec3 vW;void main(){if(uMirror<0.&&vW.y<uSea)discard;vec3 c=max(vC,0.)*(.82+.36*texture(tNoise,vW.xz*.021).r);
    c=hazed(clouded(c,vW.xz),vW);
    float w=smoothstep(0.,.25,uWash*1.25-texture(tNoise,vW.xz*.0031).g);oCol=vec4(wash(c,w),1.);}`,{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})),3)}
 function paintTerrain(){
