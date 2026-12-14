@@ -55,17 +55,55 @@ river 3.0%, lakes 4.7%, archipelago 9.1%. The valley has 58%: its mountains, whi
 
 Look at several regions and seasons, not one: a drift view and one close view of a wood and of a herd. Seeds that give each region are in the output of the World check. After a change to the brush or the light, look at one world under water too, and at a valley in winter (the brightest picture: its scan gave 3.1).
 
-Then scan the picture for runaway values. The glow turns one over-bright pixel into a pale blob, and a negative one into a dark box. Nothing in the picture should be above 4; it measured 2.4.
+After a change to how an animal is painted, look at it the way the eye does when it looks closer: through a long lens, from where the eye goes. The detail an animal gets goes by how large it stands on the picture, lens included. Let the eye find a herd itself and paint that moment:
 
 ```js
-const d=PW.paint.debug,rt=d.picture,w=rt.width,h=rt.height,buf=new Uint16Array(w*h*4);
-const hf=v=>{const e=(v>>10)&31,f=v&1023;return e===0?2**-14*(f/1024):e===31?1e9:2**(e-15)*(1+f/1024)};
-let over=0,max=0;for(const yaw of [0,1.5,3,4.5]){PW.look(PW.cam.x,PW.cam.y,PW.cam.z,yaw,-.2,50);PW.paint.render(PW.now,0);
- d.renderer.readRenderTargetPixels(rt,0,0,w,h,buf);for(let i=0;i<buf.length;i++){const v=hf(buf[i]&0x7fff);if(v>4)over++;if(v>max)max=v}}
-PW.free();({over,max})
+for(let i=0;i<15000;i++){PW.drift(.2,5);if(PW.near.G&&PW.near.c>.97)break}
+PW.run(3,10);PW.near.G&&PW.near.G.d.name   // then take a screenshot
 ```
 
-The picture buffer holds half floats: read it into a `Uint16Array` as above, a `Float32Array` comes back as zeros. To find which layer a bad pixel comes from, set a mesh's `geometry.instanceCount` to 0 and scan again; `mesh.visible` is set again every frame and proves nothing.
+Add `&&PW.near.G.d.name.includes('zebra')` to wait for one kind. `PW.look(x, y, z, yaw, pitch, 8)` sets any view by hand; `PW.census()` gives the place of the first animal of each group on the ground. Look at fish from the side, and once head-on.
+
+To see four-legged kinds side by side, whatever lives in this world: `PW.census.parade(['bison','reddeer','zebra'], x, z, {walk, graze, live, rad, gap})` stands the named kinds (keys of `FAUNA`) nose to tail along x in place of the world's animals, and returns them; `walk` sets them walking straight on, `live` lets each rest, graze and walk about within `rad`. Pick ground with short grass (a tundra plain in summer) or the legs are hidden. A reload brings the world's own animals back.
+
+After a change to how many animals there are or where they live, count how many stand in the picture, over a whole loop of the eye. `PW.census.seen` holds, for the last frame painted: birds and fish at 8 px or more (on a screen 768 high), those at 24 px or more, then the same two for the animals of the ground and the water.
+
+```js
+PW.free();PW.eye.pause=false;const f=PW.census.seen,t0=PW.now,s=[0,0,0,0];
+for(let i=0;i<78;i++){PW.drift(10,10);PW.paint.render(t0+i*10,.1);for(let k=0;k<4;k++)s[k]+=f[k]}
+s.map(v=>(v/78).toFixed(1))
+```
+
+These numbers are from before the animals were set to their true size, later that day: fish were painted two to five times their size till then, and a reef that had 77 at 8 px and 12 at 24 px has 18 and 4 now. On 2026-12-14, at 8 px, air and ground together: 14 (a coral island, seed 3) to 93 (a savanna delta, seed 30) on land, 40 to 110 under water; at 24 px, 2 to 15. Before the groups were put where the eye comes it was 4 to 26, and 0.2 to 6. An animal of 8 px is a speck: what counts for the eye is the 24 px number, and a herd more than 150 away adds nothing to it.
+
+Then scan the picture for runaway values. The glow turns one over-bright pixel into a pale blob, and a negative one into a dark box. Nothing in the picture should be above 4, and nothing below zero: `neg` and `over` must both be 0. It measured 2.7 at the most. The mirror image is scanned too (not under water, where there is none): the water spreads a bad pixel of it into boxes.
+
+A bad pixel is rare, one view in twenty or less, so scan many views: this goes along the eye's loop, 20 stops and four ways to look at each, in ten seconds. Do it in three kinds of world.
+
+```js
+const d=PW.paint.debug,bufs={},out={views:0,neg:0,over:0,max:0,min:0,bad:[]};
+const hf=v=>{const e=(v>>10)&31,f=v&1023;return e===0?2**-14*(f/1024):e===31?1e9:2**(e-15)*(1+f/1024)};
+/* a half float has its sign in the top bit: mask it off and -1.9 reads as 1.9. Alpha (every fourth) is not paint. Below zero counts from 0.01: less is rounding */
+function scan(rt,name,view){const w=rt.width,h=rt.height,n=w*h*4,buf=bufs[n]||(bufs[n]=new Uint16Array(n));d.renderer.readRenderTargetPixels(rt,0,0,w,h,buf);
+ for(let i=0;i<n;i++){if((i&3)===3)continue;const b=buf[i],m=b&0x7fff;if(m<0x211F)continue;const v=hf(m);
+  if(b&0x8000){if(v>.01){out.neg++;if(-v<out.min)out.min=-v;if(out.bad.length<8){const p=i>>2;out.bad.push({in:name,x:p%w,y:p/w|0,rgb:[0,1,2].map(k=>{const q=buf[p*4+k];return+((q&0x8000?-1:1)*hf(q&0x7fff)).toFixed(3)}),view})}}}
+  else{if(v>4)out.over++;if(v>out.max)out.max=v}}}
+PW.near.off=true;for(let s=0;s<20;s++){PW.free();PW.drift(25,5);const c={...PW.cam};for(const yaw of [0,1.5,3,4.5]){const view=[c.x,c.y,c.z,yaw,-.2,50];PW.look(...view);PW.paint.render(PW.now,0);
+ scan(d.picture,'picture',view);if(!PW.W.under)scan(d.mirror,'mirror',view);out.views++}}
+PW.free();PW.near.off=false;out
+```
+
+`bad` holds the first of them: which buffer, the pixel (counted from the bottom left), its colour, and the view to give to `PW.look` to see it again. The picture buffer holds half floats: read it into a `Uint16Array` as above, a `Float32Array` comes back as zeros.
+
+To find which layer a bad pixel comes from: for a layer of strokes, set its mesh's `geometry.instanceCount` to 0 and scan again (`mesh.visible` is set again every frame and proves nothing; a layer that is filled again every frame, like the animals, gets its count back). The flat ground, the sea sheet and the sky dome are not strokes and are missed that way. Paint one mesh alone instead, after a whole frame has set the light:
+
+```js
+const m=d.scene.children.find(m=>m.renderOrder===3&&!m.geometry.isInstancedBufferGeometry);   /* the flat ground; the dome has order 0, the sea sheet 5 */
+PW.paint.render(PW.now,0);m.layers.enable(1);d.camera.layers.set(1);d.renderer.setRenderTarget(d.picture);d.renderer.clear();d.renderer.render(d.scene,d.camera);
+d.renderer.setRenderTarget(null);d.camera.layers.set(0);m.layers.disable(1);scan(d.picture,'ground alone',0);out
+```
+
+What it found on 2026-12-14: the colour of the flat ground under the strokes was carried on past the edge of its triangles (a pixel is shaded at its middle, also where a triangle covers only a corner of it), and came out negative past a sliver of far ground with one corner in the sun and one in the shade. Strokes and water hid most of them: alone, the ground had them in 6 views of 120 in a savanna delta (down to -1.6), the whole picture in 3, the mirror image in 2; a mangrove wetland and a valley in winter had them too. `centroid` on that colour cured it. Any colour that a shader takes from the corners of a triangle and that differs between them needs the same; the strokes carry theirs `flat`, one colour to a stroke.
 
 ## Eye
 
@@ -86,13 +124,27 @@ From `p`: speed and acceleration from first and second differences, the turn fro
 | Tilt | 1.0 °/s | 2 |
 | Least height over the ground | 9 units | not under 6 |
 
+Now and then the eye looks closer at a herd (`closer` in `main.js`): the head turns to it and the lens draws in, up to eight times. That turn is part of the measure, so log the lens too (`PW.near.zoom`) and take the turn times the lens: through a long lens the picture slips that much faster. `PW.near.off=true` keeps the eye from looking closer, to measure the loop alone; animals do not walk during `PW.drift`. On 2026-12-14, over eight worlds on land, the worst of each:
+
+| | Measured | At most |
+| --- | --- | --- |
+| Pan while it looks closer | 1.7 °/s | 2 |
+| Tilt | 1.2 °/s | 2 |
+| Turn times the lens | 5.4 °/s | 8 |
+| Change of the pan | 1.6 °/s² (0.01 without) | 3, and no single step that stands out |
+| The lens | 0.16 a second (16% larger each second) | 0.25 |
+
+Under water it looks closer too, at fish that are near, slow enough to follow, and at least 45 px high through the lens: jellyfish, turtles, a sunfish, a wrasse. Fish only swim while the picture is painted, so there measure with `PW.run(.1, 10)` in place of `PW.drift`, in one call without a pause (200 seconds take about 20): between two calls the page paints frames of its own, and those showed as 7 to 17 units/s² that were not there. Over 200 seconds each in a reef, a kelp forest, a bank and the deep, and on land with the animals walking: pan 1.7 °/s, tilt 0.9, turn times the lens 5.6, change of the pan 0.4, the lens 0.15.
+
+Speed and acceleration of the eye were the same with and without. Letting go of a herd with one small last step of the head (0.09°) measured as 6 to 10 °/s²: the way back now runs out to nothing. It looked closer for 50 to 190 of 900 seconds; not at all in a mangrove wetland and on a small island, where no herd stood within reach and clear of trees.
+
 Under water the eye keeps close over the floor on purpose (3 units at the least) and stays 3.5 or more under the surface.
 
 A jump in acceleration is a fault even when the speed is low: it is a sudden start. (Height that followed the ground by a plain ease gave 34 units/s²; the damped spring in `place` cured it. A wood that began at once at the water's edge gave 4 units/s² in a wetland; it comes in softly now.)
 
 ## Speed
 
-It runs beside other work at 30 frames a second, so a frame has 33 ms and should use a fraction of it. In a world with large herds (seed 27), after 40 seconds:
+It runs beside other work at 30 frames a second, so a frame has 33 ms and should use a fraction of it. In a world with large herds (seed 30, a savanna delta), after 40 seconds:
 
 ```js
 const d=PW.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4),ts=[];let t=PW.now;
@@ -102,7 +154,7 @@ ts.sort((a,b)=>a-b);({median:ts[25],p90:ts[45],size:[d.picture.width,d.picture.h
 
 It measured 6 to 7 ms at 1366x768 on the owner's laptop (GTX 1650 Ti). Say that the pane was in the background if it was: the number is then a guide, not a fact. A pane in the background can also be held back as a whole (an island that took 8 ms took 50): then only compare worlds measured one after another.
 
-Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29: woods past the map on every side) and a reef (seed 14). On 2026-12-14, in one sitting at 1280x960: island 8 ms, valley 9.5, reef 7.7, and the mangrove 13.5 before a world's plants were capped at 10000 (after it, 14% over the island). No world may have plants without end: `plant()` in `world.js` holds the cap.
+Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29: woods past the map on every side) and a reef (seed 14). On 2026-12-14, in one sitting at 1280x960: island 8 ms, valley 9.5, reef 7.7, and the mangrove 13.5 before a world's plants were capped at 10000 (after it, 14% over the island). No world may have plants without end: `plant()` in `world.js` holds the cap, and `animals()` one for the animals (`MOST`). On 2026-12-14, with three and a half times the animals on the ground, old and new in one sitting: savanna delta 8.0 and 8.5 ms, mangrove 13.2 and 14.0, kelp 7.3 and 7.3.
 
 ## Page
 

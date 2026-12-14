@@ -9,10 +9,16 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 ## What the owner wants
 
 - **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; movement is slow. They notice flicker at once.
-- **Rough brush strokes**: an impression of living things, a handful of strokes each, not models. No close-ups of animals.
+- **Rough brush strokes**: an impression of living things, a handful of strokes each, not models.
+- **Animals at their true size.** None is painted larger to be seen: far off it may be small, or hidden. To show them the eye
+  looks closer at a herd now and then, through a longer lens (`closer` in `main.js`); one that stands large on the picture
+  gets more strokes. That is only worth it if they are nice to look at: the owner found them not so on 2026-12-14.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
 - **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
-  water), and in which of the region's kinds live there. Few large animals; crowds only of small ones.
+  water), and in which of the region's kinds live there. Few large animals; crowds only of small ones
+  (`few` and `crowd` in `world.js`).
+- **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
+  really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
@@ -29,12 +35,15 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   Firefox. First make sure nothing can show old code: one server only, run from this checkout. Stop a server left from an
   earlier session of this project; leave other projects' servers alone.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
+- Painting, reworking or adding a plant or an animal goes by `/repaint`: one standard for all of them, so that no session
+  invents its own. `beasts.js` is the example.
 - No build step, plain ES modules, three.js from `vendor/`. A library or more files are fine when they make it better.
 - A line goes into this file only if every session needs it.
 
 ## Rules
 
-- **A seed fixes the world.** Land, light, season, species and their places come from `world.js` and its own generator alone.
+- **A seed fixes the world.** Land, light, season, species, their places and the loop the eye goes come from `world.js` and its
+  own generators alone.
   Painting and the eye use `Math.random` or their own `mkRng`, and never change the world object, or the same seed stops giving
   the same world. Changing what a seed gives between versions is fine.
 - **Nothing may pop.** A new mark is drawn on from its `birth` second; sky and water are repainted over their old colour.
@@ -45,7 +54,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   not a number. Clamp what a soft stroke puts out: on a sliver of a triangle seen edge-on, the coordinates at a sample lie far
   outside the stroke. One such pixel is smeared by the glow into a blob, or by the mirror into boxes on the water.
 - **The eye is measured, not judged by eye:** speed, acceleration and turn, over a whole loop (`/check` has the numbers). A jump
-  in acceleration is a fault even at low speed.
+  in acceleration is a fault even at low speed. Through a long lens a turn shows enlarged: count it times the lens.
 - **The water's edge** is the sea sheet fading out with the depth read from the height texture, not the sheet cutting the land;
   surf is water flecks that turn pale along the shore.
 - **The ground has one height**, on the map and past its edge: `groundAt` in `world.js`. `groundH` in `brush.js` is the same sum
