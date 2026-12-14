@@ -104,6 +104,14 @@ function land(W,R){const h=W.h=new Float32Array(HN*HN),ox=R()*900,oz=R()*900,lay
  W.bed=Math.min(n?s/n:SEA-12,SEA-12);
  W.out={dx:L.out===.5?cr:0,dz:L.out===.5?sr:0,off:L.out===1?-1e6:L.out?(lay==='delta'?dS:-cOff)-32:1e6,base:SEA+3.7}}
 
+/* where the eye goes: round the middle of the land (W.mid), in a loop about as wide as the land is (W.ring), and where the land goes on
+   past the map no further out than W.reach. main.js sends the eye round it; the animals live where it comes. */
+function middle(W){const h=W.h,c=WS/(HN-1);let sx=0,sz=0,n=0,s2=0;
+ for(let j=0;j<HN;j+=4)for(let i=0;i<HN;i+=4)if(h[j*HN+i]>SEA+.5){sx+=i*c-HALF;sz+=j*c-HALF;n++}
+ let cx=n?sx/n:0,cz=n?sz/n:0;if(LAYOUTS[W.layout].out){cx=clamp(cx,-45,45);cz=clamp(cz,-45,45)}
+ for(let j=0;j<HN;j+=4)for(let i=0;i<HN;i+=4)if(h[j*HN+i]>SEA+.5)s2+=(i*c-HALF-cx)**2+(j*c-HALF-cz)**2;
+ W.mid=[cx,cz];W.ring=Math.min(clamp((n?Math.sqrt(s2/n):100)*1.02+18,80,165),W.reach)}
+
 /* the way the ground faces */
 export function nrm(W,x,z){const e=1.6,dx=groundAt(W,x-e,z)-groundAt(W,x+e,z),dz=groundAt(W,x,z-e)-groundAt(W,x,z+e),l=Math.hypot(dx,2*e,dz);return[dx/l,2*e/l,dz/l]}
 /* where woods stand (0 to 1) and which kind leads there: two slow noises, the world's own */
@@ -141,11 +149,35 @@ function plant(W,R){const B=W.biomeDef,byReg=W.plantsIn=Array.from({length:NR},(
 
 /* THE ANIMALS. Groups with a home: a meadow, a wood, a shore, shallows, open water, a channel, the sea beyond the land, the crags, the
    air; under water all of them swim. A world takes the kinds of its part of the Earth one after another, and keeps those that find a
-   home in it: no whales on a meadow, no herds on a reef. */
-const AIR={flock:1,soar:1,school:1,glide:1,jelly:1};
-function animals(W,R){const G=W.groups=[],B=W.biomeDef;W.fauna=[];
- const open=(x,z)=>woodAt(W,x,z)<B.woodAt+.02||B.cover<.3;
- const find=(hab)=>{for(let t=0;t<300;t++){const x=(R()-.5)*WS*.84,z=(R()-.5)*WS*.84,e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
+   home in it: no whales on a meadow, no herds on a reef. A group looks for its home first in the band the eye looks across from near by
+   (inside its loop, not at the very middle), then anywhere within the loop, and only then in the rest of the map: a herd 200 away is a
+   speck, and one on the far side of a plain that goes on past the map is never seen at all. Of the small kinds there are more groups
+   than of the large ones, and a kind that is given as keeping to one group (a bear, a pride of lions) stays scarce. */
+/* THE LOOP OF THE EYE (main.js follows it): how its ring wanders, which way round, where it starts. It is part of the world, from a generator of
+   its own, so that what lives under water can be where the eye comes: at its true size a fish is not seen from far */
+function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:R()}}
+export function trackAt(W,th){const e=W.eye,r=W.ring+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2);return[W.mid[0]+Math.cos(th)*r,W.mid[1]+Math.sin(th)*r,r]}
+const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=2800;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
+/* fish are painted at their true size, and a small fish alone is not seen: of the kinds that school, the smaller the fish the larger the school */
+/* few large animals: the larger a kind that walks, the fewer of it a world holds. Crowds are for the small */
+const few=d=>d.form!=='quad'?1e9:d.size>=1.8?8:d.size>=1?24:d.size>=.7?40:1e9;
+const crowd=d=>d.n[1]<12?1:d.form==='jelly'?2:d.form!=='school'?1:d.size<.15?5:d.size<.3?3.5:d.size<.6?2.4:d.size<1.1?1.5:1;
+/* how many groups more than a kind is given, from and to */
+function more(d){const s=d.size||d.span||1,one=d.groups?d.groups[1]===1:d.n[1]<=2,f=d.form;   /* one: a kind that lives alone, or as a pair, or a mother with her young */
+ return f==='whale'?[0,0]:f==='dolphin'||f==='soar'||f==='flock'?[1,1]:f==='glide'?(s>=3?[0,1]:[1,1]):f==='jelly'?[1,2]:f==='school'?(s>3?[0,0]:s>=.6?[1,1]:[1,2])
+  /* on the ground and on the water */
+  :s>=1.8?[0,one?0:1]:s>=.7?(one?[0,1]:[2,4]):one?[1,2]:[3,5]}
+function animals(W,R){const G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
+ /* what the land feeds: where little grows, and under snow, there are fewer herds on it, and smaller ones */
+ const lean=W.snow?1:B.lean||0;
+ /* hunters and herds stand apart: no bear lies among the caribou */
+ const apart=(x,z,h)=>{let m=1e9;for(const o of G)if(!o.air&&o.sp.def.form==='quad'&&!!o.sp.def.hunt!==h)m=Math.min(m,Math.hypot(o.x-x,o.z-z));return m};
+ /* open land: outside the woods, and where the woods are thin (a savanna, a desert, the tundra) among their trees as well */
+ const open=(x,z)=>B.cover<=.6||woodAt(W,x,z)<B.woodAt+.04;
+ const find=(hab)=>{for(let t=0;t<340;t++){let x,z;
+   if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
+   else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
+   const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
    if(hab==='meadow'&&e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z))return[x,z];
    if(hab==='wood'&&e>1.5&&e<W.treeline&&n[1]>.95)return[x,z];
    if(hab==='crag'&&e>16&&n[1]>.78&&n[1]<.95)return[x,z];
@@ -156,14 +188,22 @@ function animals(W,R){const G=W.groups=[],B=W.biomeDef;W.fauna=[];
    if(hab==='sea'&&e<-9)return[x,z]}
   return null};
  const has={},can=hab=>hab in has?has[hab]:(has[hab]=!!find(hab));
- const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return!d.when||d.when.includes(W.season)}),999),want=draw(R,B.faunaN);
+ const gone=(B.season[W.season]||{}).away||[];   /* the birds that leave for the winter */
+ const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
   if(d.needs&&!can(d.needs))continue;
-  const ng=d.groups?draw(R,d.groups):1;let placed=0;
-  for(let g=0;g<ng;g++){const n=d.n[0]+Math.floor(Math.pow(R(),1.5)*(d.n[1]-d.n[0]+1));
-   if(air){const a0=R()*TAU,rad=d.rad?lerp(d.rad[0],d.rad[1],R()):d.form==='soar'?lerp(30,70,R()):lerp(90,190,R());
-    G.push({sp:a,n,air:true,cx:(R()-.5)*160,cz:(R()-.5)*160,rad,ph:a0,alt:d.alt?lerp(d.alt[0],d.alt[1],R()):lerp(18,40,R()),dir:R()<.5?1:-1,r:R()});placed++;continue}
-   const at=find(d.hab)||(d.hab==='crag'?find('meadow'):null);if(!at)break;
+  const walks=d.form==='quad',thin=walks?lean:0,ng=(d.groups?draw(R,d.groups):1)+Math.round(draw(R,more(d))*(1-.8*thin)),big=(d.size||d.span||1)>=1.8,spread=Math.min(80,W.ring*.7),cr=W.under?crowd(d):1;let placed=0,mine=0;
+  /* no kind takes more than a quarter of what a world may hold: the kinds that come after it have their share */
+  for(let g=0;g<ng&&all<most&&mine<Math.min(most*.25,few(d)*(1-.5*thin));g++){const n=Math.max(1,Math.round((d.n[0]+Math.floor(Math.pow(R(),big?1.5:1)*(d.n[1]-d.n[0]+1)))*cr*(d.size>=.7?1-.3*thin:1)));
+   if(air){all+=n;mine+=n;const a0=R()*TAU;let rad=d.rad?lerp(d.rad[0],d.rad[1],R()):d.form==='soar'?lerp(30,70,R()):lerp(90,190,R()),cx=mx+(R()-.5)*2*spread,cz=mz+(R()-.5)*2*spread;
+    /* under water: what hangs over one place, or sails round one, has that place on the loop of the eye or a little inside it, where it looks;
+       a school that travels goes round the middle on a loop as wide as the eye's, and crosses its way again and again */
+    if(W.under){const [tx,tz,tr]=trackAt(W,R()*TAU),k=1+lerp(-18,6,R())/tr,q=R(),q2=R(),q3=R();
+     if(d.hover||d.form!=='school'){cx=mx+(tx-mx)*k;cz=mz+(tz-mz)*k}else if(d.rad[1]<=120){cx=mx+(q-.5)*24;cz=mz+(q2-.5)*24;rad=W.ring*lerp(.78,1.02,q3)}}
+    G.push({sp:a,n,air:true,cx,cz,rad,ph:a0,alt:d.alt?lerp(d.alt[0],d.alt[1],R()):lerp(18,40,R()),dir:R()<.5?1:-1,r:R()});placed++;continue}
+   /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */
+   let at=null,far=-1;for(let t=0;t<16;t++){const c=find(d.hab)||(d.hab==='crag'?find('meadow'):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>far){far=m;at=c}if(m>80)break}
+   if(!at||far<(d.hunt?80:60))break;all+=n;mine+=n;
    G.push({sp:a,n,x:at[0],z:at[1],rad:d.form==='whale'?40:Math.max(5,Math.sqrt(n)*lerp(3.4,5.5,R())*(d.spread||1)),r:R()});placed++}
   if(placed)W.fauna.push(a)}}
 
@@ -180,7 +220,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  W.far=Math.round(lerp(B.far[0],B.far[1],R()))+(lay==='valley'?4:0);W.farH=lerp(.6,1.3,R())*(lay==='valley'?1.5:1);
  /* in a mountain valley: how high the trees go, and from where the snow lies all year (in winter it lies everywhere) */
  W.treeline=lay==='valley'?lerp(46,64,R()):1e9;W.snowline=lay==='valley'?lerp(78,112,R())-(W.season==='summer'?0:18):1e9;
- land(W,R);
+ land(W,R);middle(W);track(W);
  /* under water: how far above the highest ground the surface lies, and how fast the light goes out on the way down */
  if(W.under){let mx=-1e9;for(let i=0;i<W.h.length;i++)if(W.h[i]>mx)mx=W.h[i];W.surf=mx+lerp(B.under.over[0],B.under.over[1],R());W.att=B.under.att}
  /* who lives here: some of the kinds this part of the Earth has, in shares of their own */

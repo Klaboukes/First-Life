@@ -395,8 +395,10 @@ Object.assign(LOW,{
 });
 
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
-   neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped. */
-const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.25,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
+   neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
+   What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
+   of a male). A bird on the water may have a bill of its own colour. */
+const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.12,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
 const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o});
 const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
 const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:'shallows',...o});
@@ -406,13 +408,13 @@ export const FAUNA={
  reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,groups:[1,2]}),
  caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,groups:[1,3],spread:1.4}),
  reddeer:Q('Red deer','Cervus elaphus',1.3,[4,10],'meadow',G(.3,.15,.07),G(.36,.2,.1),{antler:'branch',groups:[1,2]}),
- fallow:Q('Fallow deer','Dama dama',.95,[4,9],'meadow',G(.36,.2,.09),G(.62,.5,.38),{antler:'branch',groups:[1,2]}),
- sika:Q('Sika deer','Cervus nippon',.9,[3,8],'meadow',G(.34,.18,.08),G(.6,.48,.36),{antler:'branch',groups:[1,2]}),
- pony:Q('Exmoor pony','Equus ferus caballus',1.3,[4,9],'meadow',G(.2,.1,.05),G(.3,.17,.08),{len:1.3,deep:.52,neck:.5,na:.75,head:.36,mane:G(.05,.04,.04),tail:1,groups:[1,1]}),
- camargue:Q('Camargue horse','Equus ferus caballus',1.4,[4,9],'shore',G(.8,.78,.72),G(.66,.64,.6),{len:1.3,deep:.5,neck:.5,na:.75,head:.36,mane:G(.7,.68,.62),tail:1,groups:[1,1]}),
+ fallow:Q('Fallow deer','Dama dama',.95,[4,9],'meadow',G(.36,.2,.09),G(.62,.5,.38),{antler:'branch',mark:'spot',groups:[1,2]}),
+ sika:Q('Sika deer','Cervus nippon',.9,[3,8],'meadow',G(.34,.18,.08),G(.6,.48,.36),{antler:'branch',mark:'spot',groups:[1,2]}),
+ pony:Q('Exmoor pony','Equus ferus caballus',1.3,[4,9],'meadow',G(.2,.1,.05),G(.3,.17,.08),{len:1.3,deep:.52,neck:.5,na:.75,head:.42,mane:G(.05,.04,.04),tail:1,groups:[1,1]}),
+ camargue:Q('Camargue horse','Equus ferus caballus',1.4,[4,9],'shore',G(.8,.78,.72),G(.66,.64,.6),{len:1.3,deep:.5,neck:.5,na:.75,head:.42,mane:G(.7,.68,.62),tail:1,groups:[1,1]}),
  elephant:Q('African elephant','Loxodonta africana',3.1,[3,7],'meadow',G(.19,.17,.16),G(.26,.23,.21),{len:1.15,deep:.66,leg:.44,neck:.1,na:.15,head:.42,trunk:1,ears:1,thick:1,groups:[1,2]}),
- giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,groups:[1,2]}),
- zebra:Q('Plains zebra','Equus quagga',1.35,[6,14],'meadow',G(.78,.76,.72),G(.05,.05,.05),{len:1.3,deep:.5,neck:.46,na:.7,head:.34,mane:G(.08,.08,.08),tail:1,groups:[1,2]}),
+ giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,mark:'patch',groups:[1,2]}),
+ zebra:Q('Plains zebra','Equus quagga',1.35,[6,14],'meadow',G(.78,.76,.72),G(.05,.05,.05),{len:1.1,deep:.5,neck:.5,na:.7,head:.42,mane:G(.08,.08,.08),tail:1,mark:'stripe',groups:[1,2]}),
  wildebeest:Q('Blue wildebeest','Connochaetes taurinus',1.35,[9,22],'meadow',G(.14,.13,.14),G(.08,.07,.07),{deep:.5,neck:.3,na:.25,head:.36,hump:.1,horn:1,tail:1,groups:[1,2],spread:1.3}),
  gazelle:Q('Thomson\'s gazelle','Eudorcas thomsonii',.7,[6,14],'meadow',G(.6,.38,.17),G(.86,.8,.7),{horn:1,pale:1,groups:[1,2]}),
  bison:Q('American bison','Bison bison',1.85,[6,16],'meadow',G(.09,.055,.035),G(.17,.1,.06),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.15,head:.4,hump:.3,horn:1,groups:[1,2],spread:1.3}),
@@ -429,7 +431,7 @@ export const FAUNA={
  /* birds on the wing, in flocks: span is the wing span, vee: they fly in a line or a V, glide: how much of the time they sail */
  gull:F('Herring gull','Larus argentatus',1.4,[8,20],G(.86,.86,.86),{tip:G(.4,.42,.46),glide:.55,groups:[1,2]}),
  yellowgull:F('Yellow-legged gull','Larus michahellis',1.4,[8,18],G(.86,.86,.86),{tip:G(.36,.38,.42),glide:.55,groups:[1,2]}),
- tern:F('Arctic tern','Sterna paradisaea',.8,[10,24],G(.9,.9,.9),{tip:G(.6,.62,.66),glide:.3,groups:[1,2]}),
+ tern:F('Arctic tern','Sterna paradisaea',.8,[10,24],G(.9,.9,.9),{tip:G(.6,.62,.66),glide:.3,groups:[1,2],when:['summer','autumn']}),
  whitetern:F('White tern','Gygis alba',.75,[8,20],G(.95,.95,.95),{glide:.3,groups:[1,2]}),
  swift:F('Common swift','Apus apus',.44,[16,40],G(.05,.045,.045),{glide:.5,fast:1.7,swirl:1,alt:[10,30]}),
  greylag:F('Greylag goose','Anser anser',1.6,[9,21],G(.36,.32,.28),{tip:G(.14,.12,.11),vee:1,alt:[26,48]}),
@@ -457,13 +459,13 @@ export const FAUNA={
  egret:Wd('Great egret','Ardea alba',.95,[2,5],G(.95,.95,.93),{legc:G(.06,.06,.06),groups:[1,2]}),
  crane:Wd('Common crane','Grus grus',1.15,[2,7],G(.5,.5,.52),{col2:G(.1,.1,.11),legc:G(.1,.1,.1),bustle:1,hab:'shore',groups:[1,2]}),
  redcrowned:Wd('Red-crowned crane','Grus japonensis',1.45,[2,6],G(.95,.95,.93),{col2:G(.05,.05,.05),legc:G(.1,.1,.1),bustle:1,crown:G(.85,.05,.05),hab:'shore',groups:[1,2]}),
- sandhill:Wd('Sandhill crane','Antigone canadensis',1.15,[3,9],G(.5,.47,.44),{col2:G(.6,.42,.3),legc:G(.1,.1,.1),bustle:1,crown:G(.8,.08,.06),hab:'shore',groups:[1,2]}),
+ sandhill:Wd('Sandhill crane','Antigone canadensis',1.15,[3,9],G(.45,.46,.48),{col2:G(.47,.43,.39),legc:G(.1,.1,.1),bustle:1,crown:G(.8,.08,.06),hab:'shore',groups:[1,2]}),
  crownedcrane:Wd('Grey crowned crane','Balearica regulorum',1.05,[2,6],G(.42,.42,.46),{col2:G(.9,.88,.8),legc:G(.1,.1,.1),bustle:1,crown:G(.9,.72,.2),hab:'shore'}),
  whitestork:Wd('White stork','Ciconia ciconia',1.05,[2,5],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.85,.25,.1),hab:'shore'}),
  /* birds on the water */
- muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{neck:.8}),
- whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{neck:.85,straight:1}),
- trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{neck:.85,straight:1}),
+ muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{neck:.8,bill:G(.9,.4,.08)}),
+ whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{neck:.85,straight:1,bill:G(.9,.75,.1)}),
+ trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{neck:.85,straight:1,bill:G(.05,.05,.05)}),
  loon:Sw('Black-throated loon','Gavia arctica',.75,[1,3],G(.06,.06,.07),{neck:.3,col2:G(.6,.6,.62),groups:[1,2]}),
  mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.7,.36,.1),{neck:.22,col2:G(.9,.85,.7)}),
  eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.92,.92,.9),{neck:.22,col2:G(.05,.05,.05)}),
@@ -477,8 +479,8 @@ export const FAUNA={
 };
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
-const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1};
-const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1},hare={len:1.3,deep:.6,leg:.42,neck:.2,na:.6,head:.42},monkey={len:1.15,deep:.52,leg:.5,neck:.2,na:.5,head:.42,tail:1,nograze:1};
+const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
+const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.3,deep:.6,leg:.42,neck:.2,na:.6,head:.42,ear:2.3},monkey={len:1.15,deep:.52,leg:.5,neck:.2,na:.5,head:.42,tail:1,nograze:1,ear:.5};
 /* under water. A fish: size is its length, deep how deep its body is as a share of that, alt how far above the floor it swims, rad how wide its round is,
    speed, hover (it stays about one place), shark (a fin on the back), fluke (a tail that lies flat, as a whale's). A ray or a turtle glides on two wings. */
 const Fi=(name,latin,size,n,col,o={})=>({name,latin,form:'school',size,n,col,rad:[40,120],...o});
@@ -493,13 +495,13 @@ Object.assign(FAUNA,{
  roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3]}),
  boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,groups:[1,2]}),
  brownhare:Q('European hare','Lepus europaeus',.32,[1,3],'meadow',G(.5,.38,.24),G(.6,.5,.36),{...hare,groups:[1,3]}),
- lion:Q('Lion','Panthera leo',1.1,[2,5],'meadow',G(.62,.46,.26),G(.7,.55,.34),{...cat,groups:[1,1]}),
+ lion:Q('Lion','Panthera leo',1.1,[2,5],'meadow',G(.62,.46,.26),G(.7,.55,.34),{...cat,ruff:G(.3,.17,.07),groups:[1,1]}),
  impala:Q('Impala','Aepyceros melampus',.9,[8,20],'meadow',G(.6,.34,.14),G(.84,.76,.62),{horn:1,pale:1,groups:[1,2]}),
  buffalo:Q('African buffalo','Syncerus caffer',1.5,[6,16],'meadow',G(.07,.06,.055),G(.12,.1,.09),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.05,head:.4,horn:2,thick:1,groups:[1,2],spread:1.3}),
  warthog:Q('Common warthog','Phacochoerus africanus',.65,[2,6],'meadow',G(.3,.26,.23),G(.38,.33,.29),{...pig,tail:1,groups:[1,2]}),
- hippo:Q('Hippopotamus','Hippopotamus amphibius',1.5,[2,6],'shore',G(.3,.24,.24),G(.42,.32,.32),{len:1.5,deep:.74,leg:.3,neck:.1,na:-.05,head:.46,thick:1,groups:[1,1]}),
- cheetah:Q('Cheetah','Acinonyx jubatus',.8,[1,3],'meadow',G(.68,.52,.28),G(.3,.22,.12),{...cat,deep:.36,leg:.62,head:.3,groups:[1,1]}),
- hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,groups:[1,1]}),
+ hippo:Q('Hippopotamus','Hippopotamus amphibius',1.5,[2,6],'shore',G(.3,.24,.24),G(.42,.32,.32),{len:1.5,deep:.74,leg:.3,neck:.1,na:-.05,head:.46,thick:1,ear:.45,groups:[1,1]}),
+ cheetah:Q('Cheetah','Acinonyx jubatus',.8,[1,3],'meadow',G(.68,.52,.28),G(.3,.22,.12),{...cat,deep:.36,leg:.62,head:.3,mark:'spot',groups:[1,1]}),
+ hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,mark:'spot',groups:[1,1]}),
  baboon:Q('Olive baboon','Papio anubis',.6,[6,14],'meadow',G(.3,.28,.18),G(.4,.37,.25),{...monkey,groups:[1,1]}),
  eland:Q('Common eland','Taurotragus oryx',1.6,[4,10],'meadow',G(.56,.44,.3),G(.66,.56,.42),{deep:.56,neck:.3,na:.4,head:.34,hump:.1,horn:1,groups:[1,1]}),
  jackal:Q('Black-backed jackal','Lupulella mesomelas',.42,[1,2],'meadow',G(.56,.36,.18),G(.2,.19,.18),{...dog,groups:[1,2]}),
@@ -521,8 +523,8 @@ Object.assign(FAUNA,{
  ibex:Q('Alpine ibex','Capra ibex',.9,[4,10],'crag',G(.4,.31,.22),G(.52,.43,.32),{deep:.54,neck:.3,na:.6,horn:2,groups:[1,2]}),
  chamois:Q('Chamois','Rupicapra rupicapra',.78,[4,10],'crag',G(.3,.2,.12),G(.56,.46,.34),{neck:.34,na:.7,horn:1,groups:[1,2]}),
  marmot:Q('Alpine marmot','Marmota marmota',.28,[3,9],'meadow',G(.44,.33,.2),G(.56,.45,.3),{len:1.4,deep:.7,leg:.3,neck:.16,na:.6,head:.44,thick:1,groups:[1,3]}),
- tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55}),
- chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,groups:[1,2]}),
+ tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55,mark:'stripe'}),
+ chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2]}),
  rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,groups:[1,1]}),
  /* more birds on the wing */
  starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,fast:1.6,swirl:1,alt:[12,34]}),
@@ -622,55 +624,55 @@ Object.assign(FAUNA,{
  whitesided:{name:'Pacific white-sided dolphin',latin:'Lagenorhynchus obliquidens',form:'dolphin',hab:'sea',n:[5,11],size:2.3,col:G(.14,.16,.19)},
  irrawaddy:{name:'Irrawaddy dolphin',latin:'Orcaella brevirostris',form:'dolphin',hab:'channel',n:[2,5],size:2.3,col:G(.34,.36,.4)},
  /* A CORAL REEF */
- fusilier:Fi('Yellowtail fusilier','Caesio cuning',.5,[30,70],G(.2,.5,.8),{col2:G(.9,.8,.1),alt:[6,13],speed:3,groups:[1,2]}),
- chromis:Fi('Blue-green chromis','Chromis viridis',.22,[40,90],G(.3,.85,.7),{alt:[2,5],speed:.7,hover:1,rad:[6,14],groups:[1,3]}),
- anthias:Fi('Sea goldie','Pseudanthias squamipinnis',.25,[40,90],G(.98,.45,.1),{col2:G(.9,.3,.5),alt:[2,6],speed:.7,hover:1,rad:[6,14],groups:[2,3]}),
- bluetang:Fi('Blue tang','Paracanthurus hepatus',.5,[6,16],G(.1,.25,.9),{col2:G(.03,.03,.1),deep:.45,tail:G(.95,.85,.1),alt:[3,7],speed:1.6}),
- yellowtang:Fi('Yellow tang','Zebrasoma flavescens',.4,[8,22],G(.98,.85,.08),{deep:.5,alt:[2,6],speed:1.4}),
- moorishidol:Fi('Moorish idol','Zanclus cornutus',.45,[3,8],G(.95,.93,.8),{col2:G(.05,.05,.05),deep:.6,alt:[3,7],speed:1.2}),
- bannerfish:Fi('Schooling bannerfish','Heniochus diphreutes',.4,[14,34],G(.95,.95,.92),{col2:G(.05,.05,.05),deep:.6,tail:G(.95,.8,.1),alt:[6,13],speed:1.5}),
- butterflyfish:Fi('Threadfin butterflyfish','Chaetodon auriga',.3,[4,10],G(.95,.93,.85),{col2:G(.98,.75,.1),deep:.6,alt:[2,5],speed:.8,hover:1,rad:[8,18],groups:[1,3]}),
- trevally:Fi('Bigeye trevally','Caranx sexfasciatus',1.2,[20,50],G(.6,.66,.7),{col2:G(.8,.85,.88),deep:.36,alt:[9,15],speed:3.5}),
- barracuda:Fi('Blackfin barracuda','Sphyraena qenie',1.6,[20,45],G(.55,.6,.64),{col2:G(.25,.28,.3),deep:.14,alt:[9,15],speed:1.8}),
- parrotfish:Fi('Spotted parrotfish','Cetoscarus ocellatus',1.0,[2,6],G(.1,.65,.6),{col2:G(.9,.5,.6),deep:.4,alt:[2,5],speed:1.2}),
- batfish:Fi('Longfin batfish','Platax teira',.9,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),deep:.9,alt:[6,13],speed:1.2}),
- humphead:Fi('Humphead wrasse','Cheilinus undulatus',2.6,[1,2],G(.15,.5,.5),{col2:G(.1,.35,.45),deep:.45,alt:[4,9],speed:1.2}),
- blacktip:Fi('Blacktip reef shark','Carcharhinus melanopterus',2.6,[1,3],G(.5,.45,.4),{col2:G(.75,.72,.68),deep:.2,shark:1,alt:[4,10],speed:2.6,groups:[1,2]}),
+ fusilier:Fi('Yellowtail fusilier','Caesio cuning',.35,[30,70],G(.2,.5,.8),{col2:G(.9,.8,.1),alt:[6,13],speed:3,groups:[1,2]}),
+ chromis:Fi('Blue-green chromis','Chromis viridis',.08,[40,90],G(.3,.85,.7),{alt:[2,5],speed:.7,hover:1,rad:[6,14],groups:[1,3]}),
+ anthias:Fi('Sea goldie','Pseudanthias squamipinnis',.1,[40,90],G(.98,.45,.1),{col2:G(.9,.3,.5),alt:[2,6],speed:.7,hover:1,rad:[6,14],groups:[2,3]}),
+ bluetang:Fi('Blue tang','Paracanthurus hepatus',.25,[6,16],G(.1,.25,.9),{col2:G(.03,.03,.1),deep:.45,tail:G(.95,.85,.1),alt:[3,7],speed:1.6}),
+ yellowtang:Fi('Yellow tang','Zebrasoma flavescens',.18,[8,22],G(.98,.85,.08),{deep:.5,alt:[2,6],speed:1.4}),
+ moorishidol:Fi('Moorish idol','Zanclus cornutus',.2,[3,8],G(.95,.93,.8),{col2:G(.05,.05,.05),deep:.6,alt:[3,7],speed:1.2}),
+ bannerfish:Fi('Schooling bannerfish','Heniochus diphreutes',.18,[14,34],G(.95,.95,.92),{col2:G(.05,.05,.05),deep:.6,tail:G(.95,.8,.1),alt:[6,13],speed:1.5}),
+ butterflyfish:Fi('Threadfin butterflyfish','Chaetodon auriga',.2,[4,10],G(.95,.93,.85),{col2:G(.98,.75,.1),deep:.6,alt:[2,5],speed:.8,hover:1,rad:[8,18],groups:[1,3]}),
+ trevally:Fi('Bigeye trevally','Caranx sexfasciatus',.7,[20,50],G(.6,.66,.7),{col2:G(.8,.85,.88),deep:.36,alt:[9,15],speed:3.5}),
+ barracuda:Fi('Blackfin barracuda','Sphyraena qenie',1,[20,45],G(.55,.6,.64),{col2:G(.25,.28,.3),deep:.14,alt:[9,15],speed:1.8}),
+ parrotfish:Fi('Spotted parrotfish','Cetoscarus ocellatus',.55,[2,6],G(.1,.65,.6),{col2:G(.9,.5,.6),deep:.4,alt:[2,5],speed:1.2}),
+ batfish:Fi('Longfin batfish','Platax teira',.5,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),deep:.9,alt:[6,13],speed:1.2}),
+ humphead:Fi('Humphead wrasse','Cheilinus undulatus',1.3,[1,2],G(.15,.5,.5),{col2:G(.1,.35,.45),deep:.45,alt:[4,9],speed:1.2}),
+ blacktip:Fi('Blacktip reef shark','Carcharhinus melanopterus',1.5,[1,3],G(.5,.45,.4),{col2:G(.75,.72,.68),deep:.2,shark:1,alt:[4,10],speed:2.6,groups:[1,2]}),
  greenturtle:Gl('Green sea turtle','Chelonia mydas',1.6,[1,2],G(.3,.32,.2),{shell:G(.36,.3,.16),alt:[5,11],groups:[1,2]}),
- manta:Gl('Reef manta ray','Mobula alfredi',5.5,[1,3],G(.05,.06,.08),{alt:[10,15]}),
- eagleray:Gl('Spotted eagle ray','Aetobatus ocellatus',2.4,[2,6],G(.12,.14,.2),{alt:[6,12]}),
- moonjelly:Je('Moon jellyfish','Aurelia aurita',.5,[10,26],G(.8,.85,.95),{alt:[7,14]}),
+ manta:Gl('Reef manta ray','Mobula alfredi',3.5,[1,3],G(.05,.06,.08),{alt:[10,15]}),
+ eagleray:Gl('Spotted eagle ray','Aetobatus ocellatus',1.8,[2,6],G(.12,.14,.2),{alt:[6,12]}),
+ moonjelly:Je('Moon jellyfish','Aurelia aurita',.3,[10,26],G(.8,.85,.95),{alt:[7,14]}),
  /* A KELP FOREST */
- garibaldi:Fi('Garibaldi','Hypsypops rubicundus',.55,[2,6],G(.98,.4,.05),{deep:.5,alt:[2,6],speed:.7,hover:1,rad:[8,18],groups:[2,4]}),
- blacksmith:Fi('Blacksmith','Chromis punctipinnis',.4,[30,70],G(.25,.33,.5),{col2:G(.15,.2,.3),deep:.4,alt:[5,13],speed:1.2,groups:[1,2]}),
- senorita:Fi('Señorita','Oxyjulis californica',.35,[14,34],G(.9,.6,.25),{deep:.2,alt:[3,9],speed:1.5}),
- kelpbass:Fi('Kelp bass','Paralabrax clathratus',.9,[3,9],G(.36,.34,.2),{col2:G(.6,.56,.4),deep:.32,alt:[4,10],speed:.8,hover:1,rad:[12,26]}),
- sheephead:Fi('California sheephead','Bodianus pulcher',1.2,[1,3],G(.8,.2,.15),{col2:G(.06,.06,.07),deep:.4,alt:[2,6],speed:1,groups:[1,2]}),
- leopardshark:Fi('Leopard shark','Triakis semifasciata',2.2,[2,6],G(.5,.46,.4),{col2:G(.2,.18,.16),deep:.16,shark:1,alt:[1.5,4],speed:1.6}),
- sardine:Fi('Pacific sardine','Sardinops sagax',.4,[60,120],G(.6,.68,.75),{col2:G(.85,.9,.92),deep:.2,alt:[8,15],speed:3}),
- giantseabass:Fi('Giant sea bass','Stereolepis gigas',3.2,[1,1],G(.2,.2,.2),{col2:G(.3,.3,.3),deep:.42,alt:[3,7],speed:.8}),
- harborseal:Fi('Harbor seal','Phoca vitulina',2.4,[1,3],G(.4,.4,.4),{col2:G(.6,.6,.6),deep:.3,fluke:1,alt:[6,14],speed:3}),
- sealion:Fi('California sea lion','Zalophus californianus',3,[2,5],G(.3,.2,.13),{deep:.26,fluke:1,alt:[8,15],speed:4}),
- opaleye:Fi('Opaleye','Girella nigricans',.6,[8,20],G(.3,.4,.33),{deep:.42,alt:[3,8],speed:1}),
- halfmoon:Fi('Halfmoon','Medialuna californiensis',.5,[10,24],G(.36,.45,.56),{deep:.42,alt:[5,12],speed:1.3}),
- jackmackerel:Fi('Pacific jack mackerel','Trachurus symmetricus',.7,[40,80],G(.45,.55,.5),{col2:G(.8,.85,.8),deep:.22,alt:[8,15],speed:2.5}),
- batray:Gl('Bat ray','Myliobatis californica',2.2,[1,4],G(.2,.17,.14),{alt:[2,6]}),
- seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.9,[6,16],G(.85,.5,.2),{alt:[8,15],long:1}),
+ garibaldi:Fi('Garibaldi','Hypsypops rubicundus',.3,[2,6],G(.98,.4,.05),{deep:.5,alt:[2,6],speed:.7,hover:1,rad:[8,18],groups:[2,4]}),
+ blacksmith:Fi('Blacksmith','Chromis punctipinnis',.25,[30,70],G(.25,.33,.5),{col2:G(.15,.2,.3),deep:.4,alt:[5,13],speed:1.2,groups:[1,2]}),
+ senorita:Fi('Señorita','Oxyjulis californica',.2,[14,34],G(.9,.6,.25),{deep:.2,alt:[3,9],speed:1.5}),
+ kelpbass:Fi('Kelp bass','Paralabrax clathratus',.5,[3,9],G(.36,.34,.2),{col2:G(.6,.56,.4),deep:.32,alt:[4,10],speed:.8,hover:1,rad:[12,26]}),
+ sheephead:Fi('California sheephead','Bodianus pulcher',.6,[1,3],G(.8,.2,.15),{col2:G(.06,.06,.07),deep:.4,alt:[2,6],speed:1,groups:[1,2]}),
+ leopardshark:Fi('Leopard shark','Triakis semifasciata',1.4,[2,6],G(.5,.46,.4),{col2:G(.2,.18,.16),deep:.16,shark:1,alt:[1.5,4],speed:1.6}),
+ sardine:Fi('Pacific sardine','Sardinops sagax',.2,[60,120],G(.6,.68,.75),{col2:G(.85,.9,.92),deep:.2,alt:[8,15],speed:3}),
+ giantseabass:Fi('Giant sea bass','Stereolepis gigas',1.8,[1,1],G(.2,.2,.2),{col2:G(.3,.3,.3),deep:.42,alt:[3,7],speed:.8}),
+ harborseal:Fi('Harbor seal','Phoca vitulina',1.6,[1,3],G(.4,.4,.4),{col2:G(.6,.6,.6),deep:.3,fluke:1,alt:[6,14],speed:3}),
+ sealion:Fi('California sea lion','Zalophus californianus',2.1,[2,5],G(.3,.2,.13),{deep:.26,fluke:1,alt:[8,15],speed:4}),
+ opaleye:Fi('Opaleye','Girella nigricans',.35,[8,20],G(.3,.4,.33),{deep:.42,alt:[3,8],speed:1}),
+ halfmoon:Fi('Halfmoon','Medialuna californiensis',.3,[10,24],G(.36,.45,.56),{deep:.42,alt:[5,12],speed:1.3}),
+ jackmackerel:Fi('Pacific jack mackerel','Trachurus symmetricus',.5,[40,80],G(.45,.55,.5),{col2:G(.8,.85,.8),deep:.22,alt:[8,15],speed:2.5}),
+ batray:Gl('Bat ray','Myliobatis californica',1.2,[1,4],G(.2,.17,.14),{alt:[2,6]}),
+ seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.5,[6,16],G(.85,.5,.2),{alt:[8,15],long:1}),
  /* THE DEEP */
  spermwhale:Fi('Sperm whale','Physeter macrocephalus',15,[1,3],G(.2,.2,.22),{col2:G(.28,.28,.3),deep:.22,fluke:1,blunt:1,alt:[30,55],speed:2,rad:[110,180]}),
  finwhaledeep:Fi('Fin whale','Balaenoptera physalus',19,[1,2],G(.16,.18,.2),{col2:G(.5,.52,.55),deep:.15,fluke:1,alt:[35,60],speed:2.6,rad:[120,190]}),
- blueshark:Fi('Blue shark','Prionace glauca',3.2,[1,3],G(.15,.3,.6),{col2:G(.8,.85,.9),deep:.15,shark:1,alt:[15,40],speed:2.2,groups:[1,2]}),
- whaleshark:Fi('Whale shark','Rhincodon typus',11,[1,1],G(.2,.26,.34),{col2:G(.5,.56,.62),deep:.2,shark:1,alt:[25,45],speed:1.6,rad:[100,170]}),
- bluefin:Fi('Atlantic bluefin tuna','Thunnus thynnus',3,[8,20],G(.1,.15,.3),{col2:G(.7,.75,.8),deep:.3,alt:[18,40],speed:6,rad:[100,180]}),
- bluejack:Fi('Blue jack mackerel','Trachurus picturatus',.6,[70,130],G(.3,.5,.6),{col2:G(.8,.86,.9),deep:.22,alt:[8,22],speed:2.5}),
- commondolphin:Fi('Common dolphin','Delphinus delphis',2.6,[5,12],G(.14,.15,.18),{col2:G(.8,.7,.45),deep:.24,fluke:1,alt:[28,48],speed:5,rad:[100,180]}),
- sunfish:Fi('Ocean sunfish','Mola mola',3,[1,1],G(.5,.52,.56),{deep:1,alt:[15,35],speed:.8}),
- yellowmouth:Fi('Yellowmouth barracuda','Sphyraena viridensis',1.4,[20,50],G(.5,.56,.6),{deep:.13,alt:[8,20],speed:1.8}),
- amberjack:Fi('Greater amberjack','Seriola dumerili',1.8,[6,16],G(.5,.5,.4),{col2:G(.8,.75,.5),deep:.28,alt:[8,20],speed:3}),
- grouper:Fi('Dusky grouper','Epinephelus marginatus',1.5,[1,2],G(.3,.24,.18),{col2:G(.5,.45,.3),deep:.38,alt:[2,5],speed:.6,hover:1,rad:[10,22],groups:[1,3]}),
- devilray:Gl('Sicklefin devil ray','Mobula tarapacana',4.5,[4,10],G(.25,.28,.2),{alt:[14,30]}),
+ blueshark:Fi('Blue shark','Prionace glauca',2.8,[1,3],G(.15,.3,.6),{col2:G(.8,.85,.9),deep:.15,shark:1,alt:[15,40],speed:2.2,groups:[1,2]}),
+ whaleshark:Fi('Whale shark','Rhincodon typus',10,[1,1],G(.2,.26,.34),{col2:G(.5,.56,.62),deep:.2,shark:1,alt:[25,45],speed:1.6,rad:[100,170]}),
+ bluefin:Fi('Atlantic bluefin tuna','Thunnus thynnus',2.2,[8,20],G(.1,.15,.3),{col2:G(.7,.75,.8),deep:.3,alt:[18,40],speed:6,rad:[100,180]}),
+ bluejack:Fi('Blue jack mackerel','Trachurus picturatus',.3,[70,130],G(.3,.5,.6),{col2:G(.8,.86,.9),deep:.22,alt:[8,22],speed:2.5}),
+ commondolphin:Fi('Common dolphin','Delphinus delphis',2.2,[5,12],G(.14,.15,.18),{col2:G(.8,.7,.45),deep:.24,fluke:1,alt:[28,48],speed:5,rad:[100,180]}),
+ sunfish:Fi('Ocean sunfish','Mola mola',1.8,[1,1],G(.5,.52,.56),{deep:1,alt:[15,35],speed:.8}),
+ yellowmouth:Fi('Yellowmouth barracuda','Sphyraena viridensis',.8,[20,50],G(.5,.56,.6),{deep:.13,alt:[8,20],speed:1.8}),
+ amberjack:Fi('Greater amberjack','Seriola dumerili',1.1,[6,16],G(.5,.5,.4),{col2:G(.8,.75,.5),deep:.28,alt:[8,20],speed:3}),
+ grouper:Fi('Dusky grouper','Epinephelus marginatus',.9,[1,2],G(.3,.24,.18),{col2:G(.5,.45,.3),deep:.38,alt:[2,5],speed:.6,hover:1,rad:[10,22],groups:[1,3]}),
+ devilray:Gl('Sicklefin devil ray','Mobula tarapacana',3,[4,10],G(.25,.28,.2),{alt:[14,30]}),
  loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.5,.3,.14),{shell:G(.5,.3,.14),alt:[20,40]}),
- mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.5,[14,34],G(.8,.45,.7),{alt:[10,35],long:1}),
+ mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{alt:[10,35],long:1}),
 });
 /* birds of the air that keep to the water */
 for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frigatebird:'sea',flamingoflight:'water',eagle:'water'}))FAUNA[k].needs=n;
@@ -680,6 +682,9 @@ for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frig
    hill: how high the land rises, from and to. cover: how thick the woods are, woodAt: how much of the land they take (lower: more).
    far: how many ranges stand on the horizon. treeN, shrubN, flowerN, faunaN: how many kinds one world takes, from and to.
    under: a part of the sea, seen from below the surface: how far above the floor the surface lies, and how fast the light goes out. */
+/* the hunters: they keep away from the herds, and the herds from them (hunt) */
+for(const k of ['polarbear','brownbear','blackbear','moonbear','wolf','arcticwolf','coyote','lynx','bobcat','lion','cheetah','hyena','tiger'])FAUNA[k].hunt=1;
+/* lean: how little grows in a region, 0 to 1. Lean land feeds few animals; so does any land under snow */
 export const BIOMES={
  boreal:{title:'Boreal lake country',where:'the taiga of the north',seasons:{summer:3,autumn:3,winter:1.6},
   season:{summer:{name:'midsummer'},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)}},winter:{name:'deep winter',snow:1,looks:{silver:2,rose:2,jade:1}}},
@@ -724,7 +729,7 @@ export const BIOMES={
   trees:['cypress','stonepine','olive','holmoak','almond','datepalm','aleppopine','corkoak','carob','fig','arbutus','judas','plane','pomegranate'],treeN:[5,8],shrubs:['broom','oleander','myrtle','rockrose','mastic','rosemary','treespurge'],
   low:['fescue','wildoat','reed','giantreed','lavender','poppy','wildfennel','oxeye','crowndaisy','asphodel','seadaffodil','thyme','crownanemone','cyclamen','seasquill','borage'],flowerN:[5,7],
   fauna:['flamingo','camargue','krikri','yellowgull','swift','whitestork','kite','dolphin','fallow','boar','mouflon','goldenjackal','griffon','eleonora','beeeater','shearwater','cormorant','littleegret','stilt','glossyibis','finwhale','mallard'],faunaN:[8,12]},
- desert:{title:'Desert shore',where:'the Sonoran Desert',seasons:{spring:2.5,summer:2},season:{spring:{name:'desert spring'},summer:{name:'summer'}},
+ desert:{lean:.6,title:'Desert shore',where:'the Sonoran Desert',seasons:{spring:2.5,summer:2},season:{spring:{name:'desert spring'},summer:{name:'summer'}},
   layouts:{bay:1.2,island:.6,lakes:.3,coast:1.4,plain:1.2,hills:1.2,river:.6,valley:.5},
   titles:{plain:'Desert plain',hills:'Desert hills',river:'Desert river',valley:'Desert basin among mountains'},
   hill:[8,18],looks:{golden:2,ember:1.6,rose:1.2,jade:.7,silver:.6},
@@ -732,8 +737,8 @@ export const BIOMES={
   trees:['saguaro','organpipe','ocotillo','paloverde','mesquite','ironwood','cardon','boojum','desertwillow','elephanttree','senita','fanpalm'],treeN:[5,8],shrubs:['creosote','brittlebush','jojoba','cholla','pricklypear','chuparosa','fairyduster','barrelcactus'],
   low:['bunchgrass','bushmuhly','marigold','desertlupine','goldpoppy','sandverbena','duneprimrose','owlsclover','globemallow','penstemon','chicory'],
   fauna:['bighorn','muledeer','coyote','turkeyvulture','pelican','graywhale','hawk','egret','javelina','pronghorn','kitfox','jackrabbit','bobcat','roadrunner','whitewingeddove','redtail','heermann','bluefooted','frigatebird','greatblue','reddishegret','osprey','dolphin'],faunaN:[8,12]},
- tundra:{title:'Arctic tundra',where:'the shore of the polar sea',seasons:{summer:2.5,autumn:2.5,winter:1.4},
-  season:{summer:{name:'brief summer'},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)}},winter:{name:'polar winter',snow:1,looks:{rose:2,silver:1.6,jade:1.4}}},
+ tundra:{lean:.4,title:'Arctic tundra',where:'the shore of the polar sea',seasons:{summer:2.5,autumn:2.5,winter:1.4},
+  season:{summer:{name:'brief summer'},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)}},winter:{name:'polar winter',snow:1,looks:{rose:2,silver:1.6,jade:1.4},away:['sandhill','snowgoose','tern','jaeger','brant','dunlin','tundraswan','redthroated']}},
   layouts:{lakes:1.4,archipelago:.8,bay:1,island:.4,coast:1.2,plain:1.4,wetland:1.4,delta:.8,river:.8,hills:.6},
   titles:{plain:'Open tundra',wetland:'Tundra ponds',delta:'Arctic delta',river:'Tundra river',hills:'Tundra hills'},
   hill:[4,11],looks:{rose:1.4,silver:1.2,golden:1,jade:1.3,ember:.8},

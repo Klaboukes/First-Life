@@ -1,8 +1,8 @@
 # A painted world
 
 A picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
-the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it. Some worlds
-lie under water: a reef, a kelp forest, the deep.
+the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
+then looks closer at a herd. Some worlds lie under water: a reef, a kelp forest, the deep.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world.
@@ -63,4 +63,5 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `paint.js` | Sky, land, water, light, and the picture as a whole |
 | `flora.js`, `fauna.js` | How plants and animals are painted |
+| `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
 | `vendor/` | three.js and two fonts |
