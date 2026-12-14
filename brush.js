@@ -38,20 +38,26 @@ function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
 
 /* Shared by every material. The colours of the light are set by paint.js for each world. */
 export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
- tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},
+ tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},uOut:{value:new THREE.Vector4(0,0,1e6,3.7)},uUnder:{value:0},
  uHaze:{value:.0019},uCloud:{value:0},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uSky[11];uniform float uBed;uniform sampler2D tNoise,tH;
+uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
 vec3 wash(vec3 c,float w){float l=dot(c,vec3(.3,.5,.2));return mix(CANVAS,mix(vec3(1.5,1.08,.72)*l,c,uTone),w);}
-/* outside the map the sea bed goes on: from the height at the edge over to uBed, and down in a long slope */
-float groundH(vec2 p){vec2 q=clamp(p,-WS*.5,WS*.5);float d=distance(p,q),h=textureLod(tH,((q/WS+.5)*(HN-1.)+.5)/HN,0.).r;return d>0.?mix(uBed,h,exp(-d/45.))-d*.1:h;}
+/* outside the map the ground goes on: from the height at the edge over to the sea bed (uBed) and down in a long slope, or, on the side
+   where the land goes on (uOut: which way, from where, how high), to the level of that land. The same sum as groundAt in world.js */
+float groundH(vec2 p){vec2 q=clamp(p,-WS*.5,WS*.5);float d=distance(p,q),h=textureLod(tH,((q/WS+.5)*(HN-1.)+.5)/HN,0.).r;
+ float side=smoothstep(-80.,80.,dot(p,uOut.xy)-uOut.z);return d>0.?mix(mix(uBed,uOut.w,side),h,exp(-d/45.))-d*.1*(1.-side):h;}
+/* under water there is no sky but the water itself: darker below, lighter above, and overhead the round window in which the day shows.
+   uSky there: 0 the water at the height of the eye away from the sun, 1 toward it, 2 the deep below, 3 the lighter water above, 4 the window,
+   7 the glow round the sun and 8 its core */
+vec3 seaCol(vec3 d,float side){vec3 c=mix(uSky[0],uSky[1],pow(side,1.6));c=mix(c,uSky[2],smoothstep(0.,-.75,d.y));return mix(c,uSky[3],smoothstep(0.,.55,d.y));}
 /* the clear sky. uSky: 0 the horizon away from the sun, 1 toward it, 2 the band above it away, 3 toward, 4 overhead,
    5 the dark of a cloud, 6 its bright side, 7 the glow round the sun, 8 its core, 9 and 10 a cloud's dark and bright side near the sun */
 vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
@@ -60,31 +66,39 @@ vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
  vec3 hor=mix(uSky[0],uSky[1],pow(side,1.6));
  vec3 mid=mix(uSky[2],uSky[3],pow(side,1.3)*.9);
  vec3 c=mix(hor,mid,smoothstep(0.,.13,h));c=mix(c,uSky[4],smoothstep(.05,.5,h));
- return c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(s,90.);}
+ return uUnder>.5?mix(seaCol(d,side),uSky[4],smoothstep(.56,.84,d.y))+uSky[7]*pow(s,6.)*.5+uSky[8]*pow(s,40.):c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(s,90.);}
 /* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the sun keeps its darks */
 vec3 airCol(vec3 v){vec3 d=normalize(vec3(v.x,.035,v.z));float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
- return mix(mix(uSky[0],uSky[1],pow(side,1.6)),mix(uSky[2],uSky[3],pow(side,1.3)*.9),.27)+uSky[7]*pow(max(dot(d,uSun),0.),10.)*.12;}
+ return uUnder>.5?seaCol(normalize(v+vec3(0.,1e-5,0.)),side):mix(mix(uSky[0],uSky[1],pow(side,1.6)),mix(uSky[2],uSky[3],pow(side,1.3)*.9),.27)+uSky[7]*pow(max(dot(d,uSun),0.),10.)*.12;}
 /* the shadows of clouds: wide soft patches that drift over the land */
 float cloudSh(vec2 p){float n=textureLod(tNoise,p*.0031+vec2(uTime*.0036,uTime*.0015),0.).r*.66+textureLod(tNoise,p*.0083+vec2(.3-uTime*.0012,uTime*.0021),0.).g*.34;return smoothstep(.5+uCloud,.7+uCloud,n)*uShadow;}
-vec3 clouded(vec3 c,vec2 p){return c*mix(vec3(1.),vec3(.58,.64,.78),cloudSh(p));}
+/* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
+float caust(vec2 p){float a=textureLod(tNoise,p*.019+vec2(uTime*.006,uTime*.0035),0.).r,b=textureLod(tNoise,p*.023+vec2(.4-uTime*.0045,.7+uTime*.005),0.).g,c=1.-smoothstep(0.,.13,abs(a-b));return c*c;}
+vec3 dapple(vec2 p){return uUnder>.5?vec3(1.+(caust(p)-.3)*uShadow):mix(vec3(1.),vec3(.58,.64,.78),cloudSh(p));}
+vec3 clouded(vec3 c,vec2 p){return c*dapple(p);}
 float cloudDen(vec3 d,float t){vec2 uv=d.xz/(max(d.y,0.)+.16)*.13+vec2(t*.0016,t*.0006);
  return textureLod(tNoise,uv,0.).r*.62+textureLod(tNoise,uv*2.7+.31,0.).g*.28+textureLod(tNoise,uv*6.3+.7,0.).b*.1;}
 /* the sky with its clouds, lit from the side by a low sun */
-vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);float n=cloudDen(d,t);
+vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
+ /* from below, the surface: slow bands of light and dark in the window */
+ vec2 uv=d.xz/(max(d.y,0.)+.25)*.2+vec2(t*.004,t*.0025);vec3 below=c*(1.+(textureLod(tNoise,uv,0.).r*.6+textureLod(tNoise,uv*2.3+.4,0.).g*.4-.5)*1.1*smoothstep(.15,.7,d.y));
+ float n=cloudDen(d,t);
  float cov=smoothstep(.55+uCloud,.70+uCloud,n)*smoothstep(-.01,.09,d.y);
  float n2=cloudDen(normalize(d+uSun*.07-vec3(0.,.03,0.)),t);
  float l=clamp((n-n2)*7.+.42,0.,1.),s=max(dot(d,uSun),0.);cov*=1.-.85*pow(s,14.);
  vec3 dark=mix(uSky[5],uSky[9],pow(s,2.5));
  vec3 bright=mix(uSky[6],uSky[10],pow(s,2.5));
- return mix(c,mix(dark,bright,l*l),cov*.94);}
+ return uUnder>.5?below:mix(c,mix(dark,bright,l*l),cov*.94);}
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
 float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
 vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
 /* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon */
 vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
+ /* under water: the water takes the red out of a thing first, and then all of it, the same at every height */
+ float fu=1.-exp(-d*uHaze);vec3 cu=c*mix(vec3(1.),vec3(.5,.86,1.),fu);
  {float dp=max(uSea-p.y,0.);c=mix(c,waterBody(dp),1.-exp(-dp*.12));}
  float f=1.-exp(-d*uHaze*(.3+.7*exp(-abs(p.y-uSea)*.022)));
- return mix(c,airCol(v)*.92,f);}
+ vec3 air=airCol(v);return uUnder>.5?mix(cu,air,fu):mix(c,air*.92,f);}
 `;
 
 const VS=/* glsl */`
@@ -163,7 +177,7 @@ void main(){
  birth+=uT0;
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
 #else
- vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*mix(vec3(1.),vec3(.58,.64,.78),cloudSh(M.xz));c1*=thru;c2*=thru;
+ vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
  float hz=1.-.6*a6.w;c1=mix(c1,hazed(c1,M),hz);c2=mix(c2,hazed(c2,M),hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
