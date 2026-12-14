@@ -27,6 +27,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | W | Who lives here: the plants and animals of this world, with their scientific names |
 | Space | Hold the eye still, or let it drift again |
 | F | Full screen |
+| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. `?fps=60` in the address sets it for one visit |
 | Drag | Look round; the eye finds its own way back after a few seconds |
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
