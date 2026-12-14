@@ -3,7 +3,7 @@
 Begun on 2026-12-14, when the owner asked for the winter-food plan and the open suggestions of that day's work to be written
 down. Steps 1 to 3 and 5 are that day's work: built, measured and landed that night, and not yet looked at in motion. Steps 11 to 17
 were added that evening, when the owner asked for all other animals and the plants to be reworked the way the four-legged ones
-were; how that is done is in the `repaint` skill. Steps 18 to 21 were asked for later that evening: where the eye begins, an
+were; how that is done is in the `kind` skill (first named `repaint`). Steps 18 to 21 were asked for later that evening: where the eye begins, an
 eye that can be steered, more skies, and lists that take the eye to what they name.
 
 | # | Step | Status | After |

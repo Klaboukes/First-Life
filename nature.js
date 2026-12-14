@@ -479,7 +479,7 @@ export const FAUNA={
 };
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
-const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
+const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
 const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.3,deep:.6,leg:.42,neck:.2,na:.6,head:.42,ear:2.3},monkey={len:1.15,deep:.52,leg:.5,neck:.2,na:.5,head:.42,tail:1,nograze:1,ear:.5};
 /* under water. A fish: size is its length, deep how deep its body is as a share of that, alt how far above the floor it swims, rad how wide its round is,
    speed, hover (it stays about one place), shark (a fin on the back), fluke (a tail that lies flat, as a whale's). A ray or a turtle glides on two wings. */
@@ -501,7 +501,7 @@ Object.assign(FAUNA,{
  warthog:Q('Common warthog','Phacochoerus africanus',.65,[2,6],'meadow',G(.3,.26,.23),G(.38,.33,.29),{...pig,tail:1,groups:[1,2]}),
  hippo:Q('Hippopotamus','Hippopotamus amphibius',1.5,[2,6],'shore',G(.3,.24,.24),G(.42,.32,.32),{len:1.5,deep:.74,leg:.3,neck:.1,na:-.05,head:.46,thick:1,ear:.45,groups:[1,1]}),
  cheetah:Q('Cheetah','Acinonyx jubatus',.8,[1,3],'meadow',G(.68,.52,.28),G(.3,.22,.12),{...cat,deep:.36,leg:.62,head:.3,mark:'spot',groups:[1,1]}),
- hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,mark:'spot',groups:[1,1]}),
+ hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,mark:'spot',nograze:1,groups:[1,1]}),
  baboon:Q('Olive baboon','Papio anubis',.6,[6,14],'meadow',G(.3,.28,.18),G(.4,.37,.25),{...monkey,groups:[1,1]}),
  eland:Q('Common eland','Taurotragus oryx',1.6,[4,10],'meadow',G(.56,.44,.3),G(.66,.56,.42),{deep:.56,neck:.3,na:.4,head:.34,hump:.1,horn:1,groups:[1,1]}),
  jackal:Q('Black-backed jackal','Lupulella mesomelas',.42,[1,2],'meadow',G(.56,.36,.18),G(.2,.19,.18),{...dog,groups:[1,2]}),

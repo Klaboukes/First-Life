@@ -35,8 +35,8 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   Firefox. First make sure nothing can show old code: one server only, run from this checkout. Stop a server left from an
   earlier session of this project; leave other projects' servers alone.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
-- Painting, reworking or adding a plant or an animal goes by `/repaint`: one standard for all of them, so that no session
-  invents its own. `beasts.js` is the example.
+- Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
+  that no session invents its own, and a picture of every kind for the owner. `beasts.js` is the example.
 - No build step, plain ES modules, three.js from `vendor/`. A library or more files are fine when they make it better.
 - A line goes into this file only if every session needs it.
 

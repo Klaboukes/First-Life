@@ -1,10 +1,10 @@
 ---
-name: repaint
-description: The one standard for how a plant or an animal of the painted world is painted and moves - for reworking a family (as the four-legged animals were rebuilt in beasts.js) and for adding a new kind or a new family later. A frame for each build, masses instead of blobs, contact with the ground or the water, looked at side by side and measured. Use for the roadmap steps "worth a closer look" (waders, birds, fish, turtles, whales, trees, grasses), whenever a species, a build or a form is added to nature.js, and when the owner says a kind "looks bad", "is a blob", "is sticks", "walks wrong", "swims wrong", "make the animals / plants better", "add a wolverine", "add more trees", "more species", "/repaint cranes", "/repaint add okapi", "herwerk de vogels", "voeg een dier toe".
-argument-hint: "[a family to rework: waders | swim | flock | soar | school | glide | jelly | whale | dolphin | a tree form | grass ...] or [add <kind>]"
+name: kind
+description: The one standard for every kind of plant and animal in the painted world - for adding a new kind or a new family, and for reworking how one is painted and moves (as the four-legged animals were rebuilt in beasts.js). A frame for each build, masses instead of blobs, contact with the ground or the water, looked at side by side and measured, and a picture of every kind for the owner. Use for the roadmap steps "worth a closer look" (waders, birds, fish, turtles, whales, trees, grasses), whenever a species, a build or a form is added to nature.js, and when the owner says a kind "looks bad", "is a blob", "is sticks", "walks wrong", "swims wrong", "make the animals / plants better", "add a wolverine", "add more trees", "more species", "more flora and fauna", "F&F", "/kind add okapi", "/kind cranes", "repaint the birds", "herwerk de vogels", "voeg een dier toe".
+argument-hint: "[add <kind>] or [a family to rework: waders | swim | flock | soar | school | glide | jelly | whale | dolphin | a tree form | grass ...]"
 ---
 
-# Repaint
+# A kind: added, or painted anew
 
 On 2026-12-14 the owner said of the four-legged animals that the bison looked very bad, and the walking too. They were rebuilt in
 `beasts.js`, and the owner called the result an awesome job. This is how that was done, for the families that are still to do.
@@ -12,7 +12,7 @@ Read `beasts.js` first: it is the example, and short.
 
 **This is the one way.** The owner asked on 2026-12-14 for a uniform standard, so that no session invents its own way to paint or
 add a plant or an animal. Reworking a family follows sections 1 to 8. Adding a kind follows "Adding a kind" below, which leans on
-the same sections. If the method itself has to change, change this file, and say so to the owner: do not work round it.
+the same sections. Both end with "A picture of every kind". If the method itself has to change, change this file, and say so to the owner: do not work round it.
 
 **The standard a kind must meet**, old or new, before it is shown:
 
@@ -23,6 +23,7 @@ the same sections. If the method itself has to change, change this file, and say
 - It was looked at in the line-up beside its relatives, from the side, the front and above, near, at 45 units and at 130,
   still and moving.
 - The measures of section 7 were taken, and the weakest kinds were named to the owner.
+- The owner got a picture of it, in a world where it lives ("A picture of every kind").
 
 What had held the look back was not the machine. It was: no anatomy (one stick figure for every kind), soft dabs for bodies,
 legs that swung over sliding feet, and working blind from numbers and single stills. Each point below answers one of those.
@@ -98,8 +99,8 @@ modules. Keep the set-up for the line-up in `localStorage` so a reload costs one
 
 ## 8. Tell the owner
 
-Open it in Firefox on a world where the family lives. Say what changed, what was measured, what was only looked at, and
-**name the weakest kinds that remain**: the owner will see them anyway. Put it on record in `ROADMAP.md` with status `look`;
+Open it in Firefox on a world where the family lives, and send the pictures ("A picture of every kind"). Say what changed, what
+was measured, what was only looked at, and **name the weakest kinds that remain**: the owner will see them anyway. Put it on record in `ROADMAP.md` with status `look`;
 it is done when the owner says so, kind by kind.
 
 ## Adding a kind
@@ -129,5 +130,32 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
 7. **Check** as `/check` says for `nature.js`: World (the same seed gives the same world; say that seeds now give other worlds
    where they do), Picture, and Speed if a painter changed. Find a seed where it lives (the World check prints them) and show
    that world in Firefox.
-8. **On record**: `README.md` where it counts the kinds or names the families; `ROADMAP.md` if it was a step. Tell the owner
+8. **Its picture**, as "A picture of every kind" says.
+9. **On record**: `README.md` where it counts the kinds or names the families; `ROADMAP.md` if it was a step. Tell the owner
    the seed, and what is weak.
+
+## A picture of every kind
+
+The owner asked on 2026-12-14 for a picture of every kind this skill makes: each kind added, and each kind of a family that
+was reworked. Not the line-up: the kind **in a real world where it lives**, among that world's own plants, as the picture
+paints it. The work is not shown until these are sent.
+
+1. Find a seed where the kind lives: the World check of `/check` prints which kinds a seed has; take one whose season and
+   land show it well. Open it (`location.hash='#8';location.reload()`), and let the land be painted: `PW.run(20);PW.run(20)`.
+2. Set the eye before it: `PW.portrait('bison')` (`main.js`) picks a herd of that name and a place on the sunny side that the
+   land does not hide it from, and says how many animals, how far, and through which lens. Options: `k` another herd, `pick`
+   the next best place, `d` how far, `up` how high in the animal's own heights, `fov` the lens. Tall grass hides small kinds
+   from low down: go higher (`up:3` to `5`) before going nearer. It knows what `PW.herds()` lists (what stands on the land;
+   under water what swims there): for a bird in the air or a plant, set the eye with `PW.look`, and add to `portrait` what
+   that family needs.
+3. Look at it before it goes out (a screenshot of the pane). The kind must be plain to see and be itself: not behind a trunk,
+   not a speck, not cut by the edge. If it looks wrong in its own world, that is a fault to mend (section 6), not a picture
+   to leave out.
+4. Save it: `await PW.shot('bison-seed8')`. The server (`tools/serve.py`) writes `bison-seed8.jpg` to the folder it gives
+   back, outside the repo: pictures are not committed. An older server does not know this: restart it.
+5. Send them in the conversation with the tool that shows files to the owner, each with the kind's name and its seed in the
+   caption, so they can go and watch it. One picture for each kind; two kinds that stand together may share one if both are
+   plain to see and both are named. More than eight: put them on sheets of six with `magick montage`, each labelled with its
+   name (`-label`), rather than a long row of single files.
+6. Say with them that the eye was set by hand: closer and lower than it drifts by itself. Where the difference is large, send
+   one picture the eye made on its own as well (`/check`, Picture, the closer look).
