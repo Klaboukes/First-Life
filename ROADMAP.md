@@ -3,28 +3,39 @@
 Begun on 2026-12-14, when the owner asked for the winter-food plan and the open suggestions of that day's work to be written
 down. Steps 1 to 3 and 5 are that day's work: built, measured and landed that night, and not yet looked at in motion. Steps 11 to 17
 were added that evening, when the owner asked for all other animals and the plants to be reworked the way the four-legged ones
-were; how that is done is in the `kind` skill (first named `repaint`). Steps 18 to 21 were asked for later that evening: where the eye begins, an
-eye that can be steered, more skies, and lists that take the eye to what they name.
+were. Steps 18 to 21 were asked for later that evening: where the eye begins, an eye that can be steered, more skies, and
+lists that take the eye to what they name.
+
+**A step that paints a family** begins with "By `/kind`". The `kind` skill (first named `repaint`) is the one standard for that
+work: a line-up, a frame for each build, the measures, and a picture of every kind for the owner. All of it belongs to the
+step's "Done when" and is not written out again here; a step says only what is its own.
+
+The steps were gone through against that skill on the night of 2026-12-14. None was dropped. The table is in the order the
+steps are best done, and a step keeps its number. First come the families the eye already looks closer at in their old
+painting (6, 11, 14); the fish are painted (13) before the eye is brought nearer to them (7); steps 16 and 17 were each split
+in two (22 and 23). The owner has not yet said whether the trees (16) should come before the birds.
 
 | # | Step | Status | After |
 | --- | --- | --- | --- |
 | 1 | Animals at their true size | look | |
 | 2 | The eye looks closer at a herd | look | 1 |
 | 3 | A world that could be | look | |
-| 4 | What the herds eat in winter | to do | 3 |
 | 5 | Four-legged animals worth a closer look | look | 2 |
+| 4 | What the herds eat in winter | to do | 3, 5 |
 | 6 | Waders worth a closer look | to do | 5 |
-| 7 | A sea that is not empty at true size | to do | 1, 2 |
-| 8 | A closer look in every world on land | to do | 2 |
+| 11 | Birds on the water worth a closer look | to do | 6 |
+| 14 | Turtles, rays and jellyfish | to do | 5 |
+| 8 | A closer look that shows the herd | to do | 2, 6 |
+| 13 | Fish, family by family | to do | 5 |
+| 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
 | 9 | Herds stand where their food grows | to do | 4 |
 | 10 | Every region's kinds in their season | to do | 3 |
-| 11 | Birds on the water worth a closer look | to do | 6 |
-| 12 | Birds in the air worth a closer look | to do | 6 |
-| 13 | Fish, family by family | to do | 7 |
-| 14 | Turtles, rays and jellyfish | to do | 13 |
+| 12 | Birds in the air worth a closer look | to do | 11 |
 | 15 | Whales and dolphins | to do | 13 |
-| 16 | Trees and shrubs, form by form | to do | |
-| 17 | Grass, reeds, flowers, and what grows under water | to do | 16 |
+| 16 | Trees with a crown | to do | 5 |
+| 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
+| 17 | Grass, reeds, flowers and cushions | to do | 16 |
+| 23 | What grows under water | to do | 16 |
 | 18 | The eye begins at the world's best place | to do | |
 | 19 | An eye that goes where it is steered | to do | |
 | 20 | More skies: weather, the height of the sun, night | to do | |
@@ -60,16 +71,6 @@ tundra in winter. No kind of large animal fills the picture.
 
 To look for: whether the worlds that were full now look thin.
 
-## 4. What the herds eat in winter
-
-The owner asked of a frozen tundra what the animals on it eat. Where a herd grazes in snow, the snow is scraped away in
-patches and the lichen and sedge under it show; muskoxen stand on ground the wind has blown bare. An animal lowers its head to
-a patch, not to plain snow.
-
-Done when: in three worlds under snow, every animal with its head down stands at a patch; a patch is drawn on and wears off
-slowly, so that none appears or goes in less than five seconds; the picture scan stays under 4 and a frame costs no more than
-0.5 ms more.
-
 ## 5. Four-legged animals worth a closer look
 
 The owner found the animals not nice enough to show off, and of a recording that evening said the bison looked very bad, and
@@ -83,26 +84,88 @@ seconds for seven animals; acceleration under 0.5 m/s², turn at most 0.45 rad/s
 1 ms more" is not shown. Picture scan 1.9. About 30 kinds were looked at side by side, standing, walking and grazing.
 The owner's first word on it: an awesome job. The weakest were mended the same evening: the elephant (legs as columns on
 flat feet with nails, a trunk that grows from the face, an ear set on with a crease) and the tiger (no two stripes alike,
-rings on the tail). The elephant's ear is still hard to tell from its head.
+rings on the tail). The elephant's ear is still hard to tell from its head. Wolves, foxes and the hyena stood grazing like
+deer: they keep their heads up now, as the cats do.
+
+Still owed: the owner asked that evening for a picture of every kind that is painted anew (the `kind` skill), after this step
+was built. There are 62 four-legged kinds; the owner has seen about ten. The rest follow on sheets of six, each kind in a
+world where it lives.
 
 To look for: each kind in motion through the lens. Through the eye's own lens a bison stands about 70 px high and is seen
 from above: whether that is close enough to be worth the detail.
 
-Done when: the owner says so, kind by kind. A frame on seed 30 costs no more than 1 ms more.
+Done when: the owner has a picture of every kind, and says so, kind by kind. A frame on seed 30 costs no more than 1 ms more.
+
+## 4. What the herds eat in winter
+
+The owner asked of a frozen tundra what the animals on it eat. Where a herd grazes in snow, the snow is scraped away in
+patches and the lichen and sedge under it show; muskoxen stand on ground the wind has blown bare. An animal lowers its head to
+a patch, not to plain snow.
+
+Rewritten on 2026-12-14 after the four-legged animals were rebuilt: where and when one of them lowers its head is decided in
+`amble` (`beasts.js`) now, so that is where it finds its patch. This step is the four-legged grazers alone. Cranes and geese
+that feed in snow get the same with their own steps (6 and 11), when they have feet and heads that can be placed.
+
+Done when: in three worlds under snow, every four-legged animal with its head down stands at a patch; a patch is drawn on and
+wears off slowly, so that none appears or goes in less than five seconds; the picture scan stays under 4 and a frame costs no
+more than 0.5 ms more.
 
 ## 6. Waders worth a closer look
 
-Cranes, herons, storks, flamingos and the small waders of the shore are thin strokes through the lens, and their legs swing
-over feet that slide. This step was "Birds and waders"; it is the waders alone now, because each way of moving (wading,
-floating, flying) is a piece of work of its own, as the four-legged ones were: the birds are steps 11 and 12, the turtle
-step 14.
+By `/kind`. Cranes, herons, storks, flamingos and the small waders of the shore: 34 kinds. They are thin strokes through the
+lens, their legs swing over feet that slide, and the eye already looks closer at them. This step was "Birds and waders"; each
+way of moving (wading, floating, flying) is a piece of work of its own, so the birds are steps 11 and 12.
 
-A frame for each build (crane, heron, stork, flamingo, ibis, small wader): the line of the back, how the neck is carried
-and how it folds, the leg with its joint that bends backward. Two feet that stay where they are put, a slow stalk, a neck
-that reaches down to feed.
+Its own: a frame for each build (crane, heron, stork, flamingo, ibis, small wader) with the line of the back, how the neck is
+carried and how it folds, and the leg with its joint that bends backward. Two feet that stay where they are put, a slow stalk,
+a neck that reaches down to feed. The line-up stands them in shallow water.
 
 Done when: planted feet slide 0; the owner finds each build good through the lens, standing, stalking and feeding. A frame
 in a wetland (seed 29) costs no more than 0.5 ms more.
+
+## 11. Birds on the water worth a closer look
+
+By `/kind`. Ducks, geese, swans, grebes, pelicans, gulls at rest: 23 kinds, and the eye already looks closer at them.
+
+Its own: a frame for each build with how low it floats, the line of the neck, the bill. They turn slowly, paddle on, dip the
+head or up-end to feed; the water takes a mark where they pass.
+
+Done when: the owner finds each build good through the lens. No bird turns faster than it travels.
+
+## 14. Turtles, rays and jellyfish
+
+By `/kind`. Six kinds that glide and three jellyfish. The eye looks closer at them under water today, and the detail they were
+given on 2026-12-14 was never looked at: that is why this step no longer waits for the fish (13) and comes before them.
+
+Its own: three ways of moving, each a small piece of its own. A turtle rows with its front flippers, a ray's wings travel as a
+wave, a bell pulses and its arms trail after.
+
+Done when: each has been looked at through the lens and the owner finds it good.
+
+## 8. A closer look that shows the herd
+
+In a mangrove wetland (seed 29) and on a small coral island (seed 3) the eye never looked closer: no herd stood within reach
+and clear of trees. And where it does look closer, tall grass can stand between: on the savanna (seed 30) lions and gazelles
+could not be seen from low down on 2026-12-14, only from higher up.
+
+Rewritten on 2026-12-14. The coral island holds waders, flocks and dolphins and nothing on four legs, so a closer look there
+shows waders: this step waits for step 6. What it does itself is in the eye: it looks for a herd it can see, from a height
+and a side where neither trees nor grass hide it (`PW.portrait` in `main.js` does this for a picture, by hand).
+
+Done when: over 20 land seeds, the eye looks closer at least once in every loop; and in ten closer looks on the savanna and
+the prairie, the animals looked at are not hidden by grass or trunks for more than a quarter of their height.
+
+## 13. Fish, family by family
+
+By `/kind`. 38 kinds. This step now comes before the eye is brought nearer to them (7): the bison showed what a closer look
+at animals that are not yet good gives.
+
+Its own: a frame for each family with the outline of body and fins, where it bends when it swims (an eel all along, a tuna at
+the tail alone, a wrasse rows with its breast fins), and its marks. Schools that turn together. The line-up holds them at one
+depth, side-on and head-on.
+
+Done when: from the side and head-on, on a reef, in kelp and in the deep, the owner finds each family good. A frame on reef
+14 costs no more than 1 ms more.
 
 ## 7. A sea that is not empty at true size
 
@@ -113,15 +176,10 @@ came out lower after the schools were moved, and it was not found out why.
 Ways to try: the eye passes lower and nearer to the reef; a school that swims along with the eye for a stretch; the lens on a
 cloud of hovering fish.
 
+Moved on 2026-12-14 to come after the fish are painted anew (13): there is little to gain from a nearer look before that.
+
 Done when: on seeds 14, 5 and 48, averaged over 400 seconds, 8 fish or more stand at 24 px in the wide view, or the lens shows
 a school at least once; the turn times the lens stays under 8 °/s.
-
-## 8. A closer look in every world on land
-
-In a mangrove wetland (seed 29) and on a small coral island (seed 3) the eye never looked closer: no herd stood within reach
-and clear of trees.
-
-Done when: over 20 land seeds, the eye looks closer at least once in every loop.
 
 ## 9. Herds stand where their food grows
 
@@ -137,61 +195,62 @@ sleep the winter (bears, marmots).
 
 Done when: every region has been gone through, and no kind is listed in a season it is not there.
 
-## 11. Birds on the water worth a closer look
-
-Ducks, geese, swans, grebes, pelicans, gulls at rest. A frame for each build: how low it floats, the line of the neck, the
-bill. They turn slowly, paddle on, dip the head or up-end to feed; the water takes a mark where they pass.
-
-Done when: the owner finds each build good through the lens. No bird turns faster than it travels.
-
 ## 12. Birds in the air worth a closer look
 
-Flocks and the large birds that soar. A wing with its bend, that beats or is held as the kind does: a goose rows, a gull
-glides between beats, a vulture holds its wings up in a shallow V, a crane flies with neck and legs stretched out. A flock
-keeps its own shape (a line, a V, a loose cloud).
+By `/kind`. Flocks (40 kinds) and the large birds that soar (26). The lens never looks at them, and many are the same kinds
+as on the water, so this step comes after step 11.
+
+Its own: a wing with its bend, that beats or is held as the kind does: a goose rows, a gull glides between beats, a vulture
+holds its wings up in a shallow V, a crane flies with neck and legs stretched out. A flock keeps its own shape (a line, a V,
+a loose cloud). The line-up flies them on a circle; a picture of a bird in the air needs the eye set by hand.
 
 Done when: seen from below and from the side through the lens, a goose, a gull, a crane and a vulture can be told apart by
 outline and by how they fly, and the owner finds them good.
 
-## 13. Fish, family by family
-
-A frame for each family: the outline of body and fins, where it bends when it swims (an eel all along, a tuna at the tail
-alone, a wrasse rows with its breast fins), its marks. Schools that turn together.
-
-Done when: from the side and head-on, on a reef, in kelp and in the deep, the owner finds each family good. A frame on reef
-14 costs no more than 1 ms more.
-
-## 14. Turtles, rays and jellyfish
-
-The detail they were given on 2026-12-14 was never looked at. A turtle rows with its front flippers, a ray's wings travel
-as a wave, a bell pulses and its arms trail after.
-
-Done when: each has been looked at through the lens and the owner finds it good.
-
 ## 15. Whales and dolphins
 
-What shows above the water: a back that rolls, a fin, a blow, flukes that lift before a dive; under water the whole animal.
-Each kind by its own back, fin and blow.
+By `/kind`. What shows above the water: a back that rolls, a fin, a blow, flukes that lift before a dive; under water the
+whole animal. Each kind by its own back, fin and blow.
 
 Done when: the owner finds them good, at the surface and under it.
 
-## 16. Trees and shrubs, form by form
+## 16. Trees with a crown
 
-The plants reworked the way the animals were: a frame for each form and genus (how the trunk divides, where the crown
-carries its mass, how the boughs hang), painted as masses with light and shade, looked at side by side in a row, near, in
-the middle distance and far off. A tree does not walk; what is measured is that it is drawn on without a pop and sways
-without flicker.
+By `/kind`, which was written with animals in mind: where it says movement and contact, a plant has being drawn on without a
+pop and swaying without flicker. Plants fill most of every picture, where animals are small in it.
 
-Done when: for each form (round, pine, spire, birch, palm, umbrella, baobab, bamboo, cactus, column, wands, shrub) the owner
-finds it good near and far. A frame in a mangrove wetland (seed 29) costs no more than 1 ms more, and no world has more
-plants than now.
+This step was "Trees and shrubs, form by form". There are 101 trees and 47 shrubs in twelve forms, too much for one step: this
+one is the forms that carry a crown on a trunk (round, pine, spire, birch, umbrella, baobab); the others are step 22.
 
-## 17. Grass, reeds, flowers, and what grows under water
+Its own: a frame for each form and genus with how the trunk divides, where the crown carries its mass, how the boughs hang.
+Painted as masses with light and shade. The line-up stands them in a row, near, in the middle distance and far off.
 
-The ground cover in the same way: grasses and reeds by their habit, flowers and cushions by their shape and how they stand
-together, corals, kelp and sea grass under water.
+Done when: for each of the six forms the owner finds it good near and far. A frame in a mangrove wetland (seed 29) costs no
+more than 1 ms more for this step and step 22 together, and no world has more plants than now.
 
-Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 1 ms more.
+## 22. Palms, bamboo, cactus and shrubs
+
+By `/kind`, as step 16, of which this was a part until 2026-12-14. The forms without a crown on a trunk: palm, bamboo,
+cactus, column, wands, shrub.
+
+Done when: for each of the six forms the owner finds it good near and far. The frame as in step 16.
+
+## 17. Grass, reeds, flowers and cushions
+
+By `/kind`, as step 16. The ground cover on land: 70 flowers, 16 cushion plants and 7 grasses and reeds, by their habit, their
+shape and how they stand together. This step was the ground cover on land and under water; what grows under water is
+step 23.
+
+Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 1 ms more for this
+step and step 23 together.
+
+## 23. What grows under water
+
+By `/kind`, as step 16; a part of step 17 until 2026-12-14. Corals, kelp and sea grass: the reef and the kelp forest are made
+of them, as a land world is of its trees.
+
+Done when: on a reef (seed 14), in kelp and on sea grass the owner finds each kind good, near and through the lens. The frame
+as in step 17.
 
 ## 18. The eye begins at the world's best place
 
@@ -264,6 +323,10 @@ The owner's choices, 2026-12-14:
   the world. It travels; the picture is not painted afresh there.
 - **A short pause to look** at what was clicked, and then the loop goes on, as after steering.
 
+Added on 2026-12-14: setting the eye before a kind where the land does not hide it is what `PW.portrait` in `main.js` does for
+a picture; this step can build on it. A click shows every kind close, also the families that are not yet painted anew: that
+is no reason to wait, but the weak ones will show.
+
 To settle when building: how long the pause is (the eye looks closer at a herd for half a minute now); which of a kind's
 groups or plants is chosen (the nearest, or the one that stands clearest).
 
@@ -276,7 +339,6 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained.
 - A key to keep the eye from looking closer, for those who want the wide view only.
-- Tall grass close to the eye, in front of the long lens.
 - The owner, 2026-12-14: the rule for speed could be changed, for much more detail and abundance of plants and animals if the
   machine allows it. A frame takes 8 to 10 ms of 33; the picture is held to 1.5 megapixels (`resize()` in `paint.js`), plants
   to 10000 and animals to 900 a world. Measure on the owner's laptop first.
