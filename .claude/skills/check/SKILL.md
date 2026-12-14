@@ -144,21 +144,41 @@ A jump in acceleration is a fault even when the speed is low: it is a sudden sta
 
 ## Speed
 
-It runs beside other work at 30 frames a second, so a frame has 33 ms and should use a fraction of it. In a world with large herds (seed 30, a savanna delta), after 40 seconds:
+The rule (`CLAUDE.md`): 30 frames a second on the owner's laptop, and the heaviest world under 25 ms a frame in Firefox at
+the screen's size. The time is there to be spent on beauty; the roadmap shares it out ("The budget").
 
-```js
-const d=PW.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4),ts=[];let t=PW.now;
-for(let i=0;i<50;i++){t+=1/30;const t0=performance.now();PW.paint.render(t,1/30);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);ts.push(performance.now()-t0)}
-ts.sort((a,b)=>a-b);({median:ts[25],p90:ts[45],size:[d.picture.width,d.picture.height]})
+**In Firefox, the figure that counts.** With the server running, open `tools/bench.html?seeds=29,30,14` in Firefox
+(`Start-Process firefox ...` on the server's port) and leave the window uncovered: each world paints on for 40 seconds, at
+the window's full resolution, and the result comes into the window's title, which a script can read:
+
+```powershell
+(Get-Process firefox | Where-Object MainWindowTitle).MainWindowTitle
 ```
 
-It measured 6 to 7 ms at 1366x768 on the owner's laptop (GTX 1650 Ti). Say that the pane was in the background if it was: the number is then a guide, not a fact. A pane in the background can also be held back as a whole (an island that took 8 ms took 50): then only compare worlds measured one after another.
+`done nv | 29 1921x880 7.9ms fps 120/8.3 88/33.3 47/25 32/33.3 | ...` is per world: the picture's size, the cost of a frame
+with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.
+`nv` means Firefox runs on the NVIDIA GPU; anything else is a fault of the machine's settings, not of the page. The real cost
+of a frame is about the one at which the frames a second fall: on 2026-12-14 the mangrove 10 ms, the savanna 6.
 
-Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29: woods past the map on every side) and a reef (seed 14). On 2026-12-14, in one sitting at 1280x960: island 8 ms, valley 9.5, reef 7.7, and the mangrove 13.5 before a world's plants were capped at 10000 (after it, 14% over the island). No world may have plants without end: `plant()` in `world.js` holds the cap, and `animals()` one for the animals (`MOST`). On 2026-12-14, with three and a half times the animals on the ground, old and new in one sitting: savanna delta 8.0 and 8.5 ms, mangrove 13.2 and 14.0, kelp 7.3 and 7.3.
+**In the pane, to compare two versions.** Render frames back to back and wait once at the end. Never wait after each frame:
+that adds idle time the page never has and gave 13 to 15 ms for a frame that costs 6 to 10.
+
+```js
+const d=PW.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4);let t=PW.now;
+const run=n=>{for(let i=0;i<n;i++){t+=1/30;PW.paint.render(t,1/30)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};
+run(200);const t0=performance.now();run(60);({ms:(performance.now()-t0)/60,size:[d.picture.width,d.picture.height]})
+```
+
+Warm up first (the 200 frames): the GPU lowers its clock when idle, and the first figure after a pause comes out up to half
+again too high. Measure the two versions in turn, three times each, and take the middle. To see what a part costs, hide its
+meshes just before each `renderer.render` (wrap it: `render()` sets `visible` again every frame) and take the difference.
+Say that the pane was in the background if it was: the number is then a guide, not a fact.
+
+Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29: woods past the map on every side) and a reef (seed 14). On 2026-12-14, in one sitting at 1280x960, waiting after each frame (so compare these only with each other): island 8 ms, valley 9.5, reef 7.7, and the mangrove 13.5 before a world's plants were capped at 10000 (after it, 14% over the island). No world may have plants without end: `plant()` in `world.js` holds the cap, and `animals()` one for the animals (`MOST`). On 2026-12-14, with three and a half times the animals on the ground, old and new in one sitting: savanna delta 8.0 and 8.5 ms, mangrove 13.2 and 14.0, kelp 7.3 and 7.3.
 
 ## Page
 
-At 1366x768 (`resize_window`, and back to `desktop` afterwards): press W, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, and the name and buttons go away when the mouse rests.
+At 1366x768 (`resize_window`, and back to `desktop` afterwards): press W, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
 
 ## Report
 

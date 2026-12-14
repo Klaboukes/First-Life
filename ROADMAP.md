@@ -4,7 +4,8 @@ Begun on 2026-12-14, when the owner asked for the winter-food plan and the open 
 down. Steps 1 to 3 and 5 are that day's work: built, measured and landed that night, and not yet looked at in motion. Steps 11 to 17
 were added that evening, when the owner asked for all other animals and the plants to be reworked the way the four-legged ones
 were. Steps 18 to 21 were asked for later that evening: where the eye begins, an eye that can be steered, more skies, and
-lists that take the eye to what they name.
+lists that take the eye to what they name. Step 24 and the budget were added that night, when the owner made the project a
+showcase: it comes first of the steps to do, because the steps after it spend from what it sets out.
 
 **A step that paints a family** begins with "By `/kind`". The `kind` skill (first named `repaint`) is the one standard for that
 work: a line-up, a frame for each build, the measures, and a picture of every kind for the owner. All of it belongs to the
@@ -21,6 +22,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 2 | The eye looks closer at a herd | look | 1 |
 | 3 | A world that could be | look | |
 | 5 | Four-legged animals worth a closer look | look | 2 |
+| 24 | The time a frame has, spent where the eye sees | to do | |
 | 4 | What the herds eat in winter | to do | 3, 5 |
 | 6 | Waders worth a closer look | to do | 5 |
 | 11 | Birds on the water worth a closer look | to do | 6 |
@@ -40,6 +42,21 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 19 | An eye that goes where it is steered | to do | |
 | 20 | More skies: weather, the height of the sun, night | to do | |
 | 21 | Two lists, and a click takes the eye there | to do | 19 |
+
+## The budget
+
+The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop.
+About 10 ms are used today (step 24). The rest was shared out on 2026-12-14, so that the first steps do not take what the
+last ones need:
+
+| What | Steps | Share |
+| --- | --- | --- |
+| Plants | 16 and 22 together; 17 and 23 together | 4 ms; 3 ms |
+| Animals | 4, 6, 11 to 15, each by its own figure | 3 ms |
+| Skies | 20 | 0.5 ms |
+| Kept spare | | about 4 ms |
+
+Step 24 pays for itself. A share can be moved when the owner asks; a step that needs more says so before it takes it.
 
 ## 1. Animals at their true size
 
@@ -95,6 +112,29 @@ To look for: each kind in motion through the lens. Through the eye's own lens a 
 from above: whether that is close enough to be worth the detail.
 
 Done when: the owner has a picture of every kind, and says so, kind by kind. A frame on seed 30 costs no more than 1 ms more.
+
+## 24. The time a frame has, spent where the eye sees
+
+The owner, 2026-12-14: the project is a showcase now, and wants maximum beauty as long as it runs at a decent rate on their
+laptop. They could not tell 30 frames a second from 60, so 30 stays; 60 is a setting (R) for machines with power to spare.
+
+Measured that day with `tools/bench.html` in Firefox on the NVIDIA GPU, at 1921x880: the mangrove (seed 29) 10 ms a frame,
+the savanna (seed 30) 6. An earlier figure of 13 to 15 ms came from waiting for each frame alone, which the page never does.
+In the mangrove the trees are 45% of a frame, the mirror a quarter of the drawing and the pixels a fifth. Trees past 120 units
+hold 86% of the tree strokes and cost a quarter of the frame: a far stroke is cheap, a near one costs some six times as
+much. Giving each stroke fewer pieces saves little. A far tree is not a speck: 70 px high at 200 units, 35 at 400.
+
+Its own:
+
+- The picture at the screen's full size. `resize()` in `paint.js` holds it to 1.5 megapixels, which on 1920x1080 is 85% of
+  it, stretched; the pixels cost about a fifth of a frame.
+- Fewer strokes on far trees. Each stroke of a tree gets a rank, the trunk and the main masses first and the small leaf
+  strokes last; with distance the last ones fade out and the rest grow a little broader, so that nothing pops, and a far
+  region draws only the strokes it keeps. A far tree must still read as its form, so it is looked at by `/kind`.
+- `/check` measures speed with `tools/bench.html`.
+
+Done when: past 200 units a tree keeps about a third of its strokes, and the owner sees no pop and finds the far woods as
+good as before; at the same picture size the mangrove frame is at least 1 ms less than before.
 
 ## 4. What the herds eat in winter
 
@@ -226,7 +266,7 @@ Its own: a frame for each form and genus with how the trunk divides, where the c
 Painted as masses with light and shade. The line-up stands them in a row, near, in the middle distance and far off.
 
 Done when: for each of the six forms the owner finds it good near and far. A frame in a mangrove wetland (seed 29) costs no
-more than 1 ms more for this step and step 22 together, and no world has more plants than now.
+more than 4 ms more for this step and step 22 together, their share of the budget.
 
 ## 22. Palms, bamboo, cactus and shrubs
 
@@ -241,8 +281,8 @@ By `/kind`, as step 16. The ground cover on land: 70 flowers, 16 cushion plants 
 shape and how they stand together. This step was the ground cover on land and under water; what grows under water is
 step 23.
 
-Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 1 ms more for this
-step and step 23 together.
+Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 3 ms more for this
+step and step 23 together, their share of the budget.
 
 ## 23. What grows under water
 
@@ -339,6 +379,3 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained.
 - A key to keep the eye from looking closer, for those who want the wide view only.
-- The owner, 2026-12-14: the rule for speed could be changed, for much more detail and abundance of plants and animals if the
-  machine allows it. A frame takes 8 to 10 ms of 33; the picture is held to 1.5 megapixels (`resize()` in `paint.js`), plants
-  to 10000 and animals to 900 a world. Measure on the owner's laptop first.
