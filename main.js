@@ -102,7 +102,7 @@ function awake(){document.body.classList.add('awake');clearTimeout(wake);wake=se
 addEventListener('mousemove',awake);addEventListener('touchstart',awake,{passive:true});
 $('bnew').onclick=()=>another();
 $('bwho').onclick=()=>{$('who').classList.toggle('open');awake()};
-addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')another();else if(e.key==='w'||e.key==='W')$('bwho').click();else if(e.key===' '){eye.pause=!eye.pause;e.preventDefault()}else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}});
+addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')another();else if(e.key==='w'||e.key==='W')$('bwho').click();else if(e.key==='r'||e.key==='R')$('bfps').click();else if(e.key===' '){eye.pause=!eye.pause;e.preventDefault()}else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}});
 addEventListener('hashchange',()=>{const n=fromHash();if(n&&W&&n!==W.seed)another(n)});
 {const cv=paint.cv;let px=0,py=0;
  cv.addEventListener('pointerdown',e=>{eye.held=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
@@ -111,8 +111,11 @@ addEventListener('hashchange',()=>{const n=fromHash();if(n&&W&&n!==W.seed)anothe
 addEventListener('resize',paint.resize);
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while the page is
-   shown; a hidden page stands still. */
-const STEP=1000/30;let acc=0,prev=0;
+   shown; a hidden page stands still. A machine with power to spare can be given sixty (the button, or R), which it keeps;
+   ?fps=60 in the address asks for a rate for that visit alone. */
+const FPSKEY='paintedworld.fps',fpsOf=v=>Math.min(120,Math.max(10,+v||30)),askFps=new URLSearchParams(location.search).get('fps');
+let fps=fpsOf(askFps||(()=>{try{return localStorage.getItem(FPSKEY)}catch(e){return null}})()),STEP=1000/fps,acc=0,prev=0;
+function setFps(v,keep=true){fps=fpsOf(v);STEP=1000/fps;acc=0;$('bfps').textContent=fps+' fps';if(keep)try{localStorage.setItem(FPSKEY,String(fps))}catch(e){}}
 function frame(ms){requestAnimationFrame(frame);if(!prev)prev=ms;const el=Math.min(ms-prev,250);prev=ms;acc+=el;if(acc<STEP-1)return;const dt=Math.min(acc,100)/1000;acc=acc>STEP*3?0:acc-STEP;
  step(dt)}
 function step(dt){now+=dt;
@@ -120,6 +123,7 @@ function step(dt){now+=dt;
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
  place(dt,false);paint.render(now,dt)}
+setFps(fps,false);$('bfps').onclick=()=>{setFps(fps>30?30:60);awake()};
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */

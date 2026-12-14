@@ -23,8 +23,11 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
   a small laptop (1366x768).
-- **Light on the machine:** it runs beside other work, so 30 frames a second is the standard. Weigh any new cost per frame
-  against that.
+- **Beauty first, at 30 frames a second on the owner's laptop** (GTX 1650 Ti, 1920x1080). Since 2026-12-14 it is a showcase,
+  not something that runs beside other work: the time a frame has is there to be spent on beauty. The heaviest world, in
+  Firefox at the screen's size, stays under 25 ms a frame of the 33 (`tools/bench.html`; `/check` says how), and no single
+  frame jolts. 60 (R) is for machines with power to spare and is not owed. Spend strokes where the eye sees them: more near,
+  fewer far off.
 
 ## Working here
 

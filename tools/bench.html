@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bench: starting</title>
+<style>html,body,iframe{margin:0;border:0;width:100%;height:100%;overflow:hidden;display:block;background:#000}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+/* Frame cost in this browser, on this machine: each world is opened in the frame below, painted on for 40 s, then
+   (1) 60 frames rendered back to back and waited for, as the page's own loop runs them, and
+   (2) the frames a second that requestAnimationFrame keeps with k extra frames rendered each tick.
+   Results go into the title, so a script can read them from the window. ?seeds=29,30,14 */
+const seeds=(new URLSearchParams(location.search).get('seeds')||'29,30').split(',');
+const f=document.getElementById('f'),out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const g=document.createElement('canvas').getContext('webgl2'),ext=g&&g.getExtension('WEBGL_debug_renderer_info');
+const gpu=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):(g?g.getParameter(g.RENDERER):'none');
+const say=s=>document.title='bench: '+s;
+function thr(w,n){const P=w.PW,d=P.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4);let t=P.now;
+ for(let i=0;i<10;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ const t0=performance.now();for(let i=0;i<n;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ return (performance.now()-t0)/n}
+function fps(w,k,secs){return new Promise(res=>{const ts=[];function tick(t){ts.push(t);for(let i=0;i<k;i++)w.PW.paint.render(w.PW.now,0);
+  if(t-ts[0]<secs*1000)w.requestAnimationFrame(tick);else{const d=[];for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);d.sort((a,b)=>a-b);
+   res({fps:+(d.length*1000/(ts[ts.length-1]-ts[0])).toFixed(0),p99:+d[Math.floor(d.length*.99)].toFixed(1)})}}w.requestAnimationFrame(tick)})}
+(async()=>{for(const s of seeds){say('world '+s+' painting on');f.src='../index.html?b='+s+'#'+s;await new Promise(r=>f.onload=r);
+  const w=f.contentWindow;await sleep(40000);const d=w.PW.paint.debug;
+  /* at the window's full resolution, past the cap of 1.5 megapixels */
+  const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;w.PW.paint.setQuality(1/Math.min(1,Math.sqrt(1.5e6/px))+.001);await sleep(1000);
+  const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
+  let r=s+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
+  for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}
+ say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+' | '+out.join(' | '))})();
+</script></body></html>
