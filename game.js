@@ -55,6 +55,9 @@ function wet(x0,z0,x1,z1,room){const W=S.W;for(let i=0;i<=6;i++){const f=i/6;if(
 /* how much of a volcano's smoke a place to stand would be in, 0 to 1: the column rises over the top and leans a little with the wind */
 function plume(x,z){let p=0;for(const v of S.W.volc)p=Math.max(p,1-smooth(22,52,Math.hypot(x-v.x-4,z-v.z)));return p}
 /* a new shot of a place. o overrides anything; the eye starts on the side it is already on, so it never flies over its subject */
+/* A trial: animals are seen as a landscape painter puts them in, from a distance, and the eye no longer closes in on one (FL.aloof(false): as before).
+   aloof(L) is how far off it stands from an animal of size L: so far that it is some 60 pixels long in a window 900 high, twice as far as it was. At 58 units a herd is lost among the plants; at 32 it is a herd, and one does not see how each is made */
+let ALOOF=true;const aloof=L=>clamp(21*L,30,72);
 function shoot(kind,x,z,time,o={}){
  x=clamp(x,-225,225);z=clamp(z,-225,225);
  const W=S.W,sea=S.sea,g=hAt(W,x,z),top=Math.max(g,sea),r=Math.random;
@@ -63,7 +66,7 @@ function shoot(kind,x,z,time,o={}){
  if(kind==='dive'){sh.y=g+(sea-g)*.35;sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3);sh.rad=18+r()*14;sh.dur=55+r()*20;sh.w=.02}
  else if(kind==='vista'){sh.y=top;sh.rad=115+r()*55;sh.up=50+r()*40;sh.dur=50+r()*25;sh.w=.012}
  else if(kind==='pano'){sh.y=top;sh.rad=140+r()*45;sh.up=24+r()*18;sh.fov=58;sh.dur=34+r()*14;sh.w=.008}
- else if(kind==='close'){sh.rad=17+r()*12;sh.up=5+r()*5;sh.fov=46;sh.dur=45+r()*20;sh.w=.016}
+ else if(kind==='close'){sh.rad=ALOOF?34+r()*14:17+r()*12;sh.up=ALOOF?7+r()*4:5+r()*5;sh.fov=46;sh.dur=45+r()*20;sh.w=.016}
  else if(kind==='low'){sh.y=top+.5;sh.rad=50+r()*25;sh.up=2.4+r()*1.8;sh.dur=45+r()*15;sh.w=.006}
  else if(kind==='sky'){sh.x=sh.hx=cam.x;sh.z=sh.hz=cam.z;sh.rad=0;sh.h=cam.y;sh.w=0;sh.dur=26;sh.until=time+26;sh.yaw=cam.yaw+clamp(wrap(SUNAZ+Math.PI-cam.yaw),-1.9,1.9)*.75}
  else{sh.rad=45+r()*40;sh.up=10+r()*16;sh.dur=60+r()*35;sh.w=.018+r()*.012}
@@ -242,15 +245,17 @@ function auto(dt,time){
   /* one that is followed (the card) may go where it likes, and it stays the same one for as long as that one is there; of a fast school it is the middle */
   const one=sh.one,a=one&&!one.dying&&!(one.sc<.3)&&!(one.school&&one.spd>1.2)?one:subject(sh.id,sh.hx,sh.hz,sh.under||sh.wet,sh.id?70:42,sh.who);
   if(a&&sh.follow){sh.hx=a.x;sh.hz=a.z;if(sh.pin&&Math.hypot(a.x-sh.pin[0],a.z-sh.pin[1])>Math.max(26,sh.rad*1.7)){sh.pin=null;sh.floor=false;sh.who=null;sh.fit=true}}   /* it has walked out of the gap in the trees the eye stands in */
-  if(a&&a!==sh.who){sh.who=a;if(a.flock)a.t0=time;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4;
-    sh.rad=a.flock?clamp(10+L*6,16,34):sh.id?clamp(5+L*7.5,9,34):clamp(9+L*6,12,sh.rad);
+  if(a&&sh.pin&&ALOOF&&!a.rooted&&!sh.fit&&Math.hypot(a.x-sh.pin[0],a.z-sh.pin[1])<sh.rad*.5){sh.pin=null;sh.floor=false;sh.who=null;sh.fit=true}   /* it has walked up to the gap the eye stands in: the eye looks for a new stand, at its distance again */
+  if(a&&a!==sh.who){sh.who=a;if(a.flock)a.t0=time;if(sh.fit){sh.fit=false;const L=a.L||1,swims=a.m<4,far=ALOOF&&!a.rooted;   /* far: an animal, in the trial; what is rooted is still seen from near by */
+    sh.rad=far?aloof(L):a.flock?clamp(10+L*6,16,34):sh.id?clamp(5+L*7.5,9,34):clamp(9+L*6,12,sh.rad);
     if(swims&&a.spd>1.2){sh.rad=Math.max(sh.rad,Math.min(40,a.spd*11));sh.fov=Math.max(sh.fov,46)}   /* a fast swimmer from further off and a little wider: it then crosses the picture slowly enough to be followed */
     if(sh.id&&swims){
      /* a swimmer: stand on the side where the water is deepest. With room there for the eye it is met under water, in the shallows it is seen from just above */
-     let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*sh.rad,-ROOM,ROOM),clamp(a.z+Math.sin(an)*sh.rad,-ROOM,ROOM)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
+     const ur=far?Math.min(sh.rad,40):sh.rad;   /* under water one does not see as far as in the air: there it stands at a middle distance */
+     let bc=1e9,ba=sh.ang,bg=0;for(let i=0;i<8;i++){const an=sh.ang+i*TAU/8,g=hAt(W,clamp(a.x+Math.cos(an)*ur,-ROOM,ROOM),clamp(a.z+Math.sin(an)*ur,-ROOM,ROOM)),c=g+Math.abs(wrap(an-sh.ang))*1.5;if(c<bc){bc=c;ba=an;bg=g}}
      /* ...but soon after a dive under only for a big first that cannot be seen from above (DIVE_GAP) */
-     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!noDive()||sh.follow&&cam.y<sea||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(!room)sh.rad=Math.min(sh.rad,a.spd>1.2?22:13)}
-    if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*.3);
+     const room=bg<sea-5&&a.y<sea-1.8&&hAt(W,a.x,a.z)<sea-3.5&&(!noDive()||sh.follow&&cam.y<sea||!!sh.beat&&sh.beat.w>=DIVE_W&&sea-a.y>DIVE_DEEP);sh.under=room;sh.kind=room?'dive':'close';if(room&&!sh.h){const g=hAt(W,sh.hx,sh.hz);sh.h=clamp(g+(sea-g)*.55,g+2.5,sea-1.3)}sh.ang=ba;sh.w=Math.sign(sh.w||1)*.012/sh.k;if(room)sh.rad=ur;else sh.rad=Math.min(sh.rad,far?(a.spd>1.2?36:28):a.spd>1.2?22:13)}   /* from over the water: nearer than on land, for what lies under water fades with its depth */
+    if(!sh.under){sh.up=swims?Math.max(3.5,sh.rad*.45):Math.max(a.m===5?6:3,sh.rad*(far?.22:.3));
      /* a walker among trees: from above there would be nothing but leaves. Look for a gap to stand in, with nothing but air between the eye and the animal,
         or with the crowns high enough to look in under them, between the trunks. The eye then stays in its gap and only turns */
      if(a.m===4&&!a.rooted){const o=[0],free=(x,z)=>canopy(clamp(x,-ROOM,ROOM),clamp(z,-ROOM,ROOM),o)<-1e8;
@@ -997,6 +1002,7 @@ camBasis();
    FL.probe(n,x,y,w,h,move) a flicker score for a patch (x, y as fractions from the lower left, w, h in pixels; move=true lets
    the camera drift meanwhile), FL.counts() the strokes. */
 window.FL={get tree(){return TR},get clock(){return clock},set clock(v){clock=v},warp:(sec,tps=0)=>{let acc=0;for(let t=0;t<sec;t+=.05){clock+=.05;if(tps){acc+=tps*.05;while(acc>=1){simTick(S);acc--}}happen(false);steer(.05,clock);if(clock-lastSync>1.1){sync(clock);lastSync=clock}paint(.05)}},
+ aloof:on=>{ALOOF=on!==false;debug.shy(ALOOF);return ALOOF},
  look:(x,y,z,tx,ty,tz)=>{drift.on=false;drift.manual=clock;drift.shot=null;cam.x=x;cam.y=y;cam.z=z;cam.vx=cam.vy=cam.vz=drift.wy=drift.wp=0;H.on=false;H.fly=null;H.ry=H.rp=0;const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz))},shoot:(kind,x,z,o)=>{drift.on=true;drift.manual=-99;return shoot(kind,x,z,clock,o)},visit,steer,hAt:(x,z)=>hAt(S.W,x,z),
  bench:(n=60)=>debug.bench(n,clock),probe:(n,x,y,w,h,move)=>debug.probe(n,x,y,w,h,clock,move?()=>{clock+=1/60;steer(1/60,clock);return clock}:null),counts:debug.counts,paint:debug,frames:()=>frameNo,get S(){return S},get caps(){return caps},get ended(){return!!endV},
  /* the morning, for trying it with made-up times: end the moment the close was told, hand the last sign of somebody (both wall times, to be set back), person() a sign now */
