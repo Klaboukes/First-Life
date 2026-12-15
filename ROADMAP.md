@@ -36,7 +36,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 15 | Whales and dolphins | look | 13 |
 | 16 | Trees with a crown | look | 5 |
 | 22 | Palms, bamboo, cactus and shrubs | look | 16 |
-| 17 | Grass, reeds, flowers and cushions | to do | 16 |
+| 17 | Grass, reeds, flowers and cushions | look | 16 |
 | 23 | What grows under water | to do | 16 |
 | 18 | The eye begins at the world's best place | to do | |
 | 19 | An eye that goes where it is steered | to do | |
@@ -859,6 +859,48 @@ step 23.
 Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 3 ms more for this
 step and step 23 together, their share of the budget.
 
+2026-12-15, built while the owner was away. The low growth of the land has a file of its own, `herbs.js`; before, every grass was three
+loose blades, every flower a floating dab, every cushion a smear. It has 79 flowers, 17 cushions, 19 grasses, 5 reeds and silver grass
+(the counts above were older), each on the frame of its habit by its genus:
+
+- Grasses: a turf or a tussock, how it fans and how stiff, short blades between the tufts, and the head it carries: the open cloud of a
+  meadow-grass, the three fingers of big bluestem, the spray of Rhodes grass, hanging oats, the combs of blue grama, the red bunches of oat grass,
+  the dark spikes of a sedge. The heads come out with the season. Sword fern and bamboo grass have fronds and broad leaves.
+- Reeds in beds: culms with their leaves in turn and a plume, bulrushes with a club, papyrus with its mop; some show further off than the grass.
+- Flowers by their head (rays round a disc, cup, hanging bell, spike, whorls, umbel, ball, trumpet, iris, a hood), on a stem, with their own leaf (straps,
+  swords, a rosette, feathers), alone or in clumps. Each stands at its true height; a head is painted 1.7 times its true width, since a touch of
+  the brush stands for more than one flower.
+- Cushions: a pad of moss campion or saxifrage, sometimes on a stone, wiry heath, lavender in its rows, runners of morning glory over the sand, tufts of
+  lichen, low berry bushes.
+
+Each plant is painted at two levels with the same dice. The first has one touch for a blade, a stem, a head, and far off one patch of colour for a
+clump. The second has the fine touches (petals, leaflets, the heads of the grass), painted only where the lens is near, in tiles of 10 units,
+and let go after. Every stroke comes and goes softly by its distance, the lens counted in (`RANKL` in `paint.js`, `HERB` in `brush.js`), and a tile is painted a
+piece at a time, so that it never holds up a frame. Through the long lens the meadow now shows as far off as a herd may be looked at; it
+stopped at 82 units, so a herd at 100 stood on bare paint. Under water nothing changed (step 23).
+
+Measured. A frame in Firefox at `mp=2.07`, in an instance of its own, before and after on the same afternoon (168 gave 15.4 in some runs, the old version as well as the new): mangrove 29 9.4 and 9.8 ms, savanna 30 6.2 and 6.4,
+prairie 8 7.8 and 7.7, palm shore 168 11.3 and 11.3, alpine meadow 17 9.5 and 9.9, meadow 34 7.2 and 7.2: at most 0.4 ms of the 3 is taken. Through the long
+lens in the richest spring meadow (8) it is more, in the pane 8.2 and 11.2 ms. Picture scan, 80 views each: the picture 1.87 (17), 2.3 (30), 2.0 (216, winter),
+2.27 (14), and 4.18 on the palm shore (168), where the sun is, the same as before; the mirror, in which the low growth does not show, 3.8 to 4.8, the same as before;
+nothing below zero, and 1.7 to 2.1 through a lens of 9 degrees.
+No stroke is left undrawn while its fade would show it (43,000 looked at in 8, none). Flicker, by moving the eye a centimetre at a time and counting the pixels that
+go up and down, of 2.1 million: 3372 before and 3474 after (8), 2780 and 2630 (30), 2094 and 3543 (17, the most flowers), where the ground alone has 1300; through the
+lens on the prairie 9400 and 17800, as there is twice as much to see. From frame to frame on the eye's own way the pixels that change stay within a tenth of their
+middle value: nothing pops. The height and the places of the grass are the same; tall savanna grass now hides half of what stands behind it at knee
+height (a third before), and the eye still reckons with more than that (`GK`, reckoned from the strokes themselves). `grassAt` also knows the beds of reeds now, which hid the legs
+of herons. Twenty worlds look closer 1 to 5 times a loop, with pan, tilt and lens as before. On the prairie 8 of 24 views of an animal were hidden over a quarter: herons
+by reeds to a third at most, and once a wolf for the most part (not found by what); on the savanna none of 33, all geese on the water. The scans of 14, 30 and 168, the twenty loops and these views were taken before the last changes to
+how near the fine touches show.
+
+Looked at in the line-up, all of them at 6 units (as large as through the long lens), sixteen at 14, 22 and 38, and in their worlds. The weakest: pads
+(moss campion, saxifrage) are a loose patch of pink, not a tight dome; the foot of lavender is a row of grey lumps like stones; the hood of the skunk cabbage is cut in
+corners; far grass is flecks on the paint of the ground, not a meadow that closes; the florets of a lupine or a fireweed are round dots; heads of grass
+glow orange or pink in a red light; buttercup, marsh marigold and globeflower differ little. And the ground under a field is painted in the colour of its flowers so strongly that
+they stand out little from it (poppies, saxifrage: `FIELDS` in `paint.js`, left as it was).
+
+To look for: the meadow in motion (sway, the fine touches that come as the lens draws in), any flicker in grass, and each habit near and through the lens.
+
 ## 23. What grows under water
 
 By `/kind`, as step 16; a part of step 17 until 2026-12-14. Corals, kelp and sea grass: the reef and the kelp forest are made
@@ -996,9 +1038,19 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Cypress | Smooth | 22 | `shrubs.js` |
 | Juniper, mountain pine | Dark lumps | 22 | `shrubs.js` |
 | Sagebrush, dome shrubs | Too dark on the shaded side; the foot sometimes cut square | 22 | `shrubs.js` |
+| Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
+| Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |
+| Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |
+| Grass far off | Flecks on the paint of the ground, no meadow that closes | 17 | `herbs.js` |
+| Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
+| Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
+| Fields of flowers | The ground has the colour of the flowers so strongly that they hardly stand out (poppy, saxifrage) | 17 | `paint.js` (`FIELDS`) |
 
 ## Later, perhaps
 
+- Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
+  the down of a fireweed) in the next season (found 2026-12-15, in step 17).
+- The vertex test that lets a stroke outside the picture go at once (`HERB` in `brush.js`) would save some time on the trees too (step 17).
 - In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
   blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
 - Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows

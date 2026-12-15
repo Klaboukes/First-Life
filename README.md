@@ -47,7 +47,8 @@ cone, an umbrella thorn's flat layers, a baobab's bottle; each crown a few masse
 limbs and twigs. A coconut palm leans and bows up to a head of feathers that hang, a fan palm wears a skirt of its dead
 leaves, a doum palm forks; bamboo stands in clumps with its leaf in sprays; a saguaro lifts its arms, an organ pipe rises in many stems, a
 prickly pear sprawls in pads; and a shrub has the habit of its kind: a dense dome, a cushion on the ground, arching canes, a thorn's open
-layers, a broom's green rods, a mangrove on its roots. Herds stand where their food grows: grazers on the grass, not on
+layers, a broom's green rods, a mangrove on its roots. Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed
+heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs.
 A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
@@ -103,6 +104,7 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `flora.js`, `fauna.js` | How plants and animals are painted |
 | `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
+| `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
