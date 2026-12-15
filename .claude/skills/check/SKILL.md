@@ -41,7 +41,7 @@ The same seed must give the same world twice, and worlds must differ.
 
 ```bash
 node --input-type=module -e "
-import('file:///C:/source/First%20Life/world.js').then(m=>{const seen=new Set();
+import('./world.js').then(m=>{const seen=new Set();
 for(const s of [1,2,3,5,17,20,23,27,41,112]){const a=m.makeWorld(s),b=m.makeWorld(s);
  if(a.biome!==b.biome||a.plants.length!==b.plants.length||a.groups.length!==b.groups.length||a.plants[0].x!==b.plants[0].x)throw new Error('seed '+s+' is not fixed');
  seen.add(a.biome+'/'+a.season);console.log(s,a.biome,a.season,a.layout,'plants',a.plants.length,'groups',a.groups.length)}
