@@ -114,7 +114,7 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
 /* THE WORDS */
 const $=id=>document.getElementById(id);
 function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;$('seed').textContent='world '+W.seed;
- lists();document.title=W.title+' · a painted world'}
+ lists();document.title=W.title+' · Landskip'}
 /* the two lists. A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
 const rows=new Map();
 function lists(){for(const [id,L] of [['fauna',names.who],['flora',names.grows]]){const ul=$(id);
