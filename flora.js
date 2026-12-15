@@ -284,3 +284,9 @@ hooks.low=(r,early,time)=>{const L=layer(2400),R=mkRng(r.k*977+W.seed*13),B=W.bi
     if(d.spike)PS([fx,y-hh*.55,fz],[fx+q(-.04,.04),y-hh*.2,fz],[fx+q(-.08,.08),y+hh*.1,fz],.1+hh*.07,c,c2,2,.35,hh*.08,hh*.22,.4,.35);
     else{const s=q(.16,.3)+hh*.08;PS([fx-s*.5,y,fz],[fx,y+s*.15,fz],[fx+s*.5,y,fz],s,c,c2,3,.3,hh*.18,hh*.18,.4,.4)}}}}
  return{Ms:[hang(strokeMesh(L,lowMat,4),7.5)]}};
+/* the grass of the meadow at (x, z) as the eye reckons it when it looks closer (main.js): [the least and the most a tuft is tall there, the share of
+   steps of the ground that have a tuft]. The same sums as the grass in hooks.low above: change one and the other must follow */
+export function grassAt(x,z){if(!W||W.under)return null;const e=H(x,z)-SEA;if(e<.9||nrm(x,z)[1]<.86)return null;
+ const gs=W.low.filter(l=>l.def.kind==='grass'&&l.def.where!=='field');if(!gs.length)return null;
+ const d=gs[gs.length>1&&fieldAt(W,x,z,7)>.5?1:0].def,B=W.biomeDef,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
+ const p=(d.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e),m=.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2);return p>0?[d.h[0]*m,d.h[1]*m,p]:null}
