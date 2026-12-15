@@ -101,10 +101,11 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `nature.js` | The regions, the shapes their worlds can have, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `paint.js` | Sky, land, water, light, and the picture as a whole |
-| `flora.js`, `fauna.js` | How plants and animals are painted |
+| `flora.js`, `fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
 | `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
 | `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
+| `seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |

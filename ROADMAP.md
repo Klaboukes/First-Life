@@ -37,7 +37,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 16 | Trees with a crown | look | 5 |
 | 22 | Palms, bamboo, cactus and shrubs | look | 16 |
 | 17 | Grass, reeds, flowers and cushions | look | 16 |
-| 23 | What grows under water | to do | 16 |
+| 23 | What grows under water | look | 16 |
 | 18 | The eye begins at the world's best place | to do | |
 | 19 | An eye that goes where it is steered | to do | |
 | 20 | More skies: weather, the height of the sun, night | to do | |
@@ -909,6 +909,51 @@ of them, as a land world is of its trees.
 Done when: on a reef (seed 14), in kelp and on sea grass the owner finds each kind good, near and through the lens. The frame
 as in step 17.
 
+2026-12-15, built while the owner was away. Everything that stands or lies on the sea floor has a file of its own, `seabed.js`: 30 kinds that stand (14 on the
+reef, 9 in the kelp, 7 in the deep) and 17 low ones. Before, a brain coral was a smear with five dabs, a soft coral a tuft of grass, a sea star and a clam the same
+floating dot, and kelp a string with leaves. The old painters in `flora.js` had no user left and are gone. Frames by growth form, per genus:
+
+- Corals: a thicket of antlers with pale tips (staghorn, and finer the hydrocoral), plates on a foot with their branchlets (table coral), one mound with its winding
+  valleys (brain), a hill of lobes (Porites), a bush of knobbed stubs (cauliflower), upright blades (blue coral), a heap of red pipes with green polyps (organ
+  pipe), a toadstool whose cap folds (leather coral), a glassy trunk with heads of polyps (carnation coral).
+- Fans, all across the swell of their world: a fine net (giant sea fan), knotted joints (Melithaea), thin red rods, golden candelabra, the yellow fan and the white
+  lace coral of the Azores, the bottlebrush coral as feathers; whips, straight or with a coiled end; black coral as a bush of white plumes.
+- Sponges: the ribbed barrel with its dark mouth, the bird's nest on its beard of glass, the knobbed orange ball. Anemones: the crowded fingers of the
+  magnificent one, the open green disc with its rings.
+- Kelps: ropes with a blade and a float all the way up and a canopy under the surface (giant kelp), a bare stem, one float and a sheaf of ribbons (bull kelp), fringed
+  straps (feather boa), one split hand on a stiff stem (golden kelp), two tufts on a fork (the southern sea palm). Each stands in a knot of roots.
+- Low: turtle grass, tape seagrass and surfgrass that all lean the way of the swell; mushroom coral, coralline crusts and tufts, the giant clam with its lips, the feather
+  star, four sea stars by arm and skin, three urchins by their spines, strawberry and yellow cluster anemones as carpets of polyps.
+
+A body is built of touches that lie on its skin and bend with it (`hide`), not of strokes that face the eye, so it is round from every side and keeps still as the eye goes
+round it. What hangs on a stem sways with the height it hangs at, so a kelp moves as one. The light is all from `lit`. The low growth goes in the tiles and the two levels
+that step 17 made for the land. Giant clams and sea stars lie by themselves now (`few`): there were hundreds of clams in a meadow. Where the plants stand,
+and everything in `world.js` and `nature.js`, is as it was.
+
+In `flora.js` and `paint.js`: a region's plants are painted a piece at a time, as the low growth is (a reef region took 30 ms at once, 8 before); under water a region near
+the eye's loop is cut in 16 pieces, each of which draws the strokes its own nearest plant keeps, the strokes go sooner with the distance than on land, and what could
+never be seen near is not kept in memory. A stroke outside the picture is let go at once, on land too: in the mangrove the picture with and without differs no more than one frame painted twice.
+The eye reckons with a bull kelp as a bare stem up to its float (`stand`). `PW.lineup` takes them all.
+
+Measured. A frame in Firefox, back to back at 2.07 megapixels, at three places along the eye's loop, before and after, each version in a Firefox freshly started: reef 14 4.6, 4.6, 4.8
+and 5.5, 5.3, 7.9 ms (another run after: 5.7, 5.2, 6.9); kelp 5 5.0, 4.4, 3.9 and 7.2, 5.7, 4.7; reef bank 10 4.3, 3.9, 4.4 and 5.4, 4.5, 5.8; the deep 48 3.7, 3.5, 3.6 and
+5.5, 5.3, 5.3. On average 1.0 to 1.8 ms more, within the 2.6 that step 17 left of the 3. **The worst single place is over it: 3.1 ms more**, at the third place on the reef (2.1 in the
+other run). The first version cost up to 9.7 ms more. Not measured with `tools/bench.html`, which never ended when its window was covered: these are the cost of a frame only,
+not the frames a second. Through a lens of 10 degrees over the reef, in the pane: 4.0 and 3.4 ms before, 4.6 and 4.3 after.
+Picture scan, 80 views each: 1.90 (reef 14), 1.52 (10), 0.93 (kelp 5), 1.12 (deep 48), and on land 2.74 (8) and 2.63 (29), their mirrors 2.40 and 3.66; nothing below zero or above 4.
+Flicker, by moving the eye 2 and 4 mm at a time (a centimetre counts the grain of near paint that slides by), pixels of 2.1 million that go up and down: reef 950 to 1175 and 1450 to 1800 before,
+680 and 1660 after, a second view 106 to 120 and 335 to 350 before, 215 and 951 after; kelp 44 and 76 before, 20 and 88 after, a second view 15 and 47 before, 59 and 445
+after: in a view with much sea grass or kelp close by it is more than it was, in the others not. With the eye still and the swell going: at most 51 on the reef and 42 in the kelp (18 and 254 before).
+From frame to frame on the eye's own way no jump: nothing pops. The longest frame of script after the opening of the reef is 39 ms, the others under 20.
+The eye looks closer as often as it did: once in 240 s of kelp 5 and once in 400 s each of kelp 40 and reef 14, before and after; pan at most 1.7 °/s. 15 seeds give the same world as before. No errors.
+
+Looked at in the line-up: every kind at 3 to 9 units, the twelve stony and soft corals of the reef also at 42, and the four worlds through the eye. The weakest: a lobe coral is flat facets near by; the
+heads of the carnation coral, the most numerous kind on a reef, are balls on sticks; a table coral from above reads as a lily pad on a thick stalk; the orange sponge is a ball of crossed strokes; the
+net of a fan is a few smooth see-through discs; sea grass is separate shoots with sand between; crusts and strawberry anemones are scattered patches. They are in the table below.
+
+To look for: the kelp in motion (its sway, and the blades that pass close before the eye), each kind near and through the lens, whether corals change as the eye comes nearer, and whether
+the pure colours of the reef are to your liking (`rich` in `seabed.js`; without it they are greyer).
+
 ## 18. The eye begins at the world's best place
 
 The owner asked for a better place to begin in each world, one that shows the beauty of the world and of what grows and
@@ -1045,12 +1090,25 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
 | Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
 | Fields of flowers | The ground has the colour of the flowers so strongly that they hardly stand out (poppy, saxifrage) | 17 | `paint.js` (`FIELDS`) |
+| Lobe coral, near by | Flat facets with hard edges more than round lobes | 23 | `seabed.js` |
+| Carnation coral | Its heads are round dabs, a bunch of balls on sticks | 23 | `seabed.js` |
+| Table coral | The stalk is heavy, and the plate with its pale rim reads as a lily pad from above | 23 | `seabed.js` |
+| Orange puffball sponge | A ball of crossed strokes with a few pale dots | 23 | `seabed.js` |
+| Sea fans, near by | The net between the branches is a few smooth see-through discs, no mesh | 23 | `seabed.js` |
+| Sea grass | Separate shoots with sand between them, no meadow that closes; bright green in green water | 23 | `seabed.js` |
+| Coralline crust, strawberry anemones | Scattered pink patches and dots, not a skin over the rock | 23 | `seabed.js` |
+| Yellow fields in the deep | The ground under the cluster anemones is painted bright yellow far past them | 23 | `paint.js` (`FIELDS`) |
 
 ## Later, perhaps
 
 - Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
   the down of a fireweed) in the next season (found 2026-12-15, in step 17).
-- The vertex test that lets a stroke outside the picture go at once (`HERB` in `brush.js`) would save some time on the trees too (step 17).
+- The cut of a region in pieces (`CELLS` in `flora.js`), each drawing only what its own nearest plant keeps, is used under water only; the trees and shrubs of a wood near
+  the eye would draw fewer strokes with it too (found 2026-12-15, in step 23).
+- `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends (step 23 measured back to back, with a
+  fresh Firefox for each version: the second world in one window came out up to twice as dear).
+- The kelp forest has some 7000 green anemones and the reef some 6000 carnation corals, of 12000 to 15000 plants (`solo: 0` and `small` in `nature.js`, so they stand all over):
+  fewer of them would leave more to the large corals and the kelp (step 23; `nature.js` and `world.js` were left alone).
 - In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
   blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
 - Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows

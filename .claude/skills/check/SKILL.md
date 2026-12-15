@@ -11,7 +11,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | Touched | Run |
 | --- | --- |
 | `world.js`, `nature.js` | World, Picture |
-| `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `fauna.js` | Picture, Speed |
+| `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `seabed.js`, `fauna.js` | Picture, Speed |
 | `main.js` | Eye, Page |
 | `index.html` | Page |
 
