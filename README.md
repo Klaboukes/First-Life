@@ -2,7 +2,8 @@
 
 A picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
-then looks closer at a herd. Some worlds lie under water: a reef, a kelp forest, the deep.
+then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
+under water: a reef, a kelp forest, the deep.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world.

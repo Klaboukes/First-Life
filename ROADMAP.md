@@ -27,7 +27,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 6 | Waders worth a closer look | look | 5 |
 | 11 | Birds on the water worth a closer look | look | 6 |
 | 14 | Turtles, rays and jellyfish | look | 5 |
-| 8 | A closer look that shows the herd | to do | 2, 6 |
+| 8 | A closer look that shows the herd | busy | 2, 6 |
 | 13 | Fish, family by family | to do | 5 |
 | 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
 | 9 | Herds stand where their food grows | to do | 4 |
@@ -382,6 +382,43 @@ and a side where neither trees nor grass hide it (`PW.portrait` in `main.js` doe
 Done when: over 20 land seeds, the eye looks closer at least once in every loop; and in ten closer looks on the savanna and
 the prairie, the animals looked at are not hidden by grass or trunks for more than a quarter of their height.
 
+2026-12-15, built while the owner was away; in `main.js` (`closer`, `sees`, `hidden`), with the grass as the eye reckons it in `flora.js`
+(`grassAt`, the same sums as the grass that is painted). The eye's own way stays the world's: it turns only its head and draws only the lens,
+and picks the moment. Of the herds it might look at it tries the best, one a frame, and takes the first it will see well from where it will
+be while it looks: when the head has turned, when the lens has drawn and when it is about to let go (`spot` gives where the eye will be). There
+the animals must stand at least a twelfth of the picture high, no rise in the ground or tree may stand between, two fifths of each animal's
+height up must be seen through the grass before it (how tall and thick the grass stands there), and the line to each must pass the plants by
+it, each a post of its height and crown, under a tree's crown only its trunk; an animal that walks counts also where it is going. On land the
+head may turn to a herd as far as a little behind the side (1.9) and follow it to 2.4 as the eye travels on; the wider the turn, the slower,
+so that the head never turns faster than it did for a narrow one. The eye slows a step earlier as the head turns, and goes on again only as the
+lens lets go. Once the lens has drawn, it waits out a tree that passes before the herd for six seconds, and lets go if the animals have walked
+into grass that hides them. Under water it looks closer as before. `PW.near.why` says why a look ended; `PW.seeing` holds the tests.
+
+Measured in the pane. Each world one whole loop from its start, the eye stepped at 0.1 s (`PW.drift`, the animals standing), on 20 seeds of
+land (1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19, 20, 29, 30, 34). Before: 14 of 20 looked closer; not at all on the coral
+islands 3, 6 and 7, the archipelago 11, the valley 15 and the mangrove 29. After: all 20, 1 to 5 times a loop (3, 6, 7 at flamingos and egrets
+on the shore, the head turned 1.1 to 1.3 to the side). The eye, the worst of the 20, before and after: pan 2.0 and 1.6 deg/s, tilt 1.7 and 1.3,
+turn times the lens 6.5 and 6.0, change of the pan 0.64 and 0.35 (after, the worst step of every world 0.34 to 0.35 and the next as large:
+none stands out), the lens 0.15 and 0.15 a second. Speed and acceleration the same with and without looking closer (at most 2.97 units/s and
+0.79 units/s²). Under water, 200 s each of reef 14, kelp 5, bank 10 and the deep 48: one look (a loggerhead in 48), pan 1.3, turn times the
+lens 2.5.
+
+Hidden or not, with the animals walking (`PW.run`), ten looks that reached their lens: the picture rendered as it is, without the plants
+(trees, shrubs, grass) and without the animals too; a row of an animal counts hidden when less than half its pixels show as they would with no
+plants (water and ground do not count; the check skill has the method). Before: prairie 8, 9 looks in 7,170 s and then none for 1,400 s,
+none of 33 animal views hidden over a quarter; savanna 30, 10 looks, none of 93 over a quarter, but 10 more tries let go half-way. After:
+prairie 8, two runs of ten, none of 36 and none of 33 over a quarter, 0 and 1 let go half-way; savanna 30, two runs of ten: none of 69 over a
+quarter (6 let go half-way, trees came between), and one look in ten at Thomson's gazelles in which one gazelle of four was hidden 47 to 71%
+in its three views (4 of 79 views; 1 let go half-way). So the savanna is not met in every run: a gazelle (70 cm) that walks into red oat
+grass taller than itself after the eye turned to it stays hidden until the eye lets go. A rule that kept the eye off herds standing in grass
+taller than themselves left the savanna's loop with no look at all, so it was not kept. The step stays busy for that.
+
+The cost: the test of one herd a frame, 0.03 to 0.15 ms on the average, under 0.5 ms in 99 of 100, at the most 2.4 ms (pane, seeds 2, 8, 13,
+29, 30). Pictures: `step8-*` in `%TEMP%\painted-world-shots`.
+
+To look for: the head turned far to the side on the coral islands (flamingos, 3, 6, 7), whether that is calm; the eye that slows sooner as it
+turns; a look that lets go half-way when a tree comes between.
+
 ## 13. Fish, family by family
 
 By `/kind`. 38 kinds. This step now comes before the eye is brought nearer to them (7): the bison showed what a closer look
@@ -578,6 +615,11 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - Under water the eye seldom looks closer at a turtle or a ray: in 350 seconds of reef 14 it did not once. Its reach there is a fifth
   of how far one sees (65 m), and what it looks at must be off its gaze by less than 0.5 and far enough off to follow calmly (31 m for
   a turtle, 50 for a manta); few are both (step 7). Found 2026-12-15, in step 14.
+- On the savanna (30) most closer looks are at a pair of Egyptian geese on the water (6 of 10 in one run): small on the picture
+  (20 to 70 px), as the grass hides the herds. Thomson's gazelles and impalas in red oat grass are hidden from all but high up. Herons at 90
+  to 100 m through the lens are 30 to 60 px high. Found 2026-12-15, in step 8.
+- A look that lets go half-way when a tree comes between the eye and the herd (on savanna 30 up to 6 of 16 tries; the old eye 10 of 20): the
+  head turns most of the way and back. Found 2026-12-15, in step 8.
 - Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
   water only swim. Birds on the water stay on open water in winter, where much of it would be frozen, and the American white pelican
   winters on the prairie (step 10). Found 2026-12-15, in step 11.
