@@ -152,7 +152,7 @@ function quads(G,d,time,dt,cv){
    if((G.fit||fits)(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
  for(const a of G.list){const S=d.size*a.s*SC;amble(G,a,d,dt,G.show?ANY:G.fit||fits,G.show?null:FOOD);   /* how it walks and how it is painted: beasts.js */
   if(!vis(a.x,a.y+S*.6,a.z,330,cv))continue;
-  a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
+  mark(a.x,a.y,a.z,S);a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
 const ANY=()=>true;
 
 /* BIRDS IN THE AIR: a flock goes round its loop in its own shape, a bird that soars circles; where each is, how its wings go and how it is
