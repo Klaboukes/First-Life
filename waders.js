@@ -49,6 +49,7 @@ const BUILD={heron:{},
 const KIND={Ardea:'heron',Egretta:'heron',Grus:'crane',Antigone:'crane',Balearica:'crane',Ciconia:'stork',Leptoptilos:'stork',Anastomus:'stork',Phoenicopterus:'flamingo',Phoeniconaias:'flamingo',
  Threskiornis:'ibis',Plegadis:'ibis',Nipponia:'ibis',Platalea:'ibis',Numenius:'small',Haematopus:'small',Pluvialis:'small',Himantopus:'small',Recurvirostra:'small',Calidris:'small',
  Struthio:'ostrich',Sagittarius:'secretary',Geococcyx:'roadrunner'};
+export const genusOf=d=>KIND[d.latin.split(' ')[0]];   /* the name of that frame: a 'small' wader's size is its length */
 const GEN={Egretta:{bd:.15,bw:.06,nw:.042,nt:.028,bk:.12,bkw:.016},
  Balearica:{bk:.065,bkw:.025,crest:'crown'},
  Leptoptilos:{bk:.28,bkw:.075,bd:.24,tilt:.35,nl:.24,nw:.07,up:[.06,.14],rest:[.06,.08],face:-.7,bald:1},

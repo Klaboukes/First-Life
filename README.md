@@ -37,10 +37,15 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | L | Who lives here: the animals of this world, with their scientific names |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
 | A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop |
+| The mouse on a name | A card beside the list: how large the kind is, how many live here, what it eats or where it grows, and whether the eye can go to it |
+| H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
-| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. `?fps=60` in the address sets it for one visit |
+| R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
 | Drag | Look round; the eye finds its own way back after a few seconds |
+
+On a phone or a tablet a tap shows the buttons and dragging looks round. A click or a tap on a name sends the eye, puts the list away and shows the card of that kind over the buttons. "More" holds
+what the keys do elsewhere: hold the eye, full screen, 30 or 60 frames a second.
 
 W, A, S and D are meant by their place on the keyboard: on a French one they are Z, Q, S and D.
 
@@ -48,8 +53,8 @@ W, A, S and D are meant by their place on the keyboard: on a French one they are
 height at a place with nothing in the way, and the lens draws in. It looks for a quarter of a minute and goes back. Beside a school of fish, a turtle or a ray it swims along; a
 whale it waits for, as long as that stays under; birds in the air it meets where they will pass. W, A, S or D on the way, or while it looks, takes the eye over, and another name sends
 it there instead. Space stops it on the way, and goes on; pressed while it looks, it stays and watches for as long as you like. An eye that was held
-when the name was clicked goes there and is held there. The mouse and the arrow keys look round meanwhile; after a moment the eye turns back to what it was sent to. A name without a line under it cannot
-be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world, and a name becomes a link then).
+when the name was clicked goes there and is held there. The mouse and the arrow keys look round meanwhile; after a moment the eye turns back to what it was sent to. A pale name cannot
+be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
 
@@ -127,7 +132,8 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page, the two lists, the keys, and how the eye looks closer at a herd |
+| `index.html`, `main.js` | The page and its style, the keys, and how the eye looks closer at a herd |
+| `ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
 | `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
 | `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves |
 | `sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
