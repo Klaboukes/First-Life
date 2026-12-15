@@ -35,7 +35,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 12 | Birds in the air worth a closer look | look | 11 |
 | 15 | Whales and dolphins | look | 13 |
 | 16 | Trees with a crown | look | 5 |
-| 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
+| 22 | Palms, bamboo, cactus and shrubs | look | 16 |
 | 17 | Grass, reeds, flowers and cushions | to do | 16 |
 | 23 | What grows under water | to do | 16 |
 | 18 | The eye begins at the world's best place | to do | |
@@ -817,6 +817,39 @@ cactus, column, wands, shrub.
 
 Done when: for each of the six forms the owner finds it good near and far. The frame as in step 16.
 
+2026-12-15, built while the owner was away. The six forms have a file of their own, `shrubs.js` (`plant` paints, `build` gives the frame),
+painted with the hand of `trees.js`, which lends its wood, its masses and its touches (`hand`). What grows under water in these forms (corals,
+anemones, the sea palm) keeps the old painters of `flora.js` until step 23. Frames by genus:
+
+- Palms: coconut (one bowed stem, feathers that hang, nuts), the date palms (clumps of stems, stiff feathers), doum palm (a forked stem,
+  fans), fan palm (a stout stem in a skirt of dead leaves), screw pine (prop roots, branches, tufts of straps), nipa (fronds out of the mud);
+  the ti plant and the leather fern, shrubs in `nature.js`, are painted on palm frames.
+- Bamboo: a clump of culms that nod, narrow leaves in sprays. Cacti: saguaro, cardón, organ pipe, senita, candelabra tree; prickly pear (pads),
+  teddy bear cholla, barrel. Columns: cypress, Rocky Mountain juniper, boojum. Wands: ocotillo.
+- Shrubs by habit: dome, mound, cushion (heaths, dwarf birch, arctic willow), vase on its stems (willows, alder, sumac, oleander), arching canes
+  (roses, kerria, bush clover, bougainvillea), open thorn, a broom's rods, needles (juniper, mountain pine), leaf that hangs, stilts, round
+  flower heads (hydrangea, elder), flower spikes; bare stems and twigs in winter, snow caps on the evergreens.
+
+A shrub's masses are blocked in with the flat brush, round at the top and broken at the foot: a pointed stroke wider than it is high turns into
+spikes. Each keeps one lit patch far off, or a far shrub is a bare disc. A shrub on land keeps at most 10 strokes far off and lets the rest go
+between some 50 and 130 units (`KS` in `flora.js`). `browseAt`, the heights and the world are untouched; the eye's line of sight now takes a
+palm's fronds from .6 of its height up (.8 before), and a low palm's from the ground.
+
+Measured. A frame in Firefox at `mp=2.07`, in an instance of its own, before and after: mangrove 29 8.4 and 9.4 ms, so steps 16 and 22 together cost
+some 2.2 of their 4; coral island 3 8.9 and 10.3; desert 272 4.9 and 5.7; bamboo coast 221 7.8 and 9.3; the palm shore 168 (1300 palms, 3400
+shrubs, the most that was found) 8.2 and 11.3. A first version with more touches to a shrub cost up to 7 ms more there. Picture scan, 80
+views each: 2.60 (29), 3.87 (168), 3.74 (272), 1.87 (216, winter), nothing below zero. The mirror reaches 4.09, 4.21 and 4.25 where the sun stands
+in it, the same with every plant hidden. One loop of the eye on 12 worlds looks closer 1 to 4 times, pan at most 1.6 °/s. Flicker, by moving
+the eye a centimetre at a time before a row of 14 plants at 40 units and counting the pixels that go up and down: cacti and shrubs no more than the
+bare meadow, palms some 1000 pixels in 1.2 million against a bright sky, where trees have some 450: their thin fronds. No errors in the console.
+
+Looked at in the line-up, from the sunny side at 8 to 25, 45 and 130 to 200 units, and in their worlds. The weakest: bamboo is thin, a clump more
+than a grove, and its culms a strong yellow-green; a fan palm's and a doum palm's fans are five fingers each near by; the cypress is smooth;
+a juniper and a mountain pine are dark lumps with a few shoots; the shaded side of silver shrubs (sagebrush) is a dark blue-grey; a dome's foot
+is sometimes cut square.
+
+To look for: the six forms near and far, in motion (sway, draw-on), and whether far shrubs change as the eye comes nearer.
+
 ## 17. Grass, reeds, flowers and cushions
 
 By `/kind`, as step 16. The ground cover on land: 70 flowers, 16 cushion plants and 7 grasses and reeds, by their habit, their
@@ -918,6 +951,11 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 
 ## Later, perhaps
 
+- In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
+  blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
+- Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows
+  in full (found 2026-12-15, in step 22).
+- A bench of one world twice (`seeds=168,168`) never ends: the frame's address does not change, so it does not load again (step 22).
 - The snow on a spruce or fir is a scatter of white dots; snow lying along the boughs would read better (found 2026-12-15, in step 16).
 - `nature.js` still has the pine numbers the old painter used (`lobes`, `deep`, `flat`, `lean`); `trees.js` does not read them (step 16).
 
