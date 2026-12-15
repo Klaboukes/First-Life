@@ -484,12 +484,16 @@ export const FAUNA={
  mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.75,.55,.32),{col2:G(.8,.45,.15),crown:G(.12,.2,.14),brow:G(.95,.93,.88),breast:G(.32,.12,.22),back:G(.2,.16,.13),sail:G(.88,.45,.1),stern:G(.25,.2,.17),crest:G(.75,.35,.12),bill:G(.8,.15,.12),fem:G(.42,.4,.38),femh:G(.45,.44,.44),femb:G(.4,.32,.3),feet:G(.85,.6,.3)}),
  eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.05,.05,.05),{col2:G(.92,.92,.9),back:G(.92,.92,.9),breast:G(.92,.88,.8),crown:G(.05,.05,.05),cheek:G(.62,.78,.52),stern:G(.05,.05,.05),bill:G(.6,.66,.45),fem:G(.42,.28,.15),femb:G(.4,.38,.3),feet:G(.5,.5,.3)}),
  mallard:Sw('Mallard','Anas platyrhynchos',.55,[3,9],G(.66,.65,.62),{col2:G(.05,.28,.12),ring:G(.95,.95,.93),breast:G(.36,.16,.09),back:G(.42,.38,.32),stern:G(.04,.04,.04),tail:G(.85,.85,.83),spec:G(.12,.18,.62),bill:G(.86,.78,.22),fem:G(.42,.31,.2),femh:G(.5,.4,.28),femb:G(.62,.42,.15),feet:G(.95,.5,.1)}),
- /* in the sea */
- humpback:{name:'Humpback whale',latin:'Megaptera novaeangliae',form:'whale',hab:'sea',n:[1,3],size:13,col:G(.035,.04,.05)},
- graywhale:{name:'Gray whale',latin:'Eschrichtius robustus',form:'whale',hab:'sea',n:[1,3],size:12,col:G(.12,.13,.14)},
- bowhead:{name:'Bowhead whale',latin:'Balaena mysticetus',form:'whale',hab:'sea',n:[1,2],size:14,col:G(.03,.03,.035)},
- beluga:{name:'Beluga',latin:'Delphinapterus leucas',form:'whale',hab:'sea',n:[3,7],size:4.2,col:G(.86,.86,.84),small:1},
- dolphin:{name:'Bottlenose dolphin',latin:'Tursiops truncatus',form:'dolphin',hab:'sea',n:[4,9],size:2.8,col:G(.2,.22,.25)},
+ /* in the sea: whales and dolphins (whales.js builds each on the frame of its genus). size is the length; col the back, col2 the belly, cape a
+    darker back over the flank, flip the flippers (a humpback's pale ones), fu the underside of the flukes, chin (a bowhead's white chin), jaw (a
+    fin whale's pale right jaw), fin2 the hind part of the fin (a white-sided dolphin's), beakc the beak, tusk (a narwhal's, the males'); mk its
+    marks as a fish's: ['s', from, to, how high, how broad, colour] a stripe or patch along the flank, ['p', how many, how large, from, to, how
+    high from and to, colour] spots */
+ humpback:{name:'Humpback whale',latin:'Megaptera novaeangliae',form:'whale',hab:'sea',n:[1,3],size:13,col:G(.035,.04,.05),col2:G(.8,.8,.78),flip:G(.86,.87,.86),fu:G(.86,.86,.84)},
+ graywhale:{name:'Gray whale',latin:'Eschrichtius robustus',form:'whale',hab:'sea',n:[1,3],size:12,col:G(.12,.13,.14),col2:G(.16,.17,.18),mk:[['p',28,.1,.04,.86,-.6,1,G(.46,.47,.47)],['p',10,.06,.06,.5,.3,1,G(.6,.55,.46)]]},
+ bowhead:{name:'Bowhead whale',latin:'Balaena mysticetus',form:'whale',hab:'sea',n:[1,2],size:14,col:G(.03,.03,.035),col2:G(.04,.04,.045),chin:G(.86,.86,.84),mk:[['s',.83,.89,0,.8,G(.5,.5,.5)]]},
+ beluga:{name:'Beluga',latin:'Delphinapterus leucas',form:'whale',hab:'sea',n:[3,7],size:4.2,col:G(.86,.86,.84),col2:G(.9,.9,.87),small:1},
+ dolphin:{name:'Bottlenose dolphin',latin:'Tursiops truncatus',form:'dolphin',hab:'sea',n:[4,9],size:2.8,col:G(.2,.22,.25),col2:G(.72,.73,.74),cape:G(.13,.14,.16)},
 };
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
@@ -637,13 +641,13 @@ Object.assign(FAUNA,{
  whistlingduck:Sw('Lesser whistling duck','Dendrocygna javanica',.42,[6,16],G(.55,.32,.17),{col2:G(.62,.5,.38),crown:G(.35,.24,.16),back:G(.26,.17,.1),breast:G(.6,.42,.28),bill:G(.2,.2,.22),feet:G(.25,.25,.27)}),
  spotpelican:Sw('Spot-billed pelican','Pelecanus philippensis',1.3,[3,9],G(.84,.82,.8),{col2:G(.86,.85,.84),back:G(.7,.68,.66),prim:G(.15,.14,.14),bill:G(.82,.68,.58),pouch:G(.72,.55,.6),crest:G(.8,.78,.76),feet:G(.5,.45,.4)}),
  /* more in the sea, seen from above */
- porpoise:{name:'Harbour porpoise',latin:'Phocoena phocoena',form:'dolphin',hab:'sea',n:[2,5],size:1.7,col:G(.16,.17,.19)},
- minke:{name:'Common minke whale',latin:'Balaenoptera acutorostrata',form:'whale',hab:'sea',n:[1,2],size:8,col:G(.1,.11,.13)},
- finwhale:{name:'Fin whale',latin:'Balaenoptera physalus',form:'whale',hab:'sea',n:[1,2],size:16,col:G(.1,.11,.12)},
- spinner:{name:'Spinner dolphin',latin:'Stenella longirostris',form:'dolphin',hab:'sea',n:[6,12],size:2,col:G(.22,.24,.27)},
- narwhal:{name:'Narwhal',latin:'Monodon monoceros',form:'whale',hab:'sea',n:[3,7],size:4.4,col:G(.4,.4,.4),small:1},
- whitesided:{name:'Pacific white-sided dolphin',latin:'Lagenorhynchus obliquidens',form:'dolphin',hab:'sea',n:[5,11],size:2.3,col:G(.14,.16,.19)},
- irrawaddy:{name:'Irrawaddy dolphin',latin:'Orcaella brevirostris',form:'dolphin',hab:'channel',n:[2,5],size:2.3,col:G(.34,.36,.4)},
+ porpoise:{name:'Harbour porpoise',latin:'Phocoena phocoena',form:'dolphin',hab:'sea',n:[2,5],size:1.7,col:G(.16,.17,.19),col2:G(.86,.86,.85),cape:G(.09,.1,.11)},
+ minke:{name:'Common minke whale',latin:'Balaenoptera acutorostrata',form:'whale',hab:'sea',n:[1,2],size:8,col:G(.1,.11,.13),col2:G(.88,.88,.86)},
+ finwhale:{name:'Fin whale',latin:'Balaenoptera physalus',form:'whale',hab:'sea',n:[1,2],size:16,col:G(.1,.11,.12),col2:G(.82,.82,.8),jaw:G(.85,.85,.83),mk:[['s',.26,.4,.35,.22,G(.36,.38,.4)]]},
+ spinner:{name:'Spinner dolphin',latin:'Stenella longirostris',form:'dolphin',hab:'sea',n:[6,12],size:2,col:G(.22,.24,.27),col2:G(.9,.9,.88),cape:G(.11,.12,.14),beakc:G(.1,.1,.11),mk:[['s',.1,.86,-.15,.45,G(.45,.47,.5)]]},
+ narwhal:{name:'Narwhal',latin:'Monodon monoceros',form:'whale',hab:'sea',n:[3,7],size:4.4,col:G(.4,.4,.4),col2:G(.82,.82,.8),tusk:G(.85,.8,.66),mk:[['p',30,.08,.08,.9,-.3,1,G(.12,.13,.14)]],small:1},
+ whitesided:{name:'Pacific white-sided dolphin',latin:'Lagenorhynchus obliquidens',form:'dolphin',hab:'sea',n:[5,11],size:2.3,col:G(.14,.16,.19),col2:G(.92,.92,.9),cape:G(.08,.09,.1),fin2:G(.7,.72,.74),beakc:G(.08,.08,.09),mk:[['s',.32,.72,-.1,.4,G(.62,.64,.66)],['s',.1,.62,.62,.1,G(.6,.62,.64)]]},
+ irrawaddy:{name:'Irrawaddy dolphin',latin:'Orcaella brevirostris',form:'dolphin',hab:'channel',n:[2,5],size:2.3,col:G(.34,.36,.4),col2:G(.6,.63,.68)},
  /* A CORAL REEF */
  fusilier:Fi('Yellowtail fusilier','Caesio cuning',.35,[30,70],G(.2,.5,.8),{col2:G(.9,.8,.1),tail:G(.9,.8,.1),belly:G(.85,.8,.85),mk:[['s',.42,.82,.75,.32]],alt:[6,13],speed:3,groups:[1,2]}),
  chromis:Fi('Blue-green chromis','Chromis viridis',.08,[40,90],G(.3,.85,.7),{alt:[2,5],speed:.7,hover:1,rad:[6,14],groups:[1,3]}),
@@ -681,7 +685,7 @@ Object.assign(FAUNA,{
  seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.5,[6,16],G(.85,.5,.2),{stripe:G(.42,.15,.06),tent:G(.5,.12,.08),arm:G(.95,.86,.72),alt:[8,15],long:1}),
  /* THE DEEP */
  spermwhale:Fi('Sperm whale','Physeter macrocephalus',15,[1,3],G(.2,.2,.22),{col2:G(.28,.28,.3),deep:.22,alt:[30,55],speed:2,rad:[110,180]}),
- finwhaledeep:Fi('Fin whale','Balaenoptera physalus',19,[1,2],G(.16,.18,.2),{col2:G(.5,.52,.55),deep:.15,alt:[35,60],speed:2.6,rad:[120,190]}),
+ finwhaledeep:Fi('Fin whale','Balaenoptera physalus',19,[1,2],G(.16,.18,.2),{col2:G(.5,.52,.55),jaw:G(.8,.8,.78),deep:.15,alt:[35,60],speed:2.6,rad:[120,190]}),
  blueshark:Fi('Blue shark','Prionace glauca',2.8,[1,3],G(.15,.3,.6),{col2:G(.8,.85,.9),deep:.15,alt:[15,40],speed:2.2,groups:[1,2]}),
  whaleshark:Fi('Whale shark','Rhincodon typus',10,[1,1],G(.2,.26,.34),{col2:G(.5,.56,.62),deep:.2,mk:[['v',10,.2,.85,G(.82,.86,.9)],['p',40,.05,.04,.9,-.2,.95,G(.85,.88,.9)]],alt:[25,45],speed:1.6,rad:[100,170]}),
  bluefin:Fi('Atlantic bluefin tuna','Thunnus thynnus',2.2,[8,20],G(.1,.15,.3),{col2:G(.7,.75,.8),finc:G(.85,.75,.2),deep:.3,alt:[18,40],speed:6,rad:[100,180]}),

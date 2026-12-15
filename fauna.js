@@ -4,7 +4,7 @@
 // Nobody is in a hurry.
 import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from './world.js';
 import {layer,put,lie,strokeMesh,strokeMat,U} from './brush.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON} from './paint.js';
+import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT} from './paint.js';
 import {FAUNA} from './nature.js';
 import {amble,beast,feed,mouth} from './beasts.js';
 import {wade,wader} from './waders.js';
@@ -12,10 +12,11 @@ import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed} from './fishes.js';
 import {fly,flier,lead} from './fliers.js';
+import {surface,cetacean,blows,water,underSpine,isWhale,whaleFrame} from './whales.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
-const AL=layer(3000),CL=layer(600),PL=layer(64);
+const AL=layer(3000),CL=layer(600),PL=layer(300);
 const aM=hang(strokeMesh(AL,bodyMat,6),7.2),cM=hang(strokeMesh(CL,softMat,4),4.6),pM=hang(strokeMesh(PL,softMat,4),7.3);
 /* the birds on the water, cut where they meet it (FLOAT), and what the water takes from them: a wake, rings. That lies on the water, after it is painted, and not in its mirror */
 const SL=layer(1500),WL=layer(800),sM=hang(strokeMesh(SL,strokeMat(COMMON,['WORLD','FORM','FLOAT']),6),7.2),wM=hang(strokeMesh(WL,softMat,4),6.5);
@@ -27,6 +28,8 @@ const GL=layer(600),gM=hang(strokeMesh(GL,bodyMat,10),7.2);
 const XL=layer(3000),xM=hang(strokeMesh(XL,bodyMat,12),7.2);
 /* the wings and tails of birds in the air: flat, so their strokes have no round body (fliers.js) */
 const FWL=layer(2000),fwM=hang(strokeMesh(FWL,strokeMat(COMMON,['WORLD']),6),7.2);
+/* whales and dolphins at the surface, cut where they meet the water (whales.js); their blows are soft, in PL */
+const KL=layer(1500),kM=hang(strokeMesh(KL,strokeMat(COMMON,['WORLD','FORM','FLOAT']),8),7.2);
 const rnd=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
 const UP=[0,.85,0];
@@ -174,25 +177,17 @@ function swims(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;padd
   if(!vis(a.x,SEA+T*.15,a.z,280,cv))continue;
   const dist=DIST;if(a.dv<.985)mark(a.x,SEA,a.z,T,T*.6);a.sv=shadeAt(a.x,a.z);swimmer(SL,WL,OP,BT,a,d,time,1-smooth(110,150,dist))}}
 
-/* A WHALE: now and then a dark back rolls through the surface, with a breath that hangs in the air, and the flukes as it goes down */
-function whales(G,d,time,dt,cv){const sz=d.size*SC*.9,c=cap(lit(d.col,UP,1,SEA+1)),pale=cap(lit([.86,.9,.94],UP,1,SEA+3));
- for(const a of G.list){const per=34+a.r*30,tt=time+a.r2*200,cyc=Math.floor(tt/per),u=(tt-cyc*per)/9;if(u>1)continue;
-  const dir=a.male?1:-1,an=a.ph+cyc*.5*dir,rr=8+a.r*G.rad*.8,h=an+dir*Math.PI/2,dx=Math.cos(h),dz=Math.sin(h),x=G.x+Math.cos(an)*rr+dx*u*sz*.9,z=G.z+Math.sin(an)*rr+dz*u*sz*.9;
-  if(H(x,z)>SEA-4||!vis(x,SEA,z,480,cv))continue;
-  SD=a.sd;sk=0;const k=Math.sin(Math.PI*Math.min(u/.8,1)),ln=sz*(.25+.4*k);mark(x,SEA,z,ln);const ht=sz*.075*k+.03,rx=-dz,rz=dx;
-  P([x-dx*ln/2,SEA+.03,z-dz*ln/2],[x,SEA+ht*1.2,z],[x+dx*ln/2,SEA+.03,z+dz*ln/2],ht*2.2+.15,c,mul(c,1.3),2,.25);
-  if(!d.small&&u<.32){const q=Math.sin(Math.PI*u/.32),hs=sz*.34,bx=x+dx*ln*.3,bz=z+dz*ln*.3;put(PL,bx,SEA+.3,bz,bx,SEA+hs*.55,bz,bx-SUNH[2]*hs*.15,SEA+hs*(.6+.4*q),bz+SUNH[0]*hs*.15,hs*.42,pale,pale,4,BT,.3,.75*q*OP,a.sd)}
-  if(!d.small&&u>.78){const q=Math.sin(Math.PI*(u-.78)/.22),hk=sz*.2*q,fx=x+dx*ln*.35,fz=z+dz*ln*.35;
-   for(let s=-1;s<=1;s+=2)P([fx,SEA,fz],[fx+rx*s*hk*.2,SEA+hk*.7,fz+rz*s*hk*.2],[fx+rx*s*hk*.9,SEA+hk*.95,fz+rz*s*hk*.9],hk*.42+.05,c,c,2,.3)}}}
-
-/* DOLPHINS: a pod that travels, each one leaping clear of the water in its turn */
-function dolphins(G,d,time,dt,cv){const riv=d.hab==='channel',sz=d.size*SC,R=riv?5:30,th=G.list[0].ph+time*(riv?.5:3)/R,cx=G.x+Math.cos(th)*R,cz=G.z+Math.sin(th)*R,h=th+Math.PI/2,dx=Math.cos(h),dz=Math.sin(h);
- if(H(cx,cz)>SEA-(riv?1.6:3)||!vis(cx,SEA,cz,420,cv-.2))return;const c=cap(lit(d.col,UP,1,SEA+1)),lo=SEA-.05;
- for(const a of G.list){const per=4.5+a.r*5,u=((time+a.r2*50)%per)/1.4;if(u>1)continue;
-  const fw=(a.sd-.5)*(riv?5:14)+u*sz*2.4-sz*1.2,sd=(a.r-.5)*(riv?3:12),x=cx+dx*fw-dz*sd,z=cz+dz*fw+dx*sd,hm=sz*.6,y=SEA+4*u*(1-u)*hm-.15,vy=4*(1-2*u)*hm,vx=sz*2.4,l=Math.hypot(vx,vy),tx=vx/l,ty=vy/l,hl=sz*.5;
-  mark(x,y,z,sz,sz*.5);SD=a.sd;sk=0;P([x-dx*tx*hl,Math.max(lo,y-ty*hl),z-dz*tx*hl],[x,Math.max(lo,y+sz*.06),z],[x+dx*tx*hl,Math.max(lo,y+ty*hl),z+dz*tx*hl],sz*.26,c,mul(c,1.25),2,.25);
-  /* near by: the fin on its back */
-  if(ND>0){const yb=Math.max(lo,y+sz*.1);N([x+dx*sz*.05,yb,z+dz*sz*.05],[x-dx*sz*.02,yb+sz*.1,z-dz*sz*.02],[x-dx*sz*.12,yb+sz*.17,z-dz*sz*.12],sz*.09,c,c,1,.3)}}}
+/* WHALES AND DOLPHINS at the surface: how each comes up to breathe, blows and dives, and how it is painted, is in whales.js. The body is cut
+   where it meets the water (FLOAT); its blow hangs in the air, and the water takes a pale line where it breaks the surface and a smooth
+   patch where its tail went down. Where its ring passes over water too shallow for it (a ring that found no room), it is not seen */
+function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFrame(d);
+ for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA&&!a.blows.length&&!a.marks.length)continue;
+  const deep=smooth(-1,-G.rt.need,H(x,z)-SEA);if(deep<=0)continue;
+  if(a.blows.length&&vis(x,SEA+B.bh*.5,z,600,cv-.1))blows(PL,OP*deep*(1-smooth(520,600,DIST)),BT,a,d,time,W.light.wind||0);
+  if(!vis(x,SEA,z,560,cv-.1))continue;const dist=DIST,op=OP*deep*(1-smooth(480,560,dist));
+  if(dist<220){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1);
+   water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6)))}
+  if(a.top<=SEA)continue;mark(x,SEA,z,L,L*B.deep*2);cetacean(KL,op,BT,a,d,time)}}
 
 /* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it
    is painted is in fishes.js. A school that is out of sight is not moved; when it comes back each fish is put where it is by then */
@@ -202,7 +197,7 @@ function schools(G,d,time,dt,cv){school(G,d,time,dt,SC3);if(!G.show&&!vis(SC3[0]
  for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s,vx=a.x-cam.x,vy=a.y-cam.y,vz=a.z-cam.z,dd=Math.hypot(vx,vy,vz);if(dd>SIGHT)continue;
   /* a fish wholly outside the picture is not painted: through the long lens a school's fish outside it would all be painted at their finest */
   if(dd>s&&(vx*cF[0]+vy*cF[1]+vz*cF[2])/dd<Math.cos(Math.min(Math.PI,va+Math.asin(Math.min(1,s/dd)))))continue;
-  mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);fish(XL,OP,BT,a,d,time)}}
+  mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);if(G.wh===undefined)G.wh=isWhale(d);if(G.wh){underSpine(a,d);cetacean(XL,OP,BT,a,d,time)}else fish(XL,OP,BT,a,d,time)}}
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){glide(G,a,d,dt,time,G.show);a.px=a.x;a.py=a.y;a.pz=a.z;
   if(!vis(a.x,a.y,a.z,SIGHT,cv))continue;const S=d.span*a.s;mark(a.x,a.y,a.z,S,S*.5);glider(GL,OP,BT,a,d,time)}}
@@ -210,13 +205,13 @@ function glides(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){glide(G,a,d,dt
 function jellies(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){const near=a.y!==undefined&&a.y!==null&&vis(a.x,a.y,a.z,SIGHT*.8,cv);pulse(G,a,d,dt,time,G.show,near);a.px=a.x;a.py=a.y;a.pz=a.z;
   if(!near)continue;mark(a.x,a.y,a.z,d.size*a.s);jelly(JL,OP,BT,a,d,time)}}
 
-const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins,school:schools,glide:glides,jelly:jellies};
-hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;XL.n=0;FWL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
+const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:cetaceans,dolphin:cetaceans,school:schools,glide:glides,jelly:jellies};
+hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;XL.n=0;FWL.n=0;KL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
  /* the animals come last, when the land has been painted */
  OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
  if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  if(OP>0)for(const G of ALL){GR=G.g.air?0:2;DRAW[G.d.form](G,G.d,time,dt,cv)}
- aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync()};
+ aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync();kM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
    that lingers, at its pace of the moment), and under water which way they go together (vx, vz). With a
@@ -234,6 +229,8 @@ export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length
 census.seen=SEEN;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air=()=>ALL.filter(G=>G.d.form==='flock'||G.d.form==='soar');
+/* for measuring step 15: the groups of whales and dolphins at the surface (surface in whales.js moves them on and lays each body) */
+census.cet=()=>ALL.filter(G=>G.d.form==='whale'||G.d.form==='dolphin');
 /* for measuring step 9: of the grazers on the ground, how many stand where the grass grows (grownAt half or more), by kind [on it, all] */
 census.grown=()=>{const o={on:0,all:0,kinds:{}};for(const G of ALL){if(G.show||G.g.air||diet(G.d)!=='grass')continue;const k=o.kinds[G.d.name]||(o.kinds[G.d.name]=[0,0]);
  for(const a of G.list){const on=grownAt(W,a.x,a.z)>=.5;o.all++;k[1]++;if(on){o.on++;k[0]++}}}return o};
@@ -249,6 +246,7 @@ census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
    face), male, s (how large), gap; up: how high over the floor fish, turtles, rays and jellyfish hang; wet: a wader is moved a little along z, or else on along x, until it stands in water of that depth (a share of its size, -.17 if true; not a bird of the dry plains).
    A bird on the water is always moved so, until it floats where its kind may swim.
    It gives the animals back */
+const hh0=i=>{const v=Math.sin((i*7.13+3.7)*12.9898)*43758.5453;return v-Math.floor(v)};
 census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
  let air=0;const x0=x;
  for(const k of keys){const d=FAUNA[k];if(!d)continue;
@@ -269,6 +267,12 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
   if(d.form==='school'){const half=d.size*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;
    ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
+  /* whales and dolphins swim along x at the surface where the water is deep enough, moved along z or on along x until it is: rolling where
+     they are (o.walk: on along their way), breathing twice and diving, again and again; o.leap: every breath that may be a leap is one */
+  if(d.form==='whale'||d.form==='dolphin'){const L=d.size,half=L*.55,need=L>=5?4:2.5,ok=(u,v)=>H(u,v)<SEA-need;x+=half;let zz=z,i=0;
+   for(;i<=300;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.5;if(ok(x,t)&&ok(x-half,t)&&ok(x+half,t)){zz=t;break}}if(i>300)for(let j=0;j<=600;j++){const t=x+j*.5;if(ok(t,z)){x=t;break}}
+   const a={s:1,sd:hh0(out.length),r:.5,r2:.5,male:o.male!==false,h:o.h||0,ph:1,x,z:zz};
+   const G={d,g:{x,z:zz,rad:1,air:false},list:[a],x,z:zz,rad:1,t:1e9,y:null,show:o.walk?2:1,leap:!!o.leap,pat:[]};a.G=G;ALL.push(G);out.push(a);x+=half+(o.gap||L*.3);continue}
   if(d.form!=='quad'&&d.form!=='wader'&&d.form!=='swim')continue;const wd=d.form==='wader',sw=d.form==='swim',half=wd?d.size*.35:sw?d.size*.5:d.size*d.len*.6;x+=half;let zz=z;
   if(sw){let i=0;for(;i<=200;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(fits(d,x,t)){zz=t;break}}if(i>200)for(let j=0;j<=400;j++){const t=x+j*.1;if(fits(d,t,z)){x=t;break}}}
   if(wd&&o.wet&&d.hab!=='meadow'){const want=o.wet===true?-.17:o.wet,ok=(u,v)=>Math.abs((H(u,v)-SEA)/d.size-want)<.09;let i=0;

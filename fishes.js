@@ -31,7 +31,8 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    beat from side to side (a sunfish).
    How it swims: amp, how far the tail goes to the side (in shares of the length); bp, how much of the body bends (more: only the tail);
    h0, how far the head goes along; kw, how far the wave falls behind from head to tail (radians); stride, how far it goes on one beat (in
-   lengths); idle, how fast its fins go on when it hangs still; row, how far the breast fins row (they swim, and the tail is held). */
+   lengths); idle, how fast its fins go on when it hangs still; row, how far the breast fins row (they swim, and the tail is held).
+   Of the frames whale and dolphin only how they swim counts here: whales and dolphins are painted in whales.js. */
 const FISH={plane:0,eye:.05,wd:.45,mx:.36,tl:.2,ped:.12,hd:'',sn:0,hu:0,tail:'fork',tsp:.55,tw:.32,dor:[[.28,.72,.25,0]],anal:[[.58,.76,.22,0]],pen:0,fil:0,thr:0,fins:0,scute:0,gill:0,
  pec:[.25,.15,0,''],swing:0,amp:.07,bp:2,h0:.05,kw:3.5,stride:.8,idle:.3,row:0};
 const damsel={mx:.38,wd:.38,dor:[[.26,.76,.32,.04]],anal:[[.58,.78,.32,.04]],tail:'fork',tsp:.5,row:.8,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.26,.17,1,'']};
@@ -241,7 +242,7 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
  marks(a,d,B,S,D,Ls,cs,aR,time)}
 
 /* THE HEAD, by its kind: a pointed snout, a barracuda's jaw, a humphead's brow, a parrotfish's beak, a bass's wide mouth, a shark's or a
-   whale shark's, a seal's round head, a sperm whale's box, a dolphin's melon and beak */
+   whale shark's, a seal's round head (a whale's and a dolphin's are whales.js's) */
 function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.55);
  if(h==='point'){ID=18;side(K(.12,-.02,0,.05-B.sn*.4,-.05,0,-B.sn,-.08,0,D*.24,cs,cu,1,.3,.002,nb),.05)}
  else if(h==='jaw'){ID=18;side(K(-.02,-.1,0,.06,-.12,0,.16,-.14,0,D*.35,mix3(cs,cb,.5),cs,1,.3,.002,nb),.08)}
@@ -252,8 +253,7 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.5
  else if(h==='flat'){ID=18;flat(K(-.01,.05,0,.06,.1,0,.2,.1,0,wd*1.15,ct,cu,0,.3,.006,nb*smooth(.25,.6,Math.abs(nw(0,1,0)))),.1);
   ID=19;side(K(-.008,-.1,-wd*.4,-.012,-.1,0,-.008,-.1,wd*.4,D*.06,mul(cs,.35),mul(cs,.35),1,.4,.006,n1*smooth(.5,.8,Math.abs(nw(1,0,0)))),0)}
  else if(h==='seal'){ID=18;side(K(-.02,.03,0,.07,.08,0,.2,.06,0,D*.8,cs,cu,2,.3,.002,nb),.06);ID=19;side(K(-.035,-.02,0,-.02,-.03,0,.01,-.03,0,D*.32,mix3(cs,cb,.4),cs,3,.3,.004,nb),0)}
- else if(h==='blunt'){ID=18;side(K(-.01,.0,0,.12,.04,0,.32,.08,0,D*1.02,cs,cu,0,.25,.001,nb),.15);ID=19;side(K(.02,-.38,0,.12,-.42,0,.26,-.38,0,D*.12,cb,cb,1,.35,.003,nb),.12)}
- else if(h==='melon'){ID=18;side(K(.03,.08,0,.07,.12,0,.12,.1,0,D*.62,cu,ct,3,.3,.002,nb),.07);ID=19;side(K(-.05,-.08,0,-.02,-.09,0,.05,-.07,0,D*.2,cs,mix3(cs,cb,.4),1,.3,.003,nb),0)}}
+}
 /* A FIN on the back (up 1) or the belly (-1): [from, to, height, how far back its tip lies]. A tall one is a stroke from its base up to its tip,
    broad at the base; a long low one lies along the back. A sunfish's beat from side to side with the tail's clock */
 function fin(f,up,c,k){const[a,b,h,r]=f,m=(a+b)/2,ta=hd(a)*.75,tb=hd(b)*.75,tm=hd(m)*.75,len=(b-a)*SS,tall=h*DD>len*.7,sw=BF.swing?Math.sin(TH)*h*DD*.5:0,tips=BF.tipc;
@@ -273,9 +273,7 @@ function tail(B,S,D,c,finc,end){const e=1-B.tl,L=B.tl,t=B.tail,sp=B.tsp,lw=B.tw*
  else if(t==='het'){lobe(.62,1.25,lw*.75,10,1,.1);lobe(-.75,(B.lo||.45)*1.1,lw*.8,11,1,.1)}
  else if(t==='flip'){lobe(sp,1,lw,10,2,.05);lobe(-sp,1,lw,11,2,.05)}
  else if(t==='clavus'){ID=10;side(K(e+.01,-.38,0,e+.06,0,0,e+.01,.38,0,L*S*1.1,c,mix3(c,finc,.3),2,.3,0,nb),e)}
- else if(t==='fluke'){for(let k=0;k<2;k++){const s=k?1:-1,span=S*sp*.13;ID=10+k;
-  flat(K(e-.01,0,s*span*.1,e+L*.55,0,s*span*.6,e+L*.95,0,s*span,lw,c,mix3(c,finc,.3),1,.3,.001,nb),e+L*.5)}
-  ID=12;side(K(e-.1,0,0,e-.04,0,0,e+.02,0,0,D*.16,c,c,2,.3,0,nb*end),e)}}
+}
 /* THE BREAST FINS: from behind the gill, out and back; a wrasse's and a damselfish's row, a sea lion's fly, a shark's are held out like wings.
    Each lies in its own plane: the line out along it and the line along the fish */
 function pecs(B,S,D,c,sg,time){const[u0,len,row,form]=B.pec;if(len<=0)return;const wd=B.wd*D,L=len*S,rp=TH*(B.row?1:.5),ra=row*(.5+.5*AM);
