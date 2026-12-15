@@ -178,6 +178,11 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `vendor/` | three.js and two fonts |
 
+## Thanks
+
+The look grew from ["Oil paint"](https://patch.gg/blendi/oil-paint) by Blendi Byl: a three.js scene painted as brush strokes pinned in the world, not a filter laid
+over a rendered picture. An early study for this project ran on that painter (MIT); the brush here was then written from scratch.
+
 ## Licence
 
 Copyright (C) 2026 Klaboukes. Landskip is free software under the GNU General Public License, version 3 ([LICENSE](LICENSE)): you may use it, study it, change it
