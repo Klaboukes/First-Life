@@ -29,7 +29,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 14 | Turtles, rays and jellyfish | look | 5 |
 | 8 | A closer look that shows the herd | busy | 2, 6 |
 | 13 | Fish, family by family | look | 5 |
-| 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
+| 7 | A sea that is not empty at true size | look | 1, 2, 13 |
 | 9 | Herds stand where their food grows | to do | 4 |
 | 10 | Every region's kinds in their season | to do | 3 |
 | 12 | Birds in the air worth a closer look | to do | 11 |
@@ -500,6 +500,49 @@ Moved on 2026-12-14 to come after the fish are painted anew (13): there is littl
 Done when: on seeds 14, 5 and 48, averaged over 400 seconds, 8 fish or more stand at 24 px in the wide view, or the lens shows
 a school at least once; the turn times the lens stays under 8 °/s.
 
+2026-12-15, built while the owner was away; in `fishes.js` (`linger`), `main.js` (`closer`, `sees`, `lens`, `clear`) and `fauna.js` (`herds`).
+Under water the eye now looks closer at schools. A school of barracuda, jacks (trevally, amberjack), batfish, bannerfish, blacksmith,
+halfmoon or opaleye slows to a drift of .2 m/s when the eye comes within 30 m, as such schools hang in the water or come round a diver,
+stays slow while the eye is within 45 m and a minute or so after (four minutes at the most), then goes on, and not again for some minutes;
+its pace eases in two stages over some ten seconds, and the slow sways of its fish slow with it. The eye takes a school's pace of the
+moment for how fast it is. As it looks closer under water the eye all but stops (to 7% of its pace, on land 15%), and the lens reckons
+with what it still drifts (.08 m/s) as with the pace of the fish. It picks a school it will see from where it will be while it looks, to
+where the school will have swum by then, as on land: the turn is as slow as for the furthest off the gaze the fish will be (no slower than
+for .6), and the head may follow to 1.1 (was .6). A kelp in `clear` is a stem with its blades (5% of its height, at least 1 m), not a crown of
+40%, and may stand to the side of the picture; a kelp or coral that comes between is waited out for six seconds as a tree is on land, and
+looked for only once the lens has drawn in half way (before, under water, the first one let go at once). A cloud of hovering fish (ten or
+more together: chromis, anthias) may run past the edges of the picture, and its fish need stand only .04 of the picture high (.055 for
+others). The eye's own way is the world's; nothing of this changes the world.
+
+Measured in the pane, 400 s from each seed's start (after 15 s of painting on), the world run at 0.1 s (`PW.run`), fish at 24 px or more
+(`PW.census.seen`) averaged over every frame and, apart, over the frames with the lens wide (under 1.05). Before: reef 14 0.25 (wide
+0.25), no closer look; kelp 5 1.75 (1.75), none; deep 48 6.09 (2.15), one look, at a loggerhead turtle. After: reef 14 6.9 (1.7), looks at
+the longfin batfish (lens to 4.7) and the schooling bannerfish; kelp 5 28.7 (7.0), the blacksmith (lens to 7.5, 69 s); deep 48 5.4 (4.0),
+the greater amberjack (lens to 4.2). So the lens shows a school on all three; 8 fish at 24 px in the wide view is not reached (1.7 to 7.0).
+Runs differ: in other runs reef 14 looked at a cloud of chromis (lens 7.8) or only at a turtle, kelp 5 at halfmoon. The eye, worst of the
+three: pan 1.57 °/s, tilt 1.02, turn times the lens 4.3, change of the pan 0.35 °/s², acceleration 0.05, least height over the floor 3.6,
+under the surface 8.7. Also coral bank 10 (a turtle, pan 1.49, turn times the lens 1.7, floor 4.6, surface 6.2) and kelp 40 (opaleye, lens
+4.8, pan 1.51, turn times the lens 4.3, floor 5.0); on land the prairie hills 2 over a whole loop as before (3 looks, pan 1.43, turn times
+the lens 5.4). Picture scan: reef 14 and the deep 48 along the loop, 80 views each, max 1.85 and 1.35; through the lens on the batfish,
+the blacksmith and the amberjack, 40 frames each, max 1.53; nothing below zero. The cost: through the long lens every fish of a school near by
+was painted at its finest, also those outside the picture: in the pane a look at the blacksmith cost 13 ms a frame where the wide view at
+that place cost 5.6, all of it in making the strokes. A fish wholly outside the picture is now not painted (`schools` in `fauna.js`; it
+still swims), and the same look costs 4.3 to 5.2 ms with 90 to 150 fish at 24 px in it. A frame in Firefox at `mp=2.07`
+(`tools/bench.html?seeds=14,5,48`), step 13 and now: reef 14 4.5 and 4.6 ms, kelp 5 4.9 and 4.7, deep 48 3.5 and 3.4. Through the lens
+(`&look=1`, new in the bench: it runs the world on until the eye looks closer): reef 14 at the batfish (lens 4.6) 4.1 ms, deep 48 at the
+amberjack (3.8) 3.3, kelp 40 at sea nettles (5.5) 2.6; kelp 5 did not look closer in the bench's run.
+
+Why the deep came out lower after the schools were moved: it did not, as far as can be measured now. In the deep 48, 400 s with the eye
+not looking closer: today 3.4 fish at 24 px with the schools moved and 1.2 with them where they were before; at the commit that moved them
+(e2ef463) 2.6 and 2.1. The count is made almost wholly by a school that passes near the eye: in ten-second stretches it is 1 most of the
+time and 9 to 11 in three or four of twenty, so one run that misses a pass comes out at half. A single run was most likely the cause.
+
+Pictures: `step7-reef14-batfish`, `step7-kelp5-blacksmith`, `step7-deep48-amberjack` in `%TEMP%\painted-world-shots`.
+
+What waits for the owner: whether these looks are nice to look at, in motion: a school drifting through the lens, the eye that all but
+stops under water, the schools that slow as the eye comes near (they show this only near the eye). The cloud of chromis from 15 m was
+small fish over a coral garden (some 25 px each), which is why a cloud now needs .04 of the picture.
+
 ## 9. Herds stand where their food grows
 
 "Lean" is one number for a region. A herd should stand on what it eats: grazers on grass and not on rock or sand, browsers at
@@ -654,6 +697,12 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
 ## Later, perhaps
+
+- After a closer look the eye waits until the head is back within a few thousandths of a degree (`near.c` in `main.js`) before it may look
+  again; with a slow turn that takes some 100 to 150 s, so under water a 400 s stretch holds one or two looks (step 7 found it).
+- Blacksmith (Chromis punctipinnis) hang in great clouds in the kelp, picking plankton, as the chromis on the reef do; here they swim as a
+  travelling school (`hover` in `nature.js`, a kind's change for `/kind`). And the chromis' patch is 6 to 14 m wide, so its cloud is thin
+  where on a reef it stands over one coral head (found 2026-12-15, in step 7).
 
 - Under water the eye did not look closer at a fish in 400 seconds of reef 14 after step 13 (once at an eagle ray). Hovering fish now
   swim at 0.1 to 0.3 m/s (the eye's rule `spd/d` lets it follow them from some 7 m), schools at 1.2 to 3 m/s; a cloud of chromis over a
