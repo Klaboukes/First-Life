@@ -26,7 +26,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 4 | What the herds eat in winter | look | 3, 5 |
 | 6 | Waders worth a closer look | look | 5 |
 | 11 | Birds on the water worth a closer look | look | 6 |
-| 14 | Turtles, rays and jellyfish | to do | 5 |
+| 14 | Turtles, rays and jellyfish | look | 5 |
 | 8 | A closer look that shows the herd | to do | 2, 6 |
 | 13 | Fish, family by family | to do | 5 |
 | 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
@@ -325,6 +325,50 @@ wave, a bell pulses and its arms trail after.
 
 Done when: each has been looked at through the lens and the owner finds it good.
 
+2026-12-15, built while the owner was away. Turtles, rays and jellyfish have a file of their own, `gliders.js`: what they do (`glide`,
+`pulse`) and how they are painted (`glider`, `jelly`). Frames by genus: a green turtle and a loggerhead (its big head, its shell
+narrower behind); a manta (the reef manta, and the sicklefin devil ray with its sickle wings, `fr` in `nature.js`), an eagle ray (its
+bill and whip tail), a bat ray (its raised brow); a moon jelly, a sea nettle, a mauve stinger. A turtle rows with both front flippers
+at once, slowly down and back and quicker up and forward, the outer half of the flipper later than the inner; it steers with its hind
+flippers, sails between strokes with them laid back, and where its group's water is shallow (lower than 15 m over the floor) it now and
+then glides down to rest on level floor clear of corals, a green turtle grazing there, head down and nodding. A ray's wings rise and
+fall in a wave that runs out to the tips and back from the leading edge to the trailing one; it sails between spells of beats and leans
+into its turns. Wings and flippers are painted lying in their own plane, tilted a little toward the eye: edge-on a ray is a thin line
+with its wings bent, from below its pale belly shows, from above its dark back (a manta's pale shoulders and its horns, an eagle ray's
+white spots); the turtle's shell is two masses that cross, with its plates near by. Turtles and rays steer as the birds on the water do:
+the turn is eased, never sharper than a circle of about their own length, and only as they travel; the height over the floor follows a
+spring toward a height that itself moves no faster than 0.3 m/s. A jellyfish's bell closes in the first third of a beat and opens in the
+rest, and each beat pushes it along its axis while the water holds it back, so that its speed rises and falls smoothly; it sinks a
+little between, and leans slowly toward where its group drifts. The bell is a dome from the side and a disc from above, in a layer the
+water shows through (`JL` in `fauna.js`); its arms and threads are chains that trail after it. A moon jelly has its four rings and a
+fringe, a sea nettle its dark rays, long threads and frilled arms, a mauve stinger its warts. Turtles and rays have a stroke layer of
+their own drawn in finer pieces (`GL`), since through the lens they stand large. `PW.census.parade` takes them and holds them at a
+depth (`up`). Their speeds are new (a turtle 0.55 m/s, a manta 0.9, where they were 1.1 and 2.2), and the eye's rule for what it can
+follow uses them.
+
+Measured in the pane, every turtle and ray of a world stepped at 1/30 s over 20 to 25 seconds at a time (reef 14, kelp 5): turn at
+most 0.20 rad/s, never faster than it travels (turn times the body's length over the speed at most 0.38; no frame turned without
+speed), acceleration at most 0.30 m/s², its change at most 0.54 m/s³, the change of the turn 0.1 rad/s². A turtle that came down to
+rest: 0.17 m/s² and 0.22 m/s³ (before the height it makes for was held to 0.3 m/s, the descent reached 1.2 m/s and 0.43 m/s²). The
+old circling, for comparison, held a constant turn with a constant centripetal pull and never started or stopped. Jellyfish (kelp 5):
+speed at most 0.13 m/s, acceleration 0.36 m/s², rising and falling with each beat and never jumping. Picture scan, the loop of the eye
+(80 views) and then each kind through the lens at the eye's distances from four sides and three heights: reef 14 1.96 and 1.28, kelp 5
+1.27 and 0.93, deep 48 1.33 and 1.11; the line-up from close by, 162 views, 2.15; nothing below zero. A frame in Firefox at `mp=2.07`
+(`tools/bench.html?seeds=14,5,48,14`), before and after: reef 14 4.3/4.4 and 4.4/4.4 ms, kelp 5 4.3 and 4.3, deep 48 3.4 and 3.3. The
+same seed gives the same world; no seed gives another world than before.
+
+Looked at in the line-up (a coral bank, `PW.another(7,{biome:'reef',layout:'bank',season:'summer'})`, `up:7`) from the side, three-
+quarters, the front, above and below, through a beat, and through the eye's lens at its distances in 14, 5 and 48 (from where the eye
+would stand, with the lens it would use). The eye itself did not look closer at any of them in some 350 seconds of reef 14: its reach
+under water is 65 m and they must be off its gaze by less than 0.5 (step 7, "Later, perhaps"). The weakest: a manta seen from the side
+with its wings up is a dark triangle, much like a shark's fin; the turtle's front flipper is a long blade more than a paddle, and its
+head is a plain shape; the shell's edge is soft; the eagle ray is pale and is lost in the haze sooner than the others; jellyfish threads
+are straight thin lines and a moon jelly's arms are faint; bat rays keep low in the kelp, where the kelp hides them. Pictures:
+`step14-*` in `%TEMP%\painted-world-shots`.
+
+To look for: each kind through the lens, in motion: the turtle's stroke and its rest on the floor, the ray's wave and its lean into a
+turn, the jellyfish's beat and the trail of its arms; whether a manta from the side reads as a ray.
+
 ## 8. A closer look that shows the herd
 
 In a mangrove wetland (seed 29) and on a small coral island (seed 3) the eye never looked closer: no herd stood within reach
@@ -531,6 +575,9 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
   painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
 - The sun in the mirror of a tundra lake (seed 114) reaches 4.16 in the picture scan, with the old painting as with the new (found
   2026-12-15, in step 11).
+- Under water the eye seldom looks closer at a turtle or a ray: in 350 seconds of reef 14 it did not once. Its reach there is a fifth
+  of how far one sees (65 m), and what it looks at must be off its gaze by less than 0.5 and far enough off to follow calmly (31 m for
+  a turtle, 50 for a manta); few are both (step 7). Found 2026-12-15, in step 14.
 - Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
   water only swim. Birds on the water stay on open water in winter, where much of it would be frozen, and the American white pelican
   winters on the prairie (step 10). Found 2026-12-15, in step 11.
