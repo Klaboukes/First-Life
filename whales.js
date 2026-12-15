@@ -33,13 +33,13 @@ const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',
  blow:'',bh:0,hole:.2,v:1.6,a:15,show:.3,nb:[3,5],ib:14,dive:[50,80],dang:35,fl:0,leap:0,lh:0,spin:0};
 const BUILD={
  humpback:{deep:.24,mx:.36,h0:.1,knob:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
- rorqual:{deep:.16,mx:.33,h0:.07,dor:[.7,.75,.22,.05],span:.24,blow:'column',bh:6,v:2.2,a:12,show:.25,nb:[3,5],ib:13,dive:[50,75],dang:30},
- minke:{deep:.19,dor:[.64,.69,.26,.05],blow:'low',bh:2,v:1.8,a:16,show:.27,nb:[2,4],ib:9,dive:[35,55]},
- gray:{deep:.21,mx:.38,h0:.1,head:'narrow',hump:.1,knuck:8,span:.26,blow:'heart',bh:3.5,v:1.3,a:15,show:.3,ib:14,dive:[45,70],dang:50,fl:.65},
+ rorqual:{deep:.16,mx:.33,h0:.07,dor:[.7,.75,.22,.05],span:.24,blow:'column',bh:6,v:2.6,a:12,show:.25,nb:[3,5],ib:13,dive:[50,75],dang:30},
+ minke:{deep:.19,dor:[.64,.69,.26,.05],blow:'low',bh:2,v:2.2,a:16,show:.27,nb:[2,4],ib:9,dive:[35,55]},
+ gray:{deep:.21,mx:.38,h0:.1,head:'narrow',hump:.1,knuck:8,span:.26,blow:'heart',bh:3.5,v:1.9,a:15,show:.3,ib:14,dive:[45,70],dang:50,fl:.65},
  bowhead:{deep:.32,mx:.42,h0:.22,head:'bow',span:.36,blow:'v',bh:5,hole:.24,v:1.2,a:12,show:.42,nb:[3,6],dive:[55,85],dang:55,fl:.7},
  sperm:{deep:.22,wd:.72,mx:.22,h0:.44,head:'box',dor:[.62,.7,.07,.01],knuck:5,span:.26,pec:[.3,.06,0],blow:'slant',bh:4,hole:.02,fl:.6},
- beluga:{deep:.24,mx:.4,h0:.2,head:'melon',beak:.03,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.2,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
- narwhal:{deep:.23,mx:.4,h0:.3,head:'round',ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.3,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
+ beluga:{deep:.24,mx:.4,h0:.2,head:'melon',beak:.03,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.5,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
+ narwhal:{deep:.23,mx:.4,h0:.3,head:'round',ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.5,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
  dolphin:{deep:.22,mx:.38,h0:.08,head:'melon',beak:.07,dor:[.42,.54,.42,.08],span:.27,pec:[.27,.13,0],hole:.12,v:2.4,a:18,show:.5,nb:[1,3],ib:6,dive:[10,20],dang:30,leap:.25,lh:.8},
  spinner:{deep:.19,beak:.11,dor:[.44,.54,.45,.02],v:2.6,leap:.5,lh:1.1,spin:1},
  whitesided:{beak:.04,dor:[.41,.54,.52,.13],v:2.6,leap:.35,lh:.9},
@@ -75,19 +75,26 @@ function wayAt(rt,X,lat){if(rt.line){if(rt.x0===undefined)rt.x0=X;X-=rt.x0;WP[0]
 
 /* THE HEIGHTS ALONG THE WAY, shared by a group: keys, each the end of a stretch [x, y, q0, q1, type]. In a stretch the height goes from
    the last key's to this one's, its slope rising smoothly to the most it takes over q0 of it, and falling back to level over q1: so
-   neither the slope nor how fast it bends ever jumps. Type 1 is the top of a leap (y there for one that leaps, yr for one that rolls), 2
-   the stretch down into a dive */
-function prof(t,q0,q1){const I=x=>x*x*x-x*x*x*x/2,G1=1-q0/2-q1/2;let g;
- if(t<q0)g=q0*I(t/q0);else if(t<=1-q1)g=q0/2+t-q0;else g=(q0/2+1-q1-q0)+q1*(.5-I((1-t)/q1));return g/G1}
+   neither the slope nor how fast it bends ever jumps. Type 2 is the stretch down into a dive. A leap is five keys that know each other by
+   the same id (lid): 3 a run down to gather speed, 1 up and out to the top (y for one that leaps, yr for one that rolls), 4 down and in, 5 up
+   to just under the surface again. In the air it goes as a thing thrown: at an even pace over the water (vx) along a parabola that gravity
+   bends (pa: 1 the parabola ends the stretch, 2 it begins it; its first fifth or so, as the body leaves the water, is rounded: PE) */
+const PE=.25,PK=1/(2*PE-PE*PE),PC=2*PK*PE,arc=w=>{const b=1-PE;return w<b?PC*w*w/2:PC*b*b/2+w-b-PK*(PE**3-(1-w)**3)/3},PJ=arc(1),GR=9.81;
+const ease=x=>x*x*x-x*x*x*x/2;
+function prof(t,q0,q1,pa){const F0=pa===2?arc:ease,F1=pa===1?arc:ease,a0=pa===2?PJ:.5,a1=pa===1?PJ:.5,m=1-q0-q1;let g;
+ if(t<q0)g=q0*F0(t/q0);else if(t<=1-q1)g=q0*a0+t-q0;else g=q0*a0+m+q1*(a1-F1((1-t)/q1));return g/(q0*a0+m+q1*a1)}
 /* a bout: some breaths, then a dive and a long stretch down, and up again to just under the surface */
 function bout(G,B,D,L,show){const K=G.keys,last=K[K.length-1];let x=last.x;const ta=Math.tan(B.a*PI/180),yc=-(D*.5+.5+.05*L),yp=-D*.5+B.show*D,yd=-(L*.6+5),up=(yc-yd)/(.5*Math.tan(.35));
- const key=(dx,y,q0=.5,q1=.5,t=0,yr=y)=>{x+=Math.max(dx,.5);K.push({x,y,q0,q1,t,yr,id:G.kid++})};
+ const key=(dx,y,q0=.5,q1=.5,t=0,yr=y,o)=>{x+=Math.max(dx,.5);K.push({x,y,q0,q1,t,yr,id:G.kid++,...o})};
  if(last.y<yc-.5)key(up,yc);
  const n=show?2:B.nb[0]+Math.floor(rnd()*(B.nb[1]-B.nb[0]+1));
- for(let i=0;i<n;i++){const lastB=i===n-1,dr=(yp-yc)/(.5*ta),leap=B.leap>0&&!lastB,ya=D*.5+B.lh*(.8+.4*rnd()),dl=(ya-yc)/(Math.tan(.61)*(1-.2-.25));
-  key(Math.max(.5,(show?B.ib*.6:B.ib*(.8+.4*rnd()))*B.v-2*dr),yc);
-  if(leap)key(dl,ya,.4,.5,1,yp);else key(dr,lastB?yp+.12*D:yp);
-  if(!lastB){if(leap)key(dl,yc,.5,.4);else key(dr,yc)}
+ for(let i=0;i<n;i++){const lastB=i===n-1,dr=(yp-yc)/(.5*ta),leap=B.leap>0&&!lastB,ya=D*.5+B.lh*(.8+.4*rnd());
+  key(Math.max(.5,(show?B.ib*.6:B.ib*(.8+.4*rnd()))*B.v-(leap?16:2*dr)),yc);
+  /* a leap, at 45 degrees out of the water: the pace is what carries it as high as ya */
+  if(leap){const up=4,st=.6,yl=-(up/2+st),pa=ya/PJ,dl=up+st+pa,o={lid:G.kid,vx:Math.sqrt(GR*pa/PC),pw:pa};
+   key(4.5,yl,.5,.5,3,yc,o);key(dl,ya,up/dl,pa/dl,1,yp,{...o,pa:1});key(dl,yl,pa/dl,up/dl,4,yc,{...o,pa:2});key(5,yc,.5,.5,5,yc,o);continue}
+  key(dr,lastB?yp+.12*D:yp);
+  if(!lastB)key(dr,yc);
   else{/* the dive: from level it bends down quickly (over some third of its length), then goes straight down */
    const dy=yp+.12*D-yd,tn=Math.tan(B.dang*PI/180),r0=Math.max(.9*L,6)*B.dang*PI/180;let dx=dy/tn/.7,q0=.3;for(let k=0;k<4;k++){q0=clamp(r0/dx,.05,.65);dx=dy/tn/(1-q0/2-.125)}
    G.dv.push(x);key(dx,yd,q0,.25,2);key((show?8:B.dive[0]+rnd()*(B.dive[1]-B.dive[0]))*B.v-dx-up,yd)}}}
@@ -95,15 +102,18 @@ function bout(G,B,D,L,show){const K=G.keys,last=K[K.length-1];let x=last.x;const
 export function sails(G,a,s,o){const B=frame(G.d),X=a.X+B.v*.95*s-G.d.size*.2;wayAt(G.rt,X,a.lat);o[0]=WP[0];o[1]=WP[1];o[2]=Math.cos(WP[2])*B.v;o[3]=Math.sin(WP[2])*B.v;return o}
 /* when this animal will show at the surface in the seconds to come, for the eye that waits for it (visit.js): of each breath how many seconds from now, and where */
 export function breaths(G,a,secs){const B=frame(G.d),L=G.d.size,D=B.deep*L,K=G.keys,o=[];if(!K)return o;while(K[K.length-1].x<a.X+secs*B.v*1.2)bout(G,B,D,L,false);
- let t=0,x=a.X,y=K[a.kp-1]?K[a.kp-1].y:K[a.kp].y;for(let i=a.kp;i<K.length&&t<secs;i++){const k=K[i];t+=Math.hypot(k.x-x,i>a.kp?yK(a,k)-y:0)/B.v/(k.t===2?.6:1);x=k.x;y=yK(a,k);if(y>-D*.5){wayAt(G.rt,x-L*.3,a.lat);o.push([t,WP[0],WP[1]])}}return o}
+ let t=0,x=a.X,y=K[a.kp-1]?K[a.kp-1].y:K[a.kp].y;for(let i=a.kp;i<K.length&&t<secs;i++){const k=K[i];if(runs(a,k)){const x0=K[i-1]?K[i-1].x:x;for(let j=0;j<8;j++)t+=(k.x-x)/8/lerp(B.v,k.vx,rush(k,(lerp(x,k.x,(j+.5)/8)-x0)/(k.x-x0)))}
+  else t+=Math.hypot(k.x-x,i>a.kp?yK(a,k)-y:0)/B.v;x=k.x;y=yK(a,k);if(y>-D*.5){wayAt(G.rt,x-L*.3,a.lat);o.push([t,WP[0],WP[1]])}}return o}
 /* the height of the way at X for this animal: from its keys (kp: the stretch it is in) */
 function yAt(G,a,X){const K=G.keys;while(a.kp<K.length-1&&K[a.kp].x<=X)a.kp++;const k1=K[a.kp],k0=K[a.kp-1]||k1;if(k1===k0||X>=k1.x)return yK(a,k1);
- const t=clamp((X-k0.x)/(k1.x-k0.x),0,1);return lerp(yK(a,k0),yK(a,k1),prof(t,k1.q0,k1.q1))}
+ const t=clamp((X-k0.x)/(k1.x-k0.x),0,1);return lerp(yK(a,k0),yK(a,k1),prof(t,k1.q0,k1.q1,k1.pa))}
 /* the same anywhere along the way, for the body: the stretch found by halving */
 function yAny(G,a,X){const K=G.keys;let lo=0,hi=K.length-1;if(X>=K[hi].x)return yK(a,K[hi]);if(X<=K[0].x)return yK(a,K[0]);
- while(hi-lo>1){const m=(lo+hi)>>1;if(K[m].x<=X)lo=m;else hi=m}const k0=K[lo],k1=K[hi],t=(X-k0.x)/(k1.x-k0.x);return lerp(yK(a,k0),yK(a,k1),prof(t,k1.q0,k1.q1))}
-const leaps=(a,k)=>hash(a.sd*97.1+k.id*13.7)<a.lp;
-const yK=(a,k)=>k.t===1&&!leaps(a,k)?k.yr:k.y;
+ while(hi-lo>1){const m=(lo+hi)>>1;if(K[m].x<=X)lo=m;else hi=m}const k0=K[lo],k1=K[hi],t=(X-k0.x)/(k1.x-k0.x);return lerp(yK(a,k0),yK(a,k1),prof(t,k1.q0,k1.q1,k1.pa))}
+/* does this animal leap at this key; and how much of the pace of a leap it has, t of the way along the stretch to it */
+const runs=(a,k)=>k.lid!==undefined&&hash(a.sd*97.1+k.lid*13.7)<a.lp;
+const rush=(k,t)=>k.t===3?smooth(0,1,t):k.t===5?1-smooth(0,1,t):1;
+const yK=(a,k)=>k.lid!==undefined&&!runs(a,k)?k.yr:k.y;
 
 /* WHAT ONE ANIMAL DOES at the surface, each frame: the group goes on along its way; each animal keeps the heights its head has passed
    (ty, and the length along them, tA), and its body is laid along them, each part as far behind the head as it is along the body.
@@ -114,14 +124,20 @@ export function surface(G,d,time,dt){const B=frame(d),L=d.size;
   G.X=0;bout(G,B,B.deep*L,L,!!G.show);G.X=G.show?G.keys[1].x+2:G.keys[1].x+rnd()*(G.keys[G.keys.length-1].x-G.keys[1].x);
   const gap=L>=5?L*1.7:L*1.4;G.list.forEach((a,i)=>{a.off=G.show?0:i*gap*(.8+.4*rnd())+(L<5?rnd()*6:0);a.lat=G.show?0:(i?(rnd()-.5)*(L>=5?L*.9:7):0);a.lp=G.leap?1:B.leap;
    a.kp=1;a.dX=L/600;a.tn=0;a.tx0=0;a.ty=new Float32Array(1600);a.tA=new Float64Array(1600);a.P=new Float32Array(3*N+3);a.F=new Float32Array(3*N+3);a.U=new Float32Array(3*N+3);a.R=new Float32Array(3*N+3);a.yb=-9;a.blows=[];a.marks=[];a.top=-9;a.X=G.X-a.off})}
- /* each goes on at its pace along the way, slower down a slope (its pace is along the way, not over the ground) and slower still on a dive */
- if(!G.hold)for(const a of G.list){const sl=a.tn>1?(a.ty[a.tn-1]-a.ty[a.tn-2])/a.dX:0,want=B.v*(G.keys[a.kp].t===2?.6:1),k=Math.min(1,Math.min(dt,.1)*.7);
+ /* each goes on at its pace along the way, slower over the ground where it goes down a slope (its pace is along the way). One that has
+    leapt is ahead of its place in the pod: it goes a little slower until the others are up with it, and they a little faster */
+ let mean=0;for(const a of G.list)mean+=(a.X+a.off)/G.list.length;
+ if(!G.hold)for(const a of G.list){const sl=a.tn>1?(a.ty[a.tn-1]-a.ty[a.tn-2])/a.dX:0,want=B.v*(B.leap>0&&!G.show?1-clamp((a.X+a.off-mean)*.06,-.3,.3):1),k=Math.min(1,Math.min(dt,.1)*.7);
   /* its pace along the way eased in two stages, so that not even how fast it speeds up jumps; over the ground it goes slower where the way is steep */
-  if(a.vv===undefined)a.vv=a.v1=want;a.v1+=(want-a.v1)*k;a.vv+=(a.v1-a.vv)*k;a.X+=a.vv*Math.min(dt,.1)/Math.sqrt(1+sl*sl)}
+  if(a.vv===undefined)a.vv=a.v1=want;a.v1+=(want-a.v1)*k;a.vv+=(a.v1-a.vv)*k;let v=a.vv/Math.sqrt(1+sl*sl);
+  const k1=G.keys[a.kp],k0=G.keys[a.kp-1];if(k0&&runs(a,k1)&&a.xm!==undefined){/* it is the middle of the body that flies as a thing thrown, not the snout */
+   const j=clamp(Math.floor((a.xm-a.tx0)/a.dX),0,a.tn-2),sm=(a.ty[j+1]-a.ty[j])/a.dX;v=lerp(v,k1.vx*Math.sqrt((1+sm*sm)/(1+sl*sl)),rush(k1,clamp((a.X-k0.x)/(k1.x-k0.x),0,1)))}
+  a.X+=v*Math.min(dt,.1)}
  let x0=1e9,x1=-1e9;for(const a of G.list){x0=Math.min(x0,a.X);x1=Math.max(x1,a.X)}
  /* more keys ahead of the first, fewer behind the last */
  const lead=x1+3*L;while(G.keys[G.keys.length-1].x<lead)bout(G,B,B.deep*L,L,!!G.show);
- if(G.keys.length>60&&G.list.every(a=>a.kp>30)){G.keys.splice(0,30);for(const a of G.list)a.kp-=30;G.dv=G.dv.filter(x=>x>x0-L*20)}
+ if(G.keys.length>60&&G.list.every(a=>a.kp>45))   /* a leap is five keys close together: enough of them stay for the tail, and for the dives behind it */
+ {G.keys.splice(0,30);for(const a of G.list)a.kp-=30;G.dv=G.dv.filter(x=>x>x0-L*20)}
  for(const a of G.list)follow(G,a,d,B,L,time)}
 function follow(G,a,d,B,L,time){const X=a.X,dX=a.dX,rt=G.rt;
  if(a.tn===0){a.tx0=X-1.3*L;a.kp=1;a.ty[0]=yAt(G,a,a.tx0);a.tA[0]=0;a.tn=1}
@@ -137,7 +153,7 @@ function follow(G,a,d,B,L,time){const X=a.X,dX=a.dX,rt=G.rt;
    for(let i=k+1;i<=N;i++){const q=(i-k)/N*L,p=i*3;P[p]=lerp(P[p],P[o]-dx/dh*c*q,w);P[p+1]=lerp(P[p+1],P[o+1]-s*q,w);P[p+2]=lerp(P[p+2],P[o+2]-dz/dh*c*q,w)}}}
  frames(a,B,L);
  /* a spinner dolphin turns over in the air */
- if(B.spin&&a.lp>0){const K=G.keys;let r=0;for(let k=Math.max(1,a.kp-3);k<K.length&&K[k-1].x<a.xm+L;k++){const kk=K[k];if(kk.t===1&&leaps(a,kk)){const x0=K[k-1].x,x1=kk.x+(kk.x-x0);r+=TAU*smooth(x0+(x1-x0)*.25,x0+(x1-x0)*.75,a.xm)}}
+ if(B.spin&&a.lp>0){const K=G.keys;let r=0;for(let k=Math.max(1,a.kp-3);k<K.length&&K[k-1].x<a.xm+L;k++){const kk=K[k];if(kk.t===1&&runs(a,kk))r+=TAU*smooth(kk.x-kk.pw,kk.x+kk.pw,a.xm)}
   if(r)spin(a,r)}
  for(let i=0;i<=N;i++)top=Math.max(top,P[i*3+1]+Math.abs(U[i*3+1])*hd(B,i/N)*B.deep*L);a.top=top;
  /* the blow: once each time the blowhole comes out of the water; and where the tail goes down after a roll, a smooth patch on the water */

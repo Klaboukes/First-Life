@@ -8,7 +8,9 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 
 ## What the owner wants
 
-- **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; movement is slow. They notice flicker at once.
+- **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; the eye moves slowly. They notice flicker at once.
+- **Animals move as fast as they really do.** Reality goes before calm (the owner, 2026-12-15, of leaping dolphins): do not slow an
+  animal down to make it restful. The calm comes from the eye and from pictures that do not flicker.
 - **Rough brush strokes**: an impression of living things, a handful of strokes each, not models.
 - **Animals at their true size.** None is painted larger to be seen: far off it may be small, or hidden. To show them the eye
   looks closer at a herd now and then, through a longer lens (`closer` in `main.js`); one that stands large on the picture

@@ -754,6 +754,13 @@ water at the surface; the fluke edge of a humpback, smooth where it is ragged. T
 To look for: a back rolling through the surface and the blow, in motion; the flukes lifting before a dive and sliding in; a pod rolling,
 and a leap; whether a blow is calm enough (it rises in under a second).
 
+2026-12-15, later that day: the owner wants reality before calm here. A leap is now a thing thrown: the dolphin dips, gathers speed (5.7 to 7.5 m/s at the most), comes
+out at 45 degrees and falls as gravity has it. The middle of the body falls at 9.8 to 9.9 m/s² in the air (1.4 to 1.6 before); a bottlenose is wholly clear of the water for 0.4 s, a
+spinner 0.7 (1.5 and 1.9 before). Who has leapt waits for the others. A dive goes at the full pace (0.6 of it before): a humpback's flukes are out for 5 s (8 before), a gray
+whale's 5 (11.5). Fin, minke and gray whale, beluga and narwhal swim at the pace they travel at (2.6, 2.2, 1.9, 1.5, 1.5 m/s). Heights of the leaps are as they were. 18 worlds with every kind that comes up, five
+minutes each: no jump in the way of any body (one was found and mended: too little of the way was kept behind a pod that leaps much). Sent to them by a click, 33 visits: the eye within its limits, all but one
+(a spinner in 84, 2 s) at 60 px for four seconds or more. Not measured: the frame (nothing more is painted). To look for: the leap in motion; it goes in without a splash (step 29).
+
 ## 16. Trees with a crown
 
 By `/kind`, which was written with animals in mind: where it says movement and contact, a plant has being drawn on without a
@@ -1231,7 +1238,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Soaring birds, near by | Long feathers and fingers read as a row of lumps | 12 | `fliers.js` |
 | Small birds in a cloud (starling, quelea, blackbird, bunting) | All one generic shape | 12 | `fliers.js` |
 | Gulls; crows, rook, chough | Differ by colour alone | 12 | `fliers.js` |
-| Dolphins, near by | Long flat bodies, small beak and melon; a leap is slow | 15 | `whales.js` |
+| Dolphins, near by | Long flat bodies, small beak and melon; a leap goes in without a splash | 15 | `whales.js` |
 | Humpback | From far off the blow reads like a lamp; fluke edge smooth where it is ragged | 15 | `whales.js` |
 | Sperm whale, head-on | Soft at its corners | 15 | `whales.js` |
 | Broadleaf crowns, near by (ash, cottonwood most) | Round lumps, like broccoli | 16 | `trees.js` |
