@@ -11,7 +11,7 @@
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
 import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from './world.js';
-import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat} from './brush.js';
+import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather} from './brush.js';
 
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 export const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -102,7 +102,7 @@ function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=
  /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint of wet paint, which is the light's own */
  {const b=sy.bank,m=sy.mist||0,R=mkRng(W.seed*29+3),wa=R()*TAU,ws=(.18+.3*R())*Math.min(wl.wind,1.2);
   if(b&&!UNDER)U.uBank.value.set(Math.sin(b.az),-Math.cos(b.az),b.amt,b.wide>3?-2:Math.cos(b.wide));   /* wider than 3: all round */else U.uBank.value.set(1,0,0,0);
-  U.uMist.value.set(UNDER?0:m*.042,sy.mistH||4,UNDER?0:Math.min(1,m*.95),sy.moon&&!UNDER?.8:0);
+  U.uMist.value.set(UNDER?0:m*.042,sy.mistH||4,UNDER?0:Math.min(1,m*.95),sy.moon&&!UNDER?.8:0);weather(!UNDER&&m>0);
   U.uSnow.value.set(Math.cos(wa)*ws,Math.sin(wa)*ws,UNDER?0:sy.snow||0,1);FALLS=!UNDER&&sy.snow>0;
   const l=lum(L.sun)+lum(L.amb),c=add(L.sun,L.amb),g=.1*Math.min(1,l),t=clamp((1-l)*2,0,1),lc=lum(c)||1;for(let i=0;i<3;i++)GLINT[i]=g*10*lerp(1,c[i]/lc,t);U.uGlint.value.set(GLINT[0]*.1,GLINT[1]*.1,GLINT[2]*.1);
   /* a flake in the air has the light of the whole sky on it: a little lighter than the snow that lies */
@@ -263,7 +263,7 @@ function paintMoon(R,e1,e2){const m=W.sky.moon,r=.03,f=m.lit,bx=Math.sin(m.tilt)
 function paintStars(){const n=Math.round(1500*W.sky.stars),R=mkRng(W.seed*31+7),c0=LIGHT.disc[0],pole=norm([R()-.5,.3+R()*.45,R()-.5]),ax=norm(cross(pole,[0,1,0])),ay=cross(pole,ax);
  const lost=d=>smooth(.012,.2,d[1])*(1-.92*Math.pow(Math.max(dot(d,SUN),0),9));
  for(let i=0;i<26;i++){const a=i/26*TAU+R()*.2,d=norm(add(add(mul(ax,Math.cos(a)),mul(ay,Math.sin(a))),mul(pole,(R()-.5)*.1))),k=lost(d);if(k<.05)continue;
-  const t=norm(add(mul(ax,-Math.sin(a)),mul(ay,Math.cos(a)))),len=.2+.12*R(),p0=norm(mad(d,t,-len)),p2=norm(mad(d,t,len)),c=mul(c0,.085*(.7+.6*R()));
+  const t=norm(add(mul(ax,-Math.sin(a)),mul(ay,Math.cos(a)))),len=.2+.12*R(),p0=norm(mad(d,t,-len)),p2=norm(mad(d,t,len)),c=mul(c0,.06*(.7+.6*R()));
   const j=put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.11+.07*R(),c,c,4,2.5+R()*3,.5,k*.9,R());more(SKY,j,0,0,0,1)}
  for(let i=0;i<n;i++){let d;if(i%3===0){const a=R()*TAU,off=(R()+R()+R()-1.5)*.17;d=norm(add(add(mul(ax,Math.cos(a)),mul(ay,Math.sin(a))),mul(pole,off)))}else d=skyAt(R()*TAU,R());
   const b=Math.pow(R(),4.5),w=.0056+.0064*b+.0016*R(),hue=R(),k=lost(d),t=norm(cross(d,[.3,.9,.2])),p0=norm(mad(d,t,-w/2)),p2=norm(mad(d,t,w/2)),birth=3+R()*6,seed=R();if(k<.04)continue;

@@ -74,8 +74,10 @@ vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
  vec3 hor=mix(uSky[0],uSky[1],pow(side,1.6));
  vec3 mid=mix(uSky[2],uSky[3],pow(side,1.3)*.9);
  vec3 c=mix(hor,mid,smoothstep(0.,.13,h));c=mix(c,uSky[4],smoothstep(.05,.5,h));
+#ifdef MIST
  /* where mist lies in the low ground the foot of the sky stands in it */
- if(uMist.z>0.)c=mix(c,mistCol(d),uMist.z*smoothstep(.075,-.005,d.y));
+ c=mix(c,mistCol(d),uMist.z*smoothstep(.075,-.005,d.y));
+#endif
  /* uMist.w: in the mirror the core of the light is drawn out downward, as ripples draw the moon out into a path over the water */
  return uUnder>.5?mix(seaCol(d,side),uSky[4],smoothstep(.56,.84,d.y))+uSky[7]*pow(s,6.)*.5+uSky[8]*pow(s,40.):c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(uMirror<0.&&uMist.w>0.?max(dot(normalize(vec3(d.x,mix(d.y,uSun.y,uMist.w),d.z)),uSun),0.):s,90.);}
 /* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the sun keeps its darks */
@@ -108,20 +110,21 @@ vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
 float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
 vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
-/* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon */
-vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
+/* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon. Of the thing's own colour
+   the share T is left, and A is added: a stroke asks once for both its pigments */
+void hazeOf(vec3 p,out vec3 T,out vec3 A){vec3 v=p-cameraPosition;float d=length(v);v/=d;vec3 air=airCol(v);
  /* under water: the water takes the red out of a thing first, and then all of it, the same at every height */
- float fu=1.-exp(-d*uHaze);vec3 cu=c*mix(vec3(1.),vec3(.5,.86,1.),fu);
- {float dp=max(uSea-p.y,0.);c=mix(c,waterBody(dp),1.-exp(-dp*.12));}
- float f=1.-exp(-d*uHaze*(.3+.7*exp(-abs(p.y-uSea)*.022)));
- vec3 air=airCol(v);if(uUnder>.5)return mix(cu,air,fu);
- c=mix(c,air*.92,f);
- /* mist in the low ground: thickest at the level of the water and thinner upward (by half every .7 of uMist.y), in drifts that wander slowly. What is
-    between the eye and the place is the sum of it along the way: an eye above it sees down through little, and across it through much */
- if(uMist.x>0.){float y0=max(cameraPosition.y-uSea,0.)/uMist.y,y1=max(p.y-uSea,0.)/uMist.y,dy=y1-y0,k=abs(dy)>.02?(exp(-y0)-exp(-y1))/dy:exp(-y0);
-  float n=textureLod(tNoise,p.xz*.0021+vec2(uTime*.0006,uTime*.00035),0.).r;
-  c=mix(c,mistCol(v),1.-exp(-d*uMist.x*k*(.3+1.4*n)));}
- return c;}
+ if(uUnder>.5){float fu=1.-exp(-d*uHaze);T=mix(vec3(1.),vec3(.5,.86,1.),fu)*(1.-fu);A=air*fu;return;}
+ float dp=max(uSea-p.y,0.),fw=1.-exp(-dp*.12),f=1.-exp(-d*uHaze*(.3+.7*exp(-abs(p.y-uSea)*.022)));
+ float t=(1.-fw)*(1.-f);vec3 a=waterBody(dp)*(fw*(1.-f))+air*(.92*f);
+#ifdef MIST
+ /* mist in the low ground (a world that has it: MIST): thickest at the level of the water and thinner upward, in drifts that wander slowly. What is between the eye
+    and the place is the sum of it along the way: an eye above it sees down through little, and across it through much */
+ {float y0=max(cameraPosition.y-uSea,0.)/uMist.y,y1=max(p.y-uSea,0.)/uMist.y,dy=y1-y0,k=abs(dy)>.02?(exp(-y0)-exp(-y1))/dy:exp(-y0);
+  float fm=1.-exp(-d*uMist.x*k*(.3+1.4*textureLod(tNoise,p.xz*.0021+vec2(uTime*.0006,uTime*.00035),0.).r));t*=1.-fm;a=a*(1.-fm)+mistCol(v)*fm;}
+#endif
+ T=vec3(t);A=a;}
+vec3 hazed(vec3 c,vec3 p){vec3 T,A;hazeOf(p,T,A);return c*T+A;}
 `;
 
 const VS=/* glsl */`
@@ -244,7 +247,7 @@ void main(){
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
 #else
  vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
- float hz=1.-.6*a6.w;c1=mix(c1,hazed(c1,M),hz);c2=mix(c2,hazed(c2,M),hz);
+ float hz=1.-.6*a6.w;vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(c1,c1*hT+hA,hz);c2=mix(c2,c2*hT+hA,hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));
 #endif
@@ -255,7 +258,7 @@ void main(){
  float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
  vec3 pale=uPale*(.8+.35*h11(seed*5.3));
- c1=hazed(mix(waterCol(M,seed+cyc*.61,deep),pale,surf*.62),M);old=hazed(mix(waterCol(M,seed+(cyc-1.)*.61,deep),pale,surf*.62),M);c2=c1*1.12;
+ vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(waterCol(M,seed+cyc*.61,deep),pale,surf*.62)*hT+hA;old=mix(waterCol(M,seed+(cyc-1.)*.61,deep),pale,surf*.62)*hT+hA;c2=c1*1.12;
 #endif
 #ifndef SKY
  A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;
@@ -378,12 +381,15 @@ export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometr
   if(r.length>=48){for(const q of r){if(q.start<lo)lo=q.start;if(q.start+q.count>hi)hi=q.start+q.count}ib.clearUpdateRanges()}
   ib.addUpdateRange(lo,hi-lo);ib.needsUpdate=true}g.instanceCount=L.n};
  return m}
+/* every material made here. A world with mist has it compiled into them (MIST): the others do not reckon it at all. A set of shaders is built once and kept */
+const MATS=[];
+export function weather(mist){for(const m of MATS)if(!!m.defines.MIST!==mist){if(mist)m.defines.MIST=1;else delete m.defines.MIST;m.needsUpdate=true}}
 export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;
  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+VS,fragmentShader:common+FS,defines,side:THREE.DoubleSide,transparent:true,depthTest,depthWrite});
  m.forceSinglePass=true;
  if(blend||add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor}
  else{m.blending=THREE.NoBlending;m.alphaToCoverage=true}
- return m}
+ MATS.push(m);return m}
 /* a plain surface under the strokes, sharing the same air and wash */
 export function plainMat(common,vs,fs,o={}){const{uniforms,...rest}=o;
- const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+vs,fragmentShader:common+OUT+fs,transparent:true,blending:THREE.NoBlending,side:THREE.DoubleSide,...rest});m.forceSinglePass=true;return m}
+ const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+vs,fragmentShader:common+OUT+fs,defines:{},transparent:true,blending:THREE.NoBlending,side:THREE.DoubleSide,...rest});m.forceSinglePass=true;MATS.push(m);return m}
