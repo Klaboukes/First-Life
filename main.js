@@ -150,7 +150,10 @@ function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · 
  $('flora').innerHTML=uniq([...W.flora.map(f=>f.def),...W.low.map(l=>l.def)]).map(li).join('');
  $('fauna').innerHTML=uniq(W.groups.map(g=>g.sp.def)).map(li).join('');
  document.title=W.title+' · a painted world'}
-function open(seed){W=makeWorld(seed,nextOpt);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
+/* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
+   one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
+const askSky=new URLSearchParams(location.search).get('sky');
+function open(seed){W=makeWorld(seed,askSky&&!nextOpt.sky?{...nextOpt,sky:askSky}:nextOpt);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
  paint.setWorld(W,now);setEye();words()}
 const fresh=()=>1+Math.floor(Math.random()*999983);
 /* opt may name a biome, a layout or a season to have in that world, for looking at one kind: PW.another(7,{biome:'reef',layout:'bank'}) */
@@ -221,5 +224,5 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  const v=o.k!==undefined?view(hs[o.k]):hs.map(view).sort((p,q)=>q.sc-p.sc)[0],{h,d,ty}=v,b=v.c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
 /* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
-   PW.another(n,{biome,layout,season}) that world as another kind */
-window.PW={census,herds,lineup,near,shot,portrait,seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)}};
+   PW.another(n,{biome,layout,season,sky}) that world as another kind, PW.sky(kind) this world under another sky */
+window.PW={census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)}};

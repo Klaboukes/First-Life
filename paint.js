@@ -47,6 +47,16 @@ export const LOOKS={
  jade:mkLook('jade',15,[1.22,.86,.4],[.15,.25,.33],[.045,.042,.03],[[.2,.34,.4],[.95,.64,.2],[.05,.2,.34],[.42,.42,.32],[.014,.08,.19],[.06,.1,.14],[.62,.46,.3],[.85,.5,.12],[1.5,1.05,.4],[.26,.16,.1],[1.3,.82,.28]],[.96,1.1,1.05],[.008,.052,.058],.0018),
  /* a clear afternoon: a high white sun, blue over a pale horizon, white clouds */
  azure:mkLook('azure',36,[1.2,1.06,.86],[.2,.27,.4],[.05,.05,.04],[[.42,.56,.72],[.8,.8,.74],[.16,.34,.66],[.36,.5,.74],[.045,.16,.46],[.3,.34,.42],[1.0,.98,.94],[.5,.46,.36],[1.6,1.5,1.2],[.44,.44,.46],[1.4,1.3,1.1]],[.9,1.04,1.2],[.008,.055,.085],.0013,[.88,.88,.84]),
+ /* high noon: a white sun far up, deep blue overhead over a pale rim, heaped white clouds with grey-blue feet; short shadows */
+ noon:mkLook('noon',64,[1.22,1.14,.98],[.2,.29,.46],[.06,.058,.045],[[.46,.6,.78],[.62,.72,.8],[.14,.34,.7],[.22,.42,.74],[.03,.13,.5],[.34,.38,.48],[1.05,1.04,1.0],[.4,.4,.36],[1.6,1.55,1.35],[.5,.5,.52],[1.4,1.36,1.2]],[.9,1.05,1.15],[.006,.05,.09],.0012,[.9,.9,.88]),
+ /* a grey day: the sky is closed. The cloud itself is the lamp: a wide soft light from above with hardly a shadow, a pearly brightness where the sun stands behind it,
+    slate and lilac in the cloud's feet. The colours of the land keep their strength */
+ grey:mkLook('grey',38,[.4,.385,.36],[.42,.45,.5],[.05,.05,.044],[[.5,.53,.58],[.8,.75,.66],[.4,.43,.5],[.66,.64,.6],[.47,.5,.56],[.2,.22,.29],[.6,.61,.63],[.34,.3,.22],[.5,.46,.36],[.36,.35,.37],[.95,.9,.78]],[.8,.95,1.1],[.012,.04,.05],.0026,[.8,.8,.78]),
+ /* before the storm: a wall of slate and indigo cloud, and under its edge a low brassy sun that still lights the land */
+ storm:mkLook('storm',12,[1.25,.78,.34],[.13,.15,.26],[.05,.034,.024],[[.15,.17,.27],[1.0,.62,.2],[.07,.085,.17],[.42,.3,.25],[.045,.055,.12],[.035,.04,.08],[.26,.27,.34],[.9,.45,.1],[1.5,.95,.38],[.22,.12,.12],[1.3,.7,.28]],[1.05,.9,.8],[.01,.03,.045],.002,[.8,.62,.45]),
+ /* night: the moon is the sun of it. Silver-blue light on the land, the sky a deep blue that grows lighter and greener toward its rim, pale clouds; sun: the moon's
+    light, the disc: the moon itself */
+ moon:mkLook('moon',24,[.36,.47,.7],[.05,.075,.15],[.012,.016,.026],[[.035,.07,.13],[.07,.12,.2],[.01,.03,.1],[.025,.06,.15],[.005,.016,.07],[.012,.02,.045],[.085,.115,.19],[.04,.065,.12],[.2,.25,.33],[.04,.055,.09],[.3,.36,.47]],[.4,.6,1.1],[.003,.012,.03],.0017,[.6,.55,.42]),
  /* UNDER WATER the colours of the sky are those of the water (the order is with seaCol in brush.js), sun is the light as it comes through the
     surface, amb what the water itself gives, and the thickness of the air is how soon the water hides a thing.
     The bright shallows of a lagoon: */
@@ -59,20 +69,46 @@ export const LOOKS={
  emerald:mkLook('emerald',62,[1.15,1.2,.9],[.1,.34,.3],[.04,.05,.04],[[.03,.25,.22],[.07,.34,.26],[.012,.1,.1],[.1,.42,.34],[.5,.85,.66],Z3,Z3,[.3,.45,.25],[.5,.6,.35],Z3,Z3],[1,1,1],[.008,.055,.05],.012),
  /* the blue of the deep, far below the day */
  indigo:mkLook('indigo',70,[1.0,1.1,1.2],[.06,.16,.42],[.02,.03,.05],[[.012,.06,.2],[.02,.09,.26],[.004,.02,.09],[.03,.14,.36],[.16,.4,.68],Z3,Z3,[.1,.2,.35],[.2,.3,.45],Z3,Z3],[1,1,1],[.006,.03,.08],.0062)};
+LOOKS.moon.disc=[[1,1.08,1.2],[1.25,1.32,1.45]];   /* the moon itself is brighter than the light round it */
 export const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0];
 export let LIGHT=LOOKS.golden,SUNAZ=0,SUNEL=17,SHL=3;   /* SHL: how many times its height a shadow is long */
+let FALLS=false;   /* snow is falling */
+/* what a highlight is lifted by, in the light's own colour: white by day, less and bluer under the moon (herbs.js, seabed.js; the brush has it as uGlint) */
+export const GLINT=[1,1,1];
 function mixLook(A,B,t){const m=(a,b)=>mix3(a,b,t);return{sun:m(A.sun,B.sun),amb:m(A.amb,B.amb),bnc:m(A.bnc,B.bnc),sky:A.sky.map((c,i)=>m(c,B.sky[i])),disc:A.disc.map((c,i)=>m(c,B.disc[i])),far:A.far.map((c,i)=>m(c,B.far[i])),
  tint:m(A.tint,B.tint),water:m(A.water,B.water),pale:m(A.pale,B.pale),haze:lerp(A.haze,B.haze,t),el:lerp(A.el,B.el,t)}}
-function setLight(){const wl=W.light,A=LOOKS[wl.a]||LOOKS.golden,B=LOOKS[wl.b]||A,L=LIGHT=mixLook(A,B,wl.t);
- SUNEL=Math.max(7.5,L.el+wl.el);SUNAZ=wl.az;const e=SUNEL*Math.PI/180,c=Math.cos(e),d=[Math.sin(SUNAZ)*c,Math.sin(e),-Math.cos(SUNAZ)*c];
+/* under water the sky shows as the light that comes through the surface. A low sun: its light comes in at a slant (it is bent toward the upright: never lower than some
+   45 degrees), warmer and less of it. A grey sky: little straight light and hardly a net of it on the floor, the window overhead pale and even. A night: the moon's light,
+   a faint silver net. L.net: how strong the net of light is against a day's */
+function seaSky(L,sk){const each=f=>{L.sky=L.sky.map(f)};L.net=1;
+ if(sk.kind==='low'){L.el=47;L.sun=mulc(L.sun,[1,.74,.46]);L.amb=mulc(L.amb,[.78,.82,.9]);each((c,i)=>i===4?mulc(c,[1,.84,.6]):i===7||i===8?mulc(c,[1.6,1.1,.5]):i===1?mulc(c,[1.3,1.1,.82]):i===0?mulc(c,[.72,.78,.86]):mul(c,.86));L.net=.8}
+ else if(sk.kind==='grey'){const dull=(c,k)=>mix3(c,[lum(c),lum(c),lum(c)],k);L.sun=mul(dull(L.sun,.4),.4);L.amb=mul(dull(L.amb,.2),1.04);each((c,i)=>i===4?mul(dull(c,.6),.58):i===7||i===8?mul(c,.15):mul(dull(c,.3),.8));L.net=.14}
+ else if(sk.kind==='night'){const k=lerp(.7,1,sk.moon.lit);L.sun=mulc(L.sun,mul([.15,.22,.36],k));L.amb=mulc(L.amb,[.1,.16,.3]);L.bnc=mulc(L.bnc,[.1,.16,.3]);
+  each((c,i)=>i===4?mulc(c,mul([.2,.3,.46],k)):i===7||i===8?mulc(c,mul([.3,.42,.55],k)):mulc(c,[.09,.15,.28]));L.pale=mulc(L.pale,[.2,.3,.45]);L.net=.9}}
+function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=LOOKS[wl.b]||A,L=LIGHT=mixLook(A,B,wl.t);
+ if(UNDER)seaSky(L,sy);
+ /* a thin moon gives less light than a full one, and leaves the sky darker */
+ else if(sy.moon){const k=lerp(.62,1,sy.moon.lit),q=lerp(.8,1,sy.moon.lit);L.sun=mul(L.sun,k);L.amb=mul(L.amb,q);L.sky=L.sky.map((c,i)=>i===8?c:mul(c,q));L.far=L.far.map(c=>mul(c,q))}
+ SUNEL=clamp(L.el+wl.el,7.5,wl.top||90);SUNAZ=wl.az;const e=SUNEL*Math.PI/180,c=Math.cos(e),d=[Math.sin(SUNAZ)*c,Math.sin(e),-Math.cos(SUNAZ)*c];
  for(let i=0;i<3;i++){SUN[i]=d[i];SUNC[i]=L.sun[i];AMB[i]=L.amb[i];BNC[i]=L.bnc[i]}
  const hl=Math.hypot(d[0],d[2]);SUNH[0]=d[0]/hl;SUNH[1]=0;SUNH[2]=d[2]/hl;SHL=Math.min(1/Math.tan(e),4.2);
  /* under water, how deep the eye is decides how bright the window overhead still is */
  if(UNDER){const k=Math.exp(-Math.max(SURF-W.hill-12,0)*ATT*1.1);L.sky=L.sky.map((c,i)=>i===4?mix3(mul(L.sky[3],1.25),c,k):i===7||i===8?mul(c,k):c)}
  U.uSun.value.set(d[0],d[1],d[2]);U.uTint.value.set(L.tint[0],L.tint[1],L.tint[2]);L.sky.forEach((c,i)=>U.uSky.value.set(c,i*3));
- U.uPale.value.set(L.pale[0]*L.tint[0],L.pale[1]*L.tint[1],L.pale[2]*L.tint[2]);U.uHaze.value=L.haze;U.uCloud.value=wl.cloud;U.uWind.value=wl.wind;U.uShadow.value=UNDER?.7*Math.exp(-Math.max(SURF-W.hill-4,0)*ATT*1.3):lerp(.85,.35,smooth(-.07,.1,wl.cloud));U.uGlow.value=.45;   /* under water: how strong the net of light on the floor is */
- /* the water: its own colour (the look's, or the world's where it has one), and the light that is in it over the shallows */
- const w=W.ground.water?mix3(L.water,W.ground.water,.7):L.water,K=L.sky,m=Math.max(w[0],w[1],w[2]),ab=w.map(v=>.22+.78*v/m);
+ U.uPale.value.set(L.pale[0]*L.tint[0],L.pale[1]*L.tint[1],L.pale[2]*L.tint[2]);U.uHaze.value=L.haze*(sy.thick||1);U.uCloud.value=wl.cloud;U.uWind.value=wl.wind;U.uGlow.value=.45;
+ /* the shadows of clouds on the land. Under a closed sky the light is the cloud's already: what drifts over the land then is a little lighter and darker, no more.
+    Under water: how strong the net of light on the floor is */
+ {const shut=smooth(-.1,-.24,wl.cloud);U.uCloudS.value=lerp(wl.cloud,0,shut);U.uShadow.value=UNDER?.7*Math.exp(-Math.max(SURF-W.hill-4,0)*ATT*1.3)*L.net:lerp(lerp(.85,.35,smooth(-.07,.1,wl.cloud)),.2,shut)}
+ /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint of wet paint, which is the light's own */
+ {const b=sy.bank,m=sy.mist||0,R=mkRng(W.seed*29+3),wa=R()*TAU,ws=(.18+.3*R())*Math.min(wl.wind,1.2);
+  if(b&&!UNDER)U.uBank.value.set(Math.sin(b.az),-Math.cos(b.az),b.amt,b.wide>3?-2:Math.cos(b.wide));   /* wider than 3: all round */else U.uBank.value.set(1,0,0,0);
+  U.uMist.value.set(UNDER?0:m*.042,sy.mistH||4,UNDER?0:Math.min(1,m*.95),sy.moon&&!UNDER?.8:0);
+  U.uSnow.value.set(Math.cos(wa)*ws,Math.sin(wa)*ws,UNDER?0:sy.snow||0,1);FALLS=!UNDER&&sy.snow>0;
+  const l=lum(L.sun)+lum(L.amb),c=add(L.sun,L.amb),g=.1*Math.min(1,l),t=clamp((1-l)*2,0,1),lc=lum(c)||1;for(let i=0;i<3;i++)GLINT[i]=g*10*lerp(1,c[i]/lc,t);U.uGlint.value.set(GLINT[0]*.1,GLINT[1]*.1,GLINT[2]*.1);
+  /* a flake in the air has the light of the whole sky on it: a little lighter than the snow that lies */
+  const fl=lit(SNOW,[SUN[0]*.5,.87,SUN[2]*.5],1,SEA+10,1.12);U.uFlake.value.set(fl[0],fl[1],fl[2])}
+ /* the water: its own colour (the look's, or the world's where it has one, seen by this light: GLINT), and the light that is in it over the shallows */
+ const w=W.ground.water?mix3(L.water,mulc(W.ground.water,GLINT),.7):L.water,K=L.sky,m=Math.max(w[0],w[1],w[2]),ab=w.map(v=>.22+.78*v/m);
  const sk=mulc(add(mul(K[4],.5),add(mul(K[2],.2),add(mul(K[3],.12),add(mul(K[1],.06),mul(K[0],.12))))),ab),lt=mad(mul(w,4),sk,1.2),l=lum(lt),q=1.4+.6*(1-smooth(.3,.75,1-Math.min(...lt)/Math.max(...lt)));
  U.uWaterC.value.set(w[0],w[1],w[2]);U.uLit.value.set(...lt.map(v=>Math.max(.004,l+(v-l)*q)))}
 /* how much of the sun a place gets past the hills between */
@@ -202,18 +238,51 @@ function regionShape(r){let lo=1e9,hi=-1e9;
    THE SKY
    Long strokes on a dome, swept round the sun; repainted by the brush for as long as one watches.
    ===================================================================== */
-const SKY=layer(3700),FARL=layer(700),SKYN=3600;
+const SKY=layer(5600),FARL=layer(700),SKYN=3600;
 function skyStroke(i){const R=mkRng(i*7919+11),y=-.02+Math.pow(R(),1.55)*1.0,az=R()*TAU,c=Math.sqrt(Math.max(1-y*y,0)),d=[Math.sin(az)*c,y,-Math.cos(az)*c];
  const sd=Math.max(dot(d,SUN),0),flat=norm(cross(d,[0,1,0])),v=cross(flat,d),ring=norm(cross(d,SUN)),k=Math.pow(sd,2.5)*.8,th=2*Math.atan2(dot(ring,v),dot(ring,flat)),f=.5*Math.atan2(k*Math.sin(th),1-k+k*Math.cos(th));   /* halfway from level to round the sun, as lines without a direction */
  let t=add(mul(flat,Math.cos(f)),mul(v,Math.sin(f)));
  const up=norm(cross(t,d)),j=(R()-.5)*(.25+.5*y);t=norm(add(mul(t,Math.cos(j)),mul(up,Math.sin(j))));
  const len=(.07+.13*R())*(.7+1.1*Math.max(y,0))*(1-.45*Math.pow(sd,6)),w=len*lerp(.2,.34,R()),bow=(R()-.5)*len*.3,p0=norm(mad(d,t,-len/2)),pm=norm(mad(d,up,bow)),p2=norm(mad(d,t,len/2));
  SKY.n=i;put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,[0,0,0],[0,0,0],0,.5+(1-y)*1.6+R()*1.6,lerp(.25,.6,R()),1,R())}
+/* a place in the sky: so far round (az), so high (y: the sine of it) */
+const skyAt=(az,y)=>{const c=Math.sqrt(Math.max(1-y*y,0));return[Math.sin(az)*c,y,-Math.cos(az)*c]};
+/* THE MOON, in one of its shapes. Its lit side faces the sun, which is under the horizon: down and to one side (tilt). A full moon and a waxing one are a disc of dabs
+   as the sun is, and the waxing one has a stroke of the sky's own colour laid over its dark rim; a half moon and a thin one are strokes that run from horn to horn
+   and are pointed at both ends, as a sickle is. x: toward the sun, y: across, in parts of its radius */
+function paintMoon(R,e1,e2){const m=W.sky.moon,r=.03,f=m.lit,bx=Math.sin(m.tilt),by=-Math.cos(m.tilt),P=(x,y)=>norm(add(SUN,add(mul(e1,(bx*x-by*y)*r),mul(e2,(by*x+bx*y)*r))));
+ const arc=(cx,w,c1,c2,own,birth)=>{const a=P(0,-1.04),b=P(cx,0),c=P(0,1.04),i=put(SKY,a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],w*r,c1,c2,2,birth,.12,1,R());more(SKY,i,0,0,0,own)};
+ if(f>.6){for(let i=0;i<5;i++){const a=R()*TAU,q=i?.4:0,k=i?.52:1.08,d=P(Math.cos(a)*q,Math.sin(a)*q),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-r*k)),p2=norm(mad(d,t,r*k));
+   /* one round dab, and on it a few smaller ones a shade darker: its seas */
+   put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],r*k*2,i?mul(LIGHT.disc[0],.86):LIGHT.disc[0],i?mul(LIGHT.disc[0],.94):LIGHT.disc[1],3,3.2+i*.12,.15,i?.6:1,R())}
+  if(f<.95)arc(-.9,.74,Z3,Z3,0,4.4)}   /* the dark rim: painted, and painted again, in the colour the sky has there */
+ else{const n=f<.3?2:3;for(let j=0;j<n;j++)arc(lerp(1-2*f,1,(j+.5)/n)*(j===n-1?.97:1),2*f/n*1.7+.1,LIGHT.disc[j%2],LIGHT.disc[1],1,3.2+j*.3)}}
+/* THE STARS: soft round lights, each of its own size and brightness, most of them faint. They do not sparkle: a star is a mark that stays as it was painted. A third of
+   them stand along one slanting band across the sky, with a breath of light under them, as the Milky Way does. They pale toward the rim of the sky and round the moon, and a
+   cloud that drifts before one hides it (the brush). Their colour is the moon's, a little warmer or cooler from one to the next */
+function paintStars(){const n=Math.round(1500*W.sky.stars),R=mkRng(W.seed*31+7),c0=LIGHT.disc[0],pole=norm([R()-.5,.3+R()*.45,R()-.5]),ax=norm(cross(pole,[0,1,0])),ay=cross(pole,ax);
+ const lost=d=>smooth(.012,.2,d[1])*(1-.92*Math.pow(Math.max(dot(d,SUN),0),9));
+ for(let i=0;i<26;i++){const a=i/26*TAU+R()*.2,d=norm(add(add(mul(ax,Math.cos(a)),mul(ay,Math.sin(a))),mul(pole,(R()-.5)*.1))),k=lost(d);if(k<.05)continue;
+  const t=norm(add(mul(ax,-Math.sin(a)),mul(ay,Math.cos(a)))),len=.2+.12*R(),p0=norm(mad(d,t,-len)),p2=norm(mad(d,t,len)),c=mul(c0,.085*(.7+.6*R()));
+  const j=put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.11+.07*R(),c,c,4,2.5+R()*3,.5,k*.9,R());more(SKY,j,0,0,0,1)}
+ for(let i=0;i<n;i++){let d;if(i%3===0){const a=R()*TAU,off=(R()+R()+R()-1.5)*.17;d=norm(add(add(mul(ax,Math.cos(a)),mul(ay,Math.sin(a))),mul(pole,off)))}else d=skyAt(R()*TAU,R());
+  const b=Math.pow(R(),4.5),w=.0056+.0064*b+.0016*R(),hue=R(),k=lost(d),t=norm(cross(d,[.3,.9,.2])),p0=norm(mad(d,t,-w/2)),p2=norm(mad(d,t,w/2)),birth=3+R()*6,seed=R();if(k<.04)continue;
+  const c=mulc(mul(c0,.2+.8*b),hue<.2?[1.12,.94,.74]:hue>.75?[.84,.94,1.12]:[1,1,1]);
+  const j=put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],w,c,c,5,birth,.5,k,seed);more(SKY,j,0,0,0,1)}}
+/* RAIN THAT FALLS FAR OFF: under the bank a few veils hang from the cloud to the horizon, each a handful of long soft strokes that lean one way, in the colour of the
+   cloud's foot thinned with that of the low sky. They are drawn from the cloud downward, and then stay */
+function paintRain(){const b=W.sky.bank,R=mkRng(W.seed*53+11),K=LIGHT.sky,n=2+Math.round(W.sky.rain*3),lean=(R()<.5?-1:1)*lerp(.25,.7,R());
+ for(let q=0;q<n;q++){const az=b.az+((q+.5)/n-.5)*b.wide*1.5+(R()-.5)*.15,wide=lerp(.07,.17,R()),top=lerp(.11,.21,R()),m=6+Math.floor(R()*6),side=Math.pow(.5+.5*Math.cos(az-SUNAZ),1.6),low=mix3(K[0],K[1],side);
+  for(let i=0;i<m;i++){const a=az+((i+R())/m-.5)*wide,y1=top*lerp(.75,1.1,R()),y0=-.014,p0=skyAt(a+lean*y1,y1),p2=skyAt(a,y0),pm=skyAt(a+lean*y1*lerp(.3,.5,R()),(y0+y1)/2);
+   const c=mul(mix3(mul(K[5],.7),low,lerp(.25,.5,R())),lerp(.9,1.1,R()));put(SKY,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],lerp(.018,.04,R())*(wide/.1),c,mul(c,1.08),4,4+R()*5,.4,lerp(.4,.7,R()),R())}}}
 function paintSky(){for(let i=0;i<SKYN;i++)skyStroke(i);
- /* the disc of the sun, the last strokes of the layer: smaller the higher it stands */
- const R=mkRng(13),ds=lerp(1.15,.7,smooth(10,36,SUNEL)),e1=norm(cross(SUN,[0,1,0])),e2=cross(e1,SUN);SKY.n=SKYN;
- if(!UNDER)for(let i=0;i<7;i++){const a=R()*TAU,r=i?.012*ds:0,d=norm(add(SUN,add(mul(e1,Math.cos(a)*r),mul(e2,Math.sin(a)*r)))),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-.02*ds)),p2=norm(mad(d,t,.02*ds));
+ /* the disc of the sun, the last strokes of the layer: smaller the higher it stands. Behind a closed sky it has none: there it is a brightness in the cloud. At night it
+    is the moon, and the stars are out; rain hangs under its bank */
+ const R=mkRng(13),ds=lerp(1.15,.7,smooth(10,36,SUNEL)),e1=norm(cross(SUN,[0,1,0])),e2=cross(e1,SUN),sk=W.sky||{};SKY.n=SKYN;
+ if(UNDER);else if(sk.moon){paintMoon(R,e1,e2);paintStars()}
+ else if(W.light.cloud>-.21)for(let i=0;i<7;i++){const a=R()*TAU,r=i?.012*ds:0,d=norm(add(SUN,add(mul(e1,Math.cos(a)*r),mul(e2,Math.sin(a)*r)))),t=norm(add(mul(e1,Math.cos(a*3)),mul(e2,Math.sin(a*3)))),p0=norm(mad(d,t,-.02*ds)),p2=norm(mad(d,t,.02*ds));
   put(SKY,p0[0],p0[1],p0[2],d[0],d[1],d[2],p2[0],p2[1],p2[2],.034*ds,LIGHT.disc[0],LIGHT.disc[1],3,3.2+i*.12,.2,1,R())}
+ if(!UNDER&&sk.rain&&sk.bank)paintRain();
  skyM.sync()}
 hang(new THREE.Mesh(new THREE.SphereGeometry(6000,48,24),plainMat(COMMON,
  `out vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);}`,
@@ -259,6 +328,15 @@ const WATER=layer(14000);
   const len=rr(l0,l1),o=put(WATER,(R()-.5)*T,(R()-.5)*T,len,(R()-.5)*.1,(R()-.5)*.22,0,T,near,far,len*rr(.09,.2),[0,0,0],[0,0,0],R()<.7?2:0,3.4+R()*3.2,rr(.3,.7),1,R());
   WATER.a[o+4]=(R()-.5)*.1;WATER.a[o+5]=(R()-.5)*.22;WATER.a[o+8]=T;WATER.a[o+9]=near;WATER.a[o+10]=far}}
 const waterM=hang(strokeMesh(WATER,strokeMat(COMMON,['WATER'],{blend:true,minPx:2}),4),6);
+
+/* FALLING SNOW: flakes in two boxes that repeat round the eye, the near ones small and few, the further ones larger and soft. Each is a touch of pale paint that falls
+   slowly and sways (the brush moves them: SNOW); a world's sky says how many of them fall */
+const FLAKES=layer(12600);
+{const R=mkRng(9),rr=(a,b)=>a+(b-a)*R();
+ for(const[T,near,far,n,w0,w1]of[[70,5,27,4500,.12,.2],[230,21,90,8000,.3,.5]])for(let i=0;i<n;i++){
+  const o=put(FLAKES,(R()-.5)*T,(R()-.5)*T,(R()-.5)*T,0,0,0,T,near,far,rr(w0,w1),[1,1,1],[1,1,1],5,0,.5,rr(.4,.8),R()),a=FLAKES.a;
+  a[o+4]=rr(.1,.45);a[o+5]=R()*TAU;a[o+6]=rr(.45,.95);a[o+8]=T;a[o+9]=near;a[o+10]=far}}
+const snowM=hang(strokeMesh(FLAKES,strokeMat(COMMON,['SNOW'],{blend:true,minPx:3}),1),8.6);snowM.visible=false;
 
 /* =====================================================================
    THE EASEL
@@ -381,14 +459,15 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer. */
  for(const r of reg)if(r.pl)for(const p of r.pl.parts)ranked(p,zf);
  /* the mirror image: the same world upside down, seen with the same eye */
+ snowM.visible=false;
  if(!UNDER){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);g0M.coarse(1);if(hooks.mirror)hooks.mirror(true);
  for(const r of reg){if(r.off)continue;const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;for(const t of r.tiles){if(t.o&&t.o.M)t.o.M.visible=false;for(const s of t.sub)if(s.o&&s.o.M)s.o.M.visible=false}
   if(r.pl){for(const{M}of r.pl.parts){M.visible=v&&r.d<300;M.coarse(2)}if(r.pl.sm)r.pl.sm.visible=false}}
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
- U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
+ U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);snowM.visible=FALLS;
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
   if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
   for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
-export const debug={renderer,scene,camera,reg,U,LOOKS,picture,mirror,layers:{SKY,G0,WATER,FARL}};
+export const debug={renderer,scene,camera,reg,U,LOOKS,picture,mirror,layers:{SKY,G0,WATER,FARL,FLAKES}};

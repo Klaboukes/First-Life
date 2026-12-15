@@ -331,7 +331,64 @@ function begin(W){const U=W.under,size=W.flora.map(f=>[f.def.h[0],f.def.h[1],f.d
   let wall=0;for(let k=0;k<4;k++)wall=Math.max(wall,at[(i+k)%STOPS].wall);sum-=2.5*wall;
   if(sum>best){best=sum;W.eye.start=i/STOPS}}}
 
-/* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave: for looking at a kind of world */
+/* THE SKY. What weather a world has, where its sun stands, or that it is night: from dice of its own, thrown after all the rest, so that the land, what lives on it,
+   every place and the loop of the eye are what the seed gave without it. SKIES: how often each kind comes; a region and a season say how much more or less often
+   there (sky in nature.js), and snow falls only where it lies. Under water (SEAS) the sky shows as the light that comes through the surface.
+     fair    the looks as the first dice drew them, the sun anywhere
+     before  a low sun before the eye as the world opens: the land stands dark against it
+     behind  a low sun behind the eye: the land lit, the sky that lies away from the sun
+     noon    a high sun, short shadows, heaped clouds
+     grey    a sky closed with cloud, soft light and hardly a shadow
+     mist    mist that lies in the low ground
+     rain    rain that falls far off, under a bank of cloud
+     storm   the sky before a storm: a dark bank, the land still in the sun
+     snow    falling snow
+     night   a moon in one of its shapes, stars, the land lit by them
+   It changes the light the first dice drew (W.light) and says the rest in W.sky: sun (where it stands as the world opens: before, behind, side, high), mist (how thick, 0 to 1)
+   and mistH (how high it reaches), bank (heavy cloud on one side of the sky: its bearing az, how far round it reaches, how much), rain, snow (how much falls), moon (its shape,
+   how much of it is lit, how it is tilted), stars, thick (how many times thicker the air is). NIGHT is the one switch for nights: 0, and there are none. */
+export const NIGHT=0,SKIES={fair:2,before:1.2,behind:1.2,noon:1,grey:1,mist:1,rain:1,storm:.8,snow:3.5,night:1.1},SEAS={fair:2.2,low:1.2,grey:.9,night:.5};
+const LOWSUN=['golden','rose','ember','jade'],SOFT=['rose','silver','golden','jade'],MOONS={crescent:.17,half:.5,gibbous:.8,full:1};
+function skyOf(W,ask){let askMoon;const S=mkRng(W.seed*4817+29),B=W.biomeDef,Se=B.season[W.season]||{},U=W.under,wl=W.light,valley=W.layout==='valley',r=[];for(let i=0;i<24;i++)r.push(S());
+ const w={...(U?SEAS:SKIES)};if(!U&&!W.snow)w.snow=0;if(valley)w.before=w.behind=0;   /* a valley opens toward its sun (land): there the sun stays where the first dice put it */
+ for(const m of [B.sky,Se.sky])if(m)for(const k in m)if(k in w)w[k]*=m[k];w.night*=NIGHT;
+ let kind=pick(()=>r[0],w);
+ /* asked for by name, to look at one ('night:half' also names the moon): under water the skies of the land show as the light they would give */
+ if(ask){const[k0,m0]=String(ask).split(':');ask=k0;askMoon=m0;const a=U?({noon:'fair',before:'low',behind:'low',mist:'grey',rain:'grey',storm:'grey',snow:'grey'})[ask]||ask:ask==='low'?'before':ask;if(a in w)kind=a}
+ const sky=W.sky={kind,sun:U?'high':'side',mist:0,mistH:6,bank:null,rain:0,snow:0,moon:null,stars:0,thick:1};
+ /* one of some looks: the one the first dice drew if it is among them, else by how often the region has each */
+ const lw={...B.looks,...(Se.looks||{})},of=(list,cur,q)=>{if(list.includes(cur))return cur;const o={};for(const k of list)if(lw[k])o[k]=lw[k];return Object.keys(o).length?pick(()=>q,o):list[0]};
+ /* which way the eye looks as the world opens (g0), and which way its gaze turns from there (tn): a sun before the eye stands a little ahead of the gaze, and comes into the picture */
+ const th=W.eye.dir*W.eye.start*TAU,gz=t=>{const e=eyeAt(W,t);return Math.atan2(e[3]-e[0],-(e[4]-e[1]))},g0=gz(th),tn=Math.sin(gz(th+W.eye.dir*.25)-g0)<0?-1:1;
+ /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's own height, and never goes under 7.5) */
+ const before=()=>{wl.az=g0+tn*lerp(.12,.5,r[1]);wl.el=kind==='night'?lerp(-15,-8,r[12]):lerp(-9,-3,r[12]);sky.sun='before'},behind=()=>{wl.az=g0+Math.PI+tn*lerp(-.3,.5,r[1]);sky.sun='behind'};
+ /* how likely mist is here, against elsewhere: a grey day or a night has some now and then, seldom in a desert */
+ const mk=Math.min(1.6,[B.sky,Se.sky].reduce((k,m)=>m&&m.mist!==undefined?k*m.mist:k,1));
+ const moon=()=>{const shape=askMoon in MOONS?askMoon:pick(()=>r[2],{crescent:1,half:1.2,gibbous:1.2,full:1.4});sky.moon={shape,lit:MOONS[shape],tilt:lerp(.35,1.2,r[9])*(r[10]<.5?-1:1)};sky.stars=lerp(.75,1,r[11])*(1.15-.5*MOONS[shape])};
+ if(U){if(kind==='night')moon();else if(kind==='low')sky.sun='low'}
+ else if(kind==='before'||kind==='behind'){wl.a=of(LOWSUN,wl.a,r[2]);wl.b=of(LOWSUN,wl.b,r[3]);wl.el=Math.min(wl.el,1.5);if(kind==='before')before();else behind()}
+ else if(kind==='noon'){wl.b=wl.a==='azure'||wl.a==='silver'?wl.a:'azure';wl.a='noon';wl.t=lerp(0,.3,r[2]);wl.el=(r[3]-.5)*14;wl.cloud=lerp(-.09,.05,r[4]);sky.sun='high'}
+ else if(kind==='grey'){wl.b=wl.a;wl.a='grey';wl.t=lerp(.04,.26,r[2]);wl.el=(r[3]-.5)*16;wl.cloud=lerp(-.36,-.22,r[4]);if(r[5]<.3*mk){sky.mist=lerp(.25,.45,r[6]);sky.mistH=lerp(3,6,r[7])}}
+ else if(kind==='mist'){wl.a=of(SOFT,wl.a,r[2]);wl.b=of(SOFT,wl.b,r[3]);wl.cloud=lerp(0,.1,r[4]);wl.wind*=.5;sky.mist=lerp(.7,1,r[6]);sky.mistH=lerp(2.6,5,r[7]);if(r[5]<.55&&!valley)before()}
+ /* rain far off stands where the eye looks as the world opens, and the storm's bank too: the sun is behind the eye or beside it, and lights the land before them */
+ else if(kind==='rain'){wl.b='grey';wl.t=lerp(.15,.35,r[2]);wl.cloud=lerp(-.08,0,r[4]);if(!valley)wl.az=g0+tn*lerp(0,.45,r[5])+Math.PI+(r[8]-.5)*2.2;
+  sky.bank={az:valley?wl.az+Math.PI+(r[8]-.5):g0+tn*lerp(.1,.5,r[5]),wide:lerp(.5,.8,r[6]),amt:1};sky.rain=lerp(.6,1,r[7])}
+ else if(kind==='storm'){wl.b=of(LOWSUN,wl.a,r[2]);wl.a='storm';wl.t=lerp(.04,.24,r[3]);wl.el=(r[9]-.5)*5;wl.cloud=lerp(-.2,-.1,r[4]);wl.wind=Math.min(wl.wind*1.35,1.5);
+  if(!valley)wl.az=g0+tn*lerp(.1,.5,r[5])+Math.PI+(r[8]-.5)*1.1;sky.bank={az:wl.az+Math.PI,wide:lerp(1.9,2.3,r[6]),amt:1}}
+ else if(kind==='snow'){wl.b=wl.a==='rose'||wl.a==='silver'?wl.a:'silver';wl.a='grey';wl.t=lerp(.15,.38,r[2]);wl.el=(r[3]-.5)*12-8;wl.cloud=lerp(-.46,-.32,r[4]);wl.wind*=.6;sky.snow=lerp(.55,1,r[6]);sky.thick=lerp(2,3,r[7]);sky.bank={az:0,wide:3.2,amt:.7}}   /* a snow sky is one even grey, darker than the land under it: a bank all round */
+ /* a night: the moon is the light. A thin moon stands lower; now and then mist lies under it; more often than not it stands before the eye as the world opens */
+ else if(kind==='night'){moon();wl.a=wl.b='moon';wl.t=0;wl.el=lerp(-9,13,r[3])-(sky.moon.lit<.3?5:0);wl.cloud=lerp(.03,.17,r[4]);
+  if(r[5]<.25*mk){sky.mist=lerp(.4,.7,r[6]);sky.mistH=lerp(2.6,5,r[7])}if(r[8]<.6&&!valley)before()}
+ /* the sun stays low over the tundra */
+ if(B.sunTop&&kind!=='night')wl.top=B.sunTop}
+/* the few words for the light: the hour, and the weather where it has some */
+const HOUR={golden:'golden evening',rose:'rose dawn',silver:'silver morning',ember:'last light',jade:'jade evening',azure:'clear afternoon',noon:'high noon',grey:'a grey day',storm:'before the storm',moon:'night',
+ lagoon:'bright shallows',blue:'clear blue water',green:'green-gold light',emerald:'emerald water',indigo:'the blue deep'};
+function hour(W){const s=W.sky,h=HOUR[W.light.a]||W.light.a,m=s.moon?{crescent:'a thin moon',half:'a half moon',gibbous:'a waxing moon',full:'a full moon'}[s.moon.shape]:'';
+ if(W.under)return h+(s.kind==='low'?', a low sun':s.kind==='grey'?', a grey sky above':s.kind==='night'?', '+m+' above':'');
+ return s.kind==='night'?'night, '+m+(s.mist?', mist':''):s.kind==='snow'?'falling snow':s.kind==='rain'?h+', rain far off':s.kind==='mist'?h+', mist in the low ground':h+(s.mist?', mist':'')}
+
+/* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*9973+7),W={seed,nx:R()*900,nz:R()*900};
  W.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])W.biome=opt.biome;const B=W.biomeDef=BIOMES[W.biome];
  W.season=pick(R,B.seasons);if(opt.season in B.seasons)W.season=opt.season;const S=B.season[W.season]||{};
@@ -356,8 +413,6 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  const base=[...some(R,lows.filter(k=>LOW[k].kind==='grass'),2),...some(R,lows.filter(k=>LOW[k].kind==='reed'),1)];
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
  W.treeH=0;for(const f of W.flora)if(!f.def.small&&!f.def.solo)W.treeH=Math.max(W.treeH,f.def.h[1]*.9);
- plant(W,R);animals(W,R);begin(W);
- const hourOf={golden:'golden evening',rose:'rose dawn',silver:'silver morning',ember:'last light',jade:'jade evening',azure:'clear afternoon',moon:'moonlit night',
-  lagoon:'bright shallows',blue:'clear blue water',green:'green-gold light',emerald:'emerald water',indigo:'the blue deep'};
- W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hourOf[la]||la].join(', ');W.where=B.where;
+ plant(W,R);animals(W,R);begin(W);skyOf(W,opt.sky);
+ W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
  return W}

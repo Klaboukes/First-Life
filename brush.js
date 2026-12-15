@@ -40,13 +40,17 @@ function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
 /* Shared by every material. The colours of the light are set by paint.js for each world. */
 export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
  tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},uOut:{value:new THREE.Vector4(0,0,1e6,3.7)},uUnder:{value:0},
- uHaze:{value:.0019},uCloud:{value:0},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},
+ uHaze:{value:.0019},uCloud:{value:0},uCloudS:{value:0},
+ /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
+    uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
+    uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light */
+ uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut;uniform sampler2D tNoise,tH;
+uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
@@ -59,6 +63,9 @@ float groundH(vec2 p){vec2 q=clamp(p,-WS*.5,WS*.5);float d=distance(p,q),h=textu
    uSky there: 0 the water at the height of the eye away from the sun, 1 toward it, 2 the deep below, 3 the lighter water above, 4 the window,
    7 the glow round the sun and 8 its core */
 vec3 seaCol(vec3 d,float side){vec3 c=mix(uSky[0],uSky[1],pow(side,1.6));c=mix(c,uSky[2],smoothstep(0.,-.75,d.y));return mix(c,uSky[3],smoothstep(0.,.55,d.y));}
+/* the colour of mist seen the way v: the low air with the pale of a cloud in it, lighter toward the sun */
+vec3 mistCol(vec3 v){vec3 d=normalize(vec3(v.x,.035,v.z));float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
+ return mix(mix(uSky[0],uSky[1],pow(side,1.6)),uSky[6],.42)*1.04+uSky[7]*pow(max(dot(d,uSun),0.),6.)*.22;}
 /* the clear sky. uSky: 0 the horizon away from the sun, 1 toward it, 2 the band above it away, 3 toward, 4 overhead,
    5 the dark of a cloud, 6 its bright side, 7 the glow round the sun, 8 its core, 9 and 10 a cloud's dark and bright side near the sun */
 vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
@@ -67,27 +74,35 @@ vec3 skyBase(vec3 d){float h=clamp(d.y,0.,1.),s=max(dot(d,uSun),0.);
  vec3 hor=mix(uSky[0],uSky[1],pow(side,1.6));
  vec3 mid=mix(uSky[2],uSky[3],pow(side,1.3)*.9);
  vec3 c=mix(hor,mid,smoothstep(0.,.13,h));c=mix(c,uSky[4],smoothstep(.05,.5,h));
- return uUnder>.5?mix(seaCol(d,side),uSky[4],smoothstep(.56,.84,d.y))+uSky[7]*pow(s,6.)*.5+uSky[8]*pow(s,40.):c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(s,90.);}
+ /* where mist lies in the low ground the foot of the sky stands in it */
+ if(uMist.z>0.)c=mix(c,mistCol(d),uMist.z*smoothstep(.075,-.005,d.y));
+ /* uMist.w: in the mirror the core of the light is drawn out downward, as ripples draw the moon out into a path over the water */
+ return uUnder>.5?mix(seaCol(d,side),uSky[4],smoothstep(.56,.84,d.y))+uSky[7]*pow(s,6.)*.5+uSky[8]*pow(s,40.):c+uSky[7]*pow(s,10.)*.55+uSky[8]*pow(uMirror<0.&&uMist.w>0.?max(dot(normalize(vec3(d.x,mix(d.y,uSun.y,uMist.w),d.z)),uSun),0.):s,90.);}
 /* the colour of far air: the sky low down, with only a breath of the glow round the sun, so that land seen against the sun keeps its darks */
 vec3 airCol(vec3 v){vec3 d=normalize(vec3(v.x,.035,v.z));float side=clamp(.5+.5*dot(normalize(d.xz+vec2(1e-4)),normalize(uSun.xz+vec2(1e-5))),0.,1.);
  return uUnder>.5?seaCol(normalize(v+vec3(0.,1e-5,0.)),side):mix(mix(uSky[0],uSky[1],pow(side,1.6)),mix(uSky[2],uSky[3],pow(side,1.3)*.9),.27)+uSky[7]*pow(max(dot(d,uSun),0.),10.)*.12;}
 /* the shadows of clouds: wide soft patches that drift over the land */
-float cloudSh(vec2 p){float n=textureLod(tNoise,p*.0031+vec2(uTime*.0036,uTime*.0015),0.).r*.66+textureLod(tNoise,p*.0083+vec2(.3-uTime*.0012,uTime*.0021),0.).g*.34;return smoothstep(.5+uCloud,.7+uCloud,n)*uShadow;}
+float cloudSh(vec2 p){float n=textureLod(tNoise,p*.0031+vec2(uTime*.0036,uTime*.0015),0.).r*.66+textureLod(tNoise,p*.0083+vec2(.3-uTime*.0012,uTime*.0021),0.).g*.34;return smoothstep(.5+uCloudS,.7+uCloudS,n)*uShadow;}
 /* under water the light that the waves bundle: a slow net of brighter lines over everything that is lit from above */
 float caust(vec2 p){float a=textureLod(tNoise,p*.019+vec2(uTime*.006,uTime*.0035),0.).r,b=textureLod(tNoise,p*.023+vec2(.4-uTime*.0045,.7+uTime*.005),0.).g,c=1.-smoothstep(0.,.13,abs(a-b));return c*c;}
 vec3 dapple(vec2 p){return uUnder>.5?vec3(1.+(caust(p)-.3)*uShadow):mix(vec3(1.),vec3(.58,.64,.78),cloudSh(p));}
 vec3 clouded(vec3 c,vec2 p){return c*dapple(p);}
 float cloudDen(vec3 d,float t){vec2 uv=d.xz/(max(d.y,0.)+.16)*.13+vec2(t*.0016,t*.0006);
  return textureLod(tNoise,uv,0.).r*.62+textureLod(tNoise,uv*2.7+.31,0.).g*.28+textureLod(tNoise,uv*6.3+.7,0.).b*.1;}
+/* how much heavy cloud stands the way d: the bank of a storm or of rain far off, thickest low down on its own side of the sky */
+float bankAt(vec3 d){return uBank.z*smoothstep(uBank.w-.3,uBank.w+.3,dot(normalize(d.xz+vec2(1e-4)),uBank.xy))*smoothstep(1.05,.2,d.y);}
+/* how much of the sky a cloud covers the way d, from how thick it is there (n) and how near the sun (s: the cosine): round the sun it thins out */
+float cloudCov(vec3 d,float n,float s,float bk){float th=uCloud-.42*bk;return smoothstep(.55+th,.70+th,n)*smoothstep(-.01,.09,d.y)*(1.-.85*pow(s,14.)*(1.-.6*bk));}
 /* the sky with its clouds, lit from the side by a low sun */
 vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
  /* from below, the surface: slow bands of light and dark in the window */
  vec2 uv=d.xz/(max(d.y,0.)+.25)*.2+vec2(t*.004,t*.0025);vec3 below=c*(1.+(textureLod(tNoise,uv,0.).r*.6+textureLod(tNoise,uv*2.3+.4,0.).g*.4-.5)*1.1*smoothstep(.15,.7,d.y));
- float n=cloudDen(d,t);
- float cov=smoothstep(.55+uCloud,.70+uCloud,n)*smoothstep(-.01,.09,d.y);
+ float n=cloudDen(d,t),s=max(dot(d,uSun),0.),bk=bankAt(d);
+ float cov=cloudCov(d,n,s,bk);
  float n2=cloudDen(normalize(d+uSun*.07-vec3(0.,.03,0.)),t);
- float l=clamp((n-n2)*7.+.42,0.,1.),s=max(dot(d,uSun),0.);cov*=1.-.85*pow(s,14.);
- vec3 dark=mix(uSky[5],uSky[9],pow(s,2.5));
+ /* a bank is darker than the clouds of a fair day, and its light side is low: the sun does not reach into it */
+ float l=clamp((n-n2)*7.+.42,0.,1.)*(1.-.55*bk);
+ vec3 dark=mix(uSky[5],uSky[9],pow(s,2.5))*(1.-.3*bk);
  vec3 bright=mix(uSky[6],uSky[10],pow(s,2.5));
  return uUnder>.5?below:mix(c,mix(dark,bright,l*l),cov*.94);}
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
@@ -99,7 +114,14 @@ vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
  float fu=1.-exp(-d*uHaze);vec3 cu=c*mix(vec3(1.),vec3(.5,.86,1.),fu);
  {float dp=max(uSea-p.y,0.);c=mix(c,waterBody(dp),1.-exp(-dp*.12));}
  float f=1.-exp(-d*uHaze*(.3+.7*exp(-abs(p.y-uSea)*.022)));
- vec3 air=airCol(v);return uUnder>.5?mix(cu,air,fu):mix(c,air*.92,f);}
+ vec3 air=airCol(v);if(uUnder>.5)return mix(cu,air,fu);
+ c=mix(c,air*.92,f);
+ /* mist in the low ground: thickest at the level of the water and thinner upward (by half every .7 of uMist.y), in drifts that wander slowly. What is
+    between the eye and the place is the sum of it along the way: an eye above it sees down through little, and across it through much */
+ if(uMist.x>0.){float y0=max(cameraPosition.y-uSea,0.)/uMist.y,y1=max(p.y-uSea,0.)/uMist.y,dy=y1-y0,k=abs(dy)>.02?(exp(-y0)-exp(-y1))/dy:exp(-y0);
+  float n=textureLod(tNoise,p.xz*.0021+vec2(uTime*.0006,uTime*.00035),0.).r;
+  c=mix(c,mistCol(v),1.-exp(-d*uMist.x*k*(.3+1.4*n)));}
+ return c;}
 `;
 
 const VS=/* glsl */`
@@ -138,7 +160,10 @@ void main(){
 #ifdef SKY
  birth+=uT0;
  /* the sky is never finished: each of its strokes is painted again, in the colour the sky has there by then, every two minutes or so */
- if(shape<2.5){vec3 dm=normalize(A+2.*C+B);
+ /* a6.w: a mark of the sky that keeps its own colour: the moon; a star (a soft round light) and the breath of light under the stars, which are hidden where a
+    cloud stands before them. A star comes on slowly */
+ if(shape>3.5&&a6.w>.5){vec3 dm=normalize(A+B);op*=1.-.97*cloudCov(dm,cloudDen(dm,uTime),max(dot(dm,uSun),0.),bankAt(dm));if(shape>4.5)dur*=7.;}
+ if(shape<2.5&&a6.w<.5){vec3 dm=normalize(A+2.*C+B);
   float per=85.+80.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
   birth+=cyc*per;hasOld=cyc>.5?1.:0.;
   c1=skyCol(dm,birth)*(1.+(h11(seed*2.3+cyc*.37)-.5)*.16);old=skyCol(dm,birth-per)*(1.+(h11(seed*2.3+(cyc-1.)*.37)-.5)*.16);
@@ -159,6 +184,16 @@ void main(){
   if(surf>0.){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
   A=Mw-vec3(dr.x,0.,dr.y)*len*.5;B=Mw+vec3(dr.x,0.,dr.y)*len*.5;C=Mw+vec3(-dr.y,0.,dr.x)*a1.x*len;N=vec3(0.,1.,0.);birth=a2.w+uT0;}
+#endif
+#ifdef SNOW
+ /* falling snow: flakes live in a box that repeats round the eye (a0 = place in the box, width; a1 = how far it sways, when, how fast it falls; a2 = the box, near edge,
+    far edge). Each falls slowly, leans with the wind and sways, and is a short soft touch along its fall. It shows between the near and the far edge, which lies
+    inside the box: where a flake goes from one side of the box to the other it is not seen */
+ {float T=a2.x;vec3 q=a0.xyz;q.y-=uTime*a1.z*uSnow.w;q.xz+=uSnow.xy*uTime+vec2(sin(uTime*.5+a1.y),cos(uTime*.37+a1.y*1.7))*a1.x;
+  q+=floor((cameraPosition-q)/T+.5)*T;float dc=distance(q,cameraPosition);
+  op*=smoothstep(a2.y*.6,a2.y,dc)*(1.-smoothstep(a2.z*.75,a2.z,dc))*smoothstep(uSea,uSea+.5,q.y)*smoothstep(4.,12.,uTime-uT0)*step(fract(seed*3.37),uSnow.z);
+  vec3 fall=normalize(vec3(uSnow.x+cos(uTime*.5+a1.y)*.5*a1.x,-a1.z*uSnow.w,uSnow.y-sin(uTime*.37+a1.y*1.7)*.37*a1.x));
+  A=q-fall*w*.9;B=q+fall*w*.9;C=q;birth=-1e3;c1=c2=uFlake*(.86+.28*h11(seed*5.3));}
 #endif
 #ifdef WORLD
  /* the wind: every mark leans with it by its own sway, in slow gusts that cross the land */
@@ -308,7 +343,7 @@ void main(){
     that is a comb of light and dark rows that crawls when the eye moves */
  float px=min(vPx,min(2./max(length(vec2(dFdx(u),dFdy(u))),1e-4),1./max(length(vec2(dFdx(v),dFdy(v))),1e-4)));
  float rel=clamp(dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8))*uRelief,-.3,.34)*smoothstep(5.,22.,px);
- col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+.1);
+ col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+uGlint);
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
  if(shape<3.5)col*=1.+.3*clamp((u*vF.x+(v*2.-1.)*asp*vF.y)/max(asp,1.),-1.,1.);
