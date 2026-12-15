@@ -2,11 +2,32 @@
 
 # Landskip
 
+**[Look at it in your browser](https://klaboukes.github.io/Landskip/)**: nothing to install. It needs WebGL 2, and is happiest on a computer with a graphics card.
+
+[![A maple wood in autumn colours by a lake with swans, painted in rough strokes](pictures/maple-season.jpg)](https://klaboukes.github.io/Landskip/#21)
+
 A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
 then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
 under water: a reef, a kelp forest, the deep. There the eye all but stops to look closer, at a school that lingers near it or at a
 cloud of small fish over the reef.
+
+<table>
+<tr>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#26"><img src="pictures/prairie-winter.jpg" alt="Bison in the snow beside a winding water under a pink sky"></a><br>Prairie potholes, winter, last light: <a href="https://klaboukes.github.io/Landskip/#26">world 26</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#102"><img src="pictures/tundra-summer.jpg" alt="Caribou grazing among flowers on the tundra"></a><br>Open tundra, brief summer: <a href="https://klaboukes.github.io/Landskip/#102">world 102</a></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#30"><img src="pictures/savanna-night.jpg" alt="Umbrella thorns and elephants by a river under a half moon"></a><br>Delta in the grasslands, a half moon: <a href="https://klaboukes.github.io/Landskip/#30">world 30</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#38"><img src="pictures/coral-reef.jpg" alt="A school of batfish over corals and barrel sponges"></a><br>Coral reef, bright shallows: <a href="https://klaboukes.github.io/Landskip/#38">world 38</a></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#20"><img src="pictures/desert-spring.jpg" alt="A desert shore in flower under a violet sky"></a><br>Desert shore, desert spring, last light: <a href="https://klaboukes.github.io/Landskip/#20">world 20</a></td>
+<td width="50%"><a href="https://klaboukes.github.io/Landskip/#12"><img src="pictures/alpine-autumn.jpg" alt="Dark spruces and red maples in a golden evening mist"></a><br>River in the foothills, autumn: <a href="https://klaboukes.github.io/Landskip/#12">world 12</a></td>
+</tr>
+</table>
+
+Each picture is a link to its world.
 
 *Landskip* is the old English spelling of landscape, from the Dutch *landschap*: a painters' word, for the picture and not the land.
 
@@ -15,7 +36,7 @@ and animals in the same places. A new seed gives another world. The eye goes rou
 on it where the first half minute shows the most: land, sky and water, plants near and far, flowers, and a herd, a flock or a
 school.
 
-## Running it
+## Running it yourself
 
 It needs a web server, because browsers do not load modules from a file.
 
@@ -154,4 +175,14 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `whales.js` | Whales and dolphins: the frame of each kind (its back, its fin, its head, its flukes), how it comes up to breathe, rolls, blows, leaps and dives along a way in the water that its whole body follows, and how it is painted above the water and under it |
 | `fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks (whales and dolphins in `whales.js`) |
 | `logo.png`, `favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
+| `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `vendor/` | three.js and two fonts |
+
+## Licence
+
+Copyright (C) 2026 Klaboukes. Landskip is free software under the GNU General Public License, version 3 ([LICENSE](LICENSE)): you may use it, study it, change it
+and pass it on, and who passes on a changed version gives its source along under the same licence. It comes without any warranty.
+
+The name Landskip and its logo say which version is this one. Under section 7(e) of the licence no right is given to use them as the name or the mark of another version.
+
+What is in `vendor/` keeps its own licence: three.js is under the MIT licence, the two fonts under the SIL Open Font License. Their texts lie beside them.
