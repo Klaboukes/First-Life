@@ -949,6 +949,54 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 60 px on the picture; on the way there and back the eye keeps to the numbers of a steered eye in step 19, and the turn
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
+## Weakest, to rework
+
+What each step named as its weakest, in one place, so that a rework can be picked from it: "rework the dolphins" is a `/kind` job.
+The owner's own word counts for more: what they call bad goes in as a row, and a row goes out once they find its kind good.
+Begun on 2026-12-15; the sections of the steps say more on each.
+
+| What | What is wrong | Step | File |
+| --- | --- | --- | --- |
+| Hares (mountain, European, jackrabbit, Arctic) | A level barrel on four equal legs; no long hind legs, no crouch; ears like horns | 5 | `beasts.js` |
+| Macaques, olive baboon | Walk like a dog or a piglet; arms no longer than legs, a tube for a muzzle, no arched tail, never sit | 5 | `beasts.js` |
+| Lynx, bobcat | A pig's head (tube snout, small ears, no tufts), a piglet's body, no spots | 5 | `beasts.js` |
+| Cheetah, tiger | The same tube snout, less so | 5 | `beasts.js` |
+| Raccoon dog | A slim pinkish fox; no dark mask or legs, snout too long | 5 | `beasts.js` |
+| Marmot | A pale piglet on legs | 5 | `beasts.js` |
+| Muskox | A dark barrel; head and horns lost in it | 5 | `beasts.js` |
+| Secretarybird | A grey heron with an orange face; no eagle's head or hooked bill | 6 | `waders.js` |
+| Roadrunner | A small brown bird with a tail | 6 | `waders.js` |
+| Golden plover, dunlin | Generic small waders near by | 6 | `waders.js` |
+| Curlew, common crane, ostrich | Neck carried too upright; no white stripe on the black neck; neck too thin | 6 | `waders.js` |
+| Female ducks | Plain brown and much alike | 11 | `swimmers.js` |
+| Whistling duck, Egyptian goose | Generic | 11 | `swimmers.js` |
+| Ducks tipping up | A column more than a wedge | 11 | `swimmers.js` |
+| Birds on the water, from the front | Folded wings are two small flaps; the wake's arms are thin lines from low over the water | 11 | `swimmers.js` |
+| Manta | From the side, wings up, a dark triangle like a shark's fin | 14 | `gliders.js` |
+| Turtles | Front flipper a blade more than a paddle; plain head; soft edge to the shell | 14 | `gliders.js` |
+| Jellyfish | Threads are straight thin lines; the moon jelly's arms are faint | 14 | `gliders.js` |
+| Humphead wrasse | A heavy lump; from above the brow reads as a second one | 13 | `fishes.js` |
+| Giant sea bass, grouper | Plain | 13 | `fishes.js` |
+| Seals, sea lion | Long plain bodies with a round head | 13 | `fishes.js` |
+| Sunfish | Its disc is made of strokes that cross | 13 | `fishes.js` |
+| Round reef fish, moorish idol, batfish | Fins are blades with gaps, not a membrane; corners of the bands stand off the body | 13 | `fishes.js` |
+| Soaring birds, near by | Long feathers and fingers read as a row of lumps | 12 | `fliers.js` |
+| Small birds in a cloud (starling, quelea, blackbird, bunting) | All one generic shape | 12 | `fliers.js` |
+| Gulls; crows, rook, chough | Differ by colour alone | 12 | `fliers.js` |
+| Dolphins, near by | Long flat bodies, small beak and melon; a leap is slow | 15 | `whales.js` |
+| Humpback | From far off the blow reads like a lamp; fluke edge smooth where it is ragged | 15 | `whales.js` |
+| Sperm whale, head-on | Soft at its corners | 15 | `whales.js` |
+| Broadleaf crowns, near by (ash, cottonwood most) | Round lumps, like broccoli | 16 | `trees.js` |
+| Spruce, fir, Japanese conifers | Hard to tell apart; snow on a fir is a scatter of white dots | 16 | `trees.js` |
+| Birch, near by | A light, shapeless cloud | 16 | `trees.js` |
+| Gewa in the dry season | Flat orange lumps | 16 | `trees.js` |
+| Mangrove apple | Its crown is a smooth pale disc at 60 to 120 units | 16 | `trees.js` |
+| Bamboo | A thin clump more than a grove; culms too yellow-green | 22 | `shrubs.js` |
+| Fan palm, doum palm | A leaf is five fingers near by | 22 | `shrubs.js` |
+| Cypress | Smooth | 22 | `shrubs.js` |
+| Juniper, mountain pine | Dark lumps | 22 | `shrubs.js` |
+| Sagebrush, dome shrubs | Too dark on the shaded side; the foot sometimes cut square | 22 | `shrubs.js` |
+
 ## Later, perhaps
 
 - In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
