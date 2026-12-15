@@ -38,7 +38,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 22 | Palms, bamboo, cactus and shrubs | look | 16 |
 | 17 | Grass, reeds, flowers and cushions | look | 16 |
 | 23 | What grows under water | look | 16 |
-| 18 | The eye begins at the world's best place | look | |
+| 18 | The eye begins at the world's best place | busy | |
 | 19 | An eye that goes where it is steered | to do | |
 | 20 | More skies: weather, the height of the sun, night | to do | |
 | 21 | Two lists, and a click takes the eye there | to do | 19 |
@@ -993,7 +993,7 @@ picture is open water: there at most two thirds. Measured by the geometry in nod
 In the pane, 14 seconds after opening, the animals counted in the picture in the same 50 worlds: one at 24 px or more in 37 worlds (18 before),
 5.1 of them on the average (0.8), at 8 px or more 30 in the middle world (13).
 
-**Not met: the coral islands 3 and 6** (and 84, beyond the first 50). Their only animals on the ground or the water are waders and plovers on the shore and
+The step stays `busy`: 48 of the 50 the goal asks for. It can be looked at as it is. **Not met: the coral islands 3 and 6** (and 84, beyond the first 50). Their only animals on the ground or the water are waders and plovers on the shore and
 dolphins at sea, and from the loop the eye looks across the middle of the island: nowhere on the loop does one of them stand 8 px high in the picture
 (7 and 27 have only birds in the air). World 3 is a closed wood with a few tropicbirds over it in the pane, 6 a meadow and a wood without an animal. In the pane world 9, a coral
 bay, had none either: its flock was not where it was reckoned. 110, 153 and 263 have one or two plants near by instead of three (110 in the picture: a lake among autumn woods).
