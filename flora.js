@@ -33,12 +33,13 @@ function PS(p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow){const i=put(TL,p0[0],p0
    strokes (a tree of trees.js) keeps no more than KF far off: its first KF share the ranks up to the least that is kept, the rest the others.
    .5: a mass of a crown blocked in (trees.js), kept right after the body, so that a far crown keeps its outline. 3: a touch that only shows
    near by (a tree's fine touches), which goes first of all.
+   small: a shrub on land keeps no more than KS, and lets the rest go sooner, between some 50 and 130 units: it is a fifth of a tree's height.
    Slot 29: 1 where a stroke may grow broader as the others go (not the body: a conifer would grow fat) */
-const KF=16;
-function ranks(from){const a=TL.a,n=TL.n-from,s=[];if(n<1)return;
+const KF=16,KS=10;
+function ranks(from,small){const a=TL.a,n=TL.n-from,s=[];if(n<1)return;
  for(let j=0;j<n;j++){const c=a[(from+j)*NF+28];s.push([c<.4?pr()*.1:c<.6?.5+pr()*.1:c<.8?.8+pr()*.8:c<1.5?.8+pr():c<2.2?.85+pr():c<2.8?1.2+pr():2.2+pr(),j])}
- const z=RANKD.z,k0=Math.min(n*z,KF);
- s.sort((x,y)=>x[0]-y[0]);for(let k=0;k<n;k++){const o=(from+s[k][1])*NF;a[o+29]=s[k][0]<.5?0:1;a[o+28]=k<k0?(k+.5)/k0*z:z+(k-k0+.5)/(n-k0)*(1-z)}}
+ const z=RANKD.z,k0=Math.min(n*z,small?KS:KF),top=small?.74:1;
+ s.sort((x,y)=>x[0]-y[0]);for(let k=0;k<n;k++){const o=(from+s[k][1])*NF;a[o+29]=s[k][0]<.5?0:1;a[o+28]=k<k0?(k+.5)/k0*z:z+(k-k0+.5)/(n-k0)*(top-z)}}
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh */
 function byRank(L){const n=L.n,a=L.a,o=new Uint32Array(n).map((_,i)=>i),b=new Float32Array(L.max*NF),rk=new Float32Array(n);
  o.sort((x,y)=>a[x*NF+28]-a[y*NF+28]);for(let k=0;k<n;k++){b.set(a.subarray(o[k]*NF,o[k]*NF+NF),k*NF);rk[k]=b[k*NF+28]}L.a=b;return rk}
@@ -164,7 +165,7 @@ hooks.plants=(r,early,time)=>{if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,list
   PB=early?T0+4+pr()*4.5:time+pr()*1.5;
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
-  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,h,f,sv)}else{if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den)&&!plant(brush,dice,p.x,p.y,p.z,h,f,sv,den))FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);RK=1;ranks(from)}
+  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,h,f,sv)}else{if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den)&&!plant(brush,dice,p.x,p.y,p.z,h,f,sv,den))FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);RK=1;ranks(from,d.small&&!W.under)}
   const wide=d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'||d.form==='kelp'||d.form==='fan'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'||d.form==='dome'?h*d.w*.9:h*d.w*1.7;
   castShade(p.x,p.z,Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
  RK=0;if(!SHOW)for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;pr=mkRng(b.r*1e9);PB=early?T0+3.5+pr()*3:time+pr();boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}

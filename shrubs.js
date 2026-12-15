@@ -28,8 +28,8 @@ const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+
 const PBASE={stems:1,lean:.12,bow:.4,top:.88,fronds:14,arch:.45,droop:.55,tw:1,fan:0,comb:1,skirt:0,fork:0,strap:0,roots:0,low:0,dead:0,boots:0,nuts:0,len:1};
 const PALM={
  cocos:{lean:.2,bow:.75,fronds:15,arch:.3,droop:.95,tw:.85,nuts:1,dead:1},
- phoenix:{stems:3,lean:.1,bow:.3,top:.8,fronds:20,arch:.55,droop:.35,tw:1.25,dead:1,boots:1},
- reclinata:{stems:4,lean:.24,bow:.65,fronds:16,arch:.45,droop:.55,tw:.75,dead:1,boots:1},
+ phoenix:{stems:3,lean:.1,bow:.3,top:.8,fronds:17,arch:.55,droop:.35,tw:1.25,dead:1,boots:1},
+ reclinata:{stems:4,lean:.24,bow:.65,fronds:14,arch:.45,droop:.55,tw:.75,dead:1,boots:1},
  paludosa:{stems:5,lean:.14,bow:.35,fronds:11,arch:.55,droop:.35,tw:.5,boots:1},
  hyphaene:{fork:1,fan:1,lean:.05,bow:.2,top:.84,fronds:12,arch:.4,droop:.22,tw:.9,dead:1},
  washingtonia:{fan:1,skirt:1,lean:.02,bow:.05,top:.9,fronds:18,arch:.3,droop:.18,tw:2},
@@ -52,21 +52,21 @@ const CKIND={Carnegiea:'saguaro',Pachycereus:'cardon',Stenocereus:'organ',Lophoc
    green rods; canes: leafy canes that bow over out of it; lift: its leaf stands clear of the ground on its stems; dabs, fine, lights: touches on a mass; droop: leaf that hangs; core: a dark heart in each mass (none in an open shrub);
    needle: needle tufts, shoots: how many stand out of it; heads: flowers in large round heads; spikes: flowers on spikes over the leaf; stilts: a mangrove on its roots;
    open: no body, its stems show (a thorn, a creosote bush); pads, cholla, barrel: the cacti that grow as shrubs */
-const BBASE={lumps:4,lump:.66,flat:.85,spread:1.15,stems:0,arch:0,rods:0,dabs:5,fine:2,lights:1,droop:0,core:1,needle:0,heads:0,spikes:0,stilts:0,open:0,lift:0,canes:0,shoots:0,cact:''};
+const BBASE={lumps:4,lump:.66,flat:.85,spread:1.15,stems:0,arch:0,rods:0,dabs:3,fine:1,lights:1,droop:0,core:1,needle:0,heads:0,spikes:0,stilts:0,open:0,lift:0,canes:0,shoots:0,cact:''};
 const BUSH={
  dome:{},
- mound:{lump:.68,flat:.72,dabs:5},
- heath:{lumps:5,lump:.55,flat:.5,spread:1.3,dabs:3,fine:3},
+ mound:{lump:.68,flat:.72},
+ heath:{lumps:5,lump:.55,flat:.5,spread:1.3,dabs:2,fine:2},
  vase:{lumps:6,lump:.5,flat:.85,stems:6,arch:.2,lift:.24},
  spray:{lumps:4,lump:.58,flat:.7,canes:7,arch:.75,droop:.25},
- thorn:{lumps:6,lump:.46,flat:.42,stems:6,arch:.35,open:1,dabs:3},
+ thorn:{lumps:6,lump:.46,flat:.42,stems:6,arch:.35,open:1},
  rods:{rods:20,spread:1.3},
- needle:{lumps:5,lump:.6,flat:.8,stems:4,arch:.25,needle:1,dabs:6,shoots:12},
+ needle:{lumps:5,lump:.6,flat:.8,stems:4,arch:.25,needle:1,dabs:4,shoots:12},
  drape:{lumps:5,lump:.62,flat:.9,droop:.55,spread:1.25},
  stilts:{lumps:5,lump:.6,flat:.75,stilts:1},
  elder:{lumps:6,lump:.5,flat:.8,stems:5,arch:.3,lift:.12,heads:1},
  heads:{lump:.64,flat:.8,heads:1},
- spikes:{lumps:5,lump:.56,flat:.7,spikes:1,dabs:5},
+ spikes:{lumps:5,lump:.56,flat:.7,spikes:1},
  pads:{cact:'pads'},cholla:{cact:'cholla'},barrel:{cact:'barrel'}};
 const BKIND={Juniperus:'needle',Pinus:'needle',Ulex:'mound',Betula:'heath','Salix arctica':'heath',Salix:'vase',Vachellia:'thorn',Senegalia:'thorn',Rhizophora:'stilts',
  Ceriops:'stilts',Hibiscus:'dome',Bougainvillea:'spray',Spartium:'rods',Cytisus:'rods',Nerium:'vase',Larrea:'thorn',Encelia:'mound',Rhododendron:'dome',
@@ -139,11 +139,11 @@ function crown(c,L,leaf,sv,B,d,s){const n=Math.max(5,Math.round(B.fronds*q(.85,1
   else if(B.strap)S(i%2?1:.5,c,pm,pe,l*.1*B.strap,col,col2,2,.4,.45);
   else{/* a feather: the leaflets seen together, then those that hang from its outer half on either side, the comb it shows from the side */
    S(.5,c,pm,pe,l*(B.low?.085:.16),col,col2,2,.4,.5);
-   if(B.low)for(let k=0;k<4;k++){/* a frond that rises from the ground is seen from above and before: its leaflets stand out on both sides, toward its tip */
-    const t=.3+k*.17+q(-.05,.05),p=along(c,pm,pe,t),hl=l*q(.17,.22)*(1.15-t*.6),sd=k%2?1:-1,g=norm([u[0]*.7-dz*sd*.75,u[1]*.5-.15,u[2]*.7+dx*sd*.75]);
+   if(B.low)for(let k=0;k<3;k++){/* a frond that rises from the ground is seen from above and before: its leaflets stand out on both sides, toward its tip */
+    const t=.34+k*.2+q(-.05,.05),p=along(c,pm,pe,t),hl=l*q(.17,.22)*(1.15-t*.6),sd=k%2?1:-1,g=norm([u[0]*.7-dz*sd*.75,u[1]*.5-.15,u[2]*.7+dx*sd*.75]);
     const cc=lit(vary(leaf,.12),norm([-dz*sd*.5+dx*.3,.7,dx*sd*.5+dz*.3]),sv*dim,p[1],q(.9,1.15));
     S(k<2?1:2,p,[p[0]+g[0]*hl*.5,p[1]+g[1]*hl*.5,p[2]+g[2]*hl*.5],[p[0]+g[0]*hl,p[1]+g[1]*hl-hl*.2,p[2]+g[2]*hl],hl*.34,cc,vary(mul(cc,1.14),.1),2,.4,.45)}
-   else if(R()<B.comb)for(let k=0;k<2;k++){const t=k?q(.6,.8):q(.32,.5),p=along(c,pm,pe,t),hl=l*q(.15,.22)*(.6+dr*.5),sd=k?1:-1,sx=-dz*sd,sz=dx*sd;
+   else if(R()<B.comb)for(let k=0;k<(s<.9?1:2);k++){const t=k?q(.6,.8):q(.32,.5),p=along(c,pm,pe,t),hl=l*q(.15,.22)*(.6+dr*.5),sd=k?1:-1,sx=-dz*sd,sz=dx*sd;
     const cc=lit(vary(leaf,.1),norm([dx*.3+sx*.4,.15,dz*.3+sz*.4]),sv*dim*.75,p[1],.86);
     S(k?3:1,p,[p[0]+dx*hl*.12+sx*hl*.25,p[1]-hl*.45,p[2]+dz*hl*.12+sz*hl*.25],[p[0]+dx*hl*.3+sx*hl*.35,p[1]-hl,p[2]+dz*hl*.3+sz*hl*.35],hl*.32,cc,mul(cc,1.14),2,.5,.45)}
    /* its midrib catches the light, near by */
@@ -166,10 +166,10 @@ function bamboo(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),n=8+Math.floor(
  for(const cu of cul){const ns=4+(R()<.3?1:0);
   for(let k=0;k<ns;k++){const tt=lerp(.45,.92,(k+q(.1,.9))/ns),p=along(cu.b,cu.m,cu.t,tt),a=cu.a+q(-1.3,1.3),bl=h*q(.05,.085)*(1.2-.4*tt),dx=Math.cos(a),dz=Math.sin(a);
    const e=[p[0]+dx*bl,p[1]+bl*q(.05,.3),p[2]+dz*bl],bc=lit(d.trunk,[dx*.5,.5,dz*.5],sv,p[1],.8),shd=sh*lerp(.65,1,tt);
-   S(2,p,[(p[0]+e[0])/2,(p[1]+e[1])/2+bl*.08,(p[2]+e[2])/2],e,.03+h*.002,bc,mul(bc,1.2),1,.5);
-   for(let j=0;j<4;j++){const s0=at(p,e,lerp(.35,1,j/3)),la=a+q(-.9,.9),ll=h*q(.05,.07),hang=q(.35,.9),ldx=Math.cos(la),ldz=Math.sin(la);
+   if(k%2)S(2,p,[(p[0]+e[0])/2,(p[1]+e[1])/2+bl*.08,(p[2]+e[2])/2],e,.03+h*.002,bc,mul(bc,1.2),1,.5);
+   for(let j=0;j<3;j++){const s0=at(p,e,lerp(.4,1,j/2)),la=a+q(-.9,.9),ll=h*q(.055,.08),hang=q(.35,.9),ldx=Math.cos(la),ldz=Math.sin(la);
     const n=norm([ldx*.6,.55-hang*.4,ldz*.6]),c=lit(vary(lf,.1),n,shd*(j%2?.8:1),s0[1],q(.85,1.15));
-    S(j===3?.5:j===1?1:2,s0,[s0[0]+ldx*ll*.5,s0[1]-ll*hang*.3,s0[2]+ldz*ll*.5],[s0[0]+ldx*ll*.85,s0[1]-ll*hang,s0[2]+ldz*ll*.85],ll*.3,c,vary(mul(c,1.15),.12),2,.4,.5)}}
+    S(j===2?.5:1,s0,[s0[0]+ldx*ll*.5,s0[1]-ll*hang*.3,s0[2]+ldz*ll*.5],[s0[0]+ldx*ll*.85,s0[1]-ll*hang,s0[2]+ldz*ll*.85],ll*.3,c,vary(mul(c,1.15),.12),2,.4,.5)}}
   if(W.snow&&R()<.5)snowOn(along(cu.b,cu.m,cu.t,q(.6,.85)),h*.026,h*.015,sv)}}
 
 /* a stem of a cactus from its rounded tip t, down through m, into p (in the ground or in the stem it grows from): its shaded body, the side
@@ -279,7 +279,7 @@ function bush(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),bloom=one(f.blo
     /* and the light on its upper side, which stays far off too: without it a far shrub is a bare disc */
     const n=norm([l.ne[0]*.6+SUNH[0]*.5,.55,l.ne[2]*.6+SUNH[2]*.5]),lc=lit(lighter(alb),n,shd,l.c[1],q(.92,1.05)),r=l.rc*q(.55,.7),p=[l.c[0]+n[0]*l.rc*.45,l.c[1]+l.ry*.42,l.c[2]+n[2]*l.rc*.45],ga=R()*TAU,gx=Math.cos(ga)*r*.6,gz=Math.sin(ga)*r*.6;
     S(.5,[p[0]-gx,p[1]-r*.35,p[2]-gz],up(p,r*.2),[p[0]+gx,p[1]+r*.45,p[2]+gz],r*1.15,lc,vary(mul(lc,1.12),.14),0,.5,.35)}
-   lump(l.c,l.rc,l.ry,l.ne,alb,shd,lb,B.heads||B.spikes?null:bloom,d.silver)}
+   lump(l.c,l.rc,l.ry,l.ne,alb,shd,lb,B.heads||B.spikes||d.lush?null:bloom,d.silver)}
   if(bloom&&!bare){const bl=d.lush&&!B.heads&&!B.spikes;
    /* a shrub covered in flowers: a second mass of them over the leaf */
    if(bl)lump([l.c[0]+l.ne[0]*l.rc*.2,l.c[1]+l.ry*.15,l.c[2]+l.ne[2]*l.rc*.2],l.rc*.82,l.ry*.8,l.ne,bloom,shd,{core:0,dabs:3,lights:0,droop:0,fine:0},null,false);
