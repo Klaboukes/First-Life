@@ -24,7 +24,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 5 | Four-legged animals worth a closer look | look | 2 |
 | 24 | The time a frame has, spent where the eye sees | look | |
 | 4 | What the herds eat in winter | look | 3, 5 |
-| 6 | Waders worth a closer look | to do | 5 |
+| 6 | Waders worth a closer look | look | 5 |
 | 11 | Birds on the water worth a closer look | to do | 6 |
 | 14 | Turtles, rays and jellyfish | to do | 5 |
 | 8 | A closer look that shows the herd | to do | 2, 6 |
@@ -225,6 +225,44 @@ a neck that reaches down to feed. The line-up stands them in shallow water.
 
 Done when: planted feet slide 0; the owner finds each build good through the lens, standing, stalking and feeding. A frame
 in a wetland (seed 29) costs no more than 0.5 ms more.
+
+2026-12-15, built while the owner was away. The waders have a file of their own, `waders.js`, as the four-legged animals have
+`beasts.js`: what they do (`wade`) and how they are painted (`wader`). Nine frames by genus: heron, crane, stork, flamingo, ibis,
+small wader, and for the three big birds that walk the plains on two legs (ostrich, secretarybird, roadrunner) one each. A frame
+sets the two bones of the leg below the body (knee to heel, heel to foot: the heel bends backward), how steeply the body is
+carried, where the neck leaves it, how long it is and how far it folds back (a heron's and a flamingo's S, a crane's straight
+neck, a stork's short one), the head and the bill (straight, heavy, curved down or up, bent, a spoon). Two feet stay where they
+are put and take turns by a clock that runs with the ground covered, never both off the ground. To feed, the bird leans, the
+neck reaches until the bill is in the water or on the ground: a heron watches the water with its neck drawn forward and now and
+then reaches down slowly, a crane or a stork pecks and looks up, an ibis or a small wader probes, a flamingo and a spoonbill sweep
+their bills from side to side (the flamingo's head upside down), a plover runs a little way and pecks. A heron, an ibis and a
+crane keep the head still a moment as they walk, and it catches up slowly. Folded wings lie flat against the body, so that from
+the front they are an edge and not two flaps. `nature.js` gives each wader where its second colour is (neck, head, wing, the
+long feathers, belly, bustle ...) and the colours of its bill, bare face, crown and crest; the world a seed gives is the same.
+A wader of the shallows stands no deeper than its legs carry it clear; a small one also on the wet shore. Cranes and the other
+waders that feed on land, in snow, feed only where the wind has blown the ground bare, as the muskoxen of step 4 do: those
+stretches are made for their group too. `PW.census.parade` takes waders, and with `wet` stands them in shallow water.
+
+Measured in the pane. Planted feet slide 0: 81 waders of a coast (seed 34) over 100 seconds, stepped at 1/30 s, and ten kinds
+of the line-up over 30. Calm: acceleration at most 0.21 m/s², turn 0.40 rad/s, the change of acceleration 1.2 m/s³. The head
+(back of the skull), which reaches down and keeps still as the bird walks: at most 2.7 m/s² with the bob as first built, 1.0 to
+1.9 without; the bob was then made slower and smaller. In snow (taiga, seed 140), of 2,179 times a crane stood with its head
+down and snow under its bill, every one was at bare ground more than half open. Picture scan: coast 34 1.96 on the loop, 3.70
+close to waders (the same with the animals taken away); mangrove 29 4.08 on the loop with two pixels over 4, the same with the
+animals taken away (the mirror of the mangrove, "Later, perhaps"), 1.51 close to the egrets; taiga 140 3.90 and 1.85; nothing
+below zero. A frame in Firefox at `mp=2.07` (`tools/bench.html?seeds=29,3,34`), before and after: mangrove 29 7.4 and 7.5 ms,
+coral island 3 (98 flamingos) 7.6 and 7.6, coast 34 6.1 and 6.1 (an earlier run of the same, before the head bob was made slower: 7.5, 7.6, 6.2).
+
+Looked at in the line-up (a tundra plain in summer, its ponds), from the side, three-quarters, the front and above, through the
+lens and at 45 and 130 units, standing, walking and feeding; and in their own worlds (34, 140). The weakest: the secretarybird,
+a grey heron with an orange face more than an eagle on stilts (its head and hooked bill are not there); the roadrunner, a small
+brown bird with a tail; the golden plover and the dunlin, which are specks at true size and generic small waders near by; the
+curlew carries its neck up like a little heron; the crowned crane's crown and the cranes' red caps show only near by; the
+common crane has no white stripe on its black neck; the ostrich's neck is thin. The eye does not yet look closer at waders by
+itself (on 34 it chose deer and ponies for 1,600 seconds): that is step 8. Pictures: `step6-*` in `%TEMP%\painted-world-shots`.
+
+To look for: each build through the lens, standing, stalking and feeding, in motion; whether the head that keeps still while
+the bird walks reads as a bird or as a jolt (`bob` in `waders.js`: 0 takes it away); a flamingo flock on the coral island (3).
 
 ## 11. Birds on the water worth a closer look
 
@@ -444,5 +482,8 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
   with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
 - In winter a brown bear walks the taiga (140) and marmots graze the Alps (33), where both would sleep (step 10).
 - A key to keep the eye from looking closer, for those who want the wide view only.
+- Common cranes winter in the boreal taiga (140) and sandhill cranes in the snow of the prairie (274), where they would have gone
+  south (step 10). Found 2026-12-15, in step 6.
+- A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
 - The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
   painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
