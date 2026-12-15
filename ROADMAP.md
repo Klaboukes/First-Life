@@ -39,7 +39,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 17 | Grass, reeds, flowers and cushions | look | 16 |
 | 23 | What grows under water | look | 16 |
 | 18 | The eye begins at the world's best place | busy | |
-| 19 | An eye that goes where it is steered | to do | |
+| 19 | An eye that goes where it is steered | look | |
 | 20 | More skies: weather, the height of the sun, night | to do | |
 | 21 | Two lists, and a click takes the eye there | to do | 19 |
 
@@ -1034,6 +1034,33 @@ Done when: every place within reach can be come to; a steered eye goes no faster
 acceleration stays under the 6 units/s² `/check` allows the loop, with no single step that stands out; the way back to the
 loop has no jump in place, height or gaze. `README.md` and the `check` skill name the new keys.
 
+2026-12-15, built while the owner was away. The eye has a file of its own, `eye.js`: the loop, the steering, and the way back. What is wanted moves a carrot, at a speed that is held
+down, and the eye goes after it like a weight on a damped spring; so its acceleration never jumps, and the carrot is where it will come to rest. Three things can move the carrot: the keys, a
+place to go to (`eye.goal={x, z}`: there is nothing that sets it yet, it is for the lists of step 21), and the loop, when the eye comes back. It reckons six seconds ahead: before a rise or a tree alone it begins
+to climb in time, and goes slower where that is not enough; a kelp, which reaches the surface, it goes round.
+
+Settled: **7.4 units a second** over land and 4.5 under water, where it goes closer over the floor (a crossing of 330 takes 45 s; a reef is 200 across); up and down at most 2.7; it takes
+some four seconds to come to full speed, and as long to stop. The arrows turn the head at 20 °/s, up and down at 12. **Eight seconds after the last key** it sets off back,
+at most 4.4 on top of the loop's own pace, to a place of the loop that is near, lies the way the loop goes and asks for little turning; the head turns back at 8 °/s at most, also after a drag. Space holds the eye where it is, also
+away from the loop, and it can still be steered then. Who steers while the eye looks closer gets the lens opened first, some 14 seconds from seven times, and goes slowly until then. The eye does not look closer again until it is back.
+
+| | Measured | At most |
+| --- | --- | --- |
+| Speed, random keys, hammered, opposite, through turns; 23 worlds on land, 13 under water; 30 and 60 frames a second, uneven frames | 7.9 units/s (4.6 under water) | 8 |
+| Acceleration; with uneven frames | 4.4 units/s²; 4.9 | 6 |
+| The largest change of it from one frame to the next, of 30 | 0.35 | no step that stands out |
+| The way back, the longest 35 s: speed; acceleration and its change in a frame; turn | 5.3 units/s; 1.8 and 0.12 units/s²; 8.6 °/s | |
+| Least height over the ground on land; over a tree close by | 9.4 units; 3.8 | 6 |
+| Beside a kelp | 0.1 units clear of its blades | 0 |
+| 40 places within reach in each of 20 worlds, gone to one after another | all come to, but 3 that lie in a kelp itself (1.5 to 3 units off), in 56 s at most | |
+| Firefox at the pixels of 1920x1080, steered at full speed against drifting, worlds 168, 29, 30, 14: frames a second, longest time between two | 30.0 and 42 ms, both | |
+
+No low growth within sight was still unpainted at full speed (168, 29, 30, 14, 5), so the painting was left as it is. The loop is the same to a millionth of a unit in 3, 29, 15 and 14, and the worlds
+are the same (120 seeds). At 1366x768 the list opens with L and fits. A line under the name of the world, shown while the mouse moves, says the keys.
+
+Not looked at in motion: that is yours. To look for: whether W feels too slow to begin or to stop; whether eight seconds is long enough to look at a place you went to (Space stays there); whether 20 °/s is calm
+enough for the arrows; a kelp forest (5) with W held. Pictures: `sheet-step19-valley-kelp.jpg` and `sheet-step19-island-reef.jpg` in `%TEMP%\painted-world-shots` (W held, four seconds between two).
+
 ## 20. More skies: weather, the height of the sun, night
 
 The owner asked for more skies of their own: for kinds of weather, for where the sun stands, different by chance for each
@@ -1145,6 +1172,8 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 ## Later, perhaps
 
+- The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not.
+  `between` and `high` in `eye.js` could serve the loop too (found 2026-12-15, in step 19).
 - On a coral island the eye's loop never has the waders of the shore in its picture: it looks across the middle. An eye that looks along the shore
   on small islands would show them (found 2026-12-15, in step 18).
 - Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
