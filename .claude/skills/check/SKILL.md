@@ -15,7 +15,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | The sky or the light (`skyOf` in `world.js`, `LOOKS`, `setLight`), or the colours a family is painted with | Picture with its Skies, Speed |
 | `main.js`, `eye.js` | Eye, Page |
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
-| `index.html` | Page |
+| `index.html`, `ui.js` | Page |
 
 Always first: `node --check` on every `.js` file in the root.
 
@@ -334,7 +334,13 @@ Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29
 
 ## Page
 
-At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L and G: each list must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who` and `#grows`, their top below 0), never both open, and they and the buttons go when the mouse rests (three seconds; nine with a list open) and are then out of the way of the mouse and of Tab; the next move, or the key, shows an open list again. The longest of 700 worlds are 13 animals (51, a reef) and 22 plants (66); those end 70 px over the foot of the window and begin at 519 and 418 of 768. Tab reaches a name, Enter is a click. N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
+At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L, G and H: each panel must fit on the screen (the top of `#who`, `#grows` and `#keys` above 0, by `getBoundingClientRect`; nothing scrolls), never two open, Esc and a click anywhere put it away (on the picture, in the panel, on a name; not the end of a drag), and they and the buttons go when the mouse rests (three seconds; nine with a list open) and are then out of the way of the mouse and of Tab; the next move, or the key, shows an open list again. The longest of 700 worlds are 13 animals (51, a reef) and 22 plants (66); those end 84 px over the foot of the window and begin at some 400 and 247 of 768. Rest the mouse on a name: its card stands beside the panel and covers no name; on a button, with no panel open, above it. Tab reaches a name, Enter is a click.
+
+Other screens: 360x633, 320x568 and 412x915 (a phone), 740x333 (on its side), 768x1024, 1024x768, 1920x1080, with `touch` on the body and without (ui.js sets it by the pointer used last). An iframe of that size, made by hand in the console, measures them all in one go: with seeds 66 and 51 every panel lies inside the screen and over the buttons, the buttons stand on one row and do not touch. By touch the first tap only wakes the buttons. A click or a tap on a name closes the list and leaves its card for six seconds.
+
+The glass blurs the picture behind it every frame. In Firefox, 1920x995, asked for 60 frames a second, with the list of plants open against nothing shown: world 29 50.8 against 53.2 a second, world 168 60.0 and 60.0 (2026-12-15).
+
+N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the panel of the keys says which, and the line under the world's name when it is not 30; a reload keeps it), and the name and buttons go away when the mouse rests.
 
 ## Report
 
