@@ -192,11 +192,14 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
  /* open land: outside the woods, and where the woods are thin (a savanna, a desert, the tundra) among their trees as well */
  const open=(x,z)=>B.cover<=.6||woodAt(W,x,z)<B.woodAt+.04;
  /* the food it stands on (diet): a herd of grazers where the grass grows over most of its ground, a browser among trees or shrubs, what forages
-    in a wood among its trees */
+    in a wood among its trees; a wader in shallows that lie still, where the shore is too flat for surf (brush.js: surf only where it slopes) */
  const fed=(d,hab,x,z,rr)=>{const f=diet(d);
   if(f==='grass'){if(grownAt(W,x,z)<.6)return false;let s=0;for(let k=0;k<6;k++){const a=k*TAU/6;s+=grownAt(W,x+Math.cos(a)*rr*.6,z+Math.sin(a)*rr*.6)}return s/6>=.6}
   if(f==='browse')return browseAt(W,x,z,rr+6)>=3;
   if(f==='wood')return browseAt(W,x,z,rr+4)>=5;
+  /* not under the trees, where the eye would not see them, nor where waders stand already: still shallows may be few, and every flock of a
+     world would gather in the one there is */
+  if(hab==='shallows')return Math.hypot(hAt(W,x+1.2,z)-hAt(W,x-1.2,z),hAt(W,x,z+1.2)-hAt(W,x,z-1.2))<.05&&!browseAt(W,x,z,6)&&!G.some(o=>!o.air&&o.sp.def.hab==='shallows'&&Math.hypot(o.x-x,o.z-z)<25);
   return true};
  /* how far a place is from the loop of the eye */
  const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
