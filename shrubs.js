@@ -2,8 +2,8 @@
 // shrubs. Each stands on a frame of its genus, as the trees of trees.js do: a palm's stems and how its fronds arch and hang, a clump of
 // bamboo culms with its leaf in sprays, a saguaro's arms or a cardon's branches, a prickly pear's pads, and a shrub by its habit (a dense
 // dome, arching canes, an open thorny spray, a cushion that hugs the ground, a broom's rods). Painted with the hand of trees.js: masses
-// of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. Under water the corals,
-// anemones and the sea palm keep the old painters of flora.js (that is step 23).
+// of leaf, each with its dark heart, its shaded and its sunlit side, lit as one body by where the sun is. What grows under
+// water in these forms (corals, anemones, the sea palm) is in seabed.js.
 import {TAU,lerp,mul,mix3,clamp} from './world.js';
 import {W,lit,SUN,SUNH,add,norm} from './paint.js';
 import {hand,needles,S,wood,twigs,snowOn,lump,lighter} from './trees.js';

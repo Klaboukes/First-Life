@@ -167,8 +167,8 @@ function posy(x,y,z,h,d,alb,B,bloom){const n=8,a0=R()*TAU,al=bloom||alb,tk=mix3(
  for(let i=0;i<n;i++){const u=i?Math.sqrt(q(.2,1)):0,a=a0+i*2.4,hh=h*(i?lerp(.26,.9,(i*.618)%1)*(1.12-.22*u):.93),e=[x+Math.cos(a)*rx*u,y+hh,z+Math.sin(a)*rx*u],f=[x,y+hh*q(.4,.6),z];
   if(i)S(1,e,at(e,f,.5),f,h*.06,tc,light(tc),0,.1,.4);
   const r=h*q(.16,.22),col=vary(al,.16),dk=L(dark(col,.85),[0,.5,0],e[1],.92);dab(.5,e,r*1.1,dk,light(dk),.4,.05);
-  for(let k=0;k<3;k++){const g=k*2.4+i,s=q(.5,.95),v=norm([Math.cos(g)*s,q(-.2,1),Math.sin(g)*s]),p=pt(e,v,r*q(.75,1.05)),c=L(col,norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],q(.95,1.15));dab(k+1,p,r*q(.38,.54),c,light(c),.45,.1)}
-  {const g=i*1.6,v=norm([Math.cos(g),q(-.1,1),Math.sin(g)]),p=pt(e,v,r*1.2),c=L(pale(col,.5),v,p[1],1.1);dab(3,p,r*.1,c,c,.4,.1)}}}
+  for(let k=0;k<3;k++){const g=k*2.4+i,s=q(.5,.95),v=norm([Math.cos(g)*s,q(-.2,1),Math.sin(g)*s]),p=pt(e,v,r*q(.75,1.05)),c=L(col,norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],q(.95,1.15));dab(k+1,p,r*q(.36,.6),c,vary(light(c),.2),.45,.1)}
+  for(let k=0;k<6;k++){const g=k*2.4+i+1,v=norm([Math.cos(g),q(-.1,1),Math.sin(g)]),p=pt(e,v,r*q(.95,1.15)),c=L(k%3===0?pale(col,.4):k%3===1?col:dark(col,.7),norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],1.06);dab(3,p,r*q(.15,.24),c,light(c),.45,.1)}}}
 
 /* A SEA FAN, and the gorgonians: branches in one plane, across the swell so that the water runs through it. ribs: how many leave its foot; veil: the fine net between them, as dry
    strokes of the brush that lie in the plane (how much of it); polyps: 1 fine white points on the rods, 2 their open polyps as a paler end */
@@ -199,7 +199,7 @@ function whips(x,y,z,h,d,alb,B){const n=B.n+Math.floor(q(-1,2)),a0=R()*TAU;
   /* near by, its polyps: a fine fur along it */
   for(let k=0;k<9;k++){const f=q(.15,1),p=along(t,m,b,1-f),g=R()*TAU,e=pt(p,[Math.cos(g),.4,Math.sin(g)],w*1.1);S(3,p,at(p,e,.5),e,.012+h*.003,lc,light(lc),1,.2,.4)}}}
 /* BLACK CORAL: a bush of fine plumes, white where it lives: branches that part, and on each end a soft feather */
-function plume(x,y,z,h,d,alb){const a0=R()*TAU,n=6,al=vary(alb,.08);{const c=L(al,[0,.4,0],y+h*.4,.62);S(0,[x,y-h*.05,z],[x,y+h*.42,z],[x,y+h*.88,z],h*d.w*.75,c,light(c),3,.65,.3)}
+function plume(x,y,z,h,d,alb){const a0=R()*TAU,n=6,al=vary(alb,.08);{const c=L(al,[0,.6,0],y+h*.4,.85);S(0,[x,y+h*.2,z],[x,y+h*.55,z],[x,y+h*.95,z],h*d.w*.8,c,light(c),3,.3,.4,0,null,0,.35)}
  const end=(e,v,l,w)=>{const g=off(v,null,R()*TAU),c=L(vary(al,.1),norm([v[0]*.5,.7,v[2]*.5]),e[1],q(.92,1.1)),b=pt(e,v,-l*.6),t=pt(pt(e,v,l*.55),[0,-1,0],l*.12);S(1,b,pt(at(b,t,.5),g,l*.06),t,l*.42,c,light(c),2,.62,.45);
   for(let k=0;k<6;k++){const p=at(b,t,.15+.14*k),s=k%2?1:-1,q2=pt(pt(p,g,s*l*.26),v,l*.2),c2=L(pale(al,.3),[0,.8,0],p[1],1.05);S(3,p,at(p,q2,.5),q2,h*.008,c2,c2,1,.2,.4)}};
  for(let i=0;i<n;i++){const a=a0+i*2.4,u=Math.sqrt((i+.4)/n),v=norm([Math.cos(a)*u*d.w*.75,.75,Math.sin(a)*u*d.w*.75]);branch([x,y-.04,z],v,h*q(.4,.52),h*.032,1,{n:3,an:.55,sk:.8,th:.7,up:.12,bend:.1,end},mix3(al,[.3,.26,.22],.4),i<3?0:.5)}}
@@ -224,7 +224,7 @@ function puff(x,y,z,h,d,alb){const r=h*.5,c=[x,y+h*.46,z];heart(x,y,y+h*.9,z,r*1
 /* A SEA ANEMONE: a soft column, a broad disc on it, and its fingers: the long crowded ones of a magnificent anemone with their bright ends, or the short rings round the
    open disc of a green one */
 function tentacles(x,y,z,h,d,alb,B){const rx=h*d.w*.5*q(.9,1.1),n=B.n,dy=y+h*B.column,al=vary(alb,.1);
- {const c=L(d.trunk,[0,.35,0],y+h*.25,.8),c2=L(d.trunk,[SUNH[0]*.6,.6,SUNH[2]*.6],y+h*.3,1);S(0,[x,dy+h*.04,z],[x,y+h*.2,z],[x,y-h*.2,z],rx*1.55,c,light(c),0,.05,.15);for(let i=0;i<6;i++){const a=i*TAU/6+1,N=norm([Math.cos(a),.2,Math.sin(a)]);S(1,[x+N[0]*rx*.8,dy,z+N[2]*rx*.8],[x+N[0]*rx*.72,y+h*.25,z+N[2]*rx*.72],[x+N[0]*rx*.6,y-.05,z+N[2]*rx*.6],rx*.8,c2,light(c2),0,.15,.15,0,N)}}
+ {const c=L(d.trunk,[0,.35,0],y+h*.25,.8),c2=L(d.trunk,[SUNH[0]*.6,.6,SUNH[2]*.6],y+h*.3,1);S(0,[x,dy+h*.04,z],[x,y+h*.2,z],[x,y-h*.2,z],rx*1.55,c,light(c),0,.05,.15);for(let i=0;i<7;i++){const a=i*TAU/7+1,N=norm([Math.cos(a),.2,Math.sin(a)]);S(i%2?1:.5,[x+N[0]*rx*.8,dy,z+N[2]*rx*.8],[x+N[0]*rx*.72,y+h*.25,z+N[2]*rx*.72],[x+N[0]*rx*.6,y-.05,z+N[2]*rx*.6],rx*.95,vary(c2,.16),light(c2),0,.05,.15,0,N)}}
  const oc=L(dark(al,B.disc?.95:.55),[0,1,0],dy,B.disc?1:.75);disc(.5,[x,dy+h*.05,z],rx*(B.disc?.8:1),oc,light(oc));
  if(B.disc){const mc=L(pale(al,.35),UPN,dy,1.05);disc(2,[x,dy+h*.075,z],rx*.16,mc,light(mc));for(let i=0;i<6;i++){const a=i/6*TAU,lc=L(pale(al,.25),UPN,dy,1.02);S(3,[x+Math.cos(a)*rx*.18,dy+h*.07,z+Math.sin(a)*rx*.18],[x+Math.cos(a)*rx*.38,dy+h*.075,z+Math.sin(a)*rx*.38],[x+Math.cos(a)*rx*.58,dy+h*.07,z+Math.sin(a)*rx*.58],rx*.025,lc,lc,0,.3,0,0,UPN)}}
  const S0=SW;SW=h*(B.disc?.05:.11);
@@ -291,7 +291,7 @@ const zdisc=(rk,c,r,c1,c2,n)=>{const u=norm([1,-n[0]/Math.max(n[1],.2),0]);Z(rk,
 /* how many there are against what the meadow of a kind has: a giant clam or a sea star lies by itself */
 export const scarce=d=>(LOWF[d.latin.split(' ')[0]]||{}).few||1;
 /* how each is built, by its genus; few: see scarce */
-const LOWF={Thalassia:{how:seagrass,shoots:9,leaf:3,w:.034,lean:.55,fan:.5,tip:[.5,.42,.2]},Enhalus:{how:seagrass,shoots:8,leaf:3,w:.04,lean:.5,fan:.25,tall:1},Phyllospadix:{how:seagrass,shoots:7,leaf:5,w:.022,lean:.85,fan:.3},
+const LOWF={Thalassia:{how:seagrass,shoots:9,leaf:3,w:.034,lean:.55,fan:.5,tip:[.5,.42,.2]},Enhalus:{how:seagrass,shoots:8,leaf:3,w:.04,lean:.5,fan:.25,tall:1},Phyllospadix:{how:seagrass,shoots:9,leaf:4,w:.022,lean:.85,fan:.3},
  Fungia:{how:mushroom,few:.6},Porolithon:{how:crust},Tridacna:{how:clam,few:.07},Comaster:{how:feathers,few:.3},
  Linckia:{how:star,r:1.9,w:.36,skin:0,few:.35},Ophidiaster:{how:star,r:1.8,w:.3,skin:1,few:.4},Pisaster:{how:star,r:1.5,w:.62,skin:2,few:.5},Patiria:{how:star,r:1.5,w:1.1,web:1,skin:1,few:.5},
  Corynactis:{how:polyps,n:18,r:.036,tent:6,tip:[.96,.9,.92]},Parazoanthus:{how:polyps,n:17,r:.036,tent:7,stalk:1},Calliarthron:{how:joints},
@@ -305,7 +305,7 @@ const qd=(a,b)=>a+(b-a)*D();
 /* SEA GRASS: shoots of a few straps each, that all lean the way the swell goes: the sickles of turtle grass with their old, pale ends, the long tapes of Enhalus that hang over
    at the top, the fine combed tufts of surfgrass */
 function seagrass(x,y,z,hh,col,n,B,hAt){const cx=Math.cos(CUR),cz=Math.sin(CUR),up=norm([SUNH[0]*.3,.9,SUNH[2]*.3]);
- if(!LV){/* the depth of the meadow, dark between the blades */const c=L(mix3(dark(col,.7),W.ground.sand,.3),up,y+hh*.3,.72);const g=D()*TAU,u=Math.cos(g),v=Math.sin(g);Z(.1+.4*T(),[x-u,hAt(x-u,z-v)+.06,z-v],[x,y+.08,z],[x+u,hAt(x+u,z+v)+.06,z+v],1.9,c,light(c),4,0,0,0,.1,0,n,.4,.9)}
+ if(!LV&&T()<.5){/* the depth of the meadow, dark between the blades */const c=L(mix3(dark(col,.7),W.ground.sand,.3),up,y+hh*.3,.72);const g=T()*TAU,u=Math.cos(g),v=Math.sin(g);Z(.1+.4*T(),[x-u,hAt(x-u,z-v)+.06,z-v],[x,y+.08,z],[x+u,hAt(x+u,z+v)+.06,z+v],1.6,c,light(c),4,0,0,0,.1,0,n,.4,.9)}
  for(let i=0;i<B.shoots;i++){const sx=x+qd(-1,1),sz=z+qd(-1,1),sy=hAt(sx,sz)-.03,sh=hh*qd(.65,1.1),sa=D()*TAU,nl=LV?2:B.leaf;
   for(let k=0;k<nl;k++){const a=sa+k*2.4+q(-.3,.3),l=sh*q(.75,1.08),ln=l*B.lean*q(.35,1),fx=cx*ln+Math.cos(a)*l*B.fan*.5,fz=cz*ln+Math.sin(a)*l*B.fan*.5,hy=Math.sqrt(Math.max(.1,1-Math.min(.85,(fx*fx+fz*fz)/(l*l))));
    const t=[sx+fx,sy+l*hy*(B.tall?.9:1),sz+fz],m=[sx+fx*(B.tall?.2:.3),sy+l*hy*(B.tall?.66:.6),sz+fz*(B.tall?.2:.3)],c=L(vary(col,.3),up,y+l*.6,q(.82,1.2));

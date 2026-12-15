@@ -48,9 +48,9 @@ function prune(from,x,z){const far=Math.hypot(x-W.mid[0],z-W.mid[1])-W.ring*1.36
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh */
 function byRank(L){const n=L.n,a=L.a;L.max=Math.max(1,n);const o=new Uint32Array(n).map((_,i)=>i),b=new Float32Array(L.max*NF),rk=new Float32Array(n);
  o.sort((x,y)=>a[x*NF+28]-a[y*NF+28]);for(let k=0;k<n;k++){b.set(a.subarray(o[k]*NF,o[k]*NF+NF),k*NF);rk[k]=b[k*NF+28]}L.a=b;return rk}
-/* how far the middles of a layer's strokes reach on the map, and a little more for the wind */
-function reach(L){const a=L.a,e=[1e9,-1e9,1e9,-1e9];for(let i=0;i<L.n;i++){const o=i*NF,x=a[o+4]*.5+(a[o]+a[o+8])*.25,z=a[o+6]*.5+(a[o+2]+a[o+10])*.25;
-  if(x<e[0])e[0]=x;if(x>e[1])e[1]=x;if(z<e[2])e[2]=z;if(z>e[3])e[3]=z}return[e[0]-4,e[1]+4,e[2]-4,e[3]+4]}
+/* how far the middles of a layer's strokes reach on the map, and a little more for the wind; and from how low to how high they go */
+function reach(L){const a=L.a,e=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<L.n;i++){const o=i*NF,x=a[o+4]*.5+(a[o]+a[o+8])*.25,z=a[o+6]*.5+(a[o+2]+a[o+10])*.25;
+  if(x<e[0])e[0]=x;if(x>e[1])e[1]=x;if(z<e[2])e[2]=z;if(z>e[3])e[3]=z;const y0=Math.min(a[o+1],a[o+9]),y1=Math.max(a[o+1],a[o+9]);if(y0<e[4])e[4]=y0;if(y1>e[5])e[5]=y1}return[e[0]-4,e[1]+4,e[2]-4,e[3]+4,e[4]-1,e[5]+2]}
 const vary=(c,k)=>{const a=1+(pr()-.5)*k,b=(pr()-.5)*k*.5;return[c[0]*a*(1+b),c[1]*a,c[2]*a*(1-b)]};
 const one=c=>c?(Array.isArray(c[0])?c[Math.floor(pr()*c.length)]:c):null;
 /* a boulder: a dark body and the side the light is on */
@@ -75,9 +75,12 @@ function farForm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf)||mix3(d.trunk,[.3,
  PS([x+SUNH[0]*r*.35,cy-ry*.1,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.35,cy+ry*.3,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.3,cy+ry*.75,z+SUNH[2]*r*.3],r*1.3,lt,vary(mul(lt,1.15),.2),3,dry+.1,sw*.8,sw,.3,0)}
 /* a region's trees, shrubs and boulders, and their shadows. A generator, as hooks.herbs below: paint.js lets it go on for some milliseconds a frame (a reef region
    takes 30), and between two pieces other things are painted, so the layers are taken up again; a stroke is born after the region has come to stand (LATE) */
-const LATE=.35;
-hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,list=P.plantsIn[r.k],B=W.biomeDef;let c=0;const T1=layer(Math.max(64,list.length*(W.under?r.rim?12:48:r.rim?8:26))),S1=layer(Math.max(16,list.length+8));
- for(const p of list){if(!(c++%8)&&c>1)yield;TL=T1;SL=S1;pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
+const LATE=.35,CELLS=4;
+hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,list=P.plantsIn[r.k],B=W.biomeDef;let c=0;
+ /* under water, where the eye comes near, a region is cut in CELLS by CELLS pieces: all stand close by there and have many strokes, and each piece draws only those that
+    its own nearest plant still keeps */
+ const N=W.under&&Math.hypot(r.cx-W.mid[0],r.cz-W.mid[1])-W.ring*1.36<110?CELLS:1,T1=[],S1=layer(Math.max(16,list.length+8)),lay1=(x,z)=>{const g=v=>Math.min(N-1,Math.max(0,Math.floor((v/RS+.5)*N))),k=N<2?0:g(z-r.cz)*N+g(x-r.cx);return T1[k]||(T1[k]=layer(Math.max(64,Math.ceil(list.length/N/N)*(W.under?N<2?12:60:r.rim?8:26))))};
+ for(const p of list){if(!(c++%8)&&c>1)yield;TL=lay1(p.x,p.z);SL=S1;pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
   PB=Math.max(early?T0+4+pr()*4.5:0,NOW+LATE+pr()*1.5);
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
@@ -86,10 +89,10 @@ hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,li
   /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
   if(W.under&&d.form!=='kelp')castShade(p.x,p.z,h*d.w*.75+.1,h*d.w*1.3+.1,.62);
   else castShade(p.x,p.z,Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
- yield;TL=T1;SL=S1;
- RK=0;if(!SHOW)for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;pr=mkRng(b.r*1e9);PB=Math.max(early?T0+3.5+pr()*3:0,NOW+LATE+pr());boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
- yield;TL=T1;SL=S1;
- const rk=byRank(TL),tm=hang(strokeMesh(TL,treeMat,8),7),sm=hang(strokeMesh(SL,shadeMat,4),4.5);return{Ms:[tm,sm],rk,box:reach(TL)}};
+ yield;SL=S1;
+ RK=0;if(!SHOW)for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;TL=lay1(b.x,b.z);pr=mkRng(b.r*1e9);PB=Math.max(early?T0+3.5+pr()*3:0,NOW+LATE+pr());boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
+ yield;const parts=[];for(const L of T1)if(L&&L.n){const rk=byRank(L);parts.push({M:strokeMesh(L,treeMat,8),rk,box:reach(L),d:0,cut:N>1});if(N>1&&!(parts.length%4))yield}
+ const sm=hang(strokeMesh(S1,shadeMat,4),4.5);for(const p of parts)hang(p.M,7);return{Ms:[...parts.map(p=>p.M),sm],parts,sm}};
 
 /* THE LINE-UP (the kind skill): the named kinds (keys of FLORA) in a row from (x, z) along x (or o.a: the way the row runs, in radians from x toward z), in place of this world's plants, as they are in
    season o.season (the world's own if not given). o.n of each, side by side along z, o.gap apart (else by the widest crown); o.s how tall,
@@ -116,7 +119,7 @@ export function lineup(keys,x=0,z=0,o={}){const out=[];SHOW=null;
    It is a generator: paint.js lets it go on for some milliseconds a frame, and between two pieces other things are painted (so the brush is set again). */
 const LOWN=36,CS=RS/LOWN,RIPE={spring:.25,wet:.7,summer:.9,winter:.6};
 const lay=(rk,p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow,grow,from,reach,nn)=>{const i=put(TL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,cap(c1),cap(c2),shape,PB,dry,1,pr()),a=TL.a;more(TL,i,s0,s2,trans,glow);if(nn)lie(TL,i,nn);a[i+28]=rk;a[i+29]=grow;a[i+30]=from;a[i+31]=reach;PB+=.014};
-hooks.herbs=function*(t,lv,early){const L=layer(lv?4000:2500),B=W.biomeDef,n=LOWN/(lv?6:2),i0=Math.round((t.cx+AH)/CS-n/2),j0=Math.round((t.cz+AH)/CS-n/2),rip=RIPE[W.season]||1,own=mkRng(i0*31+j0*977+lv*7+W.seed);TL=L;pr=own;
+hooks.herbs=function*(t,lv,early){const L=layer(lv?4000:2500),B=W.biomeDef,n=Math.round(t.half*2/CS),i0=Math.round((t.cx+AH)/CS-n/2),j0=Math.round((t.cz+AH)/CS-n/2),rip=RIPE[W.season]||1,own=mkRng(i0*31+j0*977+lv*7+W.seed);TL=L;pr=own;
  /* the grasses of the meadow (a world has two, each with its own stretches), the reed, and the flowers and cushions */
  const grasses=W.low.filter(l=>l.def.kind==='grass'),reed=W.low.find(l=>l.def.kind==='reed'),flowers=W.low.filter(l=>l.def.kind!=='grass'&&l.def.kind!=='reed');
  const rowA=mkRng(W.seed*5+1)()*TAU,rc=Math.cos(rowA),rs=Math.sin(rowA);

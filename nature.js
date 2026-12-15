@@ -1,7 +1,7 @@
 // The catalogue: parts of the Earth, and the plants and animals that really live there. A world draws one part, a season and
 // some of its kinds (world.js); paint.js has a way to paint each form. Colours are pigments as they are without light.
 //
-// A plant: name, latin, form (how it is painted: flora.js has one way for each), h (height, from and to), w (crown, as a share of the
+// A plant: name, latin, form (how it is painted: trees.js, shrubs.js, herbs.js, seabed.js), h (height, from and to), w (crown, as a share of the
 //   height), leaf by season (all: every season; 0: bare; a list of colours: each tree takes one), bloom by season, trunk,
 //   e (how high above the water it stands, from and to), solo (stands alone in the open), small (a shrub).
 //   What stands on the sea floor is in the same list: corals and sponges (dome, fan, wands, umbrella), kelp.

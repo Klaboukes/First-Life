@@ -300,12 +300,14 @@ export const hooks={plants:null,herbs:null,step:null,world:null,mirror:null};
    strokes its nearest plant still keeps (its ranks are sorted) */
 export const RANKD=new THREE.Vector4(40,200,1/3,.5);
 /* under water the water hides what is far, and a coral is a metre high: there the strokes go sooner */
-const rankIn=under=>{if(under){RANKD.set(10,75,.2,.7);RANKL.set(5,48,.2,2.6)}else{RANKD.set(40,200,1/3,.5);RANKL.set(5,70,.25,2.6)}};
+const rankIn=under=>{if(under){RANKD.set(14,90,.2,.7);RANKL.set(4,42,.2,3)}else{RANKD.set(40,200,1/3,.5);RANKL.set(5,70,.25,2.6)}};
 export const keepAt=(d,K=RANKD)=>1-(1-K.z)*smooth(K.x,K.y,d);
-function ranked(r,zf){const pl=r.pl,rk=pl.rk,b=pl.box;if(!rk)return;
+function ranked(p,zf){const rk=p.rk,b=p.box;
  /* the nearest the middle of one of the region's strokes can be: on the map, so never more than it is */
- const dx=Math.max(0,b[0]-cam.x,cam.x-b[1]),dz=Math.max(0,b[2]-cam.z,cam.z-b[3]),k=keepAt(Math.hypot(dx,dz)*zf);let lo=0,hi=rk.length;
- while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<k)lo=m+1;else hi=m}pl.Ms[0].geometry.instanceCount=lo}
+ const dx=Math.max(0,b[0]-cam.x,cam.x-b[1]),dz=Math.max(0,b[2]-cam.z,cam.z-b[3]),k=keepAt((p.d=Math.hypot(dx,dz))*zf);let lo=0,hi=rk.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<k)lo=m+1;else hi=m}p.M.geometry.instanceCount=lo}
+/* is any of it in the picture (a piece of a region under water; on land a region goes by its ball, seen) */
+const pieceSeen=p=>{const b=p.box;bx.min.set(b[0],b[4],b[2]);bx.max.set(b[1],b[5],b[3]);return frustum.intersectsBox(bx)};
 const LOWREACH=86,lowAll=()=>UNDER?LOWREACH*.75:LOWREACH;   /* how far the low growth shows with the eye's own lens: less far under water */
 const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
 /* THE LOW GROWTH (herbs.js, under water seabed.js) is painted in tiles, at two levels: 0, a quarter of a region, from here to LOWREACH; 1, its fine touches, in
@@ -315,7 +317,9 @@ const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
 export const RANKL=new THREE.Vector4(5,70,.25,2.6),LOWLOD=new THREE.Vector2(LOWREACH*.6,LOWREACH*.95);
 const NEARLOW=17,WORKLOW=4,FULL=Math.tan(25*Math.PI/180)/Math.tan(26*Math.PI/180);let lowFar=LOWREACH;
 const tile=(cx,cz,half,k)=>({cx,cz,half,k,lo:0,hi:-1e9,d:1e9,o:null,work:null,sub:k?[]:[-1,0,1].flatMap(b=>[-1,0,1].map(a=>tile(cx+a*half*2/3,cz+b*half*2/3,half/3,1)))});
-for(const r of reg)r.tiles=[-1,1].flatMap(b=>[-1,1].map(a=>tile(r.cx+a*RS/4,r.cz+b*RS/4,RS/4,0)));
+/* k by k tiles to a region: 2 on land; 4 under water, where a meadow of sea grass has many strokes and most of them are soon too far to show */
+const tilesOf=(r,k)=>Array.from({length:k*k},(_,i)=>tile(r.cx+((i%k+.5)/k-.5)*RS,r.cz+(((i/k|0)+.5)/k-.5)*RS,RS/k/2,0));
+for(const r of reg)r.tiles=tilesOf(r,2);
 export function dropTile(t){if(t.o&&t.o.M){scene.remove(t.o.M);t.o.M.geometry.dispose()}t.o=t.work=null;for(const s of t.sub)dropTile(s)}
 /* how near the nearest of a tile can be: a clump stands a little over its edge, a reed some metres over its ground. Never more than it is, or a stroke would pop: once it is painted it is
    measured from the middles of its strokes (box, flora.js) */
@@ -335,7 +339,7 @@ function paintTile(t,early){if(!t.work)t.work=hooks.herbs(t,t.k,early);const t1=
 /* and on the plants of a region, the same way */
 function paintPlants(r,early){if(!r.work)r.work=hooks.plants(r,early);const t1=performance.now()+WORKLOW;
  try{do{const g=r.work.next();if(g.done){r.pl=g.value;r.work=null;return true}}while(performance.now()<t1);return false}
- catch(e){console.error(e);r.pl={Ms:[],rk:null};r.work=null;return true}}
+ catch(e){console.error(e);r.pl={Ms:[],parts:[],sm:null};r.work=null;return true}}
 /* a tile in this frame: how many of its strokes are drawn, the nearer tiles over the further ones */
 function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o,d=t.d=tileDist(t),dw=tileDist(t,true);if(!o)return;
  if(dw*zf>(t.k?NEARLOW*1.6:1e9)||dw>lowFar*1.75){dropTile(t);return}   /* by the whole tile, as when it was begun, or one with a few plants in its far corner would come and go */
@@ -346,7 +350,7 @@ function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that follow */
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
  UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
- for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}}
+ for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}const k=UNDER?4:2;if(r.tiles.length!==k*k)r.tiles=tilesOf(r,k)}
  FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='cushion'?.6:l.def.kind==='grass'?.55:.3,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
  setLight();bakeShade();uploadHeights();paintTerrain();
@@ -375,15 +379,15 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
   if(n2>26&&far2&&far2.d>120){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer. */
- for(const r of reg)if(r.pl)ranked(r,zf);
+ for(const r of reg)if(r.pl)for(const p of r.pl.parts)ranked(p,zf);
  /* the mirror image: the same world upside down, seen with the same eye */
  if(!UNDER){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);g0M.coarse(1);if(hooks.mirror)hooks.mirror(true);
  for(const r of reg){if(r.off)continue;const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;for(const t of r.tiles){if(t.o&&t.o.M)t.o.M.visible=false;for(const s of t.sub)if(s.o&&s.o.M)s.o.M.visible=false}
-  if(r.pl&&r.pl.rk){const[tm,sm]=r.pl.Ms;tm.visible=v&&r.d<300;tm.coarse(2);sm.visible=false}}
+  if(r.pl){for(const{M}of r.pl.parts){M.visible=v&&r.d<300;M.coarse(2)}if(r.pl.sm)r.pl.sm.visible=false}}
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
-  if(r.pl&&r.pl.rk){const[tm,sm]=r.pl.Ms;tm.visible=v;tm.coarse(r.d*zf<(UNDER?55:85)?0:r.d*zf<(UNDER?120:190)?1:2);sm.visible=v&&r.d<330}
+  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
   for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
