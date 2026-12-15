@@ -280,8 +280,10 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
   float dz=fract(52.9829189*fract(dot(q,vec2(.06711056,.00583715))))-.5;
   oCol=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+dz/255.,1.);}`})));
 
-const size=new THREE.Vector2();let quality=1;
-export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt(1.5e6/(iw*ih*dpr*dpr)))*quality;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
+/* the picture at the screen's own size, up to that of a 1920x1080 screen (on a larger one it is stretched a little); it was held to 1.5 megapixels
+   until 2026-12-15, 85% of such a screen */
+const size=new THREE.Vector2(),PIXELS=2.1e6;let quality=1;
+export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt(PIXELS/(iw*ih*dpr*dpr)))*quality;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 export function setQuality(q){quality=q;resize()}
 export function setVeil(v){uVeil.value=v}
