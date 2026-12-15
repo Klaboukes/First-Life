@@ -298,6 +298,23 @@ flat in float vLens;
 #ifdef FORM
 in vec2 vF;
 #endif
+#ifdef FINE
+/* how thick the paint lies at (u, v) of this stroke: the same sum as a, fr and h in main below; change one and the other must follow */
+float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a;vec4 nb=texture(tNoise,vec2(u*.31,v*asp*.035)+so),nw=texture(tNoise,vec2(u*.1,v*asp*.1)+so.yx);
+ if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
+ else if(shape>2.5)a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);
+ else{a=smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-vQ.y*(.2+.8*smoothstep(.1,1.,v));
+  if(shape<.5){a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);load-=smoothstep(1.8,0.,de)*.55;}
+#ifdef LENS
+  load=mix(-.3,load,vLens);
+#endif
+  a*=smoothstep(nb.g-.09,nb.g+.09,load+.12);}
+#ifdef LENS
+ if(shape>2.5)a*=vLens;
+#endif
+ if(vQ.w<.5)a*=smoothstep(.025,-.025,v+(nb.b-.5)*.07-vP.z);
+ return a*(.4+.6*nb.r)+.3*a*smoothstep(.5,.15,e);}
+#endif
 void main(){
  if(uMirror<0.&&vY<uSea)discard;
 #ifdef FLOAT
@@ -345,7 +362,14 @@ void main(){
     picture, across or along: ground seen at a flat angle is a few pixels high however near it lies, and body on
     that is a comb of light and dark rows that crawls when the eye moves */
  float px=min(vPx,min(2./max(length(vec2(dFdx(u),dFdy(u))),1e-4),1./max(length(vec2(dFdx(v),dFdy(v))),1e-4)));
- float rel=clamp(dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8))*uRelief,-.3,.34)*smoothstep(5.,22.,px);
+#ifdef FINE
+ /* the slope of the paint by a second look at it one pixel away from the light (which comes from the upper left). dFdx and dFdy give one slope to every two by two pixels: on a phone, whose picture
+    is stretched over more pixels than it has, those stand along the rim of a stroke, and on its bristles, as the teeth of a saw */
+ float slope=bodyAt(u+dFdx(u)*.6-dFdy(u)*.8,v+dFdx(v)*.6-dFdy(v)*.8,so)-h;
+#else
+ float slope=dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8));
+#endif
+ float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);
  col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+uGlint);
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
@@ -384,7 +408,10 @@ export function strokeMesh(L,mat,seg=8){const g=new THREE.InstancedBufferGeometr
 /* every material made here. A world with mist has it compiled into them (MIST): the others do not reckon it at all. A set of shaders is built once and kept */
 const MATS=[];
 export function weather(mist){for(const m of MATS)if(!!m.defines.MIST!==mist){if(mist)m.defines.MIST=1;else delete m.defines.MIST;m.needsUpdate=true}}
-export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;
+/* where the picture is stretched over more pixels than it has (resize in paint.js), the slope of the paint is reckoned for every pixel by itself (FINE in FS) */
+export let FINE=false;
+export function fine(on){if(on===FINE)return;FINE=on;for(const m of MATS)if(m.defines.MINPX){if(on)m.defines.FINE=1;else delete m.defines.FINE;m.needsUpdate=true}}
+export function strokeMat(common,kinds,{blend=false,add=false,depthTest=true,depthWrite=!blend&&!add,minPx=1.5,uniforms=null}={}){const defines={MINPX:minPx.toFixed(1)};kinds.forEach(k=>{const[n,v]=k.split(' ');defines[n]=v||1});if(blend||add)defines.BLEND=1;if(add)defines.ADD=1;if(FINE)defines.FINE=1;
  const m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:uniforms?{...U,...uniforms}:U,vertexShader:common+VS,fragmentShader:common+FS,defines,side:THREE.DoubleSide,transparent:true,depthTest,depthWrite});
  m.forceSinglePass=true;
  if(blend||add){m.blending=THREE.CustomBlending;m.blendEquation=THREE.AddEquation;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor}
