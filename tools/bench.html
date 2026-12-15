@@ -8,12 +8,14 @@
    (2) the frames a second that requestAnimationFrame keeps with k extra frames rendered each tick.
    Results go into the title, so a script can read them from the window. ?seeds=29,30,14 (&mp=2.07); 28:snow is world 28 under that sky (SKIES in world.js). &look=1: measured while the eye
    looks closer (the world is run on, in steps of a tenth of a second, until it does), where fish or a herd fill the picture. &steer=1:
-   not those two, but how the page keeps its pace while the eye is steered at its full speed through the world, against drifting (keep, below) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1';
+   not those two, but how the page keeps its pace while the eye is steered at its full speed through the world, against drifting (keep, below). &visit=1: the eye is sent to some names of
+   the lists: the cost of a frame with the lens in, at each, and how the page keeps its pace, drifting and then sent to another and looking at it. For each world: ms a frame drifting, then at each name (the lens after the x), then keep. The title
+   of a window is cut off at some 250 letters: four worlds just fit */
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1';
 const f=document.getElementById('f'),out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const g=document.createElement('canvas').getContext('webgl2'),ext=g&&g.getExtension('WEBGL_debug_renderer_info');
 const gpu=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):(g?g.getParameter(g.RENDERER):'none');
-const say=s=>document.title='bench: '+s+(steer&&out.length&&!s.startsWith('done')?' | '+out.join(' | '):'');
+const say=s=>document.title='bench: '+s+((steer||visit)&&out.length&&!s.startsWith('done')?' | '+out.join(' | '):'');
 function thr(w,n){const P=w.PW,d=P.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4);let t=P.now;
  for(let i=0;i<10;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
  const t0=performance.now();for(let i=0;i<n;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
@@ -37,6 +39,12 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
   w.PW.paint.setQuality(1);const p0=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:px)/p0)+.0005);await sleep(1000);
   if(steer){w.PW.near.off=true;say('world '+s+' drifting');const a=await keep(w,42);say('world '+s+' steered');const b=await keep(w,42,hold(w));
    out.push(s+' '+d.picture.width+'x'+d.picture.height+' drift '+a+' steer '+b);continue}
+  if(visit){const P=w.PW,v=P.visit,L=P.names(),free=()=>!P.eye.free&&!P.eye.over,can=L.who.filter(e=>e.go),low=L.grows.filter(e=>e.go&&e.kind==='low'),tree=L.grows.filter(e=>e.go&&e.kind==='plant'),r=[],drift=thr(w,60);P.near.off=true;
+   for(const e of [low[0],low[low.length-1],tree[0],can[0],can[can.length-1]].filter(Boolean)){say('world '+s+' to '+e.name);P.send(e.name);
+    for(let i=0;i<400&&!(v.ph==='look'&&v.e===e&&v.zoom>.9*v.p.Z);i++){P.run(.5,10);if(!v.ph&&!v.want)break;if(i%20>18)await sleep(0)}
+    if(v.ph==='look'){P.eye.pause=true;await sleep(300);const q=[thr(w,60),thr(w,60),thr(w,60)].sort((x,y)=>x-y);r.push(e.name.split(' ').pop().slice(0,6)+'x'+v.zoom.toFixed(0)+' '+q[1].toFixed(1));P.eye.pause=false}}
+   for(let i=0;i<200&&!free();i++){P.run(1,10);if(i%10>8)await sleep(0)}
+   say('world '+s+' keeping its pace');await sleep(2000);const k=await keep(w,40);P.send((can[1]||can[0]).name);out.push(s+' '+drift.toFixed(1)+'ms '+r.join(' ')+' keep '+k.split(' ')[0]+' sent '+(await keep(w,60)).split(' ')[0]);continue}
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
   let r=s+(look?'@'+(w.PW.near.G?w.PW.near.G.d.name.split(' ').pop()+'x'+w.PW.near.zoom.toFixed(1):'none'):'')+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
   for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}

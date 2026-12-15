@@ -41,7 +41,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 18 | The eye begins at the world's best place | busy | |
 | 19 | An eye that goes where it is steered | look | |
 | 20 | More skies: weather, the height of the sun, night | look | |
-| 21 | Two lists, and a click takes the eye there | to do | 19 |
+| 21 | Two lists, and a click takes the eye there | busy | 19 |
 
 ## The budget
 
@@ -1157,6 +1157,46 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 60 px on the picture; on the way there and back the eye keeps to the numbers of a steered eye in step 19, and the turn
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
+2026-12-15, built while the owner was away. Two lists, L and G, each with its button. A name with a fine line under it can be clicked. The finding is in a file of its own, `visit.js`: which one of the kind, from
+where, how close; `eye.js` got a height for the place it is sent to and a thing to turn its head to; `sight.js` holds what stands in the way (it was in `main.js`).
+
+How it goes: the eye picks one that is near, at rest, well grown, in the light and seen past the land, the trees and the grass; travels to a place some 8 to 40 units from it (3 under water, for the
+smallest), on the side the sun is, about at its height, and comes down there (as low as a metre and a half over the ground, where the loop keeps nine). The head turns to it all the way. The lens draws in once the eye is there, up to ten times for what is
+smallest. Herds are followed as they walk; where the animal has walked behind something, another of the herd is taken, or another place. Beside a school, a ray, a turtle or dolphins the eye swims or flies along. A whale
+is waited for: the place is chosen where it will come up, and the lens stays until it has been up for some seconds. Birds in the air, and tuna, are faster than a head may turn after them: where
+they will be is reckoned two minutes ahead, and the eye waits where they come by at a slant.
+
+Settled: the look lasts **14 seconds** with the lens in (some 20 with its drawing in; birds 4 to 12, as long as they take to pass; a whale up to a minute); the nearest is taken unless a better one is little further; the list
+goes when the mouse rests, after three seconds and after nine while it is open, for reading it. Space stops the eye on the way, or keeps it at what it looks at; an eye that was held goes, and is held there. The turn of the head on the
+way back is slower than in step 19 (6 °/s where it was 8), also after the keys, so that it keeps under the 8.
+
+Measured by clicking every name in 70 worlds, two of every region and season (`tools/visits.mjs`, new, which runs the page without a picture; `/check` has how):
+
+| | There | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s | 5.6 | 8 |
+| Acceleration | 3.8 units/s² | 2.1 | 6 |
+| Its change from one frame to the next, at 30 a second (at 10) | 0.20 (0.65) | 0.11 (0.39) | no step that stands out |
+| The turn; times the lens | 7.1 °/s; 7.5 | 6.4; 6.8 | 8 |
+| The lens | 0.20 a second | 0.20 | 0.25 |
+| From the click until it first stands at 60 px | plants 20 s (nine of ten within 35), animals 36 (62), the longest 181 | back on the loop after some 60 to 85 s in all | |
+
+**The measure that is not quite reached: every name that can be clicked brings one of its kind to 60 px.** Of 1677 names 1654 can be clicked. Two of those found nothing at the moment of the click (birds, whose name then
+loses its line), one animal came to 55 px, seven (birds and whales) stood at 60 px for two to three and a half seconds only; all others for longer, animals at 208 px in the middle. So 99.8%, with animals that walk where
+they will; the step stays `busy` for that. The 23 that are no link: 21 groups of birds in the air, nearly always small ones (white-winged dove, quelea, parakeet, red-winged blackbird, snow bunting, barn swallow, Eleonora's
+falcon), a coot and a dolphin out of reach. Of an animal a tenth or less is hidden in most looks, a third in one of ten, 71% at the worst (as reckoned: grass, mostly). Read off the picture itself, 80 to 100% of the animal showed in six looks in the tall grass of the savanna (30), 69 to 100% in nine in Japan (62) and on the prairie (8).
+
+In Firefox, with the owner's own browser open beside it: in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
+and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent.
+Nothing near the thing was still unpainted when the eye came (168). Keys, another name, Space, the mouse, N and a click in a closer look were each tried on the way and in the look, on land and under water. The loop is the same
+as before to the last number, the strokes of the plants too, and a world is not changed by visits. At 1366x768 and 1920x1080 the longest lists of 700 worlds fit (13 animals, 22 plants). One fault found on the way: a name that stood for
+two kinds, lesser flamingos on the ground and in the air, could lose the eye for good; mended, and looked for in some 1100 visits more.
+
+Not looked at in motion: that is yours. To look for: whether the way there is too long (half the plants take under 20 s until they stand large and half the animals under 36; the longest three minutes, after an animal that kept walking off); whether the eye comes too near or too low for your taste (`stands` in `visit.js`:
+`ds` how far, `es` how high; `fr` and `f` how large); whether 14 seconds is the short pause you meant (`LOOK`); whether the birds are worth their few seconds; swimming beside a school (bannerfish in reef 14, sea lions in kelp 5).
+The weakest: small birds that wheel in a cloud are seen for four seconds or not at all; a whale or a dolphin shows for five seconds in a minute, and the eye looks at empty water between; what is painted plainly (marmot, hares, lynx) shows it now; a small flower's surroundings are bare from so near.
+Pictures: `sheet-step21-1.jpg` and `sheet-step21-2.jpg` in `%TEMP%\painted-world-shots`.
+
 ## Weakest, to rework
 
 What each step named as its weakest, in one place, so that a rework can be picked from it: "rework the dolphins" is a `/kind` job.
@@ -1224,9 +1264,16 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Falling snow | Shows against the sky and the trees only: on snow that lies a flake is white on white | 20 | `paint.js` (`FLAKES`) |
 | The snow sky | Bands of cream and slate, where it would be one even grey | 20 | `brush.js` (`skyCol`, `uBank`) |
 | The band of light under the stars | Reads as grey smudges more than as the Milky Way | 20 | `paint.js` (`paintStars`) |
+| Grass tufts, from a few metres | The soft shade at a tuft's foot is a dark patch cut off straight below; the ground between plants is bare strokes | 21 (17) | `herbs.js` |
+| The shadow of a tree, through a long lens | Lies .28 over the ground: a small animal in it has it before its legs and looks veiled (the eye avoids those now) | 21 | `flora.js` (`castShade`) |
+| Looking at a dolphin or a whale | Shown for seconds, then empty water; nothing of it shows under the surface | 21 (15) | `whales.js`, `visit.js` |
+| Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds | 21 | `visit.js` (`birds`) |
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
 
 ## Later, perhaps
+
+- A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
+- A closer look by itself (`closer` in `main.js`) could go by the same finding as a click: leave the loop a little for a herd, instead of only turning to what can be seen from it (step 21).
 
 - **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in

@@ -1,6 +1,6 @@
 ---
 name: check
-description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, the drifting eye, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
+description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, the drifting eye, a click on a name, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js, eye.js, visit.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
 argument-hint: "[nothing for what was changed | world | picture | eye | speed | page | all]"
 ---
 
@@ -14,6 +14,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `seabed.js`, `fauna.js` and the animals' files | Picture, Speed |
 | The sky or the light (`skyOf` in `world.js`, `LOOKS`, `setLight`), or the colours a family is painted with | Picture with its Skies, Speed |
 | `main.js`, `eye.js` | Eye, Page |
+| `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html` | Page |
 
 Always first: `node --check` on every `.js` file in the root.
@@ -246,7 +247,7 @@ in 20 worlds on land and 13 under water, the worst of each, and the most it may 
 | Speed, up and down counted with it | 7.9 units/s (4.6 under water) | 5.3 | 8 |
 | Acceleration (uneven frames) | 4.4 units/s² (4.9) | 1.8 (2.4) | 6 |
 | Its change from one frame to the next, at 30 a second | 0.35 | 0.12 | no step that stands out |
-| Pan, and its change | 20 °/s, 25 °/s² | 8.6, 5.0 | |
+| Pan, and its change | 20 °/s, 25 °/s² | 6.3, 5.0 (8.6 until step 21) | |
 | Height over the ground; over a tree near it | 9.8 units; 3.8 | 9.9; 4.5 | not under 6; not under 2 |
 | Beside a kelp's blades | 0.1 units | 0.3 | not under 0 |
 | Pressing W in a look at 7 times: the lens | 0.22 a second | | 0.25 |
@@ -254,6 +255,40 @@ in 20 worlds on land and 13 under water, the worst of each, and the most it may 
 (The loop itself still goes through a kelp now and then, as before.) Does it keep its pace while it paints what it comes to: `tools/bench.html?seeds=168,29,30,14&steer=1&mp=2.07` in Firefox gives, for
 each world, drifting and then steered at full speed: frames a second / the middle / slowest 1% / longest time between two frames, in ms. On 2026-12-15
 all four gave 30.0 / 33 / 33 / 42 both ways: no frame was late that was not late in drifting too. `tools/bench.html` needs an uncovered window for it.
+
+### Sent to a name
+
+A click on a name in a list sends the eye to one of that kind (`visit.js`). `tools/visits.mjs` clicks every name of the worlds it is given, in node, with the page itself but nothing that
+draws (`tools/headless.mjs`); its head says how it is used and what it prints:
+
+```bash
+node --import ./tools/headless.mjs tools/visits.mjs 8 30 14 5 127:biome=alpine/season=summer/layout=valley bad=1
+```
+
+A world takes some 40 seconds and one core; run worlds side by side in processes of their own. What it must give: every name with a line at 60 px or more on a screen 768 high (an animal: as its strokes
+are really painted, its middle in the picture, for three seconds at the least), and the limits of a steered eye on the way there and back. Two worlds of every region and season (70), on 2026-12-15, the worst of each:
+
+| | There | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s | 5.6 | 8 |
+| Acceleration | 3.8 units/s² | 2.1 | 6 |
+| Its change from one frame to the next, at 30 a second (at 10) | 0.20 (0.65) | 0.11 (0.39) | no step that stands out |
+| The turn; times the lens | 7.1 °/s; 7.5 | 6.4; 6.8 | 8 |
+| The lens | 0.20 a second | 0.20 | 0.25 |
+| From the click until it first stands at 60 px | plants 20 s (nine of ten within 35), animals 36 (62), the longest 181 | back on the loop after some 60 to 85 s in all | |
+
+Of 1677 names 1654 could be clicked; 23 not: birds in the air, all but two of them. Of the 1654, two found nothing when they were clicked and one (an ibis far off) came to 55 px; seven reached 60 px for two to three
+and a half seconds only (birds, whales). A name may stand for two kinds (lesser flamingo, white stork, fin whale: on the ground or in the water, and in the air or the deep). Whatever is changed here: look for a value that is not a
+number after hundreds of visits with keys pressed in between; the eye never finds its way back from one.
+
+In the pane, `PW.send('Moose')` is a click on that name and `PW.visit` the state of it (`ph`: go, look, out, stay; `p`: the plan; `f`: how high the thing stands, as a share of the picture;
+`zoom`; `why` it ended); `PW.names()` the two lists, each name with `go`. Then look at it: is it the thing itself that one sees, at a height that shows its side, with nothing across it. Through a
+lens of five times and more, small things in the shadow of a tree showed the stroke of that shadow as a cloth over them; a fish is thin from before, a bird from the side of its wing.
+`PW.live(seconds, fps)` moves eye and animals without painting. The keys, the mouse and Space in the middle of it: another name on the way and in the look; W on the way and in the look; Space on the way (it stops; again: it goes on), before the
+click (it goes there and is held there) and in the look (it stays as long as it is held); a drag and an arrow on the way and in the look (the head comes back after two and a half seconds); N; a click in a closer look.
+`tools/bench.html?visit=1` in Firefox gives the cost of a frame with the lens in at five names of each world, and how the page keeps its pace on the way to one:
+in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
+and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent. (The title of a window is cut off after some 250 letters: two worlds at a time.)
 
 ## Speed
 
@@ -299,7 +334,7 @@ Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29
 
 ## Page
 
-At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
+At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L and G: each list must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who` and `#grows`, their top below 0), never both open, and they and the buttons go when the mouse rests (three seconds; nine with a list open) and are then out of the way of the mouse and of Tab; the next move, or the key, shows an open list again. The longest of 700 worlds are 13 animals (51, a reef) and 22 plants (66); those end 70 px over the foot of the window and begin at 519 and 418 of 768. Tab reaches a name, Enter is a click. N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
 
 ## Report
 

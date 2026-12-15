@@ -30,13 +30,22 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | N | A new world |
 | W, A, S, D | Go ahead, left, back and right from where the eye looks, anywhere in the world it visits, a bit faster than it drifts. It keeps its height over the ground and the trees by itself, and goes round the kelps under water. Eight seconds after the last key it goes back to its loop |
 | Arrow keys | Turn the head: left, right, up and down |
-| L | Who lives here: the plants and animals of this world, with their scientific names |
+| L | Who lives here: the animals of this world, with their scientific names |
+| G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
+| A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. `?fps=60` in the address sets it for one visit |
 | Drag | Look round; the eye finds its own way back after a few seconds |
 
 W, A, S and D are meant by their place on the keyboard: on a French one they are Z, Q, S and D.
+
+**Where a click on a name takes the eye.** It picks one of the kind that is near and stands clear, travels there at the speed of a steered eye, comes down to about its
+height at a place with nothing in the way, and the lens draws in. It looks for a quarter of a minute and goes back. Beside a school of fish, a turtle or a ray it swims along; a
+whale it waits for, as long as that stays under; birds in the air it meets where they will pass. W, A, S or D on the way, or while it looks, takes the eye over, and another name sends
+it there instead. Space stops it on the way, and goes on; pressed while it looks, it stays and watches for as long as you like. An eye that was held
+when the name was clicked goes there and is held there. The mouse and the arrow keys look round meanwhile; after a moment the eye turns back to what it was sent to. A name without a line under it cannot
+be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world, and a name becomes a link then).
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
 
@@ -114,8 +123,10 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page, the keys, and how the eye looks closer at a herd |
-| `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back |
+| `index.html`, `main.js` | The page, the two lists, the keys, and how the eye looks closer at a herd |
+| `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
+| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves |
+| `sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
 | `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
