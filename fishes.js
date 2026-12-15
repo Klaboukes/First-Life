@@ -98,12 +98,27 @@ function way(g,M,th){const c=Math.cos(th),s=Math.sin(th),R=g.rad,a1=2*th+g.r*6,a
  WY[0]=g.cx+c*Rx+M.A*sm1;WY[1]=g.cz+s*Rz+M.A*.8*cm2;
  WY[2]=-s*Rx+c*R*2*w*c1+M.A*M.k1*cm1;WY[3]=c*Rz-s*R*3*w*s2-M.A*.8*M.k2*sm2;
  WY[4]=-c*Rx-4*s*R*w*c1-c*R*4*w*s1-M.A*M.k1*M.k1*sm1;WY[5]=-s*Rz-6*c*R*w*s2-s*R*9*w*c2-M.A*.8*M.k2*M.k2*cm2}
+/* A SCHOOL THAT LINGERS. Barracuda and jacks hang in the water in a school by day, batfish and amberjack come up to a diver and
+   circle, bannerfish, blacksmith, halfmoon and opaleye hang in the water where it brings them food: such a school, when the eye comes within
+   30 m of it, slows to a drift of .2 m/s while the eye stays within 45 m and a minute or so after (four minutes at the most), then goes on,
+   and not again for some minutes. Its pace eases in two stages, over some ten seconds: the eye can look closer at it (main.js), as it
+   cannot at a school going by at its pace */
+const LINGER={Caranx:1,Seriola:1,Sphyraena:1,Platax:1,Heniochus:1,Chromis:1,Girella:1,Medialuna:1},DRIFT=.2;
+function linger(G,d,time,dt){if(G.pace===undefined){G.pace=G.pace1=1;G.lin=0;G.lt=-1e9;G.gap=0;G.wt=time}
+ let want=1;if(LINGER[frame(d).genus]&&!d.hover&&!G.show&&G.ox!==undefined){const dd=Math.hypot(G.ox-cam.x,G.oz-cam.z,(G.y===null?cam.y:G.y)-cam.y);
+  if(G.lin>0){G.lin-=dt;G.lon+=dt;if(dd<45&&G.lon<240)G.lin=Math.max(G.lin,20);if(dd>60)G.lin=0;if(G.lin<=0){G.lt=time;G.gap=150+rnd()*150}}
+  else if(dd<30&&time-G.lt>G.gap){G.lin=60+rnd()*40;G.lon=0}
+  if(G.lin>0)want=Math.min(1,DRIFT/(d.speed||1.5))}
+ const k=Math.min(1,dt/4.5);G.pace1+=(want-G.pace1)*k;G.pace+=(G.pace1-G.pace)*k;
+ /* the clock of its slow sways goes with its pace, so that a fish that drifts does not slide about as fast as one that swims on */
+ G.wt+=Math.min(dt,.1)*G.pace}
 /* the school as a whole, each frame: where its middle is (into o: x, z, how far it reaches), how high it swims */
-export function school(G,d,time,dt,o){const g=G.g,S=d.size,n=G.list.length,sp=d.speed||1.5;
- if(!G.m){G.len=Math.cbrt(n)*S*2.6+S*2;G.wid=n>2?Math.cbrt(n)*S*1.2+S*.5:S*.4*n;const lam=clamp(4*Math.max(sp*sp/.3,4*G.wid,8*S),30,300);
+export function school(G,d,time,dt,o){const g=G.g,S=d.size,n=G.list.length;linger(G,d,time,dt);const sp=(d.speed||1.5)*G.pace;
+ if(!G.m){const sp=d.speed||1.5;G.len=Math.cbrt(n)*S*2.6+S*2;G.wid=n>2?Math.cbrt(n)*S*1.2+S*.5:S*.4*n;const lam=clamp(4*Math.max(sp*sp/.3,4*G.wid,8*S),30,300);
   G.m={w:.12*Math.min(1,2.2/sp),A:.025*lam,k1:TAU*g.rad/lam,k2:TAU*g.rad/lam*.63,p1:g.r*11,p2:g.r*17};G.th=g.ph+g.dir*time*sp/g.rad}
- /* it goes on along its way at its own pace, however the way bends */
+ /* it goes on along its way at its pace, however the way bends */
  let cx=g.cx,cz=g.cz;if(!d.hover&&!G.show){way(g,G.m,G.th);G.vm=Math.hypot(WY[2],WY[3])||1;G.th+=g.dir*sp*Math.min(dt,.1)/G.vm;way(g,G.m,G.th);G.vm=Math.hypot(WY[2],WY[3])||1;cx=WY[0];cz=WY[1]}
+ G.ox=cx;G.oz=cz;
  /* hovering fish all face a little into the water that goes by, and that turns slowly */
  G.cur=g.ph+Math.sin(time*.011+g.r*5)*1.4;
  if(!G.show){const gy=Math.min(H(cx,cz)+g.alt,SURF-1.5-S*.5);G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.3)}
@@ -115,11 +130,11 @@ export function school(G,d,time,dt,o){const g=G.g,S=d.size,n=G.list.length,sp=d.
 export function swim(G,a,d,dt,time,fresh){const B=frame(d),s=d.size*a.s,g=G.g;fresh=fresh||a.am===undefined;
  if(G.show)return show(G,a,d,B,s,dt);
  if(d.hover)return hover(G,a,d,B,s,dt,time,fresh);
- const sp=d.speed||1.5,dir=g.dir,lag=(a.r-.5)*G.len+Math.sin(time*.031+a.ph*3)*Math.min(s*1.5,2),th=G.th-dir*lag/G.vm;way(g,G.m,th);
+ const sp=d.speed||1.5,dir=g.dir,wt=G.wt,lag=(a.r-.5)*G.len+Math.sin(wt*.031+a.ph*3)*Math.min(s*1.5,2),th=G.th-dir*lag/G.vm;way(g,G.m,th);
  const vx=WY[2]*dir,vz=WY[3]*dir,vm=Math.hypot(vx,vz)||1,tx=vx/vm,tz=vz/vm,kap=(WY[2]*WY[5]-WY[3]*WY[4])*dir/(vm*vm*vm);
- const lat=(a.r2-.5)*G.wid*2+Math.sin(time*.047+a.ph)*Math.min(s*1.2,1.5),q=1-kap*lat;
- a.x=WY[0]-tz*lat;a.z=WY[1]+tx*lat;a.h=Math.atan2(tz,tx);a.k=kap/Math.max(q,.2);a.v=sp*vm/G.vm*q;
- const up=(a.sd-.5)*Math.min(G.wid*1.2,4)+Math.sin(time*.06+a.ph*3)*Math.min(s*.6,1);let yT=G.y+up;
+ const lat=(a.r2-.5)*G.wid*2+Math.sin(wt*.047+a.ph)*Math.min(s*1.2,1.5),q=1-kap*lat;
+ a.x=WY[0]-tz*lat;a.z=WY[1]+tx*lat;a.h=Math.atan2(tz,tx);a.k=kap/Math.max(q,.2);a.v=sp*G.pace*vm/G.vm*q;
+ const up=(a.sd-.5)*Math.min(G.wid*1.2,4)+Math.sin(wt*.06+a.ph*3)*Math.min(s*.6,1);let yT=G.y+up;
  /* low over the floor: clear of it here and a little ahead; the height it makes for moves no faster than .3 m/s */
  if(g.alt<8){if((a.ft-=dt)<=0||a.fy===undefined){a.ft=.5+a.r*.4;const q=2+sp*1.5;a.fy=Math.max(H(a.x,a.z),H(a.x+tx*q,a.z+tz*q))}a.fs=a.fs===undefined||fresh?a.fy:a.fs+(a.fy-a.fs)*Math.min(1,dt*1.2);yT=Math.max(yT,a.fs+s*.8)}
  yT=Math.min(yT,SURF-1.2-s*.3);
