@@ -93,10 +93,10 @@ function through(ax,az,y0,ex,ey,ez){const dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),
  return Math.exp(-k)}
 /* do grass or the plants that stand by them hide the animals of a herd, seen from (ex, ey, ez): two fifths of their height up must be seen through the
    grass, and the line to the middle of each pass the plants by. A plant is a post of its height and crown, as for a picture (portrait, below);
-   under the crown of a tree (where its frame in trees.js puts it, else from CROWN of its height up, by its form) only its trunk stands */
-const CROWN={round:.3,birch:.4,pine:.5,baobab:.55,umbrella:.75,palm:.8};
+   under the crown of a tree (where its frame in trees.js puts it, else from CROWN of its height up, by its form) only its trunk stands; a low palm's fronds rise from the ground */
+const CROWN={round:.3,birch:.4,pine:.5,baobab:.55,umbrella:.75,palm:.6};
 function hidden(h,ex,ey,ez,list=W.plants){const A=h.size*1.15,posts=[];
- for(const p of list){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>h.r+14)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),cf=D.small?null:crownFoot(D),lo=D.small?0:cf?cf[0]:CROWN[D.form]||0;
+ for(const p of list){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>h.r+14)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),cf=D.small?null:crownFoot(D),lo=D.small?0:cf?cf[0]:D.low?0:CROWN[D.form]||0;
   posts.push([p.x,p.z,p.y,ph,Math.max(.4,ph*(D.w||.3)*.6),p.y+ph*lo,cf?Math.max(.2,ph*cf[1]*.5):Math.max(.2,ph*.03)])}
  const swim=h.G.d.form==='swim',at=(ax,az,ay)=>{if(!W.under&&!swim&&through(ax,az,ay+A*.4,ex,ey,ez)<.55)return true;
   const y=ay+A*.5,dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d,sl=(ey-y)/d;

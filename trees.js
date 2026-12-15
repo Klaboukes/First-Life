@@ -292,6 +292,11 @@ function baobab(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),w=h*q(.3,.38),th=h*
 export function crownFoot(d){const B=frame(d);if(!B)return null;
  if(B.kind==='baobab')return[.55,.34];if(B.kind==='umbrella')return[.62,.06];if(B.kind==='pine')return[B.clear,.04];if(B.kind==='spire')return[B.foot,.03];
  return[Math.max(.04,1-B.deep*1.04),.045*B.tw*(B.stems>1?1.6:1)]}
+/* the same hand lent on to shrubs.js, for the plants that carry no crown on a trunk: the brush and dice of flora.js, the plant's foot and
+   height, how far its top sways, and whether its leaf is needles */
+export function hand(brush,rnd,x,y,z,h,sw,needle=0){ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;SW=sw;NEEDLE=needle}
+export const needles=v=>{NEEDLE=v};
+export {S,wood,twigs,snowOn,lump,touch,lighter};
 /* paint a tree with a crown at (x, y, z), h high, with the brush of flora.js. Gives false where this file does not paint that kind */
 export function tree(brush,rnd,x,y,z,h,f,sv,den){const B=frame(f.def);if(!B)return false;ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;NEEDLE=0;
  SW=h*(B.kind==='spire'?.01:B.kind==='pine'?.01:B.kind==='umbrella'?.008:B.kind==='baobab'?.004:.012);
