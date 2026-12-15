@@ -28,7 +28,7 @@ const share=(S,d,Z)=>S*Z/(d*2*TAN25),lensFor=(S,d,f)=>clamp(f*d*2*TAN25/S,1,ZMAX
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),slow=()=>{let t=performance.now();return()=>performance.now()-t>1.2&&(t=performance.now(),true)};
 let W=null,now=0,RM=165,low=null,reg=null,hunt=null,again=null,loose=0,tellAll=()=>{};
 /* the state of a visit. ph: '' none, 'go' on its way, 'look' there with the lens in, 'out' the lens opens, 'stay' held there. lens: ln of how far it is drawn in */
-export const visit={e:null,ph:'',p:null,t:0,hold:0,hand:0,stay:false,zoom:1,lens:{d:0,v:0,c:0},why:'',f:0,seen:1,up:0,hid:0,chk:0,tries:0,want:null};
+export const visit={e:null,ph:'',p:null,t:0,hold:0,hand:0,stay:false,zoom:1,lens:{d:0,v:0,c:0},why:'',f:0,seen:1,up:0,hid:0,chk:0,tries:0,moved:0,got:false,want:null};
 const V=visit;
 
 /* THE NAMES of the two lists: what stands in this world and nothing else. go: can the eye be sent to it (null: not yet known) */
@@ -47,7 +47,7 @@ function* register(){const g=plots(RM+6);let r;while(!(r=g.next()).done)yield;lo
 export function send(e){if(!e||!e.go)return;
  /* what it is already at: it stays a little longer */
  if(V.e===e&&(V.ph==='go'||V.ph==='look')){V.hold=Math.max(V.hold,LOOK);return}
- V.stay=eye.pause;eye.pause=false;V.want=e;V.tries=0;again=null;hunt=search(e)}
+ V.stay=eye.pause;eye.pause=false;V.want=e;V.tries=V.moved=0;V.got=false;again=null;hunt=search(e)}
 /* what is sought when a name is clicked: as for the list; if the animals have just gone behind something, a place from which less of one shows will do; and else again some seconds later */
 function* twice(e){for(let k=0;k<3;k++){loose=k;const p=yield* planOf(e);if(p)return p}return null}
 function* search(e){for(let k=0;k<10;k++){const p=yield* twice(e);if(p)return p;const t=now+3;while(now<t)yield}return null}
@@ -65,8 +65,8 @@ const trip=(x,z,y)=>Math.max(Math.hypot(x-eye.x,z-eye.z)/(pace()*.93)+4.5,Math.a
 function free(x,z,y,r1){const L=around(x,z,r1+6),dx=eye.x-x,dz=eye.z-z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,top=Math.max(eye.y,y+8),len=Math.min(d,r1);
  for(const q of L){const ax=q[0]-x,az=q[1]-z,s=clamp(ax*ux+az*uz,0,len),lat=Math.hypot(ax-ux*s,az-uz*s),ry=lerp(y,top,smooth(3,r1,s)),g=UNDER?1.1:1.6;if(lat<q[4]+g&&q[2]+q[3]+(UNDER?.4:1)>ry&&(s<4||!UNDER))return false}
  return true}
-/* over how many units it sinks to y, the sooner the higher it comes from: none where every way down is barred */
-const sink=(x,z,y)=>{for(const r of UNDER?[9,5]:[clamp((eye.y-y)*1.8,13,70),26,13])if(free(x,z,y,r))return r;return 0};
+/* over how many units it sinks or climbs to y, the sooner the further that is: none where every way there is barred */
+const sink=(x,z,y)=>{const h=Math.abs(eye.y-y);for(const r of UNDER?[clamp(h*3.2,9,80),9,5]:[clamp(h*1.8,13,70),26,13])if(free(x,z,y,r))return r;return 0};
 /* how much of the picture a crown or a shrub close before the eye would take, at the side of what it looks at */
 function crowded(p,t,posts){let w=0;const dx=t.x-p.x,dz=t.z-p.z,d=Math.hypot(dx,dz)||1,near=UNDER?3:12;for(const q of posts){if(q[7]===t.me)continue;const ax=q[0]-p.x,az=q[1]-p.z,f=(ax*dx+az*dz)/d;if(f<0||f>near)continue;
   const lat=Math.abs(ax*dz-az*dx)/d-q[4],side=f*TAN25*1.8/p.Z;if(lat<side&&q[2]+q[3]>p.y-f*TAN25/p.Z&&q[5]<p.y+f*TAN25/p.Z)w=Math.max(w,.9*(1-f/near)+.15)}return w}
@@ -111,7 +111,10 @@ const SEAF={school:1,glide:1,jelly:1},AIRF={flock:1,soar:1},CETF={whale:1,dolphi
 /* an animal as a thing to look at: its place, how high and how long it is */
 const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}else if(CETF[f]){o[0]=a.P[15];o[1]=SEA+d.size*.03;o[2]=a.P[17]}else{const s=d.size*(a.s||1);o[0]=a.x;o[1]=f==='swim'?SEA+s*.18:(a.by!==undefined&&f==='wader'?a.by:a.y)+s*.55;o[2]=a.z}return o};
 const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s,w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};
-function* beasts(e){const Gs=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length),f=Gs.length?Gs[0].d.form:'';if(!Gs.length)return null;
+function* beasts(e){const all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
+ /* one name may stand for two: lesser flamingos that wade and lesser flamingos in the air. Those on the ground first */
+ for(const f of [...new Set(all.map(G=>G.d.form))].sort((a,b)=>(AIRF[a]||0)-(AIRF[b]||0))){const p=yield* beast(all.filter(G=>G.d.form===f),f);if(p)return p}return null}
+function* beast(Gs,f){
  /* what swims or flies is put where it is only once the land is painted */
  if(SEAF[f]||CETF[f])while(now<T0+9.8)yield;
  return CETF[f]?yield* whales(Gs):AIRF[f]||Gs[0].d.speed>4.6?yield* birds(Gs):f==='glide'||f==='school'&&!Gs[0].d.hover?yield* along(Gs):yield* still(Gs)}
@@ -124,8 +127,8 @@ function* still(Gs){const c=[],tick=slow(),sea=UNDER;
  c.sort((p,q)=>p.k-q.k);let best=null,n=0;
  for(const q of c){if(best&&(q.k>best.w||n>6)||n>30)break;n++;if(tick())yield;const G=q.G,d=G.d;let t;
   if(q.blind){const g=G.g,y=Math.min(groundAt(W,g.cx,g.cz)+g.alt,SURF-3);t={x:g.cx,y,z:g.cz,h:.3,w:.3}}else t=thing(q.a,d);
-  const S=(d.size||d.span)*(q.a.s||1),b=sea?clamp(S*9,3.4,sight()*.3):clamp(S*12,8,38),swim=d.form==='swim',fr=sea?clamp(.15+S*.1,.2,.3):swim?.33:d.form==='wader'?.3:lerp(.19,.25,smooth(.3,1,S));   /* a bird on the water is measured from bill to tail, and shows little more than half of that */
-  const s=yield* stands(t,S,{ds:[b,b*1.4,b*.75,b*2,b*3,b*5,b*8],f:fr,least:swim?LEAST*1.7:LEAST,bias:q.k,es:sea?[.08,.25,-.12]:swim?[.2,.12,.3]:[.18,.1,.28,.4,.55],top:sea?.5:.62,best:sea?.08:S<.5?.28:.18,side:d.form==='jelly'?undefined:q.a.h});
+  const S=(d.size||d.span)*(q.a.s||1),b=sea?clamp(S*9,3.4,sight()*.3):clamp(S*12,8,38),swim=d.form==='swim',fr=sea?clamp(.15+S*.1,.25,.32):swim?.33:d.form==='wader'?.3:lerp(.19,.25,smooth(.3,1,S));   /* a bird on the water is measured from bill to tail, and shows little more than half of that */
+  const s=yield* stands(t,S,{ds:[b,b*1.4,b*.75,b*2,b*3,b*5,b*8],f:fr,least:LEAST*(swim?2.6:sea?1:d.form==='wader'?1.8:1.3),bias:q.k,es:sea?[.08,.25,-.12]:swim?[.2,.12,.3]:[.18,.1,.28,.4,.55],top:sea?.5:.62,best:sea?.08:S<.5?.28:.18,side:d.form==='jelly'?undefined:q.a.h});
   if(s&&(!best||s.w<best.w)){best={...s,mode:'still',G,a:q.a,S,f:fr,t,def:d,aim:o=>q.blind&&best.a.px===undefined?(o[0]=t.x,o[1]=t.y,o[2]=t.z):spotOf(best.a,d,o)};if(q.blind)best.look=true}}
  return best}
 
@@ -136,14 +139,14 @@ function* along(Gs){let best=null;const tick=slow();
  for(const G of Gs){const d=G.d,S=d.size||d.span;
   /* a grown one, at the side of the school */
   const a=G.list.reduce((p,q)=>q.s>.8&&(p.s<=.8||Math.abs(q.r2-.5)>Math.abs(p.r2-.5))?q:p);
-  const b=clamp(3.2+4.2*S,4.5,sight()*.34),f=clamp(.13+S*.12,.15,.5);
+  const b=clamp(3.2+4.2*S,4.5,sight()*.34),f=clamp(.17+S*.11,.2,.5);
   /* from where it is now, and some seconds on: the first place the eye can be at as soon as the school */
   let s=0,x=0,z=0;for(let i=0;i<40;i++){s=i*1.5;const c=ahead(G,s);if(c){x=c[0];z=c[1]}else if(a.px!==undefined){x=a.px;z=a.pz}else{x=G.g.cx;z=G.g.cz}if(trip(x,z,eye.y)<s+3)break}
   const hd=ahead(G,s)?Math.atan2(WY[3]*G.g.dir,WY[2]*G.g.dir):a.h||0,y=G.y!==undefined&&G.y!==null?G.y:a.py!==undefined?a.py:groundAt(W,x,z)+G.g.alt;
   const t={x,y:y-S*.2,z,h:S*.4,w:S*.7};
-  for(const side of [1,-1])for(const fw of [.35,0,.8,-.4])for(const k of [1,1.5]){const D=b*k,an=hd+side*(TAU/4-fw),px=x+Math.cos(an)*D,pz=z+Math.sin(an)*D;if(tick())yield;if(!inReach(px,pz))continue;const g=lowest(W,px,pz),py=clamp(y+D*.06,g,SURF-2.2);if((py-y)/D>.7)continue;
+  for(const side of [1,-1])for(const fw of [.35,0,.8,-.4])for(const k of [1,1.5,.6]){const D=b*k,an=hd+side*(TAU/4-fw),px=x+Math.cos(an)*D,pz=z+Math.sin(an)*D;if(tick())yield;if(!inReach(px,pz))continue;const g=lowest(W,px,pz),py=clamp(y+D*.06,g,SURF-2.2);if((py-y)/D>.7)continue;
    const sh=shown(t,px,py,pz,around(x,z,D+4),true),Z=lensFor(S,D,f);if(share(S,D,Z)<LEAST)continue;const w0=trip(px,pz,py)*.055+(1-sh)*2.5+Math.abs(fw-.35)*.4+(k-1)*.6+(Math.hypot(px-eye.x,pz-eye.z)>Math.hypot(x-eye.x,z-eye.z)?.6:0);
-   if(sh>[.3,.1,0][loose]&&(!best||w0<best.w))best={mode:'along',G,a,S,f,d:D,Z,w:w0,x:px,z:pz,y:py,r1:9,ox:Math.cos(an)*D,oz:Math.sin(an)*D,oy:D*.06,def:d,t,aim:o=>{const A=best.a;if(A.px===undefined){o[0]=x;o[1]=y;o[2]=z}else spotOf(A,d,o)}}}}
+   if(sh>[.3,.1,0][loose]&&(!best||w0<best.w))best={mode:'along',G,a,S,f,d:D,Z,w:w0,x:px,z:pz,y:py,r1:sink(px,pz,py)||9,ox:Math.cos(an)*D,oz:Math.sin(an)*D,oy:D*.06,def:d,t,aim:o=>{const A=best.a;if(A.px===undefined){o[0]=x;o[1]=y;o[2]=z}else spotOf(A,d,o)}}}}
  return best}
 
 /* WHALES: the one that comes up soonest after the eye is there, and a place over the water beside where that will be */
@@ -171,22 +174,22 @@ function* birds(Gs){let best=null;const tick=slow(),t0=now-T0,P=[0,0,0];
    if(fish)swimsTo(G,G.list[i],X);else for(let k=0;k<NS;k++){birdAt(G,d,i,t0+k*ST,ys[k],P);X.set(P,k*3)}if(tick())yield;
    for(let k=24;k<NS-24;k+=4){const o=k*3,vx=X[o+3]-X[o-3],vz=X[o+5]-X[o-1],ul=Math.hypot(vx,vz)||1,v=ul/ST/2;if(tick())yield;
     for(const be of fish?ABEAM:BEARS){const c=Math.cos(be),n=Math.sin(be),ux=(vx*c-vz*n)/ul,uz=(vz*c+vx*n)/ul;
-     for(const D of fish?[12,17,24,32]:[28,40,56,76,100]){const x=X[o]+ux*D,z=X[o+2]+uz*D;if(!inReach(x,z))continue;const go=Math.hypot(x-eye.x,z-eye.z)/(pace()*.93)+4.5,y=fish?clamp(X[o+1]-D*.06,lowest(W,x,z),SURF-2.2):Math.max(height(x,z)+5,X[o+1]-D*.22);if(k*ST<go)continue;
-      for(const f of [LEAST*1.45,LEAST*1.9,LEAST*2.7]){const Z=Math.max(1,f*2*TAN25*D/S);if(Z>ZMAX)continue;
+     for(const D of fish?[22,28,36]:[28,40,56,76,100]){const x=X[o]+ux*D,z=X[o+2]+uz*D;if(!inReach(x,z))continue;const go=Math.hypot(x-eye.x,z-eye.z)/(pace()*.93)+4.5,y=fish?clamp(X[o+1]-D*.06,lowest(W,x,z),SURF-2.2):Math.max(height(x,z)+5,X[o+1]-D*.22);if(k*ST<go)continue;
+      for(const f of fish?[LEAST*1.15,LEAST*1.5,LEAST*2]:[LEAST*1.45,LEAST*1.9,LEAST*2.7]){const Z=Math.max(1,f*2*TAN25*D/S);if(Z>ZMAX)continue;
        /* not if it goes by faster than the head may turn and the picture is wide, and nothing that could not be better than what there is */
        const hf=TAN25/Z,w0=k*ST*.02-1.9-Math.abs(n)*1.3+Z*.07;if(v*Math.abs(n)/D>5.5*TAU/360/Z+hf*1.9/SPAN||best&&w0>=best.w)continue;
        const r=passes(X,k,x,y,z,S,Z);if(!r)continue;
        /* the eye has to be there, its head turned and the lens drawn in, before they come */
        const t=Math.max(trip(x,z,y),Math.abs(wrap(r[2]-cam.yaw))*57.3/5.2+3)+Math.log(Z)/ZRATE+1.5,j0=Math.max(r[0],Math.ceil(t/ST));if(r[1]-j0<SPAN/ST)continue;
-       const len=(r[1]-j0)*ST,w=w0+1.9-Math.min(len,12)*.16+(c<0?.25:0)+(fish||skyAt(x,y,z,r[2]+r[4]*len/2,r[3]+r[5]*len/2)?0:.6);if(best&&w>=best.w||!free(x,z,y,13))continue;
+       const len=(r[1]-j0)*ST,w=w0+1.9-Math.min(len,12)*.16+(c<0?.25:0)+(fish||skyAt(x,y,z,r[2]+r[4]*len/2,r[3]+r[5]*len/2)?0:.6);if(best&&w>=best.w)continue;const r1=sink(x,z,y);if(!r1)continue;
        const pl=around(x,z,60);let ok=true;for(const j of [j0,(j0+r[1])>>1,r[1]])if(shown({x:X[j*3],y:X[j*3+1]-.2,z:X[j*3+2],h:.4,w:S},x,y,z,pl,true)<.8)ok=false;if(!ok)continue;
-       best={mode:'air',G,a:G.list[i],i,S,d:D,Z,f,x,z,y,r1:13,w,def:d,t0:T0+(t0+r[0]*ST),t1:T0+(t0+j0*ST),t2:T0+(t0+r[1]*ST),line:r.slice(2),len}}}}}
+       best={mode:'air',G,a:G.list[i],i,S,d:D,Z,f,x,z,y,r1,w,def:d,t0:T0+(t0+r[0]*ST),t1:T0+(t0+j0*ST),t2:T0+(t0+r[1]*ST),line:r.slice(2),len}}}}}
   if(tick())yield}}
  return best}
 /* the way of a fish of a school that travels, as fishes.js has it swim */
-function swimsTo(G,a,X){const g=G.g,d=G.d,lag=(a.r-.5)*G.len,lat=(a.r2-.5)*G.wid*2;let th=G.th;
- for(let k=0;k<NS;k++){way(g,G.m,th);const vm=Math.hypot(WY[2],WY[3])||1;way(g,G.m,th-g.dir*lag/vm);const l=Math.hypot(WY[2],WY[3])||1;X[k*3]=WY[0]-WY[3]*g.dir/l*lat;X[k*3+2]=WY[1]+WY[2]*g.dir/l*lat;X[k*3+1]=a.py===undefined?G.y:a.py;
-  for(let j=0;j<5;j++){way(g,G.m,th);th+=g.dir*(d.speed||1.5)*ST/5/(Math.hypot(WY[2],WY[3])||1)}}}
+function swimsTo(G,a,X){const g=G.g,d=G.d,lag=(a.r-.5)*G.len,lat=(a.r2-.5)*G.wid*2,up=a.py===undefined?0:a.py-G.y;let th=G.th,y=G.y;
+ for(let k=0;k<NS;k++){way(g,G.m,th);const vm=Math.hypot(WY[2],WY[3])||1;way(g,G.m,th-g.dir*lag/vm);const l=Math.hypot(WY[2],WY[3])||1;X[k*3]=WY[0]-WY[3]*g.dir/l*lat;X[k*3+2]=WY[1]+WY[2]*g.dir/l*lat;X[k*3+1]=y+up;
+  for(let j=0;j<5;j++){way(g,G.m,th);y+=(Math.min(groundAt(W,WY[0],WY[1])+g.alt,SURF-1.5-d.size*.5)-y)*.3*ST/5;th+=g.dir*(d.speed||1.5)*ST/5/(Math.hypot(WY[2],WY[3])||1)}}}
 /* from which sides of its way a bird is looked at: from ahead of it, and the more from the side the better it shows; or from behind.
    A fish is thin from before: it is seen from the side or it is not seen */
 const BEARS=[.75,-.75,.4,-.4,0,Math.PI-.6,Math.PI+.6],ABEAM=[1.1,-1.1,.85,-.85,1.5,-1.5,Math.PI-.9,Math.PI+.9];
@@ -194,7 +197,7 @@ const BEARS=[.75,-.75,.4,-.4,0,Math.PI-.6,Math.PI+.6],ABEAM=[1.1,-1.1,.85,-.85,1
 const skyAt=(x,y,z,yaw,pitch)=>{const s=Math.sin(yaw),c=-Math.cos(yaw),t=Math.tan(pitch-.03);for(let d=40;d<900;d*=1.35)if(height(x+s*d,z+c*d)>y+t*d)return false;return pitch>-.02};
 /* the samples from which to which the bird of way X is in an even sweep of the picture, about sample k, seen from (x, y, z) through lens Z; and that sweep: the yaw and pitch at the first, and how fast each changes */
 const AZ=new Float64Array(NS),EL=new Float64Array(NS);
-function passes(X,k,x,y,z,S,Z){const half=Math.atan(TAN25/Z),hx=Math.min(half*clamp(camera.aspect,.6,1.8)*.8,.8),hy=half*.62,most=5.5*TAU/360/Z,ok=j=>{const o=j*3,dx=X[o]-x,dz=X[o+2]-z,h=Math.hypot(dx,dz),d=Math.hypot(h,X[o+1]-y);if(d<(UNDER?4:9)||share(S,d,Z)<LEAST*1.33)return false;AZ[j]=Math.atan2(dx,-dz);EL[j]=Math.atan2(X[o+1]-y,h);return EL[j]<.75};
+function passes(X,k,x,y,z,S,Z){const half=Math.atan(TAN25/Z),hx=Math.min(half*clamp(camera.aspect,.6,1.8)*.8,.8),hy=half*.62,most=5.5*TAU/360/Z,ok=j=>{const o=j*3,dx=X[o]-x,dz=X[o+2]-z,h=Math.hypot(dx,dz),d=Math.hypot(h,X[o+1]-y);if(d<(UNDER?4:9)||share(S,d,Z)<LEAST*(UNDER?1.05:1.33))return false;AZ[j]=Math.atan2(dx,-dz);EL[j]=Math.atan2(X[o+1]-y,h);return EL[j]<.75};
  if(!ok(k))return null;let a=k,b=k;const base=AZ[k];AZ[k]=0;let r0=0,e0=EL[k],rz=0,re=0;
  const fit=(a,b)=>{const T=(b-a)*ST||1;rz=clamp((AZ[b]-AZ[a])/T,-most,most);re=clamp((EL[b]-EL[a])/T,-most*.6,most*.6);let lo=1e9,hi=-1e9,l2=1e9,h2=-1e9;for(let j=a;j<=b;j++){const u=AZ[j]-rz*(j-a)*ST,v=EL[j]-re*(j-a)*ST;if(u<lo)lo=u;if(u>hi)hi=u;if(v<l2)l2=v;if(v>h2)h2=v}r0=(lo+hi)/2;e0=(l2+h2)/2;return hi-lo<hx*1.7&&h2-l2<hy*1.7};
  let go=3,s=null;while(go&&b-a<32){
@@ -218,14 +221,18 @@ export function tend(dt,time){now=time;
  return V.zoom}
 /* looks after the eye on its way and as it looks: where to, what at, and how far the lens may draw in. Gives ln of the lens */
 function attend(p,dt){const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.turn[1];V.hand=hand?2.5:Math.max(0,V.hand-dt);
- const air=p.mode==='air';if(!air)p.aim(A);
+ const air=p.mode==='air';if(!air)p.aim(A);if(!air&&!Number.isFinite(A[0]+A[1]+A[2]))return out('lost');
  /* what it looks at, smoothed, and how fast that moves; another one of the herd is taken up without a jump */
  if(!air){const k=Math.min(1,dt/.5);if(M.a!==p){M.a=p;M.x=A[0];M.y=A[1];M.z=A[2];M.vx=M.vy=M.vz=M.ry=M.rp=0;M.mem=p.a}
   if(M.mem!==p.a){M.mem=p.a;M.x=A[0];M.y=A[1];M.z=A[2]}
   const ox=M.x,oy=M.y,oz=M.z;M.x+=(A[0]-M.x)*k+M.vx*dt*(1-k);M.y+=(A[1]-M.y)*k+M.vy*dt*(1-k);M.z+=(A[2]-M.z)*k+M.vz*dt*(1-k);
   if(dt>0){const q=Math.min(1,dt/1.2),u=(M.x-ox)/dt,v=(M.y-oy)/dt,w=(M.z-oz)/dt,l=Math.hypot(u,v,w);if(l<9){M.vx+=(u-M.vx)*q;M.vy+=(v-M.vy)*q;M.vz+=(w-M.vz)*q}}}
  const dx=M.x-eye.x,dz=M.z-eye.z,dh=Math.hypot(dx,dz),d=Math.hypot(dh,M.y-eye.y);let Z=p.Z,err;
- if(air){const [y0,e0,ry,rp]=p.line,s=clamp(now-p.t0,p.t1-p.t0-3,p.t2-p.t0+2),on=now>p.t1-3&&now<p.t2+2;eye.gaze={yaw:y0+ry*s,pitch:e0+rp*s,ry:on?ry:0,rp:on?rp:0,off:V.hand>0}}
+ if(air){const [y0,e0,ry,rp]=p.line,s=clamp(now-p.t0,p.t1-p.t0-3,p.t2-p.t0+2),on=now>p.t1-3&&now<p.t2+2;
+  /* where a fish really is by then may differ a little from what was reckoned (a bird is where it was reckoned to be): the sweep is shifted, so that it stays inside the picture */
+  if(p.a.px!==undefined&&now>p.t1-1&&now<p.t2+1){const a=p.a,f=a.px!==undefined,h=Math.atan(TAN25/Math.max(V.zoom,1.2)),u=(f?a.px:a.x)-eye.x,v=(f?a.pz:a.z)-eye.z,w=(f?a.py:a.y)-eye.y,k=Math.min(1,dt*1.5),out=(e,m)=>Math.abs(e)>m&&Math.abs(e)<.8?e-Math.sign(e)*m:0;
+   p.oy=(p.oy||0)+out(wrap(Math.atan2(u,-v)-y0-ry*s-(p.oy||0)),h*.75)*k;p.op=(p.op||0)+out(Math.atan2(w,Math.hypot(u,v))-e0-rp*s-(p.op||0),h*.5)*k}
+  eye.gaze={yaw:y0+ry*s+(p.oy||0),pitch:e0+rp*s+(p.op||0),ry:on?ry:0,rp:on?rp:0,off:V.hand>0}}
  else{const ev=eye.free?[eye.px.v,eye.vy,eye.pz.v]:[0,0,0],rx=M.vx-ev[0],rz=M.vz-ev[2],ry=(rz*dx-rx*dz)/Math.max(dh*dh,1),pt=Math.atan2(M.y-eye.y,dh),rp=((M.vy-ev[1])*dh-(M.y-eye.y)*(rx*dx+rz*dz)/Math.max(dh,1))/Math.max(d*d,1),q=V.hand?0:1;
   M.ry+=(ry-M.ry)*Math.min(1,dt/.5);M.rp+=(rp-M.rp)*Math.min(1,dt/.5);const lim=.12;eye.gaze={yaw:Math.atan2(dx,-dz),pitch:pt,ry:clamp(M.ry,-lim,lim),rp:clamp(M.rp,-lim,lim),off:!q};Z=lensFor(p.S,d,p.f)}
  /* ALONG: the place beside it moves with it */
@@ -241,13 +248,16 @@ function attend(p,dt){const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.tur
    if(stay){eye.pause=true;V.ph='stay'}else{quit(V.why);eye.idle=WAIT-1}}return 0}
  /* once a second: is it still seen; a herd that has walked on, or one that another beast or a bush hides, is looked for anew before the lens draws in */
  if((V.chk-=dt)<=0&&!air){V.chk=1;const still=p.mode==='still'&&G;
-  if(still&&!there&&V.zoom<1.15&&!again&&!eye.pause&&V.tries<9){const q=p.a,t=q.px===undefined&&p.look?p.t:thing(q,G.d);if(Math.hypot(t.x-p.t.x,t.z-p.t.z)>p.d*.4||p.look&&q.px!==undefined)again=twice(V.e)}
+  if(still&&!there&&V.zoom<1.15&&!again&&!eye.pause&&V.tries<9){const q=p.a,t=q.px===undefined&&p.look?p.t:thing(q,G.d);if(V.moved<4&&Math.hypot(t.x-p.t.x,t.z-p.t.z)>p.d*.4||p.look&&q.px!==undefined){V.moved++;again=twice(V.e)}}
   if(there||d<p.d*1.6){const a=p.a,t=!G||a.px===undefined&&SEAF[G.d.form]?p.t:CETF[G.d.form]?{x:A[0],y:SEA,z:A[2],h:p.S*.2,w:p.S}:thing(a,G.d);V.seen=shown(t,eye.x,eye.y,eye.z,around(t.x,t.z,d+3));V.hid=V.seen<Math.min(.4,(p.seen||1)*.6)?V.hid+1:0;   /* (one found half hidden, with nothing better to be had, is looked at so) */
    /* hidden: another of the herd that shows, near by */
    if(V.hid>1&&G&&!CETF[G.d.form]){let b=null,bk=1e9;for(const o of G.list){if(o===a||SEAF[G.d.form]&&o.px===undefined)continue;const q=thing(o,G.d),e=Math.hypot(q.x-t.x,q.z-t.z);if(e<bk&&e<p.d*.8&&shown(q,eye.x,eye.y,eye.z,around(q.x,q.z,d+6))>=.6){bk=e;b=o}}if(b){p.a=b;V.hid=0}}}}
- const late=V.t>(p.mode==='still'?110:170);
+ const late=V.t>(p.mode==='still'?110:p.mode==='whale'?210:170);
  if(air){/* the birds have passed, or the eye came too late for them: for the next */
   if(again)return 0;if(now>p.t1-1&&(!there||err>.25)&&V.zoom<1.3&&++V.tries<4){again=search(V.e);return 0}
+  /* were they really in the picture: if not, for the next */
+  {const a=p.a,f=a.px!==undefined,u=(f?a.px:a.x)-eye.x,v=(f?a.pz:a.z)-eye.z,h=Math.atan(TAN25/V.zoom);if(V.f&&Math.abs(wrap(Math.atan2(u,-v)-eye.gy.d))<h*1.4&&Math.abs(Math.atan2((f?a.py:a.y)-eye.y,Math.hypot(u,v))-eye.gp.d)<h)V.got=true}
+  if(now>p.t2+.6&&!V.got&&++V.tries<4){V.ph='go';V.f=0;again=search(V.e);return 0}
   if(now>p.t2+.6||late)return out('time');V.f=now>=p.t1&&now<=p.t2?share(p.S,p.d,V.zoom):0;if(V.f)V.ph='look';return there||Math.hypot(p.x-eye.x,p.z-eye.z)<8?Math.log(Math.min(Z,Math.max(1,.5/Math.max(err,.02)))):0}
  V.f=share(p.S,d,V.zoom);
  if(late)return out('late');
