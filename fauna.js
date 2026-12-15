@@ -11,6 +11,7 @@ import {wade,wader} from './waders.js';
 import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed} from './fishes.js';
+import {fly,flier,lead} from './fliers.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -24,6 +25,8 @@ const JL=layer(1500),jM=hang(strokeMesh(JL,strokeMat(COMMON,['WORLD','FORM'],{bl
 const GL=layer(600),gM=hang(strokeMesh(GL,bodyMat,10),7.2);
 /* fish: their bodies bend as they swim, so their strokes too are drawn in finer pieces */
 const XL=layer(3000),xM=hang(strokeMesh(XL,bodyMat,12),7.2);
+/* the wings and tails of birds in the air: flat, so their strokes have no round body (fliers.js) */
+const FWL=layer(2000),fwM=hang(strokeMesh(FWL,strokeMat(COMMON,['WORLD']),6),7.2);
 const rnd=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
 const UP=[0,.85,0];
@@ -149,38 +152,17 @@ function quads(G,d,time,dt,cv){
   a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
 const ANY=()=>true;
 
-/* A BIRD ON THE WING: a body and two wings that beat or are held out; fl is where the wing tips are, -1 down to 1 up */
-function bird(x,y,z,h,S,cb,ct,fl,o){const dx=Math.cos(h),dz=Math.sin(h),rx=-dz,rz=dx,wd=S*(o.slim?.1:o.broad?.24:.16),k=S*.5*(1-.25*Math.abs(fl));
- P([x-dx*S*.2,y,z-dz*S*.2],[x,y,z],[x+dx*S*.2,y,z+dz*S*.2],S*.1,cb,cb,2,.3);
- for(let s=-1;s<=1;s+=2){const mx=x+rx*s*S*.26+dx*S*.03,my=y+fl*S*.2+S*.03,mz=z+rz*s*S*.26+dz*S*.03,tx=x+rx*s*k-dx*S*.07,ty=y+fl*S*.3,tz=z+rz*s*k-dz*S*.07;
-  P([x,y,z],[mx,my,mz],[tx,ty,tz],wd,cb,o.tip?cb:ct,1,.35);
-  if(o.tip)P([(mx+tx)/2,(my+ty)/2,(mz+tz)/2],[(mx+3*tx)/4,(my+3*ty)/4,(mz+3*tz)/4],[tx,ty,tz],wd*.75,ct,ct,1,.35);
-  /* near by, on the broad wings of a bird that sails: the feathers at their tips, spread like fingers */
-  if(ND>0&&o.broad)for(let j=-1;j<=1;j++){const bx=lerp(mx,tx,.72),by=lerp(my,ty,.72),bz=lerp(mz,tz,.72),ex=tx+rx*s*S*.07-dx*S*.055*j,ez=tz+rz*s*S*.07-dz*S*.055*j;N([bx,by,bz],[(bx+ex)/2,(by+ty)/2+S*.012,(bz+ez)/2],[ex,ty+fl*S*.05,ez],wd*.3,ct,ct,1,.4)}}
- /* and on any bird a tail and a bill */
- if(ND>0){const ck=mul(cb,.5);if(!o.pale)N([x-dx*S*.18,y,z-dz*S*.18],[x-dx*S*.26,y,z-dz*S*.26],[x-dx*S*.36,y-S*.01,z-dz*S*.36],S*.12,ct,ct,o.broad?3:2,.35);
-  N([x+dx*S*.19,y,z+dz*S*.19],[x+dx*S*.24,y,z+dz*S*.24],[x+dx*S*.3,y-S*.012,z+dz*S*.3],S*.04,ck,ck,1,.3)}
- if(o.pale){P([x+dx*S*.12,y,z+dz*S*.12],[x+dx*S*.18,y,z+dz*S*.18],[x+dx*S*.25,y,z+dz*S*.25],S*.09,o.pale,o.pale,3,.3);P([x-dx*S*.14,y,z-dz*S*.14],[x-dx*S*.2,y,z-dz*S*.2],[x-dx*S*.28,y,z-dz*S*.28],S*.12,o.pale,o.pale,3,.3)}}
-
-const P0=[0,0],P1=[0,0],P2=[0,0];
-const path=(g,th,o)=>{o[0]=g.cx+Math.cos(th)*g.rad*(1+.28*Math.sin(th*2+g.r*6));o[1]=g.cz+Math.sin(th)*g.rad*(1+.28*Math.cos(th*3+g.r*9))};
-function flock(G,d,time,dt,cv){const g=G.g,sp=9*(d.fast||1)*(d.swirl?.2:1),S=d.span*BS,n=G.list.length,th=g.ph+g.dir*time*sp/g.rad;
- path(g,th,P0);const cx=P0[0],cz=P0[1],gy=Math.max(H(cx,cz),SEA)*.8+g.alt;G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.25);
- if(!vis(cx,G.y,cz,520,cv-.3))return;
- const cb=cap(lit(d.col,UP,1,G.y)),ct=d.tip?cap(lit(d.tip,UP,1,G.y)):mul(cb,.8),fq=1.7/Math.sqrt(d.span)*TAU,o={tip:!!d.tip};
- for(let i=0;i<n;i++){const a=G.list[i];let x,y,z,h;
-  if(d.swirl){const rr=6+a.r*24,dir=a.male?1:-1,be=a.ph+dir*time*9*d.fast/rr;x=cx+Math.cos(be)*rr;z=cz+Math.sin(be)*rr;y=G.y+(a.r2-.5)*16+Math.sin(time*.4+a.ph)*3;h=be+dir*Math.PI/2}
-  else{const kk=d.vee?Math.ceil(i/2):0,side=i%2?1:-1,lag=d.vee?kk*S*1.5:(a.r-.5)*n*S*.9,thi=th-g.dir*lag/g.rad;path(g,thi,P1);path(g,thi+g.dir*.012,P2);h=Math.atan2(P2[1]-P1[1],P2[0]-P1[0]);
-   const lat=d.vee?side*kk*S:(a.r2-.5)*Math.sqrt(n)*S*3+Math.sin(time*.21+a.ph)*S;x=P1[0]-Math.sin(h)*lat;z=P1[1]+Math.cos(h)*lat;
-   y=G.y+(d.vee?Math.sin(time*.5+a.ph)*.3*S:(a.sd-.5)*Math.sqrt(n)*S*1.2+Math.sin(time*.3+a.ph*3)*S*.6)}
-  a.walk+=((Math.sin(time*.31+a.ph*5)<(d.glide||0)*2-1?1:0)-a.walk)*Math.min(1,dt*3);
-  mark(x,y,z,S,S*.45);SD=a.sd;sk=0;bird(x,y,z,h,S,cb,ct,lerp(Math.sin(time*fq+a.ph*7),.22,a.walk),o)}}
-function soar(G,d,time,dt,cv){const g=G.g,S=d.span*BS*1.15,o={broad:!d.slim,slim:d.slim,tip:!!d.tip,pale:null};
- for(let i=0;i<G.list.length;i++){const a=G.list[i],rr=g.rad*(.4+.6*a.r),dir=a.male?1:-1,be=a.ph+dir*time*5.5/rr,x=g.cx+(a.r2-.5)*50+Math.cos(be)*rr,z=g.cz+(a.sd-.5)*50+Math.sin(be)*rr;
-  const gy=Math.max(H(x,z),SEA)*.7+g.alt+i*5+Math.sin(time*.07+a.ph)*4;a.y=a.y?a.y+(gy-a.y)*Math.min(1,dt*.3):gy;
-  if(!vis(x,a.y,z,520,cv))continue;
-  const cb=cap(lit(d.col,UP,1,a.y)),ct=d.tip?cap(lit(d.tip,UP,1,a.y)):mul(cb,.8);o.pale=d.pale?cap(lit(d.pale,UP,1,a.y)):null;
-  mark(x,a.y,z,S,S*.45);SD=a.sd;sk=0;bird(x,a.y,z,be+dir*Math.PI/2,S,cb,ct,(d.dihedral?.5:.2)+Math.sin(time*.5+a.ph)*.05,o)}}
+/* BIRDS IN THE AIR: a flock goes round its loop in its own shape, a bird that soars circles; where each is, how its wings go and how it is
+   painted is in fliers.js. A flock holds its height over the ground below its loop, eased; a soaring bird circles over the ground where
+   its group is */
+function flock(G,d,time,dt,cv){const g=G.g;if(G.y===null&&G.show)G.y=g.alt;
+ if(!G.show){lead(G,d,time,P0);const gy=Math.max(H(P0[0],P0[1]),SEA)*.8+g.alt;G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.25);
+  if(!vis(P0[0],G.y,P0[1],520+g.rad*.5,cv-.3))return}
+ birds(G,d,time,cv)}
+function soar(G,d,time,dt,cv){const g=G.g;if(G.y===null)G.y=G.show?g.alt:Math.max(H(g.cx,g.cz),SEA)*.7+g.alt;birds(G,d,time,cv)}
+function birds(G,d,time,cv){fly(G,d,time);const S=d.span*BS;
+ for(const a of G.list){if(!vis(a.x,a.y,a.z,520,cv))continue;mark(a.x,a.y,a.z,S,S*.45);flier(AL,FWL,OP,BT,a,d,time)}}
+const P0=[0,0];
 
 /* THE WADERS: the group here; how each walks and feeds and how it is painted is in waders.js */
 function waders(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;wade(G,a,d,dt,G.show?ANY:fits,G.show?null:FOOD,time);
@@ -229,12 +211,12 @@ function jellies(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){const near=a.
   if(!near)continue;mark(a.x,a.y,a.z,d.size*a.s);jelly(JL,OP,BT,a,d,time)}}
 
 const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins,school:schools,glide:glides,jelly:jellies};
-hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;XL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
+hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;XL.n=0;FWL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
  /* the animals come last, when the land has been painted */
  OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
  if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  if(OP>0)for(const G of ALL){GR=G.g.air?0:2;DRAW[G.d.form](G,G.d,time,dt,cv)}
- aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync()};
+ aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
    that lingers, at its pace of the moment), and under water which way they go together (vx, vz). With a
@@ -250,6 +232,8 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
  o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
 census.seen=SEEN;
+/* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
+census.air=()=>ALL.filter(G=>G.d.form==='flock'||G.d.form==='soar');
 /* for measuring step 9: of the grazers on the ground, how many stand where the grass grows (grownAt half or more), by kind [on it, all] */
 census.grown=()=>{const o={on:0,all:0,kinds:{}};for(const G of ALL){if(G.show||G.g.air||diet(G.d)!=='grass')continue;const k=o.kinds[G.d.name]||(o.kinds[G.d.name]=[0,0]);
  for(const a of G.list){const on=grownAt(W,a.x,a.z)>=.5;o.all++;k[1]++;if(on){o.on++;k[0]++}}}return o};
@@ -266,7 +250,16 @@ census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
    A bird on the water is always moved so, until it floats where its kind may swim.
    It gives the animals back */
 census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
+ let air=0;const x0=x;
  for(const k of keys){const d=FAUNA[k];if(!d)continue;
+  /* birds in the air: o.walk flies them one behind the other round a circle about (x, z), rad wide (o.rad, 30), up over the ground
+     (o.up, 20), at o.v (6 m/s); else they hold still in a row along x, facing o.h, their wings going as they do. o.n of a kind flies as a
+     flock, in its shape */
+  if(d.form==='flock'||d.form==='soar'){const n=o.n||1,rad=o.rad||30,up=o.up!==undefined?o.up:20,list=[],hh=(i,k)=>{const v=Math.sin((i*7.13+k*3.7+air*1.9)*12.9898)*43758.5453;return v-Math.floor(v)};
+   const fl=!!o.walk,cx=fl?x0:x+d.span*.6,cz=z;
+   for(let i=0;i<n;i++)list.push({s:o.s||1,sd:hh(i,1),r:n>1?hh(i,2):.5,r2:n>1?hh(i,3):.5,male:i%2===0,ph:hh(i,4)*TAU,x:cx,y:0,z:cz,h:o.h||0});
+   ALL.push({d,g:{cx,cz,rad,alt:H(cx,cz)+up,air:true,ph:-air*(o.gap||14)/rad,dir:1,r:.5,round:1,v:o.v||6,h:o.h||0},list,x:cx,z:cz,rad:1,t:1e9,y:null,show:fl?2:1,pat:[]});
+   out.push(...list);air++;if(!fl)x+=d.span*1.2+(o.gap||.6);continue}
   /* turtles, rays and jellyfish hang at a depth: up over the floor (o.up, else a little more than their own size), and hold their place
      as they swim or pulse (o.walk: they swim straight on) */
   if(d.form==='glide'||d.form==='jelly'){const gl=d.form==='glide',half=gl?d.span*.55:d.size*.9,up=o.up!==undefined?o.up:gl?1.5+d.span*.6:1+d.size*4;x+=half;

@@ -51,7 +51,12 @@ hoof, and the lichen and the sedge under it show; muskoxen graze where the wind 
 shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes slowly, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
 their kind does and steer like boats: swans and dabbling ducks tip up, their tails in the air, divers, loons, grebes and coots go
-under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. Under water a
+under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. Birds in the air fly
+as their kind does: geese row on in a V, pelicans sail low in a line and each beats its wings when the one before it did, gulls
+glide between a few beats on wings bent at the wrist, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
+with neck and legs stretched out; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
+their wing tips spread like fingers, a vulture's wings held up in a shallow V, a turkey vulture rocking. A wing goes down slower than
+it comes up. Under water a
 turtle rows with its front flippers and steers with its hind ones, and where the floor is near one now and then settles on it to
 rest, a green turtle grazing in the sea grass; rays fly on wings that rise and fall in a wave, sail between beats and lean into
 their turns; a jellyfish's bell closes quickly and opens slowly, lifting it a little each time, and its arms and threads trail after.
@@ -87,6 +92,7 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
+| `fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
 | `gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks |
 | `vendor/` | three.js and two fonts |
