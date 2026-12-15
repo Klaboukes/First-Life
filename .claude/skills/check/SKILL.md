@@ -12,7 +12,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | --- | --- |
 | `world.js`, `nature.js` | World, Picture |
 | `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `seabed.js`, `fauna.js` | Picture, Speed |
-| `main.js` | Eye, Page |
+| `main.js`, `eye.js` | Eye, Page |
 | `index.html` | Page |
 
 Always first: `node --check` on every `.js` file in the root.
@@ -155,7 +155,38 @@ Whether grass or trees hide the animals looked at: at a look with `PW.near.c` ov
 
 Under water the eye keeps close over the floor on purpose (3 units at the least) and stays 3.5 or more under the surface.
 
-A jump in acceleration is a fault even when the speed is low: it is a sudden start. (Height that followed the ground by a plain ease gave 34 units/s²; the damped spring in `place` cured it. A wood that began at once at the water's edge gave 4 units/s² in a wetland; it comes in softly now.)
+A jump in acceleration is a fault even when the speed is low: it is a sudden start. (Height that followed the ground by a plain ease gave 34 units/s²; the damped spring in `ride` (`eye.js`) cured it. A wood that began at once at the water's edge gave 4 units/s² in a wetland; it comes in softly now.)
+
+### Steered
+
+W, A, S, D move the eye off its loop and the arrow keys turn its head (`eye.js`); eight seconds after the last key (`WAIT`) it goes back. Steer it by real keys, so that
+the keys are tested with it, and log it as above, at 30 and at 60 frames a second; `PW.near.off=true` keeps closer looks out of it:
+
+```js
+const key=(on,c)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:c,key:'x'})),p=[],fps=30;PW.free();PW.near.off=true;
+const log=s=>{for(let i=0;i<s*fps;i++){PW.drift(1/fps,fps);const c=PW.cam;p.push([c.x,c.y,c.z,c.yaw,c.pitch])}};
+key(1,'KeyW');log(20);key(1,'ArrowRight');log(5);key(0,'ArrowRight');key(0,'KeyW');for(let i=0;i<30;i++){key(i%2<1,'KeyW');log(1.25)}key(0,'KeyW');log(90)   /* the last 90 s: rest, the way back, the loop */
+```
+
+Do that all in one call: between two calls the page paints frames of its own. `PW.eye.free` is true while it is off its loop, `PW.eye.over` until its height is the loop's
+again, `PW.eye.goal={x,z}` sends it to a place by itself. `eye.js` and `world.js` run in node too (`enter(W)`, then `ride(dt)` and `head(dt,0,0,1)`), which is quick enough for random keys in
+many worlds. What to try: a key hammered, at every pace (a press every 1.25 s is the worst), opposite keys, keys held through a turn, several together, uneven frames (1/60 to 1/10 s), a key
+in the middle of a closer look and as the head turns to one. Where: a valley's wall, the edge of reach, between kelps, over a tree alone. Measured on 2026-12-15, random keys
+in 20 worlds on land and 13 under water, the worst of each, and the most it may be:
+
+| | Steered | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s (4.6 under water) | 5.3 | 8 |
+| Acceleration (uneven frames) | 4.4 units/s² (4.9) | 1.8 (2.4) | 6 |
+| Its change from one frame to the next, at 30 a second | 0.35 | 0.12 | no step that stands out |
+| Pan, and its change | 20 °/s, 25 °/s² | 8.6, 5.0 | |
+| Height over the ground; over a tree near it | 9.8 units; 3.8 | 9.9; 4.5 | not under 6; not under 2 |
+| Beside a kelp's blades | 0.1 units | 0.3 | not under 0 |
+| Pressing W in a look at 7 times: the lens | 0.22 a second | | 0.25 |
+
+(The loop itself still goes through a kelp now and then, as before.) Does it keep its pace while it paints what it comes to: `tools/bench.html?seeds=168,29,30,14&steer=1&mp=2.07` in Firefox gives, for
+each world, drifting and then steered at full speed: frames a second / the middle / slowest 1% / longest time between two frames, in ms. On 2026-12-15
+all four gave 30.0 / 33 / 33 / 42 both ways: no frame was late that was not late in drifting too. `tools/bench.html` needs an uncovered window for it.
 
 ## Speed
 
@@ -200,7 +231,7 @@ Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29
 
 ## Page
 
-At 1366x768 (`resize_window`, and back to `desktop` afterwards): press W, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
+At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
 
 ## Report
 
