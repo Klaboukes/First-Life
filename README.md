@@ -28,11 +28,15 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Key or action | What it does |
 | --- | --- |
 | N | A new world |
-| W | Who lives here: the plants and animals of this world, with their scientific names |
-| Space | Hold the eye still, or let it drift again |
+| W, A, S, D | Go ahead, left, back and right from where the eye looks, anywhere in the world it visits, a bit faster than it drifts. It keeps its height over the ground and the trees by itself, and goes round the kelps under water. Eight seconds after the last key it goes back to its loop |
+| Arrow keys | Turn the head: left, right, up and down |
+| L | Who lives here: the plants and animals of this world, with their scientific names |
+| Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered. `?fps=60` in the address sets it for one visit |
 | Drag | Look round; the eye finds its own way back after a few seconds |
+
+W, A, S and D are meant by their place on the keyboard: on a French one they are Z, Q, S and D.
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
 
@@ -98,7 +102,8 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page, the drifting eye, the keys |
+| `index.html`, `main.js` | The page, the keys, and how the eye looks closer at a herd |
+| `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back |
 | `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins |
 | `nature.js` | The regions, the shapes their worlds can have, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |

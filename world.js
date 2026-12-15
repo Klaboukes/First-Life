@@ -172,19 +172,22 @@ export const diet=d=>d.form!=='quad'||d.hunt?null:d.eats||(d.nograze?null:'grass
    its own, so that what lives under water can be where the eye comes: at its true size a fish is not seen from far */
 function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:0}}
 export function trackAt(W,th){const e=W.eye,r=W.ring+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2);return[W.mid[0]+Math.cos(th)*r,W.mid[1]+Math.sin(th)*r,r]}
-/* where the eye is at th of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look z, look height] */
-export function eyeAt(W,th){const e=W.eye,ground=(x,z)=>Math.max(groundAt(W,x,z),SEA),[x,z]=trackAt(W,th);
- /* how high: a slow rise and fall, and always clear of the ground round about */
+/* how high the eye goes over any place: [height, whether the water there is deep]. A slow rise and fall (sw and sw2, 0 to 1: swellAt), and always clear of the
+   ground round about. The loop goes by it, and an eye that is steered too (eye.js) */
+export const swellAt=(W,th)=>[.5+.5*Math.sin(th*2+W.eye.p3),.5+.5*Math.sin(th*5+W.eye.p4)];
+export function highAt(W,x,z,sw,sw2){const ground=(x,z)=>Math.max(groundAt(W,x,z),SEA);
  let g=SEA;for(let k=0;k<8;k++){const a=k*TAU/8;g=Math.max(g,ground(x+Math.cos(a)*10,z+Math.sin(a)*10),ground(x+Math.cos(a)*22,z+Math.sin(a)*22)-2)}
  /* and over the trees where a wood stands, here or close by */
  const B=W.biomeDef;let wd=0;for(let k=0;k<17;k++){const a=k*TAU/8,rr=k<8?14:k<16?27:0,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;wd=Math.max(wd,smooth(B.woodAt-.05,B.woodAt+.06,woodAt(W,px,pz))*smooth(-.7,.6,groundAt(W,px,pz)-SEA))}   /* it comes in softly at the water's edge: a wood that began at once was a jolt */
  wd*=Math.min(1,B.cover*1.5)*W.treeH*1.2;
- const sw=.5+.5*Math.sin(th*2+e.p3),sw2=.5+.5*Math.sin(th*5+e.p4),deep=W.under&&W.surf-g>55,want=deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+9+8*sw+6*sw2;
- /* where it looks: across the land, to a place that goes ahead of it on a smaller loop */
- const out=LAYOUTS[W.layout].out,la=th+e.dir*((out?2.2:.95)+.3*Math.sin(th*3+e.p4)),lr=W.ring*((out?.45:.3)+.14*Math.sin(th*2+e.p2)),lx=W.mid[0]+Math.cos(la)*lr,lz=W.mid[1]+Math.sin(la)*lr;
+ const deep=W.under&&W.surf-g>55;return[deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+9+8*sw+6*sw2,deep]}
+/* where it looks at th of its loop: across the land, to a place that goes ahead of it on a smaller loop */
+export function gazeAt(W,th){const e=W.eye,out=LAYOUTS[W.layout].out,la=th+e.dir*((out?2.2:.95)+.3*Math.sin(th*3+e.p4)),lr=W.ring*((out?.45:.3)+.14*Math.sin(th*2+e.p2));return[W.mid[0]+Math.cos(la)*lr,W.mid[1]+Math.sin(la)*lr]}
+/* where the eye is at th of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look z, look height] */
+export function eyeAt(W,th){const [x,z]=trackAt(W,th),[want,deep]=highAt(W,x,z,...swellAt(W,th)),[lx,lz]=gazeAt(W,th),out=LAYOUTS[W.layout].out;
  /* on a small loop the gaze would fall steeply on the place it looks at: there it looks across the middle to the far side, and no lower than a
     little under the skyline; in a valley it looks level, at the mountains */
- const ly=Math.max(ground(lx,lz)+3,want+Math.hypot(lx-x,lz-z)*(W.layout==='valley'?.02:deep?.05:out?-.17:-9));
+ const ly=Math.max(Math.max(groundAt(W,lx,lz),SEA)+3,want+Math.hypot(lx-x,lz-z)*(W.layout==='valley'?.02:deep?.05:out?-.17:-9));
  return[x,z,want,lx,lz,ly]}
 const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=2800;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
 /* how far a group may move from where the dice put it, to stand where its food is */

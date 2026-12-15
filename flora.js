@@ -41,8 +41,8 @@ function ranks(from,small){const a=TL.a,n=TL.n-from,s=[];if(n<1)return;
  for(let j=0;j<n;j++){const c=a[(from+j)*NF+28];s.push([c<.4?pr()*.1:c<.6?.5+pr()*.1:c<.8?.8+pr()*.8:c<1.5?.8+pr():c<2.2?.85+pr():c<2.8?1.2+pr():2.2+pr(),j])}
  const z=RANKD.z,k0=Math.min(n*z,small?W.under?KC:KS:KF),top=W.under?.85:small?.74:1;
  s.sort((x,y)=>x[0]-y[0]);for(let k=0;k<n;k++){const o=(from+s[k][1])*NF;a[o+29]=s[k][0]<.5?0:1;a[o+28]=k<k0?(k+.5)/k0*z:z+(k-k0+.5)/(n-k0)*(top-z)}}
-/* a coral has many strokes that show only near by, and a world under water some 13000 plants: where the eye never comes near one (its loop, main.js, wanders no
-   further out than 1.36 times W.ring) the strokes that it would never be seen to keep are not kept in memory either */
+/* a coral has many strokes that show only near by, and a world under water some 13000 plants: where the eye never comes near one (its loop wanders no
+   further out than 1.36 times W.ring, nor can it be steered: RM in eye.js) the strokes that it would never be seen to keep are not kept in memory either */
 function prune(from,x,z){const far=Math.hypot(x-W.mid[0],z-W.mid[1])-W.ring*1.36;if(far<RANKD.x)return;const a=TL.a,k=keepAt(far)+.03;let j=from;
  for(let i=from;i<TL.n;i++)if(a[i*NF+28]<=k){if(i>j)a.copyWithin(j*NF,i*NF,i*NF+NF);j++}TL.n=j}
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh */

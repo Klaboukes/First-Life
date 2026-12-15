@@ -1,5 +1,6 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,groundAt,eyeAt,SEA,TAU,clamp,lerp,smooth,mkRng} from './world.js';
+import {makeWorld,groundAt,SEA,TAU,clamp,lerp,smooth} from './world.js';
+import {eye,spot,enter,ride,head,drag,home} from './eye.js';
 import * as paint from './paint.js';
 import {grassAt,lineup} from './flora.js';
 import {crownFoot} from './trees.js';
@@ -11,32 +12,16 @@ let W=null,now=0,last=0,veil=1,next=0;   /* next: the number of the world that w
 const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
 const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
 
-/* THE EYE. It goes round the land in a wide, wandering loop, low over the water and the fields, and looks across the land to a place
-   that moves ahead of it. Where the land goes on past the map it keeps to the middle of it (W.reach); under water it stays below the surface
-   and close over the floor. Everything it does is a slow sum of sines, so it never starts, stops or turns suddenly. Dragging turns the
-   head; let go and it finds its way back. Now and then it looks closer at a herd it can see well (closer, below). */
-const eye={t:0,dir:1,period:780,y:30,lookY:4,yawOff:0,pitchOff:0,held:false,idle:9,pause:false,vy:0,vl:0};
-function ground(x,z){return Math.max(groundAt(W,x,z),SEA)}
-/* round the middle of the land, as wide as the world says and wandering as it says, from where the world begins best (track and begin in world.js) */
-function setEye(){eye.dir=W.eye.dir;eye.t=W.eye.start*eye.period;
- eye.yawOff=eye.pitchOff=0;place(0,true)}
-/* where the eye is at time t of its loop and where it looks (eyeAt in world.js). The eye follows this (place), and when it looks closer it reckons
-   with where it will be (closer) */
-const spot=t=>eyeAt(W,eye.dir*t*TAU/eye.period);
-/* it slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
+/* THE EYE. It goes round the land on its loop, or where the keys send it and then back (eye.js). Now and then it looks closer at a herd it can see well (closer,
+   below). It slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
    the two, eased so that its pace has no kink. Under water it all but stops (SLOW), as a diver hangs in the water to watch fish: what it
    looks at there is near, and its own drift would sweep the long lens across it */
-function place(dt,first){const e=eye;if(e.fixed)return;if(first)near.G=null,near.on=near.a=near.b=near.c=0,near.wait=25,near.q=[];if(!e.pause)e.t+=dt*(1-(W.under?SLOW:.85)*(.5*(near.b+near.c+Math.hypot(near.b-near.c,.05))-.025));
- const [x,z,want,lx,lz,ly]=spot(e.t);
- /* height and gaze follow as a damped spring, so that neither ever starts or stops at once: a step in the ground ahead becomes a slow swell */
- if(first){e.y=want;e.vy=0;e.lookY=ly;e.vl=0}
- else{const w=.5,h=Math.min(dt,.1);e.vy+=(w*w*(want-e.y)-2*w*e.vy)*h;e.y+=e.vy*h;e.vl+=(w*w*(ly-e.lookY)-2*w*e.vl)*h;e.lookY+=e.vl*h}
- cam.x=x;cam.z=z;cam.y=e.y;
- const dx=lx-x,dz=lz-z,dy=e.lookY-e.y;
- /* the head: turned by hand, and from five seconds after the hand lets go it finds its way back */
- if(!e.held){e.idle+=dt;const b=smooth(5,9,e.idle)*dt*.25;e.yawOff-=e.yawOff*b;e.pitchOff-=e.pitchOff*b}
- const yb=Math.atan2(dx,-dz),pb=Math.atan2(dy,Math.hypot(dx,dz));closer(dt,yb,pb);
- cam.yaw=yb+near.dy+e.yawOff;cam.pitch=clamp(pb+near.dp+e.pitchOff,-1.2,.9);cam.fov=2*Math.atan(TAN25/near.zoom)*360/TAU}
+function ground(x,z){return Math.max(groundAt(W,x,z),SEA)}
+function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];enter(W,stand);place(0)}
+function place(dt){const n=near;if(eye.fixed)return;
+ if(ride(dt,1-(W.under?SLOW:.85)*(.5*(n.b+n.c+Math.hypot(n.b-n.c,.05))-.025)))letGo();
+ cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;closer(dt,eye.yb,eye.pb);head(dt,n.dy,n.dp,n.zoom);
+ cam.yaw=eye.yaw;cam.pitch=eye.pitch;cam.fov=2*Math.atan(TAN25/n.zoom)*360/TAU}
 
 /* IT LOOKS CLOSER. A herd the eye can see, with nothing in between and neither grass nor trees hiding the animals: the head turns to it and the lens
    draws in until the animals stand large enough to be read, the eye travels on more slowly meanwhile, and after half a minute it lets go. The animals
@@ -44,7 +29,7 @@ function place(dt,first){const e=eye;if(e.fixed)return;if(first)near.G=null,near
    after the other, so that neither the turn nor the lens ever starts or stops at once; the place it looks at follows the herd as slowly. The eye's
    own way is the world's: it does not leave it for a herd. It picks a herd it will see well from where it is now and from where it will be while it
    looks, and on land it may turn its head as far as to the side and a little behind it for one: the wider the turn, the slower. */
-const TAN25=Math.tan(25*TAU/360),near={G:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false};
+const TAN25=Math.tan(25*TAU/360),near={G:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false,loose:false};
 /* how slow a step is: slower for a wide turn and for a long lens. Up to a turn of .6 as it always was; a wider one keeps the head no faster than that */
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),turn=(off,dp,Z)=>Math.max(clamp(Math.max(Math.hypot(off,dp)/.2,Math.log(Z)/.9),1,3),Math.hypot(off,dp)/.2)*2.4;
 /* on land, how far off its gaze a herd may be when the head turns to it: a little more than to the side (under water .5); and how far the head
@@ -118,8 +103,11 @@ function sees(h,yb,pb){const e=eye,dx=h.x-cam.x,dz=h.z-cam.z,d=Math.hypot(dx,dz)
  const m=16+h.r+(x1-x0+z1-z0)*.5,list=W.plants.filter(p=>p.x>x0-m&&p.x<x1+m&&p.z>z0-m&&p.z<z1+m);
  for(let i=1;i<4;i++){const [x,z,ey,d1]=ps[i],Z=lens(h,d1);if(d1>reach(h)*1.2||h.size*Z/d1<.08||!clear(h.x,y,h.z,Z,x,ey,z,list)||hidden(h,x,ey,z,list))return -1}
  return tau}
+/* someone steers: the head stays where it was turned to, and only the lens opens, as fast as is calm */
+function letGo(){const n=near;n.q=[];n.dy=n.dp=0;n.wait=Math.max(n.wait,12);if(n.G){n.on=0;n.loose=true;n.why='hand';n.tauT=Math.max(1,Math.log(n.Z)/.9)*1.6}}
 function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
- if(n.G){const h=herds(n.G,n.mem)[0];
+ if(n.G&&n.loose){if(n.c<.01&&n.a<.01){n.last=n.G;n.rest=140;n.G=null;n.loose=false;n.a=n.b=n.c=0}}
+ else if(n.G){const h=herds(n.G,n.mem)[0];
   if(!h){n.G=null;n.on=n.a=n.b=n.c=0}
   else{/* the place it looks at goes after the animals softly, and learns their pace, so that it does not fall behind one that walks on */
    const k=Math.min(1,dt/1.2),w=.6,q=Math.min(dt,.1);n.x1+=(h.x-n.x1)*k;n.y1+=(h.y+h.up-n.y1)*k;n.z1+=(h.z-n.z1)*k;
@@ -130,11 +118,11 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
       six seconds (a tree or a kelp that passes before it is waited out), or when the animals have walked into grass or behind plants that hide them */
    if(n.on){n.hold-=dt;const late=n.c>.5;
     if(late&&n.chk<=0){n.chk=1;n.blk=clear(n.x,n.y,n.z,n.Z*1.6)?0:n.blk+1;n.gh=!W.under&&n.c>.9&&hidden(h,cam.x,cam.y,cam.z)?n.gh+1:0}
-    n.why=n.hold<=0?'time':Math.abs(off)>follow(n.o0)?'off':d<(W.under?4:14)?'near':late&&d>n.far*(W.under?1.25:1.5)?'far':e.held||n.off?'hand':h.stale||h.spd/d>.026?'fast':n.blk>5?'hid':n.gh>1?'grass':'';
+    n.why=n.hold<=0?'time':Math.abs(off)>follow(n.o0)?'off':d<(W.under?4:14)?'near':late&&d>n.far*(W.under?1.25:1.5)?'far':e.held||e.keys||n.off?'hand':h.stale||h.spd/d>.026?'fast':n.blk>5?'hid':n.gh>1?'grass':'';
     if(n.why){n.on=0;n.tauT=turn(off,dp,n.Z)}}   /* why: for measuring */
    else if(n.c*Math.max(.6,Math.abs(oe))<6e-5&&n.b<1e-4){n.last=n.G;n.rest=140;n.G=null;n.a=n.b=n.c=0;n.wait=35+Math.random()*35}
    n.dy=oe*n.c;n.dp=dp*n.c}}
- else if(!e.held&&!n.off&&!e.pause&&Math.abs(e.yawOff)<.02&&(n.wait-=dt)<=0){
+ else if(home()&&!n.off&&(n.wait-=dt)<=0){
   /* now and then the herds that may be looked at, best first by how near the gaze, how low, how near and how many; then one of them a frame,
      until one will be seen well */
   if(!n.q.length){if(n.chk<=0){n.chk=1.5;const OFF=W.under?.5:TURN,c=[];
@@ -174,12 +162,23 @@ function awake(){document.body.classList.add('awake');clearTimeout(wake);wake=se
 addEventListener('mousemove',awake);addEventListener('touchstart',awake,{passive:true});
 $('bnew').onclick=()=>another();
 $('bwho').onclick=()=>{$('who').classList.toggle('open');awake()};
-addEventListener('keydown',e=>{if(e.key==='n'||e.key==='N')another();else if(e.key==='w'||e.key==='W')$('bwho').click();else if(e.key==='r'||e.key==='R')$('bfps').click();else if(e.key===' '){eye.pause=!eye.pause;e.preventDefault()}else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}});
+/* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where the letters do not; the others by their
+   letter, or by their place where the keyboard writes no Latin ones. With Ctrl, Alt or the Windows key a key is the browser's. down: those held now */
+const STEER={KeyW:['push',1,1],KeyS:['push',1,-1],KeyD:['push',0,1],KeyA:['push',0,-1],ArrowRight:['turn',0,1],ArrowLeft:['turn',0,-1],ArrowUp:['turn',1,1],ArrowDown:['turn',1,-1]},down=new Set();
+function steer(){eye.push[0]=eye.push[1]=eye.turn[0]=eye.turn[1]=0;for(const c of down){const [what,i,v]=STEER[c];eye[what][i]+=v}eye.keys=down.size>0}
+const letAll=()=>{down.clear();steer()};
+const KEYS={n:()=>another(),l:()=>$('bwho').click(),r:()=>$('bfps').click(),' ':()=>{eye.pause=!eye.pause},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
+ if(STEER[e.code]){down.add(e.code);steer();e.preventDefault();return}
+ const k=e.key.length>1||/[ a-z]/i.test(e.key)?e.key.toLowerCase():e.code.slice(3).toLowerCase();if(KEYS[k]&&!e.repeat)KEYS[k]();if(k===' ')e.preventDefault()});
+addEventListener('keyup',e=>{if(down.delete(e.code))steer()});
+/* a key let go while another window has the keyboard is never heard of */
+addEventListener('blur',letAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)letAll()});
 addEventListener('hashchange',()=>{const n=fromHash();if(n&&W&&n!==W.seed)another(n)});
 {const cv=paint.cv;let px=0,py=0;
  cv.addEventListener('pointerdown',e=>{eye.held=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
- cv.addEventListener('pointermove',e=>{if(!eye.held)return;const k=cam.fov*Math.PI/180/innerHeight;eye.yawOff-=(e.clientX-px)*k;eye.pitchOff=clamp(eye.pitchOff+(e.clientY-py)*k,-.9,.9);px=e.clientX;py=e.clientY});
- const up=()=>{eye.held=false;eye.idle=0;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+ cv.addEventListener('pointermove',e=>{if(!eye.held)return;const k=cam.fov*Math.PI/180/innerHeight;drag(-(e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY});
+ const up=()=>{eye.held=false;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
 addEventListener('resize',paint.resize);
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while the page is
@@ -194,7 +193,7 @@ function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
- place(dt,false);paint.render(now,dt)}
+ place(dt);paint.render(now,dt)}
 setFps(fps,false);$('bfps').onclick=()=>{setFps(fps>30?30:60);awake()};
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
@@ -223,4 +222,4 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
 /* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
    PW.another(n,{biome,layout,season}) that world as another kind */
-window.PW={census,herds,lineup,near,shot,portrait,seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
+window.PW={census,herds,lineup,near,shot,portrait,seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)}};
