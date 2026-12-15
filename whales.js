@@ -241,8 +241,8 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw
   ID=50;side(K(.02,.1,0,.07,.17,0,.13,.14,0,D*(B.kind==='beluga'?.85:.6),cu,ct,3,.3,.003,nb),.07);
   if(B.beak>0){ID=51;side(K(.06,-.1,0,.02-B.beak*.3,-.12,0,-B.beak,-.13,0,D*.22,d.beakc?C(d.beakc,Ls):cs,mix3(cs,cb,.4),1,.3,.003,nb),0)}}
  else if(h==='round'){ID=50;side(K(-.01,0,0,.05,.08,0,.12,.1,0,D*.82,cu,ct,3,.3,.002,nb),.05)}
- /* a narwhal's tusk, on the left of its upper jaw: a male's */
- if(B.tusk&&a.male&&d.tusk){const c=C(d.tusk,Ls,1.1);ID=60;K(.01,-.02,-D*.12,-.25,-.04,-D*.12,-.52,-.06,-D*.12,S*.018,c,mul(c,.9),1,.35,.004,nb)}}
+ /* a narwhal's tusk, on the left of its upper jaw, held a little up: a male's */
+ if(B.tusk&&a.male&&d.tusk){const c=C(d.tusk,Ls,1.1);ID=60;K(.01,-.02,-D*.12,-.25,.2,-D*.12,-.52,.55,-D*.12,S*.018,c,mul(c,.9),1,.35,.004,nb)}}
 /* THE FLUKES, flat, from the notch out to their tips and swept back; from below (a humpback's) pale */
 function tail(B,S,D,cs,cfu,o){const e=1-B.tl,sp=B.span*S*.5,under=nw(e+B.tl*.5,0,1,0)<0,c=under?cfu:cs;
  for(let k=0;k<2;k++){const s=k?1:-1;ID=70+k;flat(K(e-.01,0,s*sp*.08,e+B.tl*.45,0,s*sp*.6,1,0,s*sp,B.tl*S*.55,c,mix3(c,cs,.3),1,.3,.001,o),e+B.tl*.5)}
