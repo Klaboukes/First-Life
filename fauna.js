@@ -213,8 +213,10 @@ function dolphins(G,d,time,dt,cv){const riv=d.hab==='channel',sz=d.size*SC,R=riv
    is painted is in fishes.js. A school that is out of sight is not moved; when it comes back each fish is put where it is by then */
 const SC3=[0,0,0];
 function schools(G,d,time,dt,cv){school(G,d,time,dt,SC3);if(!G.show&&!vis(SC3[0],G.y,SC3[1],SIGHT+SC3[2],cv-.45))return;
- const fresh=G.seen===undefined||NOW-G.seen>1;G.seen=NOW;
- for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s;if(Math.hypot(a.x-cam.x,a.y-cam.y,a.z-cam.z)>SIGHT)continue;
+ const fresh=G.seen===undefined||NOW-G.seen>1;G.seen=NOW;const va=Math.acos(clamp(cv,-1,1));
+ for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s,vx=a.x-cam.x,vy=a.y-cam.y,vz=a.z-cam.z,dd=Math.hypot(vx,vy,vz);if(dd>SIGHT)continue;
+  /* a fish wholly outside the picture is not painted: through the long lens a school's fish outside it would all be painted at their finest */
+  if(dd>s&&(vx*cF[0]+vy*cF[1]+vz*cF[2])/dd<Math.cos(Math.min(Math.PI,va+Math.asin(Math.min(1,s/dd)))))continue;
   mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);fish(XL,OP,BT,a,d,time)}}
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){glide(G,a,d,dt,time,G.show);a.px=a.x;a.py=a.y;a.pz=a.z;
