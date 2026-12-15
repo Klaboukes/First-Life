@@ -3,6 +3,7 @@ import {makeWorld,groundAt,woodAt,LAYOUTS,SEA,TAU,clamp,lerp,smooth,mkRng} from 
 import * as paint from './paint.js';
 import {grassAt,lineup} from './flora.js';
 import {crownFoot} from './trees.js';
+import {stand} from './seabed.js';
 import {census,herds} from './fauna.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
@@ -77,13 +78,13 @@ const reach=h=>h.far<1e8?Math.min(h.far,h.size*(cloud(h)?200:160)):Math.min(125,
 const SLOW=.93,CRAWL=.08,cloud=h=>W.under&&h.G.d.hover&&h.n>=10;
 /* is there nothing between an eye at (ex, ey, ez) and that place: no rise in the ground, and no tree. A tree close to the eye would fill a long lens,
    so there it may not stand anywhere in the picture; close to the herd it may not stand before it. A kelp is not a crown but a stem with its
-   blades, as wide as they reach and it sways (flora.js); one that stands to the side of the picture leaves the fish in its middle free, and a
-   kelp forest is full of them */
+   blades, as wide as they reach and it sways (stand in seabed.js; a bull kelp is a bare stem up to the float that carries its blades); one that stands
+   to the side of the picture leaves the fish in its middle free, and a kelp forest is full of them */
 function clear(x,y,z,Z,ex=cam.x,ey=cam.y,ez=cam.z,list=W.plants){const dx=x-ex,dz=z-ez,d2=dx*dx+dz*dz,d=Math.sqrt(d2),half=d*TAN25/Z;
  for(let i=1;i<12;i++){const t=i/12;if(ground(ex+dx*t,ez+dz*t)>lerp(ey,y,t)-.5)return false}
  for(const p of list){const ax=p.x-ex,az=p.z-ez,t=(ax*dx+az*dz)/d2;if(t<.02||t>.97)continue;
-  const df=W.flora[p.sp].def,rad=df.form==='kelp'?Math.max(1,df.h[1]*.05):Math.max(1.5,df.h[1]*.4),lat=Math.abs(ax*dz-az*dx)/d,top=p.y+df.h[1]*1.05,ry=lerp(ey,y,t);
-  if(t<.8?lat<rad+t*half*(df.form==='kelp'?.6:2.2)&&top>ry-t*half*1.2:lat<rad*.5&&top>ry)return false}
+  const df=W.flora[p.sp].def,kp=W.under&&stand(df),ry=lerp(ey,y,t),rad=kp?ry<p.y+kp[0]*Math.min(df.h[0],W.surf-p.y)?kp[2]:kp[1]:Math.max(1.5,df.h[1]*.4),lat=Math.abs(ax*dz-az*dx)/d,top=p.y+df.h[1]*1.05;
+  if(t<.8?lat<rad+t*half*(kp?.6:2.2)&&top>ry-t*half*1.2:lat<rad*.5&&top>ry)return false}
  return true}
 /* how much of the line from a point y0 over an animal's feet to the eye gets through the grass in front of it (grassAt in flora.js: how tall the
    tufts stand there and how many there are), from 1 (all) down. GK: how much of a step's width a tuft covers that stands above the line */

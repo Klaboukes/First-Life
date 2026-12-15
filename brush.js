@@ -166,9 +166,10 @@ void main(){
  vec2 sw=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5))*uWind;
  A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
  vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
-#ifdef HERB
- /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a tile does */
- {vec4 q=viewMatrix*vec4(M,1.);float r=length(B-A)+length(C-A)+w*6.;vec2 pj=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+#ifdef CULL
+ /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a tile does, and of the plants that stand
+    round the eye. In the mirror it is the mark upside down that counts */
+ {vec4 q=viewMatrix*vec4(M.x,uSea+(M.y-uSea)*uMirror,M.z,1.);float r=length(B-A)+length(C-A)+w*6.;vec2 pj=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
   if(q.z>r||any(greaterThan(abs(q.xy)*pj,vec2(-q.z)+r*(pj+1.)))){gl_Position=vec4(2.,2.,2.,1.);return;}}
 #endif
 #ifdef THIN
@@ -227,6 +228,10 @@ void main(){
  float t=position.x;vec3 p=bez(A,C,B,t),tg=normalize(mix(C-A,B-C,t)+vec3(1e-5,2e-5,0.));
  vec3 vc=cameraPosition-p;float dist=length(vc);vc/=dist;
  vec3 n=dot(a5.xyz,a5.xyz)>.01?N:vc;
+#ifdef CULL
+ /* a mark that lies on a skin (seabed.js) and is seen from its edge turns to the eye by as much as keeps it some two pixels high: thinner it would sparkle */
+ if(dot(a5.xyz,a5.xyz)>.01){float c=dot(N,vc),nd=min(2.2/max(w*uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),1e-3),1.);if(abs(c)<nd)n=normalize(N+vc*(c<0.?-1.:1.)*(nd-abs(c)));}
+#endif
  vec3 sd=cross(tg,n);float sl=length(sd);sd=sl>1e-4?sd/sl:vec3(0.);
  float L=(length(C-A)+length(B-C)+length(B-A))*.5;
  /* never thinner than a pixel or so: a mark that small is thinned out instead, so it cannot sparkle */
