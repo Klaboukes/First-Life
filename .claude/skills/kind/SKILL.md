@@ -120,7 +120,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    - No build fits (an okapi, a kangaroo, a rhinoceros): a **new build**. Work out the few traits of its outline (section 1),
      give it a row in `BUILD`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
      moving is a new family, with a file of its own (section 3).
-4. **A family that has not been reworked yet** (see `ROADMAP.md` for which are done): add the kind with what the old painter
+4. **A family that has not been reworked yet** (see `ROADMAP-ARCHIVE.md` for which are done): add the kind with what the old painter
    offers, look at it in the line-up all the same, and say to the owner that it will only meet the standard when its family's
    step is done. Do not start that step unasked.
 5. **A new family** (an animal or plant that fits no painter: a snake, a seal on a beach, a fern, a climbing plant): all of
