@@ -119,41 +119,52 @@ export function lineup(keys,x=0,z=0,o={}){const out=[];SHOW=null;
    It is a generator: paint.js lets it go on for some milliseconds a frame, and between two pieces other things are painted (so the brush is set again). */
 const LOWN=36,CS=RS/LOWN,RIPE={spring:.25,wet:.7,summer:.9,winter:.6};
 const lay=(rk,p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow,grow,from,reach,nn)=>{const i=put(TL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,cap(c1),cap(c2),shape,PB,dry,1,pr()),a=TL.a;more(TL,i,s0,s2,trans,glow);if(nn)lie(TL,i,nn);a[i+28]=rk;a[i+29]=grow;a[i+30]=from;a[i+31]=reach;PB+=.014};
+/* WHAT STANDS ON ONE STEP OF THE GROUND (ci, cj: which step), by dice of its own, so that the painter finds the same plants at both levels, and the eye (plots, below) the same as the painter.
+   begin(x, z, n, e) is called once where anything may grow at all: the step's middle, the way the ground faces, its height; then out(kind, its dice, x, z, how high) for each plant.
+   lowKinds: the grasses of the meadow (a world has two, each with its own stretches), the reed, the flowers and cushions, and which way what is planted in rows runs */
+const UPN=[0,1,0];
+function lowKinds(){const rowA=mkRng(W.seed*5+1)()*TAU;return{B:W.biomeDef,grasses:W.low.filter(l=>l.def.kind==='grass'),reed:W.low.find(l=>l.def.kind==='reed'),flowers:W.low.filter(l=>l.def.kind!=='grass'&&l.def.kind!=='reed'),rc:Math.cos(rowA),rs:Math.sin(rowA)}}
+function sow(ci,cj,{B,grasses,reed,flowers,rc,rs},begin,out){const P=mkRng(Math.imul(ci,73856093)^Math.imul(cj,19349663)^Math.imul(W.seed,83492791)),p=(a,b)=>a+(b-a)*P(),id=()=>Math.floor(P()*1e9)+1;
+ const x=(ci+P())*CS-AH,z=(cj+P())*CS-AH,h=H(x,z),e=h-SEA;if(e<-.4)return;const nn=nrm(x,z);if(nn[1]<.86)return;begin(x,z,nn,e);
+ /* reeds: beds in the shallows and on the wet shore */
+ if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>.52&&P()<.8){const d=reed.def;for(let k=0;k<3;k++)out(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]))}}
+ if(e<.9)return;
+ const wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
+ /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
+ if(W.under){for(const fl of W.low){const F=FIELDS.find(f=>f.low===fl),m=F?fieldMask(F,x,z,e)*1.5:smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8;
+   if(m>0&&P()<=m*fl.amount*scarce(fl.def))out(fl.def,id(),x+p(-.4,.4),z+p(-.4,.4),p(fl.def.h[0],fl.def.h[1]))}
+  return}
+ const g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0];
+ if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e))out(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)));
+ for(const fl of flowers){const d=fl.def,F=FIELDS.find(f=>f.low===fl);let m;
+  if(F)m=fieldMask(F,x,z,e)*1.5;
+  else if(d.where==='wood')m=wood*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*1.2;
+  else if(d.where==='shore')m=(1-smooth(1.6,3.2,e))*smooth(.46,.56,fieldAt(W,x,z,fl.k+5));
+  else m=smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8;
+  if(m<=0||P()>m*fl.amount)continue;
+  let fx=x+p(-.4,.4),fz=z+p(-.4,.4);const hh=p(d.h[0],d.h[1]);
+  if(d.rows){const u=fx*rc+fz*rs,v=Math.round((fz*rc-fx*rs)/2.3)*2.3+p(-.12,.12);fx=u*rc-v*rs;fz=u*rs+v*rc}
+  out(d,id(),fx,fz,hh)}}
+/* WHERE THE LOW PLANTS ARE, for the eye that is sent to one (visit.js): a Map of each kind to places where it stands ({x, z, h}), spread over the ground within r of the middle of the land. One step of nine is
+   looked at, and all of them for a kind that this did not find. A generator: some steps of the ground at a time */
+export function* plots(r){const o=new Map(),K=lowKinds(),[mx,mz]=W.mid,a=v=>Math.floor((v+AH)/CS),n0=Math.max(0,a(mx-r)),n1=Math.min(RG*LOWN-1,a(mx+r)),m0=Math.max(0,a(mz-r)),m1=Math.min(RG*LOWN-1,a(mz+r));for(const l of W.low)o.set(l.def,[]);
+ for(const full of [0,1]){if(full&&![...o.values()].some(v=>v.length<3))break;const st=full?1:3;let c=0;
+  for(let j=m0;j<=m1;j+=st)for(let i=n0;i<=n1;i+=st){if(Math.hypot((i+.5)*CS-AH-mx,(j+.5)*CS-AH-mz)>r)continue;if(!(++c%12))yield;
+   sow(i,j,K,()=>{},(d,id,x,z,h)=>{const L=o.get(d);if(!full||L.few||L.length<3){if(full)L.few=1;L.push({x,z,h})}})}}
+ return o}
 hooks.herbs=function*(t,lv,early){const L=layer(lv?4000:2500),B=W.biomeDef,n=Math.round(t.half*2/CS),i0=Math.round((t.cx+AH)/CS-n/2),j0=Math.round((t.cz+AH)/CS-n/2),rip=RIPE[W.season]||1,own=mkRng(i0*31+j0*977+lv*7+W.seed);TL=L;pr=own;
- /* the grasses of the meadow (a world has two, each with its own stretches), the reed, and the flowers and cushions */
- const grasses=W.low.filter(l=>l.def.kind==='grass'),reed=W.low.find(l=>l.def.kind==='reed'),flowers=W.low.filter(l=>l.def.kind!=='grass'&&l.def.kind!=='reed');
- const rowA=mkRng(W.seed*5+1)()*TAU,rc=Math.cos(rowA),rs=Math.sin(rowA);
+ const K=lowKinds(),{rc,rs}=K;
 /* one plant, by its kind */
  const one1=(d,id,x,z,hh,col,al,nn,sv)=>W.under?floorP(lay,lv,id,d,x,z,hh,col,nn,sv,H):d.kind==='grass'?grassP(lay,lv,id,d,x,z,hh,al,nn,sv,H,rip):d.kind==='reed'?reedP(lay,lv,id,d,x,z,hh,col,sv,H,rip):d.kind==='cushion'?cushionP(lay,lv,id,d,x,z,hh,col,al,sv,H,d.rows?rc:undefined,rs,W.ground.rock2||W.ground.rock):flowerP(lay,lv,id,d,x,z,hh,col,al,sv,H);
  if(SHOW&&SHOW.W!==W)SHOW=null;
  if(SHOW)for(const s of SHOW.low)if(Math.abs(s.x-t.cx)<=t.half&&Math.abs(s.z-t.cz)<=t.half){PB=NOW+pr();one1(s.d,s.id,s.x,s.z,s.hh,colOf(s.d),meadowAlb(s.x,s.z),nrm(s.x,s.z),shadeAt(s.x,s.z))}
- if(!SHOW)for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%3)){yield;TL=L;pr=own}const P=mkRng(Math.imul(i0+i,73856093)^Math.imul(j0+j,19349663)^Math.imul(W.seed,83492791)),p=(a,b)=>a+(b-a)*P(),id=()=>Math.floor(P()*1e9)+1;
-  const x=(i0+i+P())*CS-AH,z=(j0+j+P())*CS-AH,h=H(x,z),e=h-SEA;if(e<-.4)continue;const nn=nrm(x,z);if(nn[1]<.86)continue;const sv=shadeAt(x,z);PB=Math.max(early?T0+7+pr()*3.5:0,NOW+pr()*1.2);   /* by the clock of this frame: the tile may have been begun some frames ago */
-  /* reeds: beds in the shallows and on the wet shore */
-  if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>.52&&P()<.8){const d=reed.def;for(let k=0;k<3;k++)one1(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]),colOf(d),0,nn,sv)}}
-  if(e<.9)continue;
-  /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
-  if(W.under){const wd=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
-   for(const fl of W.low){const F=FIELDS.find(f=>f.low===fl),m=F?fieldMask(F,x,z,e)*1.5:smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wd)*.8;
-    if(m>0&&P()<=m*fl.amount*scarce(fl.def))one1(fl.def,id(),x+p(-.4,.4),z+p(-.4,.4),p(fl.def.h[0],fl.def.h[1]),colOf(fl.def),0,nn,sv)}
-   continue}
-  const wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover),al=W.snow?[.5,.42,.26]:meadowAlb(x,z);
-  const g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0];
-  if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e))one1(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)),0,al,nn,sv);
-  for(const fl of flowers){const d=fl.def,F=FIELDS.find(f=>f.low===fl);let m;
-   if(F)m=fieldMask(F,x,z,e)*1.5;
-   else if(d.where==='wood')m=wood*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*1.2;
-   else if(d.where==='shore')m=(1-smooth(1.6,3.2,e))*smooth(.46,.56,fieldAt(W,x,z,fl.k+5));
-   else m=smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8;
-   if(m<=0||P()>m*fl.amount)continue;
-   let fx=x+p(-.4,.4),fz=z+p(-.4,.4);const hh=p(d.h[0],d.h[1]);
-   if(d.rows){const u=fx*rc+fz*rs,v=Math.round((fz*rc-fx*rs)/2.3)*2.3+p(-.12,.12);fx=u*rc-v*rs;fz=u*rs+v*rc}
-   one1(d,id(),fx,fz,hh,colOf(d),al,nn,sv)}}
+ let nn=UPN,sv=1,al=0;const begin=(x,z,n,e)=>{nn=n;sv=shadeAt(x,z);PB=Math.max(early?T0+7+pr()*3.5:0,NOW+pr()*1.2);al=e<.9||W.under?0:W.snow?[.5,.42,.26]:meadowAlb(x,z)};   /* by the clock of this frame: the tile may have been begun some frames ago */
+ if(!SHOW)for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%3)){yield;TL=L;pr=own}sow(i0+i,j0+j,K,begin,(d,id,x,z,hh)=>one1(d,id,x,z,hh,colOf(d),al,nn,sv))}
  const m=L.n;if(!m)return{M:null};yield;L.max=m;const rk=byRank(L),box=[1e9,-1e9,1e9,-1e9,1e9,-1e9],a=L.a;   /* where the middles of its strokes are, and a little more for the wind */
  for(let k=0;k<m;k++)for(let c=0,o=k*NF;c<3;c++){const v=a[o+c]*.25+a[o+4+c]*.5+a[o+8+c]*.25;if(v-.5<box[c*2])box[c*2]=v-.5;if(v+.5>box[c*2+1])box[c*2+1]=v+.5}
  return{box,M:hang(strokeMesh(L,herbMat,4),7.5),rk}};
-/* the grass of the meadow at (x, z) as the eye reckons it when it looks closer (main.js): [the least and the most a tuft is tall there, the share of
-   steps of the ground that have a tuft]. The same sums as the grass and the reeds in hooks.herbs above: change one and the other must follow. REEDS: what share of a step three culms with their leaf
+/* the grass of the meadow at (x, z) as the eye reckons it when it looks closer (sight.js): [the least and the most a tuft is tall there, the share of
+   steps of the ground that have a tuft]. The same sums as the grass and the reeds in sow above: change one and the other must follow. REEDS: what share of a step three culms with their leaf
    close, against a tuft of grass */
 const REEDS=.55;
 export function grassAt(x,z){if(!W||W.under)return null;const e=H(x,z)-SEA;

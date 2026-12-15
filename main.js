@@ -1,10 +1,10 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,groundAt,SEA,TAU,clamp,lerp,smooth} from './world.js';
+import {makeWorld,SEA,TAU,clamp,lerp,smooth} from './world.js';
 import {eye,spot,enter,ride,head,drag,home} from './eye.js';
 import * as paint from './paint.js';
-import {grassAt,lineup} from './flora.js';
-import {crownFoot} from './trees.js';
+import {lineup} from './flora.js';
 import {stand} from './seabed.js';
+import {TAN25,clear,through,hidden,sightOf} from './sight.js';
 import {census,herds} from './fauna.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
@@ -16,8 +16,7 @@ const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
    below). It slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
    the two, eased so that its pace has no kink. Under water it all but stops (SLOW), as a diver hangs in the water to watch fish: what it
    looks at there is near, and its own drift would sweep the long lens across it */
-function ground(x,z){return Math.max(groundAt(W,x,z),SEA)}
-function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];enter(W,stand);place(0)}
+function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];sightOf(W);enter(W,stand);place(0)}
 function place(dt){const n=near;if(eye.fixed)return;
  if(ride(dt,1-(W.under?SLOW:.85)*(.5*(n.b+n.c+Math.hypot(n.b-n.c,.05))-.025)))letGo();
  cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;closer(dt,eye.yb,eye.pb);head(dt,n.dy,n.dp,n.zoom);
@@ -29,7 +28,7 @@ function place(dt){const n=near;if(eye.fixed)return;
    after the other, so that neither the turn nor the lens ever starts or stops at once; the place it looks at follows the herd as slowly. The eye's
    own way is the world's: it does not leave it for a herd. It picks a herd it will see well from where it is now and from where it will be while it
    looks, and on land it may turn its head as far as to the side and a little behind it for one: the wider the turn, the slower. */
-const TAN25=Math.tan(25*TAU/360),near={G:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false,loose:false};
+const near={G:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false,loose:false};
 /* how slow a step is: slower for a wide turn and for a long lens. Up to a turn of .6 as it always was; a wider one keeps the head no faster than that */
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),turn=(off,dp,Z)=>Math.max(clamp(Math.max(Math.hypot(off,dp)/.2,Math.log(Z)/.9),1,3),Math.hypot(off,dp)/.2)*2.4;
 /* on land, how far off its gaze a herd may be when the head turns to it: a little more than to the side (under water .5); and how far the head
@@ -48,38 +47,6 @@ const reach=h=>h.far<1e8?Math.min(h.far,h.size*(cloud(h)?200:160)):Math.min(125,
    a few centimetres long, need stand only some 33 px high through the lens (.04 of the picture) where others stand at .055. The eye
    that all but stops as it looks (SLOW) still drifts at some CRAWL m/s: the lens reckons with that as with the pace of the fish */
 const SLOW=.93,CRAWL=.08,cloud=h=>W.under&&h.G.d.hover&&h.n>=10;
-/* is there nothing between an eye at (ex, ey, ez) and that place: no rise in the ground, and no tree. A tree close to the eye would fill a long lens,
-   so there it may not stand anywhere in the picture; close to the herd it may not stand before it. A kelp is not a crown but a stem with its
-   blades, as wide as they reach and it sways (stand in seabed.js; a bull kelp is a bare stem up to the float that carries its blades); one that stands
-   to the side of the picture leaves the fish in its middle free, and a kelp forest is full of them */
-function clear(x,y,z,Z,ex=cam.x,ey=cam.y,ez=cam.z,list=W.plants){const dx=x-ex,dz=z-ez,d2=dx*dx+dz*dz,d=Math.sqrt(d2),half=d*TAN25/Z;
- for(let i=1;i<12;i++){const t=i/12;if(ground(ex+dx*t,ez+dz*t)>lerp(ey,y,t)-.5)return false}
- for(const p of list){const ax=p.x-ex,az=p.z-ez,t=(ax*dx+az*dz)/d2;if(t<.02||t>.97)continue;
-  const df=W.flora[p.sp].def,kp=W.under&&stand(df),ry=lerp(ey,y,t),rad=kp?ry<p.y+kp[0]*Math.min(df.h[0],W.surf-p.y)?kp[2]:kp[1]:Math.max(1.5,df.h[1]*.4),lat=Math.abs(ax*dz-az*dx)/d,top=p.y+df.h[1]*1.05;
-  if(t<.8?lat<rad+t*half*(kp?.6:2.2)&&top>ry-t*half*1.2:lat<rad*.5&&top>ry)return false}
- return true}
-/* how much of the line from a point y0 over an animal's feet to the eye gets through the grass in front of it (grassAt in flora.js: how tall the
-   tufts stand there and how many there are), from 1 (all) down. GK: how much of a step's width a tuft covers that stands above the line */
-const GK=.7,taller=(h0,h1,y)=>{let f=0;for(let i=0;i<4;i++)f+=clamp((1.15-y/lerp(h0,h1,(i+.5)/4))/.45,0,1);return f/4};
-function through(ax,az,y0,ex,ey,ez){const dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d,sl=(ey-y0)/d;let k=0;
- for(let s=.25;s<Math.min(d,12);s+=.5){const x=ax+ux*s,z=az+uz*s,over=y0+sl*s-ground(x,z);if(over<0)return 0;if(over>2.6)break;const g=grassAt(x,z);if(g)k+=GK*g[2]*taller(g[0],g[1],over)*.5}
- return Math.exp(-k)}
-/* do grass or the plants that stand by them hide the animals of a herd, seen from (ex, ey, ez): two fifths of their height up must be seen through the
-   grass, and the line to the middle of each pass the plants by. A plant is a post of its height and crown, as for a picture (portrait, below);
-   under the crown of a tree (where its frame in trees.js puts it, else from CROWN of its height up, by its form) only its trunk stands; a low palm's fronds rise from the ground */
-const CROWN={round:.3,birch:.4,pine:.5,baobab:.55,umbrella:.75,palm:.6};
-function hidden(h,ex,ey,ez,list=W.plants){const A=h.size*1.15,posts=[];
- for(const p of list){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>h.r+14)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),cf=D.small?null:crownFoot(D),lo=D.small?0:cf?cf[0]:D.low?0:CROWN[D.form]||0;
-  posts.push([p.x,p.z,p.y,ph,Math.max(.4,ph*(D.w||.3)*.6),p.y+ph*lo,cf?Math.max(.2,ph*cf[1]*.5):Math.max(.2,ph*.03)])}
- const swim=h.G.d.form==='swim',at=(ax,az,ay)=>{if(!W.under&&!swim&&through(ax,az,ay+A*.4,ex,ey,ez)<.55)return true;
-  const y=ay+A*.5,dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d,sl=(ey-y)/d;
-  for(const [px,pz,py,ph,pr,lo,tr] of posts){const s=(px-ax)*ux+(pz-az)*uz;if(s<0||s>16)continue;const ly=y+sl*s;if(ly<py-.2||ly>py+ph)continue;
-   if(Math.abs((px-ax)*uz-(pz-az)*ux)<(ly<lo?tr:pr)+h.size*.3)return true}
-  return false};
- /* each animal where it stands, and one that walks also where it is going (no further than a few of its lengths) */
- for(let i=0;i<h.mem.length&&i<24;i++){const a=h.mem[i];if(at(a.x,a.z,swim?SEA:a.y))return true;
-  if(a.st>0&&a.tx!==undefined){const gx=a.tx-a.x,gz=a.tz-a.z,g=Math.hypot(gx,gz),k=Math.min(1,h.size*4/(g||1)),x=a.x+gx*k,z=a.z+gz*k;if(g>.5&&at(x,z,swim?SEA:ground(x,z)))return true}}
- return false}
 /* will the eye see this herd well while it looks. Under water: from where it is now. On land: from where it will be when the head has turned
    and when it is about to let go, and while the head still turns it must not have to turn too far. The eye slows as it looks (place): by then it
    has gone on about 1.25, 1.75, 2.1 and 2.5 times tau of its way. While the head turns the lens is still wide: what stands in the way then does not count.
