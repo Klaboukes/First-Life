@@ -521,7 +521,8 @@ the longfin batfish (lens to 4.7) and the schooling bannerfish; kelp 5 28.7 (7.0
 the greater amberjack (lens to 4.2). So the lens shows a school on all three; 8 fish at 24 px in the wide view is not reached (1.7 to 7.0).
 Runs differ: in other runs reef 14 looked at a cloud of chromis (lens 7.8) or only at a turtle, kelp 5 at halfmoon. The eye, worst of the
 three: pan 1.57 °/s, tilt 1.02, turn times the lens 4.3, change of the pan 0.35 °/s², acceleration 0.05, least height over the floor 3.6,
-under the surface 8.7. Also coral bank 10 (a turtle, pan 1.49, turn times the lens 1.7, floor 4.6, surface 6.2) and kelp 40 (opaleye, lens
+under the surface 8.7. A school that slows, the greater amberjack from 3 to .2 m/s, six of its fish stepped at 1/30 s for 30 s while
+painted: acceleration at most 0.26 m/s², its change 0.10 m/s³ (step 13: schools 0.20 and 0.07). Also coral bank 10 (a turtle, pan 1.49, turn times the lens 1.7, floor 4.6, surface 6.2) and kelp 40 (opaleye, lens
 4.8, pan 1.51, turn times the lens 4.3, floor 5.0); on land the prairie hills 2 over a whole loop as before (3 looks, pan 1.43, turn times
 the lens 5.4). Picture scan: reef 14 and the deep 48 along the loop, 80 views each, max 1.85 and 1.35; through the lens on the batfish,
 the blacksmith and the amberjack, 40 frames each, max 1.53; nothing below zero. The cost: through the long lens every fish of a school near by
