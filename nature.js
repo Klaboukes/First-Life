@@ -482,7 +482,7 @@ export const FAUNA={
  trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{straight:1,bill:G(.05,.05,.05),feet:G(.08,.08,.08)}),
  loon:Sw('Black-throated loon','Gavia arctica',.75,[1,3],G(.06,.06,.07),{col2:G(.42,.44,.48),breast:G(.12,.12,.13),back:G(.05,.05,.06),throat:G(.04,.04,.05),check:G(.9,.9,.9),bill:G(.08,.08,.08),eye:G(.5,.05,.05),groups:[1,2]}),
  mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.75,.55,.32),{col2:G(.8,.45,.15),crown:G(.12,.2,.14),brow:G(.95,.93,.88),breast:G(.32,.12,.22),back:G(.2,.16,.13),sail:G(.88,.45,.1),stern:G(.25,.2,.17),crest:G(.75,.35,.12),bill:G(.8,.15,.12),fem:G(.42,.4,.38),femh:G(.45,.44,.44),femb:G(.4,.32,.3),feet:G(.85,.6,.3)}),
- eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.05,.05,.05),{col2:G(.92,.92,.9),back:G(.92,.92,.9),breast:G(.92,.88,.8),crown:G(.05,.05,.05),cheek:G(.62,.78,.52),stern:G(.05,.05,.05),bill:G(.6,.66,.45),fem:G(.42,.28,.15),femb:G(.4,.38,.3),feet:G(.5,.5,.3)}),
+ eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.05,.05,.05),{col2:G(.92,.92,.9),back:G(.92,.92,.9),breast:G(.92,.88,.8),crown:G(.05,.05,.05),cheek:G(.62,.78,.52),stern:G(.05,.05,.05),bill:G(.6,.66,.45),fem:G(.42,.28,.15),femb:G(.4,.38,.3),feet:G(.5,.5,.3),needs:'sea'}),
  mallard:Sw('Mallard','Anas platyrhynchos',.55,[3,9],G(.66,.65,.62),{col2:G(.05,.28,.12),ring:G(.95,.95,.93),breast:G(.36,.16,.09),back:G(.42,.38,.32),stern:G(.04,.04,.04),tail:G(.85,.85,.83),spec:G(.12,.18,.62),bill:G(.86,.78,.22),fem:G(.42,.31,.2),femh:G(.5,.4,.28),femb:G(.62,.42,.15),feet:G(.95,.5,.1)}),
  /* in the sea: whales and dolphins (whales.js builds each on the frame of its genus). size is the length; col the back, col2 the belly, cape a
     darker back over the flank, flip the flippers (a humpback's pale ones), fu the underside of the flukes, chin (a bowhead's white chin), jaw (a
@@ -612,7 +612,7 @@ Object.assign(FAUNA,{
  stilt:Wd('Black-winged stilt','Himantopus himantopus',.42,[4,12],G(.94,.94,.93),{col2:G(.05,.05,.05),legc:G(.9,.4,.45),two:'wing back',bill:G(.06,.06,.06)}),
  glossyibis:Wd('Glossy ibis','Plegadis falcinellus',.6,[4,12],G(.24,.1,.1),{legc:G(.3,.26,.2),bill:G(.3,.25,.22)}),
  greatblue:Wd('Great blue heron','Ardea herodias',1.1,[1,2],G(.42,.47,.56),{col2:G(.8,.8,.82),legc:G(.36,.3,.2),groups:[1,3],two:'head',plume:G(.05,.05,.06),bill:G(.82,.68,.3)}),
- reddishegret:Wd('Reddish egret','Egretta rufescens',.75,[1,3],G(.36,.4,.46),{col2:G(.55,.3,.26),bustle:1,legc:G(.2,.25,.4),two:'neck',bill:G(.85,.55,.6)}),
+ reddishegret:Wd('Reddish egret','Egretta rufescens',.75,[1,3],G(.36,.4,.46),{col2:G(.55,.3,.26),bustle:1,legc:G(.2,.25,.4),two:'neck',bill:G(.85,.55,.6),needs:'sea'}),
  roadrunner:Wd('Greater roadrunner','Geococcyx californianus',.3,[1,2],G(.36,.3,.22),{col2:G(.7,.66,.56),legc:G(.4,.42,.45),hab:'meadow',groups:[1,2],two:'belly',plume:G(.15,.12,.1),bill:G(.18,.16,.15)}),
  dunlin:Wd('Dunlin','Calidris alpina',.2,[10,30],G(.5,.36,.24),{col2:G(.9,.9,.88),legc:G(.1,.1,.1),two:'belly',bill:G(.08,.08,.08)}),
  whitenaped:Wd('White-naped crane','Antigone vipio',1.3,[2,6],G(.36,.37,.4),{col2:G(.93,.93,.92),legc:G(.8,.45,.5),bustle:1,hab:'shore',when:['winter','autumn'],two:'neck',face:G(.8,.15,.1),bill:G(.6,.6,.5)}),

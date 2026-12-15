@@ -201,6 +201,12 @@ function more(d){const s=d.size||d.span||1,one=d.groups?d.groups[1]===1:d.n[1]<=
  return f==='whale'?[0,0]:f==='dolphin'||f==='soar'||f==='flock'?[1,1]:f==='glide'?(s>=3?[0,1]:[1,1]):f==='jelly'?[1,2]:f==='school'?(s>3?[0,0]:s>=.6?[1,1]:[1,2])
   /* on the ground and on the water */
   :s>=1.8?[0,one?0:1]:s>=.7?(one?[0,1]:[2,4]):one?[1,2]:[3,5]}
+/* THE OPEN SEA: the deep water that runs on to the edge of the map where the sea lies. A lake is not it, however deep: no whale in a mountain lake, no
+   gannets over a pond on the plain. null where the land goes on all round */
+function seaOf(W){if(LAYOUTS[W.layout].out===1)return null;const h=W.h,o=W.out,c=WS/(HN-1),m=new Uint8Array(HN*HN),q=[],at=(i,j)=>{const k=j*HN+i;if(i>=0&&j>=0&&i<HN&&j<HN&&!m[k]&&h[k]<SEA-3){m[k]=1;q.push(k)}};
+ const rim=(i,j)=>{if((i*c-HALF)*o.dx+(j*c-HALF)*o.dz<o.off)at(i,j)};for(let i=0;i<HN;i++){rim(i,0);rim(i,HN-1);rim(0,i);rim(HN-1,i)}
+ while(q.length){const k=q.pop(),i=k%HN,j=k/HN|0;at(i+1,j);at(i-1,j);at(i,j+1);at(i,j-1)}
+ return(x,z)=>m[clamp(Math.round((z+HALF)/c),0,HN-1)*HN+clamp(Math.round((x+HALF)/c),0,HN-1)]===1}
 function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
  /* what the land feeds: where little grows, and under snow, there are fewer herds on it, and smaller ones */
  const lean=W.snow?1:B.lean||0;
@@ -220,16 +226,17 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
   return true};
  /* how far a place is from the loop of the eye */
  const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
- const find=(hab,d,rr,R=RW,near=null)=>{for(let t=0;t<340;t++){let x,z;
+ const toSea=seaOf(W);
+ const find=(hab,d,rr,R=RW,near=null)=>{if(hab==='sea'&&!toSea)return null;for(let t=0;t<340;t++){let x,z;
    if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
    else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
    else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
    const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
    const ok=hab==='meadow'?e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z):hab==='wood'?e>1.5&&e<W.treeline&&n[1]>.95:hab==='crag'?e>16&&n[1]>.78&&n[1]<.95
-    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9:false;
+    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9&&toSea(x,z):false;
    if(ok&&(!d||fed(d,hab,x,z,rr)))return[x,z]}
   return null};
- const has={},can=hab=>hab in has?has[hab]:(has[hab]=!!find(hab));
+ const has={},can=hab=>hab==='sea'?!!toSea:hab in has?has[hab]:(has[hab]=!!find(hab));   /* the sea may lie just off the map, and its birds come over the land all the same */
  const gone=(B.season[W.season]||{}).away||[];   /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
  const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
