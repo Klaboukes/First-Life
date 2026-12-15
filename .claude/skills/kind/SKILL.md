@@ -120,7 +120,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    - No build fits (an okapi, a kangaroo, a rhinoceros): a **new build**. Work out the few traits of its outline (section 1),
      give it a row in `BUILD`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
      moving is a new family, with a file of its own (section 3).
-4. **A family that has not been reworked yet** (see `ROADMAP.md` for which are done): add the kind with what the old painter
+4. **A family that has not been reworked yet** (see `ROADMAP-ARCHIVE.md` for which are done): add the kind with what the old painter
    offers, look at it in the line-up all the same, and say to the owner that it will only meet the standard when its family's
    step is done. Do not start that step unasked.
 5. **A new family** (an animal or plant that fits no painter: a snake, a seal on a beach, a fern, a climbing plant): all of
@@ -142,10 +142,13 @@ paints it. The work is not shown until these are sent.
 
 1. Find a seed where the kind lives: the World check of `/check` prints which kinds a seed has; take one whose season and
    land show it well. Open it (`location.hash='#8';location.reload()`), and let the land be painted: `PW.run(20);PW.run(20)`.
-2. Set the eye before it: `PW.portrait('bison')` (`main.js`) picks a herd of that name and a place on the sunny side that the
-   land does not hide it from, and says how many animals, how far, and through which lens. Options: `k` another herd, `pick`
-   the next best place, `d` how far, `up` how high in the animal's own heights, `fov` the lens. Tall grass hides small kinds
-   from low down: go higher (`up:3` to `5`) before going nearer. It knows what `PW.herds()` lists (what stands on the land;
+2. Set the eye before it: `PW.portrait('bison')` (`main.js`) picks the herd of that name that is seen best and a place on the
+   sunny side, from the side of the animals, that the land, trees, shrubs and other animals do not hide it from, and says how
+   many animals, how far, and through which lens. Options: `k` another herd, `pick` the next best place, `d` how far, `up` how
+   high in the animal's own heights, `fov` the lens. Tall grass and flowers hide small kinds from low down: go higher (`up:2.5`
+   for most, `4` to `6` for a fox or a hare, with `fov:14` to `18`) before going nearer. Small kinds walk out of a narrow
+   lens in the moment before the shot: take two or three and keep the best. Use the full name (`'Red fox'`): a part of it
+   matches other kinds too. It knows what `PW.herds()` lists (what stands on the land;
    under water what swims there): for a bird in the air or a plant, set the eye with `PW.look`, and add to `portrait` what
    that family needs.
 3. Look at it before it goes out (a screenshot of the pane). The kind must be plain to see and be itself: not behind a trunk,

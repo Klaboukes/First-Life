@@ -6,12 +6,16 @@
 /* Frame cost in this browser, on this machine: each world is opened in the frame below, painted on for 40 s, then
    (1) 60 frames rendered back to back and waited for, as the page's own loop runs them, and
    (2) the frames a second that requestAnimationFrame keeps with k extra frames rendered each tick.
-   Results go into the title, so a script can read them from the window. ?seeds=29,30,14 */
-const seeds=(new URLSearchParams(location.search).get('seeds')||'29,30').split(',');
+   Results go into the title, so a script can read them from the window. ?seeds=29,30,14 (&mp=2.07); 28:snow is world 28 under that sky (SKIES in world.js). &look=1: measured while the eye
+   looks closer (the world is run on, in steps of a tenth of a second, until it does), where fish or a herd fill the picture. &steer=1:
+   not those two, but how the page keeps its pace while the eye is steered at its full speed through the world, against drifting (keep, below). &visit=1: the eye is sent to some names of
+   the lists: the cost of a frame with the lens in, at each, and how the page keeps its pace, drifting and then sent to another and looking at it. For each world: ms a frame drifting, then at each name (the lens after the x), then keep. The title
+   of a window is cut off at some 250 letters: four worlds just fit */
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1';
 const f=document.getElementById('f'),out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const g=document.createElement('canvas').getContext('webgl2'),ext=g&&g.getExtension('WEBGL_debug_renderer_info');
 const gpu=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):(g?g.getParameter(g.RENDERER):'none');
-const say=s=>document.title='bench: '+s;
+const say=s=>document.title='bench: '+s+((steer||visit)&&out.length&&!s.startsWith('done')?' | '+out.join(' | '):'');
 function thr(w,n){const P=w.PW,d=P.paint.debug,gl=d.renderer.getContext(),px=new Uint8Array(4);let t=P.now;
  for(let i=0;i<10;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
  const t0=performance.now();for(let i=0;i<n;i++){t+=1/60;P.paint.render(t,1/60)}gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
@@ -19,12 +23,31 @@ function thr(w,n){const P=w.PW,d=P.paint.debug,gl=d.renderer.getContext(),px=new
 function fps(w,k,secs){return new Promise(res=>{const ts=[];function tick(t){ts.push(t);for(let i=0;i<k;i++)w.PW.paint.render(w.PW.now,0);
   if(t-ts[0]<secs*1000)w.requestAnimationFrame(tick);else{const d=[];for(let i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);d.sort((a,b)=>a-b);
    res({fps:+(d.length*1000/(ts[ts.length-1]-ts[0])).toFixed(0),p99:+d[Math.floor(d.length*.99)].toFixed(1)})}}w.requestAnimationFrame(tick)})}
-(async()=>{for(const s of seeds){say('world '+s+' painting on');f.src='../index.html?b='+s+'#'+s;await new Promise(r=>f.onload=r);
+/* the page left to run by itself for secs: frames it paints a second, and the time between two of them (ms): the middle one, the slowest 1%, the longest; and how far the eye went (units) */
+function keep(w,secs,each){return new Promise(res=>{const ts=[],c=w.PW.cam;let last=w.PW.now,t0=0,x=c.x,z=c.z,way=0;function tick(t){t0=t0||t;if(w.PW.now!==last){last=w.PW.now;ts.push(t);way+=Math.hypot(c.x-x,c.z-z);x=c.x;z=c.z}if(each)each((t-t0)/1000);
+  if(t-t0<secs*1000)w.requestAnimationFrame(tick);else{const d=ts.slice(1).map((v,i)=>v-ts[i]).sort((a,b)=>a-b),at=q=>d[Math.min(d.length-1,Math.floor(d.length*q))].toFixed(0);
+   res((d.length*1000/(ts[ts.length-1]-ts[0])).toFixed(1)+'/'+at(.5)+'/'+at(.99)+'/'+at(1)+' '+way.toFixed(0)+'u')}}w.requestAnimationFrame(tick)})}
+/* every key as a hand would hold it: ahead for twelve seconds, then round to the right and ahead again */
+function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t%21>12)want.add('ArrowRight');for(const c of want)if(!on.has(c)){on.add(c);w.dispatchEvent(new w.KeyboardEvent('keydown',{code:c,key:'x'}))}
+ for(const c of on)if(!want.has(c)){on.delete(c);w.dispatchEvent(new w.KeyboardEvent('keyup',{code:c,key:'x'}))}}}
+(async()=>{for(const s of seeds){say('world '+s+' painting on');const [sd,sk]=s.split(':');f.src='../index.html?b='+sd+(sk?'&sky='+sk:'')+'#'+sd;await new Promise(r=>f.onload=r);
   const w=f.contentWindow;await sleep(40000);const d=w.PW.paint.debug;
-  /* at the window's full resolution, past the cap of 1.5 megapixels */
-  const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;w.PW.paint.setQuality(1/Math.min(1,Math.sqrt(1.5e6/px))+.001);await sleep(1000);
+  if(look){const n=w.PW.near;say('world '+s+' waiting for a closer look');for(let i=0;i<300&&!(n.G&&n.c>.95);i++){w.PW.run(2,10);await sleep(0)}w.PW.eye.pause=true;n.hold=1e9}
+  /* at the window's full resolution, or at ?mp= megapixels: 2.07 is a screen of 1920x1080 when the window is smaller, 1.5 the size the page
+     had on such a screen before 2026-12-15 */
+  const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;
+  w.PW.paint.setQuality(1);const p0=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:px)/p0)+.0005);await sleep(1000);
+  if(steer){w.PW.near.off=true;say('world '+s+' drifting');const a=await keep(w,42);say('world '+s+' steered');const b=await keep(w,42,hold(w));
+   out.push(s+' '+d.picture.width+'x'+d.picture.height+' drift '+a+' steer '+b);continue}
+  if(visit){const P=w.PW,v=P.visit,L=P.names(),free=()=>!P.eye.free&&!P.eye.over,can=L.who.filter(e=>e.go),low=L.grows.filter(e=>e.go&&e.kind==='low'),tree=L.grows.filter(e=>e.go&&e.kind==='plant'),r=[],drift=thr(w,60);P.near.off=true;
+   for(const e of [low[0],low[low.length-1],tree[0],can[0],can[can.length-1]].filter(Boolean)){say('world '+s+' to '+e.name);P.send(e.name);
+    for(let i=0;i<400&&!(v.ph==='look'&&v.e===e&&v.zoom>.9*v.p.Z);i++){P.run(.5,10);if(!v.ph&&!v.want)break;if(i%20>18)await sleep(0)}
+    if(v.ph==='look'){P.eye.pause=true;await sleep(300);const q=[thr(w,60),thr(w,60),thr(w,60)].sort((x,y)=>x-y);r.push(e.name.split(' ').pop().slice(0,6)+'x'+v.zoom.toFixed(0)+' '+q[1].toFixed(1));P.eye.pause=false}}
+   for(let i=0;i<200&&!free();i++){P.run(1,10);if(i%10>8)await sleep(0)}
+   say('world '+s+' keeping its pace');await sleep(2000);const k=await keep(w,40);P.send((can[1]||can[0]).name);out.push(s+' '+drift.toFixed(1)+'ms '+r.join(' ')+' keep '+k.split(' ')[0]+' sent '+(await keep(w,60)).split(' ')[0]);continue}
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
-  let r=s+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
+  let r=s+(look?'@'+(w.PW.near.G?w.PW.near.G.d.name.split(' ').pop()+'x'+w.PW.near.zoom.toFixed(1):'none'):'')+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
   for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}
- say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+' | '+out.join(' | '))})();
+ f.src='about:blank';   /* a world left open would go on painting, and slow whatever is measured next */
+ say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+(mp?' mp='+mp:'')+' | '+out.join(' | '))})();
 </script></body></html>

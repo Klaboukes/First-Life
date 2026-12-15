@@ -8,14 +8,16 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 
 ## What the owner wants
 
-- **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; movement is slow. They notice flicker at once.
+- **Relaxing to watch.** Nothing pops, flashes, flickers or jolts; the eye moves slowly. They notice flicker at once.
+- **Animals move as fast as they really do.** Reality goes before calm (the owner, 2026-12-15, of leaping dolphins): do not slow an
+  animal down to make it restful. The calm comes from the eye and from pictures that do not flicker.
 - **Rough brush strokes**: an impression of living things, a handful of strokes each, not models.
 - **Animals at their true size.** None is painted larger to be seen: far off it may be small, or hidden. To show them the eye
   looks closer at a herd now and then, through a longer lens (`closer` in `main.js`); one that stands large on the picture
   gets more strokes. That is only worth it if they are nice to look at: the owner found them not so on 2026-12-14.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
 - **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
-  water), and in which of the region's kinds live there. Few large animals; crowds only of small ones
+  water), in sky (the weather, where the sun stands, a night: `SKIES` in `world.js`), and in which of the region's kinds live there. Few large animals; crowds only of small ones
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
@@ -52,7 +54,9 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
 - **Nothing may pop.** A new mark is drawn on from its `birth` second; sky and water are repainted over their old colour.
   Animals fade in after the land is painted. Keep to that when adding things: it is what keeps the picture free of flicker.
 - **A colour that belongs to the light** does not go into a shader or a stroke as a plain number: it comes from the world's
-  light (`LIGHT` and `lit` in `paint.js`, `uSky` and `uTint` in the shaders), or it is right in one light only.
+  light (`LIGHT` and `lit` in `paint.js`, `uSky` and `uTint` in the shaders), or it is right in one light only. That holds for
+  what is added to a lit colour or mixed into it as well (`GLINT` is the white of the world's light): at night such a thing
+  shines. `/check` has a black light that finds them.
 - **In the shaders, no value may run away.** Never give `pow` a base that can be negative, not even by rounding: the result is
   not a number. Clamp what a soft stroke puts out: on a sliver of a triangle seen edge-on, the coordinates at a sample lie far
   outside the stroke. One such pixel is smeared by the glow into a blob, or by the mirror into boxes on the water.

@@ -1,6 +1,6 @@
 ---
 name: check
-description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, the drifting eye, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
+description: Test a change to the painted world - run the checks that fit what was touched (same seed same world, the picture, the drifting eye, a click on a name, speed, the page) and say plainly what was measured and what was not. Use after changing world.js, nature.js, brush.js, paint.js, flora.js, fauna.js, main.js, eye.js, visit.js or index.html and before showing or landing it, and when the owner says "/check", "test it", "does it still work", "is it still calm", "measure it", "controleer het".
 argument-hint: "[nothing for what was changed | world | picture | eye | speed | page | all]"
 ---
 
@@ -11,8 +11,10 @@ There is no test suite. These are the measures that have caught real faults. Run
 | Touched | Run |
 | --- | --- |
 | `world.js`, `nature.js` | World, Picture |
-| `brush.js`, `paint.js`, `flora.js`, `fauna.js` | Picture, Speed |
-| `main.js` | Eye, Page |
+| `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `seabed.js`, `fauna.js` and the animals' files | Picture, Speed |
+| The sky or the light (`skyOf` in `world.js`, `LOOKS`, `setLight`), or the colours a family is painted with | Picture with its Skies, Speed |
+| `main.js`, `eye.js` | Eye, Page |
+| `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html` | Page |
 
 Always first: `node --check` on every `.js` file in the root.
@@ -24,8 +26,11 @@ Use the preview pane (`.claude/launch.json`, server `painted-world`). If this se
 - `PW.run(seconds, fps)` paints that much time at once. Run 40 seconds or so before judging a picture: the world paints itself on, and the animals come last.
 - `PW.look(x, y, z, yaw, pitch, fov)` fixes the eye, `PW.free()` lets it drift again. `PW.census()` says where the animals are.
 - A world is `/#<seed>`; set `location.hash`, then `location.reload()`.
-- `PW.another(seed, {biome, layout, season})` opens that seed as another kind of world, for looking at one kind without hunting
+- `PW.another(seed, {biome, layout, season, sky})` opens that seed as another kind of world, for looking at one kind without hunting
   for a seed: `PW.another(7, {biome:'reef', layout:'bank'})`. Follow it with `PW.run(3)`: the canvas goes bare first.
+- `PW.sky('night')` opens the world on the easel again under that sky (`SKIES` in `world.js`; `'night:half'` also names the moon), and
+  `?sky=mist` in the address gives it to every world of the visit. Neither shows on the page. The land, the plants, the animals and the eye's
+  loop stay the seed's: only the light, the sun's bearing and the weather change.
 - A call that runs longer than half a minute fails with "Internal error": keep each `PW.run` to 20 seconds or so.
 - After a `PW.run`, wait two or three seconds before a screenshot, so that the pane shows the last frame.
 - No errors in the console, at any point.
@@ -47,13 +52,23 @@ Over 300 seeds every region and every shape (`LAYOUTS`) should turn up. Seeds fo
 bay 20, hills 2 and 118, plain 8 and 23, coast 34, delta 30 and 70, river 223, wetland 29, valley 15 and 4, reef 14, coral bank 10,
 kelp 5 and 40, the deep 48.
 
+After a change to where groups stand, count how many herds of grazers stand where the ground is grown (`grownAt` in `world.js`, 0.5 or
+more over half of a herd's circle) over 100 land worlds: 94.5% on 2026-12-15 (step 9), 84.1% before. `PW.census.grown()` counts it for the
+animals as they walk.
+
+The world picks where on its loop the eye begins (`begin` in `world.js`): change where plants or groups stand, how the eye goes or what the
+picture holds, and the beginnings change with it. Look at a dozen as the page begins: open a seed, `PW.run(14, 18)`, a screenshot; then 20
+seconds on, for a crown or a kelp against the lens. `PW.census.seen` at that moment (below) gives the animals in the picture: on 2026-12-15,
+over the first 35 worlds on land and 15 under water, one at 24 px or more in 37 of the 50 (18 when the eye began anywhere), and none at
+all in the coral islands 6 and 9. `makeWorld` took 95 ms on the average in node, 84 without the choice.
+
 After a change to the land, also give the share of ground steeper than 20 degrees, for each shape: the owner wants gentle land.
 Measured on 2026-12-14 over 160 seeds: plain 0.1%, hills 0.5%, island 1.0%, delta 1.0%, wetland 1.5%, bay 2.3%, coast 2.4%,
 river 3.0%, lakes 4.7%, archipelago 9.1%. The valley has 58%: its mountains, which is what it is for.
 
 ## Picture
 
-Look at several regions and seasons, not one: a drift view and one close view of a wood and of a herd. Seeds that give each region are in the output of the World check. After a change to the brush or the light, look at one world under water too, and at a valley in winter (the brightest picture: its scan gave 3.1).
+Look at several regions and seasons, not one: a drift view and one close view of a wood and of a herd. Seeds that give each region are in the output of the World check. After a change to the brush or the light, look at one world under water too, at a valley in winter (the brightest picture: its scan gave 3.1), and at the skies (below): a night and a grey day show what a day hides.
 
 After a change to how an animal is painted, look at it the way the eye does when it looks closer: through a long lens, from where the eye goes. The detail an animal gets goes by how large it stands on the picture, lens included. Let the eye find a herd itself and paint that moment:
 
@@ -64,9 +79,10 @@ PW.run(3,10);PW.near.G&&PW.near.G.d.name   // then take a screenshot
 
 Add `&&PW.near.G.d.name.includes('zebra')` to wait for one kind. `PW.look(x, y, z, yaw, pitch, 8)` sets any view by hand; `PW.census()` gives the place of the first animal of each group on the ground. Look at fish from the side, and once head-on.
 
-To see four-legged kinds side by side, whatever lives in this world: `PW.census.parade(['bison','reddeer','zebra'], x, z, {walk, graze, live, rad, gap})` stands the named kinds (keys of `FAUNA`) nose to tail along x in place of the world's animals, and returns them; `walk` sets them walking straight on, `live` lets each rest, graze and walk about within `rad`. Pick ground with short grass (a tundra plain in summer) or the legs are hidden. A reload brings the world's own animals back.
+To see four-legged kinds side by side, whatever lives in this world: `PW.census.parade(['bison','reddeer','zebra'], x, z, {walk, graze, live, rad, gap})` stands the named kinds (keys of `FAUNA`) nose to tail along x in place of the world's animals, and returns them; `walk` sets them walking straight on, `live` lets each rest, graze and walk about within `rad`. It takes waders too (`waders.js`); with `wet:true` each wader is moved a little along z, or on along x, until it stands in shallow water (a sixth of its size deep). Birds on the water (`swimmers.js`) are always moved so, until they float where their kind may swim; `male:false` shows the ducks' plumage, not the drakes'. Turtles, rays and jellyfish (`gliders.js`) hang at a depth, `up` over the floor, and swim or pulse where they are (`walk`: rays and turtles swim straight on). Fish (`fishes.js`, the kinds whose form is `school`) hang at a depth too and swim where they are; `h:Math.PI/2` turns them to face an eye at +z, for head-on. Birds in the air (`fliers.js`, flocks and soarers) hold still in a row `up` over the ground (20), facing `h`, their wings going as they do; with `walk` they fly one behind the other round a circle about (x, z), `rad` wide, at `v` (6 m/s); `n` of a kind flies as a flock in its shape. `PW.census.air()` gives the groups in the air of a world, and `fly(G, G.d, t)` from `fliers.js` puts each bird where it is at time t, for measuring their calm without painting. Pick ground with short grass (a tundra plain in summer) or the legs are hidden. A reload brings the world's own animals back. For plants, `PW.lineup(['oak','birch','spruce'], x, z, {season, a, gap})` (`flora.js`) stands the named kinds (keys of `FLORA`) in a row in place of the world's plants, `a` the way the row runs; look from the side the sun is on. Low plants (keys of `LOW`: grasses, reeds, flowers, cushions) stand as patches of `n` (7), `gap` 1.3 is close enough; from 6 units with the eye's own lens they are as large as through the long lens, and nothing else grows meanwhile. `PW.lineup([])` or a reload brings the world's own back.
 
 After a change to how many animals there are or where they live, count how many stand in the picture, over a whole loop of the eye. `PW.census.seen` holds, for the last frame painted: birds and fish at 8 px or more (on a screen 768 high), those at 24 px or more, then the same two for the animals of the ground and the water.
+(Until step 18, 2026-12-15, the four-legged animals were left out of it since they got their own file: counts of the ground from before then are too low.)
 
 ```js
 PW.free();PW.eye.pause=false;const f=PW.census.seen,t0=PW.now,s=[0,0,0,0];
@@ -105,6 +121,69 @@ d.renderer.setRenderTarget(null);d.camera.layers.set(0);m.layers.disable(1);scan
 
 What it found on 2026-12-14: the colour of the flat ground under the strokes was carried on past the edge of its triangles (a pixel is shaded at its middle, also where a triangle covers only a corner of it), and came out negative past a sliver of far ground with one corner in the sun and one in the shade. Strokes and water hid most of them: alone, the ground had them in 6 views of 120 in a savanna delta (down to -1.6), the whole picture in 3, the mirror image in 2; a mangrove wetland and a valley in winter had them too. `centroid` on that colour cured it. Any colour that a shader takes from the corners of a triangle and that differs between them needs the same; the strokes carry theirs `flat`, one colour to a stroke.
 
+### Skies
+
+A world's sky (`W.sky`, from `skyOf` in `world.js`) is its weather, where its sun stands, or a night; it comes from dice of its own, thrown last,
+so a change to it leaves the land, the kinds, their places and the eye's loop as they were (check that with the World check before and after). A seed whose own sky is each kind,
+in two regions, as of 2026-12-15:
+
+| Sky | Seeds |
+| --- | --- |
+| fair: the looks as they were, the sun anywhere | 2 prairie, 17 Alps |
+| before: a low sun before the eye | 6 coral island, 1 tundra |
+| behind: a low sun behind the eye | 13 Japan, 20 desert |
+| noon | 27 coral island, 39 Alpine valley |
+| grey | 23 savanna, 36 tundra (111 temperate, with mist) |
+| mist in the low ground | 12 Alps, 22 temperate lakes (4 a valley in Japan, 29 the mangrove) |
+| rain far off | 8 prairie, 62 Japan |
+| storm: the sky before one | 11 temperate, 60 desert |
+| snow that falls | 28 prairie, 216 Japan (125 an Alpine valley) |
+| night | 3 coral island (waxing moon), 30 savanna (half), 53 prairie (full), 119 coral island (thin), 73 savanna (half moon, mist) |
+| under water: a low sun, a grey sky, a night | 40 kelp and 45 reef; 14 reef and 5 kelp; 275 reef (thin moon) and 133 the deep (full) |
+
+After a change to the sky, the light, or to how any family is painted, look at every sky in two regions, as the world opens and a minute on, and measure:
+
+**How often.** Over the first 100 land worlds no look (`W.light.a`) may take more than a quarter. On 2026-12-15: golden 17, silver 15, moon 13, ember 12, rose 11,
+jade 11, grey 8, storm 7, noon 5, azure 1 (before the skies: silver 29, golden 26). Over 1225 land worlds: fair 20%, rain 12, before 11, night 11, behind 10, noon 10, mist 9, grey 7, storm 7, snow 2.
+
+**The scan** (above) under each sky, also looking at the sun: `PW.look` from where the eye is toward `PW.paint.SUN` at pitches -.25 to .2. No stroke puts out more than
+3.7 (the brush stops it there, hue kept: the sun's disc with the body of its paint on it used to reach 4.8 in the mirror), so the sun reads exactly 3.70; a night 1.8, a grey day 1.8.
+
+**The black light.** Every colour must come from the world's light: one that does not shows at night as a thing that shines (flower heads, the pale lip of a fish, a bird's eye,
+a lagoon). Give the world a light that is black, and whatever is still in the picture is such a colour:
+
+```js
+const L=PW.paint.debug.LOOKS,z=[0,0,0],l=PW.W.light;
+L.black={name:'black',el:24,sun:z,amb:z,bnc:z,sky:Array.from({length:11},()=>z),disc:[z,z],far:[z,z],tint:z,water:[1e-4,1e-4,1e-4],haze:.0017,pale:z};
+l.a=l.b='black';PW.paint.setWorld(PW.W,PW.now-30);PW.run(9,10)   /* then the scan's `max` must be 0 from every view; PW.paint.debug.U.uExpo.value=30 shows what shines */
+```
+
+To find the stroke: every mesh of `PW.paint.debug.scene.children` with `userData.arr` holds its strokes, 32 numbers each; in a black light the colours (numbers 12 to 14 and 16 to 18)
+of every stroke must be 0 (the flakes, render order 8.6, take theirs from `uFlake`). Animals are painted anew each frame: look at many moments. On 2026-12-15, 22 worlds of 13 regions:
+found and mended were a constant added to or mixed into a lit colour (`+.02`, `mix3(c,[1,1,1],.2)`: `GLINT` in `paint.js` is the white of the world's light for that), an unlit colour mixed
+with a lit one (a turtle's flipper), `mul(P.hd,.12)` for an eye, and the world's own water colour. Not covered: what only shows through the long lens.
+
+**Flicker.** The eye fixed at a view and moved a centimetre to the side each frame of a thirtieth of a second, or turned by .0004 (its own pan), or left still; of the picture's pixels,
+how many go up and then down again (or down and up) by 4 levels of 255 or more from one frame to the next:
+
+```js
+function flk(view,step=.01,yawStep=0,T=4,n=8){const gl=PW.paint.debug.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,fr=[];let t=PW.now,all=0;
+ for(let i=0;i<n;i++){const yaw=view.yaw+yawStep*i;PW.look(view.x+Math.cos(yaw)*step*i,view.y,view.z+Math.sin(yaw)*step*i,yaw,view.pitch,50);t+=1/30;PW.paint.render(t,1/30);
+  const b=new Uint8Array(w*h*4),L=new Int16Array(w*h);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let p=0;p<w*h;p++)L[p]=(b[p*4]*3+b[p*4+1]*5+b[p*4+2]*2)/10;fr.push(L)}
+ for(let i=1;i<n-1;i++)for(let p=0;p<w*h;p++){const d1=fr[i][p]-fr[i-1][p],d2=fr[i+1][p]-fr[i][p];if((d1>=T&&d2<=-T)||(d1<=-T&&d2>=T))all++}
+ return Math.round(all/(n-2))}
+```
+
+Compare the same view under two skies (`PW.sky`), never one number alone: a moving point of light counts at its peak, and near paint that slides by counts as grain. On 2026-12-15, of 1.23 million
+pixels, moved / turned / still: prairie 8 as the world opens, fair 2571 / 9190 / 296, night 2547 / 9468 / 257, rain 3303 / 11947 / 402, storm 2979 / 11903 / 402, noon 2919 / 10413 / 354, grey and mist less;
+palm shore 168 from 7 units up, fronds and grass against the sky, fair 19911 / 11310 / 347, night 12179 / 10496 / 322, storm 11609 / 13100 / 498, noon 18405 / 9543 / 571, grey 15767 / 9329 / 650,
+mist 17936 / 9454 / 194 (still: the wind's sway, and a storm has more wind). Toward the sun or the moon while turning: night 3570, a golden sun 3439, storm 2892; stars add nothing (no red on them in a picture
+of the pixels that count), and with the eye still the night sky has 25. Falling snow adds 10 to 40 (prairie 28: 1629 / 8843 / 665 with flakes, 1585 / 8827 / 656 without, 2247 / 13805 / 857 in fair weather).
+
+**Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
+on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
+of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.
+
 ## Eye
 
 The drifting eye is measured, not judged by eye. One whole loop takes 780 seconds; step it at 0.1 s and log where the eye is. `PW.drift(seconds, fps)` moves the eye without painting, so a whole loop takes a second:
@@ -138,9 +217,78 @@ Under water it looks closer too, at fish that are near, slow enough to follow, a
 
 Speed and acceleration of the eye were the same with and without. Letting go of a herd with one small last step of the head (0.09°) measured as 6 to 10 °/s²: the way back now runs out to nothing. It looked closer for 50 to 190 of 900 seconds; not at all in a mangrove wetland and on a small island, where no herd stood within reach and clear of trees.
 
+Since 2026-12-15 (step 8) it picks a herd it will see well from where it will be while it looks, may turn its head to the side and a little behind on land (slower the wider), and lets go once the animals walk into grass. Count the looks over one whole loop from the seed's start (`PW.drift`, a rising edge of `PW.near.on`) on 20 seeds of land: each should look closer at least once (1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19, 20, 29, 30, 34 all did: 1 to 5 a loop, pan 1.6 °/s, tilt 1.3, turn times the lens 6.0, change of the pan 0.35, the lens 0.15). `PW.near.why` says why the last look ended (time, off, near, far, hid: trees in the way for six seconds, grass); `PW.seeing` has the tests it uses (`sees`, `hidden`, `through`, `clear`, `spot`).
+
+Whether grass or trees hide the animals looked at: at a look with `PW.near.c` over .9, render the picture four times (the frame as it is, without the plant meshes, render orders 7, 7.5 and 4.5, and that without the animal bodies too, orders 7.2, 7.25 and 7.3), read each as half floats as in the picture scan, and for each animal of `PW.herds(PW.near.G,PW.near.mem)[0].mem` take its rows on the picture: a pixel is the animal where the picture without plants differs from that without animals too (by .06 or more, the three colours summed); it shows where the frame as it is lies within half of that from the picture without plants. A row is hidden when less than half of its pixels show; water and ground do not count. Drive it with `PW.run(.5, 10)` so that the animals walk. On 2026-12-15, ten looks each: prairie 8, none of 33 views hidden over a quarter; savanna 30, one gazelle in one look of ten hidden 47 to 71% (it walked into grass taller than itself), the rest under a quarter.
+
 Under water the eye keeps close over the floor on purpose (3 units at the least) and stays 3.5 or more under the surface.
 
-A jump in acceleration is a fault even when the speed is low: it is a sudden start. (Height that followed the ground by a plain ease gave 34 units/s²; the damped spring in `place` cured it. A wood that began at once at the water's edge gave 4 units/s² in a wetland; it comes in softly now.)
+A jump in acceleration is a fault even when the speed is low: it is a sudden start. (Height that followed the ground by a plain ease gave 34 units/s²; the damped spring in `ride` (`eye.js`) cured it. A wood that began at once at the water's edge gave 4 units/s² in a wetland; it comes in softly now.)
+
+### Steered
+
+W, A, S, D move the eye off its loop and the arrow keys turn its head (`eye.js`); eight seconds after the last key (`WAIT`) it goes back. Steer it by real keys, so that
+the keys are tested with it, and log it as above, at 30 and at 60 frames a second; `PW.near.off=true` keeps closer looks out of it:
+
+```js
+const key=(on,c)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:c,key:'x'})),p=[],fps=30;PW.free();PW.near.off=true;
+const log=s=>{for(let i=0;i<s*fps;i++){PW.drift(1/fps,fps);const c=PW.cam;p.push([c.x,c.y,c.z,c.yaw,c.pitch])}};
+key(1,'KeyW');log(20);key(1,'ArrowRight');log(5);key(0,'ArrowRight');key(0,'KeyW');for(let i=0;i<30;i++){key(i%2<1,'KeyW');log(1.25)}key(0,'KeyW');log(90)   /* the last 90 s: rest, the way back, the loop */
+```
+
+Do that all in one call: between two calls the page paints frames of its own. `PW.eye.free` is true while it is off its loop, `PW.eye.over` until its height is the loop's
+again, `PW.eye.goal={x,z}` sends it to a place by itself. `eye.js` and `world.js` run in node too (`enter(W)`, then `ride(dt)` and `head(dt,0,0,1)`), which is quick enough for random keys in
+many worlds. What to try: a key hammered, at every pace (a press every 1.25 s is the worst), opposite keys, keys held through a turn, several together, uneven frames (1/60 to 1/10 s), a key
+in the middle of a closer look and as the head turns to one. Where: a valley's wall, the edge of reach, between kelps, over a tree alone. Measured on 2026-12-15, random keys
+in 20 worlds on land and 13 under water, the worst of each, and the most it may be:
+
+| | Steered | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s (4.6 under water) | 5.3 | 8 |
+| Acceleration (uneven frames) | 4.4 units/s² (4.9) | 1.8 (2.4) | 6 |
+| Its change from one frame to the next, at 30 a second | 0.35 | 0.12 | no step that stands out |
+| Pan, and its change | 20 °/s, 25 °/s² | 6.3, 5.0 (8.6 until step 21) | |
+| Height over the ground; over a tree near it | 9.8 units; 3.8 | 9.9; 4.5 | not under 6; not under 2 |
+| Beside a kelp's blades | 0.1 units | 0.3 | not under 0 |
+| Pressing W in a look at 7 times: the lens | 0.22 a second | | 0.25 |
+
+(The loop itself still goes through a kelp now and then, as before.) Does it keep its pace while it paints what it comes to: `tools/bench.html?seeds=168,29,30,14&steer=1&mp=2.07` in Firefox gives, for
+each world, drifting and then steered at full speed: frames a second / the middle / slowest 1% / longest time between two frames, in ms. On 2026-12-15
+all four gave 30.0 / 33 / 33 / 42 both ways: no frame was late that was not late in drifting too. `tools/bench.html` needs an uncovered window for it.
+
+### Sent to a name
+
+A click on a name in a list sends the eye to one of that kind (`visit.js`). `tools/visits.mjs` clicks every name of the worlds it is given, in node, with the page itself but nothing that
+draws (`tools/headless.mjs`); its head says how it is used and what it prints:
+
+```bash
+node --import ./tools/headless.mjs tools/visits.mjs 8 30 14 5 127:biome=alpine/season=summer/layout=valley bad=1
+```
+
+A world takes some 40 seconds and one core; run worlds side by side in processes of their own. What it must give: every name with a line at 60 px or more on a screen 768 high (an animal: as its strokes
+are really painted, its middle in the picture, for three seconds at the least), and the limits of a steered eye on the way there and back. Two worlds of every region and season (70), on 2026-12-15, the worst of each:
+
+| | There | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s | 5.6 | 8 |
+| Acceleration | 3.8 units/s² | 2.1 | 6 |
+| Its change from one frame to the next, at 30 a second (at 10) | 0.20 (0.65) | 0.11 (0.39) | no step that stands out |
+| The turn; times the lens | 7.1 °/s; 7.5 | 6.4; 6.8 | 8 |
+| The lens | 0.20 a second | 0.20 | 0.25 |
+| From the click until it first stands at 60 px | plants 20 s (nine of ten within 35), animals 36 (62), the longest 181 | back on the loop after some 60 to 85 s in all | |
+
+Of 1677 names 1654 could be clicked; 23 not: birds in the air, all but two of them. Of the 1654, two found nothing when they were clicked and one (an ibis far off) came to 55 px; seven reached 60 px for two to three
+and a half seconds only (birds, whales). A name may stand for two kinds (lesser flamingo, white stork, fin whale: on the ground or in the water, and in the air or the deep). Whatever is changed here: look for a value that is not a
+number after hundreds of visits with keys pressed in between; the eye never finds its way back from one.
+
+In the pane, `PW.send('Moose')` is a click on that name and `PW.visit` the state of it (`ph`: go, look, out, stay; `p`: the plan; `f`: how high the thing stands, as a share of the picture;
+`zoom`; `why` it ended); `PW.names()` the two lists, each name with `go`. Then look at it: is it the thing itself that one sees, at a height that shows its side, with nothing across it. Through a
+lens of five times and more, small things in the shadow of a tree showed the stroke of that shadow as a cloth over them; a fish is thin from before, a bird from the side of its wing.
+`PW.live(seconds, fps)` moves eye and animals without painting. The keys, the mouse and Space in the middle of it: another name on the way and in the look; W on the way and in the look; Space on the way (it stops; again: it goes on), before the
+click (it goes there and is held there) and in the look (it stays as long as it is held); a drag and an arrow on the way and in the look (the head comes back after two and a half seconds); N; a click in a closer look.
+`tools/bench.html?visit=1` in Firefox gives the cost of a frame with the lens in at five names of each world, and how the page keeps its pace on the way to one:
+in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
+and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent. (The title of a window is cut off after some 250 letters: two worlds at a time.)
 
 ## Speed
 
@@ -155,10 +303,18 @@ the window's full resolution, and the result comes into the window's title, whic
 (Get-Process firefox | Where-Object MainWindowTitle).MainWindowTitle
 ```
 
+A Firefox window is seldom the whole screen: add `&mp=2.07` to measure at the pixels of a 1920x1080 screen whatever the window's size
+(`mp=1.5` is the size the page had there before 2026-12-15, when it was held to 1.5 megapixels). Run one bench at a time, and nothing in
+the pane meanwhile: they share the GPU. Each run opens a window of its own; the title of the one that ran last says `mp=` when it was given.
+
+`seeds=28:snow,29:mist` gives a world a sky (the heaviest weather: falling snow, mist, a night with its stars).
 `done nv | 29 1921x880 7.9ms fps 120/8.3 88/33.3 47/25 32/33.3 | ...` is per world: the picture's size, the cost of a frame
 with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.
 `nv` means Firefox runs on the NVIDIA GPU; anything else is a fault of the machine's settings, not of the page. The real cost
 of a frame is about the one at which the frames a second fall: on 2026-12-14 the mangrove 10 ms, the savanna 6.
+On 2026-12-15, after far trees kept a third of their strokes (step 24), back to back at `mp=2.07`: the mangrove 7.4 ms, the
+savanna 5.1, the reef 4.3. To see a far tree as it was before, in the pane: the tree material's `uRank` (`RANKD` in `paint.js`)
+with `x` and `y` set to 1e5 keeps every stroke.
 
 **In the pane, to compare two versions.** Render frames back to back and wait once at the end. Never wait after each frame:
 that adds idle time the page never has and gave 13 to 15 ms for a frame that costs 6 to 10.
@@ -178,7 +334,7 @@ Measure the heaviest kinds too, not an island alone: a mangrove wetland (seed 29
 
 ## Page
 
-At 1366x768 (`resize_window`, and back to `desktop` afterwards): press W, and the list of who lives here must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who`). N opens another world, the address and `localStorage` take its seed, Space holds the eye, R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
+At 1366x768 (`resize_window`, and back to `desktop` afterwards): press L and G: each list must fit without scrolling (`scrollHeight` equal to `clientHeight` of `#who` and `#grows`, their top below 0), never both open, and they and the buttons go when the mouse rests (three seconds; nine with a list open) and are then out of the way of the mouse and of Tab; the next move, or the key, shows an open list again. The longest of 700 worlds are 13 animals (51, a reef) and 22 plants (66); those end 70 px over the foot of the window and begin at 519 and 418 of 768. Tab reaches a name, Enter is a click. N opens another world, the address and `localStorage` take its seed, Space holds the eye, W, A, S, D and the arrows steer it, also on another keyboard (by `code`), and let go when the window loses the keyboard; with Ctrl, Alt or the Windows key nothing happens. R switches 30 and 60 frames a second (the button says which, and a reload keeps it), and the name and buttons go away when the mouse rests.
 
 ## Report
 

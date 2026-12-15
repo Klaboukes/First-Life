@@ -147,17 +147,51 @@ function plant(W,R){const B=W.biomeDef,byReg=W.plantsIn=Array.from({length:NR},(
  /* boulders, where the land has them */
  if(B.boulders){const n=Math.floor(B.boulders*(.6+.8*R()));W.boulders=[];for(let i=0;i<n*4&&W.boulders.length<n;i++){const x=(R()-.5)*WS*.86,z=(R()-.5)*WS*.86,e=hAt(W,x,z)-SEA;if(e<-.3||e>60)continue;W.boulders.push({x,z,y:hAt(W,x,z),s:lerp(.6,2.4,R()*R()),r:R()})}}}
 
+/* WHAT GROWS WHERE, for the animals that eat it. grownAt: how fully this world's grass grows at a place, 0 to 1, against the fullest it grows
+   in this world (a desert's sparse grass counts as full where it is as thick as it gets there): none on the sand along the water, none where
+   the ground is steep enough for rock, little on the stone above the trees, less in a wood. The same sums as the ground in paint.js (groundAlb)
+   and the grass in flora.js (grassAt): change those and this must follow. Snow is left out: what grows is under it, and the herds scrape it
+   open (fauna.js). browseAt: how many trees and shrubs stand within r */
+export function grownAt(W,x,z){const B=W.biomeDef,e=groundAt(W,x,z)-SEA;if(e<.9)return 0;const ny=nrm(W,x,z)[1],sl=1-ny;if(ny<.86)return 0;
+ const X=x+W.nx,Z=z+W.nz,n1=fbm(X*.11,Z*.11,3),sand=1-smooth(.5,2.3,e+(n1-.5)*2),rock=smooth(.16,.4,sl+(vn(X*.9,Z*.9)-.5)*.12);
+ const stone=e>W.treeline?.75*smooth(W.treeline,W.treeline+45,e+(vn(X*.035+3,Z*.035)-.5)*24):0,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
+ return(1-sand)*(1-rock)*(1-stone)*(1-.6*wood)*smooth(.9,2,e)}
+export function browseAt(W,x,z,r){let n=0;const i0=clamp(Math.floor((x-r+AH)/RS),0,RG-1),i1=clamp(Math.floor((x+r+AH)/RS),0,RG-1),j0=clamp(Math.floor((z-r+AH)/RS),0,RG-1),j1=clamp(Math.floor((z+r+AH)/RS),0,RG-1);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const p of W.plantsIn[j*RG+i])if((p.x-x)**2+(p.z-z)**2<r*r)n++;return n}
+/* what an animal on the ground eats: grass (the grazers), browse (the leaves and twigs of trees and shrubs), wood (what lies on the floor of a
+   wood: roots, mast); null for the hunters and for those that eat a little of everything */
+export const diet=d=>d.form!=='quad'||d.hunt?null:d.eats||(d.nograze?null:'grass');
+
 /* THE ANIMALS. Groups with a home: a meadow, a wood, a shore, shallows, open water, a channel, the sea beyond the land, the crags, the
    air; under water all of them swim. A world takes the kinds of its part of the Earth one after another, and keeps those that find a
    home in it: no whales on a meadow, no herds on a reef. A group looks for its home first in the band the eye looks across from near by
    (inside its loop, not at the very middle), then anywhere within the loop, and only then in the rest of the map: a herd 200 away is a
    speck, and one on the far side of a plain that goes on past the map is never seen at all. Of the small kinds there are more groups
    than of the large ones, and a kind that is given as keeping to one group (a bear, a pride of lions) stays scarce. */
-/* THE LOOP OF THE EYE (main.js follows it): how its ring wanders, which way round, where it starts. It is part of the world, from a generator of
+/* THE LOOP OF THE EYE (main.js follows it): how its ring wanders, which way round; where it starts is chosen last (begin). It is part of the world, from a generator of
    its own, so that what lives under water can be where the eye comes: at its true size a fish is not seen from far */
-function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:R()}}
+function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:0}}
 export function trackAt(W,th){const e=W.eye,r=W.ring+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2);return[W.mid[0]+Math.cos(th)*r,W.mid[1]+Math.sin(th)*r,r]}
+/* how high the eye goes over any place: [height, whether the water there is deep]. A slow rise and fall (sw and sw2, 0 to 1: swellAt), and always clear of the
+   ground round about. The loop goes by it, and an eye that is steered too (eye.js) */
+export const swellAt=(W,th)=>[.5+.5*Math.sin(th*2+W.eye.p3),.5+.5*Math.sin(th*5+W.eye.p4)];
+export function highAt(W,x,z,sw,sw2){const ground=(x,z)=>Math.max(groundAt(W,x,z),SEA);
+ let g=SEA;for(let k=0;k<8;k++){const a=k*TAU/8;g=Math.max(g,ground(x+Math.cos(a)*10,z+Math.sin(a)*10),ground(x+Math.cos(a)*22,z+Math.sin(a)*22)-2)}
+ /* and over the trees where a wood stands, here or close by */
+ const B=W.biomeDef;let wd=0;for(let k=0;k<17;k++){const a=k*TAU/8,rr=k<8?14:k<16?27:0,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;wd=Math.max(wd,smooth(B.woodAt-.05,B.woodAt+.06,woodAt(W,px,pz))*smooth(-.7,.6,groundAt(W,px,pz)-SEA))}   /* it comes in softly at the water's edge: a wood that began at once was a jolt */
+ wd*=Math.min(1,B.cover*1.5)*W.treeH*1.2;
+ const deep=W.under&&W.surf-g>55;return[deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+9+8*sw+6*sw2,deep]}
+/* where it looks at th of its loop: across the land, to a place that goes ahead of it on a smaller loop */
+export function gazeAt(W,th){const e=W.eye,out=LAYOUTS[W.layout].out,la=th+e.dir*((out?2.2:.95)+.3*Math.sin(th*3+e.p4)),lr=W.ring*((out?.45:.3)+.14*Math.sin(th*2+e.p2));return[W.mid[0]+Math.cos(la)*lr,W.mid[1]+Math.sin(la)*lr]}
+/* where the eye is at th of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look z, look height] */
+export function eyeAt(W,th){const [x,z]=trackAt(W,th),[want,deep]=highAt(W,x,z,...swellAt(W,th)),[lx,lz]=gazeAt(W,th),out=LAYOUTS[W.layout].out;
+ /* on a small loop the gaze would fall steeply on the place it looks at: there it looks across the middle to the far side, and no lower than a
+    little under the skyline; in a valley it looks level, at the mountains */
+ const ly=Math.max(Math.max(groundAt(W,lx,lz),SEA)+3,want+Math.hypot(lx-x,lz-z)*(W.layout==='valley'?.02:deep?.05:out?-.17:-9));
+ return[x,z,want,lx,lz,ly]}
 const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=2800;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
+/* how far a group may move from where the dice put it, to stand where its food is */
+const NEAR=60;
 /* fish are painted at their true size, and a small fish alone is not seen: of the kinds that school, the smaller the fish the larger the school */
 /* few large animals: the larger a kind that walks, the fewer of it a world holds. Crowds are for the small */
 const few=d=>d.form!=='quad'?1e9:d.size>=1.8?8:d.size>=1?24:d.size>=.7?40:1e9;
@@ -167,28 +201,36 @@ function more(d){const s=d.size||d.span||1,one=d.groups?d.groups[1]===1:d.n[1]<=
  return f==='whale'?[0,0]:f==='dolphin'||f==='soar'||f==='flock'?[1,1]:f==='glide'?(s>=3?[0,1]:[1,1]):f==='jelly'?[1,2]:f==='school'?(s>3?[0,0]:s>=.6?[1,1]:[1,2])
   /* on the ground and on the water */
   :s>=1.8?[0,one?0:1]:s>=.7?(one?[0,1]:[2,4]):one?[1,2]:[3,5]}
-function animals(W,R){const G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
+function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
  /* what the land feeds: where little grows, and under snow, there are fewer herds on it, and smaller ones */
  const lean=W.snow?1:B.lean||0;
  /* hunters and herds stand apart: no bear lies among the caribou */
  const apart=(x,z,h)=>{let m=1e9;for(const o of G)if(!o.air&&o.sp.def.form==='quad'&&!!o.sp.def.hunt!==h)m=Math.min(m,Math.hypot(o.x-x,o.z-z));return m};
  /* open land: outside the woods, and where the woods are thin (a savanna, a desert, the tundra) among their trees as well */
  const open=(x,z)=>B.cover<=.6||woodAt(W,x,z)<B.woodAt+.04;
- const find=(hab)=>{for(let t=0;t<340;t++){let x,z;
-   if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
+ /* the food it stands on (diet): a herd of grazers where the grass grows over most of its ground, a browser among trees or shrubs, what forages
+    in a wood among its trees; a wader in shallows that lie still, where the shore is too flat for surf (brush.js: surf only where it slopes) */
+ const fed=(d,hab,x,z,rr)=>{const f=diet(d);
+  if(f==='grass'){if(grownAt(W,x,z)<.6)return false;let s=0;for(let k=0;k<6;k++){const a=k*TAU/6;s+=grownAt(W,x+Math.cos(a)*rr*.6,z+Math.sin(a)*rr*.6)}return s/6>=.6}
+  if(f==='browse')return browseAt(W,x,z,rr+6)>=3;
+  if(f==='wood')return browseAt(W,x,z,rr+4)>=5;
+  /* not under the trees, where the eye would not see them, nor where waders stand already: still shallows may be few, and every flock of a
+     world would gather in the one there is */
+  if(hab==='shallows')return Math.hypot(hAt(W,x+1.2,z)-hAt(W,x-1.2,z),hAt(W,x,z+1.2)-hAt(W,x,z-1.2))<.05&&!browseAt(W,x,z,6)&&!G.some(o=>!o.air&&o.sp.def.hab==='shallows'&&Math.hypot(o.x-x,o.z-z)<25);
+  return true};
+ /* how far a place is from the loop of the eye */
+ const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
+ const find=(hab,d,rr,R=RW,near=null)=>{for(let t=0;t<340;t++){let x,z;
+   if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
+   else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
    else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
    const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
-   if(hab==='meadow'&&e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z))return[x,z];
-   if(hab==='wood'&&e>1.5&&e<W.treeline&&n[1]>.95)return[x,z];
-   if(hab==='crag'&&e>16&&n[1]>.78&&n[1]<.95)return[x,z];
-   if(hab==='shore'&&e>.5&&e<2.6&&n[1]>.97)return[x,z];
-   if(hab==='shallows'&&e<-.12&&e>-.55)return[x,z];
-   if(hab==='water'&&e<-1.1&&e>-9&&Math.hypot(x,z)<200)return[x,z];
-   if(hab==='channel'&&e<-3.4)return[x,z];
-   if(hab==='sea'&&e<-9)return[x,z]}
+   const ok=hab==='meadow'?e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z):hab==='wood'?e>1.5&&e<W.treeline&&n[1]>.95:hab==='crag'?e>16&&n[1]>.78&&n[1]<.95
+    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9:false;
+   if(ok&&(!d||fed(d,hab,x,z,rr)))return[x,z]}
   return null};
  const has={},can=hab=>hab in has?has[hab]:(has[hab]=!!find(hab));
- const gone=(B.season[W.season]||{}).away||[];   /* the birds that leave for the winter */
+ const gone=(B.season[W.season]||{}).away||[];   /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
  const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
   if(d.needs&&!can(d.needs))continue;
@@ -203,11 +245,150 @@ function animals(W,R){const G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring
     G.push({sp:a,n,air:true,cx,cz,rad,ph:a0,alt:d.alt?lerp(d.alt[0],d.alt[1],R()):lerp(18,40,R()),dir:R()<.5?1:-1,r:R()});placed++;continue}
    /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */
    let at=null,far=-1;for(let t=0;t<16;t++){const c=find(d.hab)||(d.hab==='crag'?find('meadow'):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>far){far=m;at=c}if(m>80)break}
-   if(!at||far<(d.hunt?80:60))break;all+=n;mine+=n;
+   const clear=d.hunt?80:60;if(!at||far<clear)break;all+=n;mine+=n;
+   /* then where its food is, if there is such a place near by (NEAR), no further from the loop of the eye than it stood, not on another group
+      of its kind, and no nearer the other sort: found with dice of their own (F), so that how many there are and the rest of the world stay
+      as they were */
+   const rr=Math.max(5,Math.sqrt(n)*4.45*(d.spread||1)),near=[at[0],at[1],NEAR,loopD(at[0],at[1])+15,a];
+   if(!fed(d,d.hab,at[0],at[1],rr))for(const k of [1,2]){let bf=null,bfar=-1;near[2]=NEAR*k;   /* and if there is none, a little further */
+    for(let t=0;t<16;t++){const c=find(d.hab,d,rr,F,near)||(d.hab==='crag'?find('meadow',d,rr,F,near):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>bfar){bfar=m;bf=c}if(m>80)break}
+    if(bf&&bfar>=Math.min(far,80)){at=bf;break}}
    G.push({sp:a,n,x:at[0],z:at[1],rad:d.form==='whale'?40:Math.max(5,Math.sqrt(n)*lerp(3.4,5.5,R())*(d.spread||1)),r:R()});placed++}
   if(placed)W.fauna.push(a)}}
 
-/* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave: for looking at a kind of world */
+/* WHERE A SCHOOL GOES. Round its own stretch of water on a loop (rounder than the loop a flock of birds flies), and on that loop it
+   weaves: wide and slow for a fast fish, so that none is pulled round hard. way() gives the place on the loop at th and how it runs there (first and second
+   change with th), into WY; weave() how it weaves, wideOf() how wide a school of n fish
+   of size S is. It is here for the eye, which begins where a school will be in its picture (begin); fishes.js moves the fish along it */
+export const WY=new Float64Array(6);
+export function way(g,M,th){const c=Math.cos(th),s=Math.sin(th),R=g.rad,a1=2*th+g.r*6,a2=3*th+g.r*9,s1=Math.sin(a1),c1=Math.cos(a1),s2=Math.sin(a2),c2=Math.cos(a2);
+ const w=M.w,Rx=R*(1+w*s1),Rz=R*(1+w*c2),m1=M.k1*th+M.p1,m2=M.k2*th+M.p2,sm1=Math.sin(m1),cm1=Math.cos(m1),sm2=Math.sin(m2),cm2=Math.cos(m2);
+ WY[0]=g.cx+c*Rx+M.A*sm1;WY[1]=g.cz+s*Rz+M.A*.8*cm2;
+ WY[2]=-s*Rx+c*R*2*w*c1+M.A*M.k1*cm1;WY[3]=c*Rz-s*R*3*w*s2-M.A*.8*M.k2*sm2;
+ WY[4]=-c*Rx-4*s*R*w*c1-c*R*4*w*s1-M.A*M.k1*M.k1*sm1;WY[5]=-s*Rz-6*c*R*w*s2-s*R*9*w*c2-M.A*.8*M.k2*M.k2*cm2}
+export const wideOf=(n,S)=>n>2?Math.cbrt(n)*S*1.2+S*.5:S*.4*n;
+export function weave(g,d,n){const sp=d.speed||1.5,lam=clamp(4*Math.max(sp*sp/.3,4*wideOf(n,d.size),8*d.size),30,300);
+ return{w:.12*Math.min(1,2.2/sp),A:.025*lam,k1:TAU*g.rad/lam,k2:TAU*g.rad/lam*.63,p1:g.r*11,p2:g.r*17}}
+
+/* WHERE THE EYE BEGINS. Of the places along its own loop the one whose first half minute holds the most of the world: land and sky and some
+   water, plants near by and further off, flowers on the ground, and above all the ground of a herd, a flock on the water or a school, near
+   enough to be seen. The picture is reckoned with, not painted: where the eye is and looks (eyeAt), 16 by 9, through its own lens. No dice are
+   thrown, so nothing else of the world hangs on it. STOPS: how many places are looked at, ten seconds apart, as the eye goes */
+const STOPS=78,LENSH=Math.tan(25*TAU/360),LENSW=LENSH*16/9;
+/* what the picture at th holds: worth, for all that stands still, and what is needed to reckon with a school that swims by */
+function holds(W,th,size){const [x,z,y,lx,lz,ly]=eyeAt(W,th),dx=lx-x,dz=lz-z,dl=Math.hypot(dx,dz)||1,fx=dx/dl,fz=dz/dl,pt=clamp(Math.atan2(ly-y,dl),-1.2,.9),cp=Math.cos(pt),sp=Math.sin(pt),U=W.under;
+ /* a place on the picture: across and up, from -1 to 1, and how far before the eye */
+ const on=(px,py,pz)=>{const ax=px-x,az=pz-z,f=ax*fx+az*fz,u=py-y,c=f*cp+u*sp;return[(az*fx-ax*fz)/(c*LENSW),(u*cp-f*sp)/(c*LENSH),c]};
+ /* the land: seven lines of sight beside each other, each from near to far. What rises over all before it shows: land or water; what is left over them is sky */
+ let water=0,sky=0,bare=0,bloom=0,low=1,high=-1;
+ for(let c=0;c<7;c++){const s=((c+.5)/7*2-1)*LENSW,ux=fx*cp-fz*s,uz=fz*cp+fx*s,ul=Math.hypot(ux,uz);let t=-1;
+  for(let d=10;d<(U?90:800)&&t<1;d*=1.3){const px=x+ux/ul*d,pz=z+uz/ul*d,e=groundAt(W,px,pz),q=on(px,U?e:Math.max(e,SEA),pz);if(q[2]<=0||q[1]<=t)continue;const v=Math.min(q[1],1)-t;t+=v;
+   if(e<SEA&&!U)water+=v;else if(d<80&&!U){let f=0;if(e>1.3)for(const l of W.low)if(l.def.where==='field'||l.def.kind==='cushion')f=Math.max(f,smooth(.52,.62,fieldAt(W,px,pz,l.k)));bloom+=v*f;if(e<1.2)bare+=v}}
+  sky+=1-t;low=Math.min(low,t);high=Math.max(high,t)}
+ water/=14;sky/=14;bare/=14;bloom/=14;
+ /* the plants: how much of the picture those near by take, how many stand further off, and whether one stands against the lens (a kelp is a stem, and does not) */
+ const R=U?60:170,N=U?28:75,list=[];let near=0,some=0,mid=0,wall=0,crowns=0,up=0;
+ for(let k=0;k<NR;k++){const L=W.plantsIn[k];if(!L.length)continue;const cx=(k%RG+.5)*RS-AH-x,cz=((k/RG|0)+.5)*RS-AH-z;if(cx*cx+cz*cz>(R+43)**2||cx*fx+cz*fz<-43)continue;
+  for(const p of L){const ax=p.x-x,az=p.z-z,f=ax*fx+az*fz;if(f<1||f>R)continue;const l=az*fx-ax*fz;if(Math.abs(l)>f*1.1+6)continue;
+   const D=size[p.sp],h=p.s>.5?lerp(D[0],D[1],Math.min(1,(p.s-.5)*1.6)):D[0],u=p.y+h*.5-y,c=f*cp+u*sp;if(c<1)continue;
+   const a=l/(c*LENSW),b=(u*cp-f*sp)/(c*LENSH),hh=h/(c*LENSH)*.5,ww=h*D[2]/(c*LENSW)*.5;if(Math.abs(a)>1+ww||b-hh>1||b+hh<-1)continue;
+   list.push([ax,az,h*D[2]*.5,p.y,h]);
+   /* big: the share of the picture that it takes */
+   const big=f<N?(Math.min(a+ww,1)-Math.max(a-ww,-1))*(Math.min(b+hh,1)-Math.max(b-hh,-1))/4:0;if(!U||h<5){wall=Math.max(wall,big);crowns+=big}if(Math.abs(a)>.97)continue;
+   if(f<N){near+=Math.min(big,.02);some++;if(b+hh>.1)up++}else mid++}}
+ /* is the ground at (px, py, pz) in the picture, and does nothing stand before it */
+ const sees=(px,py,pz)=>{const q=on(px,py,pz);if(q[2]<5||Math.abs(q[0])>.95||Math.abs(q[1])>.95)return 0;const ax=px-x,az=pz-z,d2=ax*ax+az*az;
+  for(let i=2;i<12;i++){const t=i/12;if(groundAt(W,x+ax*t,z+az*t)>lerp(y,py,t))return 0}
+  for(const [bx,bz,r,y0,h] of list){const t=(bx*ax+bz*az)/d2;if(t<.03||t>.97)continue;const ry=lerp(y,py,t);if(ry<y0+h&&ry>y0+h*.25&&Math.abs(bx*az-bz*ax)<r*Math.sqrt(d2))return 0}
+  return smooth(1,.75,Math.abs(q[0]))*smooth(1,.8,Math.abs(q[1]))/q[2]*(U?Math.exp(-d2*(W.att/1.2)**2):1)};   /* under water what is far is hidden by the water */
+ let worth;
+ if(U)worth=.8*Math.min(1,some/4)+1.8*smooth(0,.35,Math.sqrt(near))+.6*smooth(4,40,mid)+.5*smooth(0,3,up)+.5*smooth(.05,.3,high-low)-2.5*smooth(.6,.75,sky);
+ else worth=.8*Math.min(1,some/4)+1.1*smooth(0,.09,near)+.5*smooth(5,60,mid)+.7*smooth(0,.12,bloom)+.6*smooth(0,.06,water)-2*smooth(.22,.5,water)-3*smooth(.42,.54,sky)-smooth(.12,.35,bare)+.4*smooth(.05,.4,high-low)-1.6*smooth(.2,.6,crowns);
+ return{x,y,z,fx,fz,worth,sees,some,wall:U?.6*smooth(.1,.3,wall):smooth(.05,.13,wall)}}
+/* how well a group shows there, 0 to 1: by how large one of it stands on the picture (less than half at some 10 px of 768, in full from 35), or, of a crowd, the crowd */
+const shows=(g,v)=>{const d=g.sp.def,k=v*(d.size||d.span||1)*clamp(Math.sqrt(g.n)/2.5,1,6);return .4*smooth(.0085,.014,k)+.6*smooth(.014,.045,k)};
+/* the way a flock on the wing (path in fliers.js, at some 9 m/s) or a school goes: where it is t seconds after the world opens */
+const there=(g,t)=>{const d=g.sp.def;if(d.form==='school'){way(g,weave(g,d,g.n),g.ph+g.dir*t*(d.speed||1.5)/g.rad);return[WY[0],WY[1]]}
+ const a=g.ph+g.dir*t*(d.swirl?1.8:9)/g.rad,R=g.rad*(1+.12*Math.sin(a*2+g.r*6)+.05*Math.cos(a*3+g.r*9));return[g.cx+Math.cos(a)*R,g.cz+Math.sin(a)*R]};
+const COUNT={whale:.2,dolphin:.5,glide:.5,soar:.22,flock:.22,school:.7};   /* a whale is under water most of the time, a ray somewhere on its round, and birds in the sky are soon gone */
+function begin(W){const U=W.under,size=W.flora.map(f=>[f.def.h[0],f.def.h[1],f.def.w||.3]),at=[],dir=W.eye.dir,still=[],go=[];
+ for(const g of W.groups){const d=g.sp.def;(g.air&&!d.hover&&(d.form==='school'||d.form==='flock')?go:still).push(g)}
+ const height=(g,x,z)=>{const e=groundAt(W,x,z);return U?Math.min(e+g.alt,W.surf-2):g.air?Math.max(e,SEA)*.75+g.alt:Math.max(e,SEA)+g.sp.def.size*.5},none=(g,h,x,z)=>{const c=g.sp.def.hover?1:COUNT[g.sp.def.form]||1;return 1-c*.85*shows(g,h.sees(x,height(g,x,z),z))};
+ for(let i=0;i<STOPS;i++){const h=holds(W,dir*i/STOPS*TAU,size);h.none=h.down=1;for(const g of still){const n=none(g,h,g.air?g.cx:g.x,g.air?g.cz:g.z);h.none*=n;if(U||!g.air)h.down*=n}at.push(h)}
+ /* what the eye passes close by on its way from one stop to the next, on the side it looks to: a crown as high as it goes, a kelp that would hang across the picture */
+ for(let i=0;i<STOPS;i++){const a=at[i],b=at[(i+1)%STOPS],vx=b.x-a.x,vz=b.z-a.z,v2=vx*vx+vz*vz||1,y=Math.min(a.y,b.y);
+  for(let k=0;k<NR;k++){if(Math.abs((k%RG+.5)*RS-AH-a.x)>RS/2+35||Math.abs(((k/RG|0)+.5)*RS-AH-a.z)>RS/2+35)continue;
+   for(const p of W.plantsIn[k]){const D=size[p.sp];if(D[1]<5)continue;const t=clamp(((p.x-a.x)*vx+(p.z-a.z)*vz)/v2,0,1),px=p.x-a.x-vx*t,pz=p.z-a.z-vz*t,d=Math.hypot(px,pz);
+    if(d<(U?7:D[1]*D[2]*.5+9)&&p.y+lerp(D[0],D[1],clamp((p.s-.5)*1.6,0,1))>y-3&&px*lerp(a.fx,b.fx,t)+pz*lerp(a.fz,b.fz,t)>d*.5)a.wall=Math.max(a.wall,.5)}}}
+ let best=-1e9;
+ for(let i=0;i<STOPS;i++){let sum=0;
+  /* as the land is laid on, when the animals have come, and at half a minute */
+  for(const [k,w] of [[0,.2],[1,.5],[3,.3]]){const h=at[(i+k)%STOPS];let n=h.none,b=h.down;for(const g of go){const c=there(g,k*10),m=none(g,h,c[0],c[1]);n*=m;if(U)b*=m}
+   sum+=w*(h.worth+2.7*(1-n));
+   /* and above all neither may be missing when the picture is first whole: plants near by, a group in view, and not only in the sky (b) */
+   if(k===1)sum+=1.2*smooth(1,5,h.some)+.5*smooth(.05,.5,1-n)+1.2*smooth(.02,.25,1-b)}
+  /* and at no moment of it a crown against the lens */
+  let wall=0;for(let k=0;k<4;k++)wall=Math.max(wall,at[(i+k)%STOPS].wall);sum-=2.5*wall;
+  if(sum>best){best=sum;W.eye.start=i/STOPS}}}
+
+/* THE SKY. What weather a world has, where its sun stands, or that it is night: from dice of its own, thrown after all the rest, so that the land, what lives on it,
+   every place and the loop of the eye are what the seed gave without it. SKIES: how often each kind comes; a region and a season say how much more or less often
+   there (sky in nature.js), and snow falls only where it lies. Under water (SEAS) the sky shows as the light that comes through the surface.
+     fair    the looks as the first dice drew them, the sun anywhere
+     before  a low sun before the eye as the world opens: the land stands dark against it
+     behind  a low sun behind the eye: the land lit, the sky that lies away from the sun
+     noon    a high sun, short shadows, heaped clouds
+     grey    a sky closed with cloud, soft light and hardly a shadow
+     mist    mist that lies in the low ground
+     rain    rain that falls far off, under a bank of cloud
+     storm   the sky before a storm: a dark bank, the land still in the sun
+     snow    falling snow
+     night   a moon in one of its shapes, stars, the land lit by them
+   It changes the light the first dice drew (W.light) and says the rest in W.sky: sun (where it stands as the world opens: before, behind, side, high), mist (how thick, 0 to 1)
+   and mistH (how high it reaches), bank (heavy cloud on one side of the sky: its bearing az, how far round it reaches, how much), rain, snow (how much falls), moon (its shape,
+   how much of it is lit, how it is tilted), stars, thick (how many times thicker the air is). NIGHT is the one switch for nights: 0, and there are none. */
+export const NIGHT=1,SKIES={fair:2,before:1.2,behind:1.2,noon:1,grey:1,mist:1,rain:1,storm:.8,snow:3.5,night:1.1},SEAS={fair:2.2,low:1.2,grey:.9,night:.5};
+const LOWSUN=['golden','rose','ember','jade'],SOFT=['rose','silver','golden','jade'],MOONS={crescent:.17,half:.5,gibbous:.8,full:1};
+function skyOf(W,ask){let askMoon;const S=mkRng(W.seed*4817+29),B=W.biomeDef,Se=B.season[W.season]||{},U=W.under,wl=W.light,valley=W.layout==='valley',r=[];for(let i=0;i<24;i++)r.push(S());
+ const w={...(U?SEAS:SKIES)};if(!U&&!W.snow)w.snow=0;if(valley)w.before=w.behind=0;   /* a valley opens toward its sun (land): there the sun stays where the first dice put it */
+ for(const m of [B.sky,Se.sky])if(m)for(const k in m)if(k in w)w[k]*=m[k];w.night*=NIGHT;
+ let kind=pick(()=>r[0],w);
+ /* asked for by name, to look at one ('night:half' also names the moon): under water the skies of the land show as the light they would give */
+ if(ask){const[k0,m0]=String(ask).split(':');ask=k0;askMoon=m0;const a=U?({noon:'fair',before:'low',behind:'low',mist:'grey',rain:'grey',storm:'grey',snow:'grey'})[ask]||ask:ask==='low'?'before':ask;if(a in w)kind=a}
+ const sky=W.sky={kind,sun:U?'high':'side',mist:0,mistH:6,bank:null,rain:0,snow:0,moon:null,stars:0,thick:1};
+ /* one of some looks: the one the first dice drew if it is among them, else by how often the region has each */
+ const lw={...B.looks,...(Se.looks||{})},of=(list,cur,q)=>{if(list.includes(cur))return cur;const o={};for(const k of list)if(lw[k])o[k]=lw[k];return Object.keys(o).length?pick(()=>q,o):list[0]};
+ /* which way the eye looks as the world opens (g0), and which way its gaze turns from there (tn): a sun before the eye stands a little ahead of the gaze, and comes into the picture */
+ const th=W.eye.dir*W.eye.start*TAU,gz=t=>{const e=eyeAt(W,t);return Math.atan2(e[3]-e[0],-(e[4]-e[1]))},g0=gz(th),tn=Math.sin(gz(th+W.eye.dir*.25)-g0)<0?-1:1;
+ /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's own height, and never goes under 7.5) */
+ const before=()=>{wl.az=g0+tn*lerp(.12,.5,r[1]);wl.el=kind==='night'?lerp(-15,-8,r[12]):lerp(-9,-3,r[12]);sky.sun='before'},behind=()=>{wl.az=g0+Math.PI+tn*lerp(-.3,.5,r[1]);sky.sun='behind'};
+ /* how likely mist is here, against elsewhere: a grey day or a night has some now and then, seldom in a desert */
+ const mk=Math.min(1.6,[B.sky,Se.sky].reduce((k,m)=>m&&m.mist!==undefined?k*m.mist:k,1));
+ const moon=()=>{const shape=askMoon in MOONS?askMoon:pick(()=>r[2],{crescent:1,half:1.2,gibbous:1.2,full:1.4});sky.moon={shape,lit:MOONS[shape],tilt:lerp(.35,1.2,r[9])*(r[10]<.5?-1:1)};sky.stars=lerp(.75,1,r[11])*(1.15-.5*MOONS[shape])};
+ if(U){if(kind==='night')moon();else if(kind==='low')sky.sun='low'}
+ else if(kind==='before'||kind==='behind'){wl.a=of(LOWSUN,wl.a,r[2]);wl.b=of(LOWSUN,wl.b,r[3]);wl.el=Math.min(wl.el,1.5);if(kind==='before')before();else behind()}
+ else if(kind==='noon'){wl.b=wl.a==='azure'||wl.a==='silver'?wl.a:'azure';wl.a='noon';wl.t=lerp(0,.3,r[2]);wl.el=(r[3]-.5)*14;wl.cloud=lerp(-.09,.05,r[4]);sky.sun='high'}
+ else if(kind==='grey'){wl.b=wl.a;wl.a='grey';wl.t=lerp(.04,.26,r[2]);wl.el=(r[3]-.5)*16;wl.cloud=lerp(-.36,-.22,r[4]);if(r[5]<.3*mk){sky.mist=lerp(.25,.45,r[6]);sky.mistH=lerp(3,6,r[7])}}
+ else if(kind==='mist'){wl.a=of(SOFT,wl.a,r[2]);wl.b=of(SOFT,wl.b,r[3]);wl.cloud=lerp(0,.1,r[4]);wl.wind*=.5;sky.mist=lerp(.7,1,r[6]);sky.mistH=lerp(2.6,5,r[7]);if(r[5]<.55&&!valley)before()}
+ /* rain far off stands where the eye looks as the world opens, and the storm's bank too: the sun is behind the eye or beside it, and lights the land before them */
+ else if(kind==='rain'){wl.b='grey';wl.t=lerp(.15,.35,r[2]);wl.cloud=lerp(-.08,0,r[4]);if(!valley)wl.az=g0+tn*lerp(0,.45,r[5])+Math.PI+(r[8]-.5)*2.2;
+  sky.bank={az:valley?wl.az+Math.PI+(r[8]-.5):g0+tn*lerp(.1,.5,r[5]),wide:lerp(.5,.8,r[6]),amt:1};sky.rain=lerp(.6,1,r[7])}
+ else if(kind==='storm'){wl.b=of(LOWSUN,wl.a,r[2]);wl.a='storm';wl.t=lerp(.04,.24,r[3]);wl.el=(r[9]-.5)*5;wl.cloud=lerp(-.2,-.1,r[4]);wl.wind=Math.min(wl.wind*1.35,1.5);
+  if(!valley)wl.az=g0+tn*lerp(.1,.5,r[5])+Math.PI+(r[8]-.5)*1.1;sky.bank={az:wl.az+Math.PI,wide:lerp(1.9,2.3,r[6]),amt:1}}
+ else if(kind==='snow'){wl.b=wl.a==='rose'||wl.a==='silver'?wl.a:'silver';wl.a='grey';wl.t=lerp(.15,.38,r[2]);wl.el=(r[3]-.5)*12-8;wl.cloud=lerp(-.46,-.32,r[4]);wl.wind*=.6;sky.snow=lerp(.55,1,r[6]);sky.thick=lerp(2,3,r[7]);sky.bank={az:0,wide:3.2,amt:.7}}   /* a snow sky is one even grey, darker than the land under it: a bank all round */
+ /* a night: the moon is the light. A thin moon stands lower; now and then mist lies under it; more often than not it stands before the eye as the world opens */
+ else if(kind==='night'){moon();wl.a=wl.b='moon';wl.t=0;wl.el=lerp(-9,13,r[3])-(sky.moon.lit<.3?5:0);wl.cloud=lerp(.03,.17,r[4]);
+  if(r[5]<.25*mk){sky.mist=lerp(.4,.7,r[6]);sky.mistH=lerp(2.6,5,r[7])}if(r[8]<.6&&!valley)before()}
+ /* the sun stays low over the tundra */
+ if(B.sunTop&&kind!=='night')wl.top=B.sunTop}
+/* the few words for the light: the hour, and the weather where it has some */
+const HOUR={golden:'golden evening',rose:'rose dawn',silver:'silver morning',ember:'last light',jade:'jade evening',azure:'clear afternoon',noon:'high noon',grey:'a grey day',storm:'before the storm',moon:'night',
+ lagoon:'bright shallows',blue:'clear blue water',green:'green-gold light',emerald:'emerald water',indigo:'the blue deep'};
+function hour(W){const s=W.sky,h=HOUR[W.light.a]||W.light.a,m=s.moon?{crescent:'a thin moon',half:'a half moon',gibbous:'a waxing moon',full:'a full moon'}[s.moon.shape]:'';
+ if(W.under)return h+(s.kind==='low'?', a low sun':s.kind==='grey'?', a grey sky above':s.kind==='night'?', '+m+' above':'');
+ return s.kind==='night'?'night, '+m+(s.mist?', mist':''):s.kind==='snow'?'falling snow':s.kind==='rain'?h+', rain far off':s.kind==='mist'?h+', mist in the low ground':h+(s.mist?', mist':'')}
+
+/* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*9973+7),W={seed,nx:R()*900,nz:R()*900};
  W.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])W.biome=opt.biome;const B=W.biomeDef=BIOMES[W.biome];
  W.season=pick(R,B.seasons);if(opt.season in B.seasons)W.season=opt.season;const S=B.season[W.season]||{};
@@ -232,8 +413,6 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  const base=[...some(R,lows.filter(k=>LOW[k].kind==='grass'),2),...some(R,lows.filter(k=>LOW[k].kind==='reed'),1)];
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
  W.treeH=0;for(const f of W.flora)if(!f.def.small&&!f.def.solo)W.treeH=Math.max(W.treeH,f.def.h[1]*.9);
- plant(W,R);animals(W,R);
- const hourOf={golden:'golden evening',rose:'rose dawn',silver:'silver morning',ember:'last light',jade:'jade evening',azure:'clear afternoon',moon:'moonlit night',
-  lagoon:'bright shallows',blue:'clear blue water',green:'green-gold light',emerald:'emerald water',indigo:'the blue deep'};
- W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hourOf[la]||la].join(', ');W.where=B.where;
+ plant(W,R);animals(W,R);begin(W);skyOf(W,opt.sky);
+ W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
  return W}

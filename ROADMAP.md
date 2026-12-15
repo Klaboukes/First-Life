@@ -1,52 +1,36 @@
 # Roadmap
 
-Begun on 2026-12-14, when the owner asked for the winter-food plan and the open suggestions of that day's work to be written
-down. Steps 1 to 3 and 5 are that day's work: built, measured and landed that night, and not yet looked at in motion. Steps 11 to 17
-were added that evening, when the owner asked for all other animals and the plants to be reworked the way the four-legged ones
-were. Steps 18 to 21 were asked for later that evening: where the eye begins, an eye that can be steered, more skies, and
-lists that take the eye to what they name. Step 24 and the budget were added that night, when the owner made the project a
-showcase: it comes first of the steps to do, because the steps after it spend from what it sets out.
+What is still to be done. Steps that are built are in `ROADMAP-ARCHIVE.md`, each with its record and what it measured; a step keeps its number there. Begun on 2026-12-14;
+the sweep was added on 2026-12-15. Steps 8, 18 and 21 are built but just miss their goal: step 26 is what ends them.
 
 **A step that paints a family** begins with "By `/kind`". The `kind` skill (first named `repaint`) is the one standard for that
 work: a line-up, a frame for each build, the measures, and a picture of every kind for the owner. All of it belongs to the
 step's "Done when" and is not written out again here; a step says only what is its own.
 
-The steps were gone through against that skill on the night of 2026-12-14. None was dropped. The table is in the order the
-steps are best done, and a step keeps its number. First come the families the eye already looks closer at in their old
-painting (6, 11, 14); the fish are painted (13) before the eye is brought nearer to them (7); steps 16 and 17 were each split
-in two (22 and 23). The owner has not yet said whether the trees (16) should come before the birds.
-
 | # | Step | Status | After |
 | --- | --- | --- | --- |
-| 1 | Animals at their true size | look | |
-| 2 | The eye looks closer at a herd | look | 1 |
-| 3 | A world that could be | look | |
-| 5 | Four-legged animals worth a closer look | look | 2 |
-| 24 | The time a frame has, spent where the eye sees | to do | |
-| 4 | What the herds eat in winter | to do | 3, 5 |
-| 6 | Waders worth a closer look | to do | 5 |
-| 11 | Birds on the water worth a closer look | to do | 6 |
-| 14 | Turtles, rays and jellyfish | to do | 5 |
-| 8 | A closer look that shows the herd | to do | 2, 6 |
-| 13 | Fish, family by family | to do | 5 |
-| 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
-| 9 | Herds stand where their food grows | to do | 4 |
-| 10 | Every region's kinds in their season | to do | 3 |
-| 12 | Birds in the air worth a closer look | to do | 11 |
-| 15 | Whales and dolphins | to do | 13 |
-| 16 | Trees with a crown | to do | 5 |
-| 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
-| 17 | Grass, reeds, flowers and cushions | to do | 16 |
-| 23 | What grows under water | to do | 16 |
-| 18 | The eye begins at the world's best place | to do | |
-| 19 | An eye that goes where it is steered | to do | |
-| 20 | More skies: weather, the height of the sun, night | to do | |
-| 21 | Two lists, and a click takes the eye there | to do | 19 |
+| 8 | A closer look that shows the herd | busy | 2, 6 |
+| 18 | The eye begins at the world's best place | busy | |
+| 21 | Two lists, and a click takes the eye there | busy | 19 |
+| | **The sweep** | | |
+| 25 | Every animal at its true pace | to do | |
+| 26 | The eye finds its own look the way a click does | to do | 21 |
+| 27 | The weakest four-legged animals | to do | |
+| 28 | The weakest birds | to do | 25 |
+| 29 | The weakest of the sea: dolphins, whales, fish, turtles | to do | 25 |
+| 30 | The weakest trees and shrubs | to do | |
+| 31 | Meadows that close, and flowers that stand out | to do | |
+| 32 | The weakest corals, and who covers the sea floor | to do | |
+| 33 | The weakest skies | to do | |
+| 34 | Who is about at night, and in bad weather | to do | |
+| 35 | Animals that do what they really do | to do | 25 |
+| 36 | Loose ends | to do | |
 
 ## The budget
 
 The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop.
-About 10 ms are used today (step 24). The rest was shared out on 2026-12-14, so that the first steps do not take what the
+About 10 ms were used on 2026-12-14; after step 24 the mangrove costs 7.4 ms a frame back to back at the pixels of a
+1920x1080 screen, where it cost 8.6 (`tools/bench.html`, `mp=2.07`). The rest was shared out on 2026-12-14, so that the first steps do not take what the
 last ones need:
 
 | What | Steps | Share |
@@ -57,130 +41,6 @@ last ones need:
 | Kept spare | | about 4 ms |
 
 Step 24 pays for itself. A share can be moved when the owner asks; a step that needs more says so before it takes it.
-
-## 1. Animals at their true size
-
-No animal is painted larger than it is; far off it is small, or hidden. Fish have their real lengths, schools of small fish
-are larger and live where the eye comes.
-
-2026-12-14: land animals were 1.35 times life, birds 1.9, fish two to five times. Readable fish on the reef (seed 14, 8 px or
-more): 77 enlarged, 18 at true size, 31 with larger schools on the eye's loop. A reef frame 8.1 ms before, 8.8 after.
-
-To look for: whether the land and the sea now feel empty, or right.
-
-## 2. The eye looks closer at a herd
-
-Now and then the head turns to a herd and the lens draws in, up to eight times; after half a minute it lets go. Under water it
-looks at jellyfish, turtles and large slow fish.
-
-2026-12-14: over whole loops, pan 1.7 °/s, turn times the lens 5.6 °/s, the lens 16% a second; the eye's speed and
-acceleration unchanged. It looked closer for 50 to 190 of 900 seconds on land.
-
-To look for: whether the turn and the lens stay calm in motion, and whether tall grass or a tree gets in the way.
-
-## 3. A world that could be
-
-Where little grows, and under snow, there are few grazers. Hunters and herds stand apart. Summer birds are away from the
-tundra in winter. No kind of large animal fills the picture.
-
-2026-12-14: the tundra of world 926299 went from 104 caribou, 40 muskoxen, 39 cranes and a bear among them to 12 caribou,
-12 muskoxen and one bear at the shore. Over 250 land worlds no hunter stands within 63 units of a herd.
-
-To look for: whether the worlds that were full now look thin.
-
-## 5. Four-legged animals worth a closer look
-
-The owner found the animals not nice enough to show off, and of a recording that evening said the bison looked very bad, and
-the walking too. Each build reads as its kind through the lens from the side, from the front and from above: its own outline,
-legs with joints and weight, a head that is more than an oval.
-
-2026-12-14: rebuilt in `beasts.js`. Twenty frames by genus in place of one stick figure; the body painted as masses with
-edges, not soft dabs; feet that stay where they are put while the body travels over them. Planted feet slide 0 over 115
-seconds for seven animals; acceleration under 0.5 m/s², turn at most 0.45 rad/s (it was 1.3). Seed 30 at 1280x960: a frame
-9.5 to 10.4 ms with every animal of the world, 8.0 with none. The frame before the change was not measured, so "no more than
-1 ms more" is not shown. Picture scan 1.9. About 30 kinds were looked at side by side, standing, walking and grazing.
-The owner's first word on it: an awesome job. The weakest were mended the same evening: the elephant (legs as columns on
-flat feet with nails, a trunk that grows from the face, an ear set on with a crease) and the tiger (no two stripes alike,
-rings on the tail). The elephant's ear is still hard to tell from its head. Wolves, foxes and the hyena stood grazing like
-deer: they keep their heads up now, as the cats do.
-
-Still owed: the owner asked that evening for a picture of every kind that is painted anew (the `kind` skill), after this step
-was built. There are 62 four-legged kinds; the owner has seen about ten. The rest follow on sheets of six, each kind in a
-world where it lives.
-
-To look for: each kind in motion through the lens. Through the eye's own lens a bison stands about 70 px high and is seen
-from above: whether that is close enough to be worth the detail.
-
-Done when: the owner has a picture of every kind, and says so, kind by kind. A frame on seed 30 costs no more than 1 ms more.
-
-## 24. The time a frame has, spent where the eye sees
-
-The owner, 2026-12-14: the project is a showcase now, and wants maximum beauty as long as it runs at a decent rate on their
-laptop. They could not tell 30 frames a second from 60, so 30 stays; 60 is a setting (R) for machines with power to spare.
-
-Measured that day with `tools/bench.html` in Firefox on the NVIDIA GPU, at 1921x880: the mangrove (seed 29) 10 ms a frame,
-the savanna (seed 30) 6. An earlier figure of 13 to 15 ms came from waiting for each frame alone, which the page never does.
-In the mangrove the trees are 45% of a frame, the mirror a quarter of the drawing and the pixels a fifth. Trees past 120 units
-hold 86% of the tree strokes and cost a quarter of the frame: a far stroke is cheap, a near one costs some six times as
-much. Giving each stroke fewer pieces saves little. A far tree is not a speck: 70 px high at 200 units, 35 at 400.
-
-Its own:
-
-- The picture at the screen's full size. `resize()` in `paint.js` holds it to 1.5 megapixels, which on 1920x1080 is 85% of
-  it, stretched; the pixels cost about a fifth of a frame.
-- Fewer strokes on far trees. Each stroke of a tree gets a rank, the trunk and the main masses first and the small leaf
-  strokes last; with distance the last ones fade out and the rest grow a little broader, so that nothing pops, and a far
-  region draws only the strokes it keeps. A far tree must still read as its form, so it is looked at by `/kind`.
-- `/check` measures speed with `tools/bench.html`.
-
-Done when: past 200 units a tree keeps about a third of its strokes, and the owner sees no pop and finds the far woods as
-good as before; at the same picture size the mangrove frame is at least 1 ms less than before.
-
-## 4. What the herds eat in winter
-
-The owner asked of a frozen tundra what the animals on it eat. Where a herd grazes in snow, the snow is scraped away in
-patches and the lichen and sedge under it show; muskoxen stand on ground the wind has blown bare. An animal lowers its head to
-a patch, not to plain snow.
-
-Rewritten on 2026-12-14 after the four-legged animals were rebuilt: where and when one of them lowers its head is decided in
-`amble` (`beasts.js`) now, so that is where it finds its patch. This step is the four-legged grazers alone. Cranes and geese
-that feed in snow get the same with their own steps (6 and 11), when they have feet and heads that can be placed.
-
-Done when: in three worlds under snow, every four-legged animal with its head down stands at a patch; a patch is drawn on and
-wears off slowly, so that none appears or goes in less than five seconds; the picture scan stays under 4 and a frame costs no
-more than 0.5 ms more.
-
-## 6. Waders worth a closer look
-
-By `/kind`. Cranes, herons, storks, flamingos and the small waders of the shore: 34 kinds. They are thin strokes through the
-lens, their legs swing over feet that slide, and the eye already looks closer at them. This step was "Birds and waders"; each
-way of moving (wading, floating, flying) is a piece of work of its own, so the birds are steps 11 and 12.
-
-Its own: a frame for each build (crane, heron, stork, flamingo, ibis, small wader) with the line of the back, how the neck is
-carried and how it folds, and the leg with its joint that bends backward. Two feet that stay where they are put, a slow stalk,
-a neck that reaches down to feed. The line-up stands them in shallow water.
-
-Done when: planted feet slide 0; the owner finds each build good through the lens, standing, stalking and feeding. A frame
-in a wetland (seed 29) costs no more than 0.5 ms more.
-
-## 11. Birds on the water worth a closer look
-
-By `/kind`. Ducks, geese, swans, grebes, pelicans, gulls at rest: 23 kinds, and the eye already looks closer at them.
-
-Its own: a frame for each build with how low it floats, the line of the neck, the bill. They turn slowly, paddle on, dip the
-head or up-end to feed; the water takes a mark where they pass.
-
-Done when: the owner finds each build good through the lens. No bird turns faster than it travels.
-
-## 14. Turtles, rays and jellyfish
-
-By `/kind`. Six kinds that glide and three jellyfish. The eye looks closer at them under water today, and the detail they were
-given on 2026-12-14 was never looked at: that is why this step no longer waits for the fish (13) and comes before them.
-
-Its own: three ways of moving, each a small piece of its own. A turtle rows with its front flippers, a ray's wings travel as a
-wave, a bell pulses and its arms trail after.
-
-Done when: each has been looked at through the lens and the owner finds it good.
 
 ## 8. A closer look that shows the herd
 
@@ -195,102 +55,42 @@ and a side where neither trees nor grass hide it (`PW.portrait` in `main.js` doe
 Done when: over 20 land seeds, the eye looks closer at least once in every loop; and in ten closer looks on the savanna and
 the prairie, the animals looked at are not hidden by grass or trunks for more than a quarter of their height.
 
-## 13. Fish, family by family
+2026-12-15, built while the owner was away; in `main.js` (`closer`, `sees`, `hidden`), with the grass as the eye reckons it in `flora.js`
+(`grassAt`, the same sums as the grass that is painted). The eye's own way stays the world's: it turns only its head and draws only the lens,
+and picks the moment. Of the herds it might look at it tries the best, one a frame, and takes the first it will see well from where it will
+be while it looks: when the head has turned, when the lens has drawn and when it is about to let go (`spot` gives where the eye will be). There
+the animals must stand at least a twelfth of the picture high, no rise in the ground or tree may stand between, two fifths of each animal's
+height up must be seen through the grass before it (how tall and thick the grass stands there), and the line to each must pass the plants by
+it, each a post of its height and crown, under a tree's crown only its trunk; an animal that walks counts also where it is going. On land the
+head may turn to a herd as far as a little behind the side (1.9) and follow it to 2.4 as the eye travels on; the wider the turn, the slower,
+so that the head never turns faster than it did for a narrow one. The eye slows a step earlier as the head turns, and goes on again only as the
+lens lets go. Once the lens has drawn, it waits out a tree that passes before the herd for six seconds, and lets go if the animals have walked
+into grass that hides them. Under water it looks closer as before. `PW.near.why` says why a look ended; `PW.seeing` holds the tests.
 
-By `/kind`. 38 kinds. This step now comes before the eye is brought nearer to them (7): the bison showed what a closer look
-at animals that are not yet good gives.
+Measured in the pane. Each world one whole loop from its start, the eye stepped at 0.1 s (`PW.drift`, the animals standing), on 20 seeds of
+land (1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19, 20, 29, 30, 34). Before: 14 of 20 looked closer; not at all on the coral
+islands 3, 6 and 7, the archipelago 11, the valley 15 and the mangrove 29. After: all 20, 1 to 5 times a loop (3, 6, 7 at flamingos and egrets
+on the shore, the head turned 1.1 to 1.3 to the side). The eye, the worst of the 20, before and after: pan 2.0 and 1.6 deg/s, tilt 1.7 and 1.3,
+turn times the lens 6.5 and 6.0, change of the pan 0.64 and 0.35 (after, the worst step of every world 0.34 to 0.35 and the next as large:
+none stands out), the lens 0.15 and 0.15 a second. Speed and acceleration the same with and without looking closer (at most 2.97 units/s and
+0.79 units/s²). Under water, 200 s each of reef 14, kelp 5, bank 10 and the deep 48: one look (a loggerhead in 48), pan 1.3, turn times the
+lens 2.5.
 
-Its own: a frame for each family with the outline of body and fins, where it bends when it swims (an eel all along, a tuna at
-the tail alone, a wrasse rows with its breast fins), and its marks. Schools that turn together. The line-up holds them at one
-depth, side-on and head-on.
+Hidden or not, with the animals walking (`PW.run`), ten looks that reached their lens: the picture rendered as it is, without the plants
+(trees, shrubs, grass) and without the animals too; a row of an animal counts hidden when less than half its pixels show as they would with no
+plants (water and ground do not count; the check skill has the method). Before: prairie 8, 9 looks in 7,170 s and then none for 1,400 s,
+none of 33 animal views hidden over a quarter; savanna 30, 10 looks, none of 93 over a quarter, but 10 more tries let go half-way. After:
+prairie 8, two runs of ten, none of 36 and none of 33 over a quarter, 0 and 1 let go half-way; savanna 30, two runs of ten: none of 69 over a
+quarter (6 let go half-way, trees came between), and one look in ten at Thomson's gazelles in which one gazelle of four was hidden 47 to 71%
+in its three views (4 of 79 views; 1 let go half-way). So the savanna is not met in every run: a gazelle (70 cm) that walks into red oat
+grass taller than itself after the eye turned to it stays hidden until the eye lets go. A rule that kept the eye off herds standing in grass
+taller than themselves left the savanna's loop with no look at all, so it was not kept. The step stays busy for that.
 
-Done when: from the side and head-on, on a reef, in kelp and in the deep, the owner finds each family good. A frame on reef
-14 costs no more than 1 ms more.
+The cost: the test of one herd a frame, 0.03 to 0.15 ms on the average, under 0.5 ms in 99 of 100, at the most 2.4 ms (pane, seeds 2, 8, 13,
+29, 30). Pictures: `step8-*` in `%TEMP%\painted-world-shots`.
 
-## 7. A sea that is not empty at true size
-
-At true size a fish reads only within 10 to 25 units. Fish of 24 px or more on the reef stayed at about 4 (12 when enlarged);
-the lens never looked closer on reef 14 in 400 seconds, because small fish that travel are too fast to follow calmly. The deep
-came out lower after the schools were moved, and it was not found out why.
-
-Ways to try: the eye passes lower and nearer to the reef; a school that swims along with the eye for a stretch; the lens on a
-cloud of hovering fish.
-
-Moved on 2026-12-14 to come after the fish are painted anew (13): there is little to gain from a nearer look before that.
-
-Done when: on seeds 14, 5 and 48, averaged over 400 seconds, 8 fish or more stand at 24 px in the wide view, or the lens shows
-a school at least once; the turn times the lens stays under 8 °/s.
-
-## 9. Herds stand where their food grows
-
-"Lean" is one number for a region. A herd should stand on what it eats: grazers on grass and not on rock or sand, browsers at
-the shrubs, waders where the water is shallow and still.
-
-Done when: over 100 land worlds, nine herds in ten of grazers stand where the ground is grown.
-
-## 10. Every region's kinds in their season
-
-Only the tundra's winter was checked. Each region's list is read against its seasons: which birds are away, which animals
-sleep the winter (bears, marmots).
-
-Done when: every region has been gone through, and no kind is listed in a season it is not there.
-
-## 12. Birds in the air worth a closer look
-
-By `/kind`. Flocks (40 kinds) and the large birds that soar (26). The lens never looks at them, and many are the same kinds
-as on the water, so this step comes after step 11.
-
-Its own: a wing with its bend, that beats or is held as the kind does: a goose rows, a gull glides between beats, a vulture
-holds its wings up in a shallow V, a crane flies with neck and legs stretched out. A flock keeps its own shape (a line, a V,
-a loose cloud). The line-up flies them on a circle; a picture of a bird in the air needs the eye set by hand.
-
-Done when: seen from below and from the side through the lens, a goose, a gull, a crane and a vulture can be told apart by
-outline and by how they fly, and the owner finds them good.
-
-## 15. Whales and dolphins
-
-By `/kind`. What shows above the water: a back that rolls, a fin, a blow, flukes that lift before a dive; under water the
-whole animal. Each kind by its own back, fin and blow.
-
-Done when: the owner finds them good, at the surface and under it.
-
-## 16. Trees with a crown
-
-By `/kind`, which was written with animals in mind: where it says movement and contact, a plant has being drawn on without a
-pop and swaying without flicker. Plants fill most of every picture, where animals are small in it.
-
-This step was "Trees and shrubs, form by form". There are 101 trees and 47 shrubs in twelve forms, too much for one step: this
-one is the forms that carry a crown on a trunk (round, pine, spire, birch, umbrella, baobab); the others are step 22.
-
-Its own: a frame for each form and genus with how the trunk divides, where the crown carries its mass, how the boughs hang.
-Painted as masses with light and shade. The line-up stands them in a row, near, in the middle distance and far off.
-
-Done when: for each of the six forms the owner finds it good near and far. A frame in a mangrove wetland (seed 29) costs no
-more than 4 ms more for this step and step 22 together, their share of the budget.
-
-## 22. Palms, bamboo, cactus and shrubs
-
-By `/kind`, as step 16, of which this was a part until 2026-12-14. The forms without a crown on a trunk: palm, bamboo,
-cactus, column, wands, shrub.
-
-Done when: for each of the six forms the owner finds it good near and far. The frame as in step 16.
-
-## 17. Grass, reeds, flowers and cushions
-
-By `/kind`, as step 16. The ground cover on land: 70 flowers, 16 cushion plants and 7 grasses and reeds, by their habit, their
-shape and how they stand together. This step was the ground cover on land and under water; what grows under water is
-step 23.
-
-Done when: near the eye and through the lens the owner finds each kind good; the frame costs no more than 3 ms more for this
-step and step 23 together, their share of the budget.
-
-## 23. What grows under water
-
-By `/kind`, as step 16; a part of step 17 until 2026-12-14. Corals, kelp and sea grass: the reef and the kelp forest are made
-of them, as a land world is of its trees.
-
-Done when: on a reef (seed 14), in kelp and on sea grass the owner finds each kind good, near and through the lens. The frame
-as in step 17.
+To look for: the head turned far to the side on the coral islands (flamingos, 3, 6, 7), whether that is calm; the eye that slows sooner as it
+turns; a look that lets go half-way when a tree comes between.
 
 ## 18. The eye begins at the world's best place
 
@@ -304,48 +104,49 @@ Done when: over 50 worlds, land and under water, the first picture has plants in
 one group of animals in view, and is neither mostly water nor mostly sky; the owner finds the beginning of ten worlds in a
 row good.
 
-## 19. An eye that goes where it is steered
+2026-12-15, built while the owner was away. `begin` in `world.js` reckons with the picture from 78 places along the world's loop, ten
+seconds apart: where the eye is and looks there (`eyeAt`, moved from `main.js` so that there is one sum for it), how much is land, water
+and sky, the plants near and far, flowers on the ground, and each group: whether its ground lies in the picture, how large one of
+its animals would stand there, and whether a rise or a crown hides it. A place counts by what the eye sees there as the land is laid on (a
+fifth), ten seconds later when the animals have come (half), and at half a minute (the rest); a crown or a kelp close before the lens in the first
+forty seconds counts heavily against it, birds in the sky count for little. No dice are thrown: over 300 seeds the world is the
+same as before in all but the start, and twice the same. A flock and a school go by their own time from the moment the world opens
+(`fauna.js`), not by the page's clock: before, where they were in the first picture depended on how long the page had been open. The way of
+a school (`way`, `weave`) moved from `fishes.js` to `world.js`, so that the start can count on it.
 
-The owner asked that those who watch can move through the world themselves. Now a drag turns the head and no more.
+The goal in numbers, in a picture of 16 by 9 twelve seconds after the world opens: three or more trees, shrubs or corals within 70 units
+(30 under water); a group whose middle is in the picture with nothing before it and whose animals stand 8 px or more on a screen 768 high (a cloud of forty small
+fish under water: 2 px; whales do not count); at most 40% water and 50% sky. Under water the eye looks level, so that over half of every
+picture is open water: there at most two thirds. Measured by the geometry in node, with finer lines than `begin` uses:
 
-The owner's choices, 2026-12-14:
+| | Before | After |
+| --- | --- | --- |
+| The first 35 worlds on land and 15 under water, all of it met | 34 of 50 | 48 of 50 |
+| 100 worlds on land | 82 | 96 |
+| of these, plants near by; a group in view; a group on the ground or the water, not only birds in the air | 90; 92; 64 | 99; 97; 93 |
+| 50 worlds under water | 19 | 48 |
+| of these, plants near by; a school, ray or jellyfish in view | 27; 38 | 48; 50 |
+| The same 20 and 30 seconds after the opening: land of 100, under water of 50 | 81, 81; 24, 22 | 93, 94; 46, 42 |
 
-- **A, W, S, D** move the eye left, forward, back and right, anywhere within reach of the land (`W.reach`).
-- **The arrow keys** turn the head left, up, down and right, as a drag does now.
-- **The list gets another key**, since W is taken: L for "Who lives here", and in step 21 G for "What grows here".
-- **A steered eye goes a bit faster than the loop**, or steering takes too long.
-- **When the steering stops, the loop goes on.** The eye joins its loop again and carries on round it.
+In the pane, 14 seconds after opening, the animals counted in the picture in the same 50 worlds: one at 24 px or more in 37 worlds (18 before),
+5.1 of them on the average (0.8), at 8 px or more 30 in the middle world (13).
 
-A steered eye is still a calm one: it gathers speed and loses it slowly, also when a key is hammered, keeps its height over
-ground and trees by itself as on the loop (there are no keys for up and down), stays under the surface under water, and
-never jumps.
+The step stays `busy`: 48 of the 50 the goal asks for. It can be looked at as it is. **Not met: the coral islands 3 and 6** (and 84, beyond the first 50). Their only animals on the ground or the water are waders and plovers on the shore and
+dolphins at sea, and from the loop the eye looks across the middle of the island: nowhere on the loop does one of them stand 8 px high in the picture
+(7 and 27 have only birds in the air). World 3 is a closed wood with a few tropicbirds over it in the pane, 6 a meadow and a wood without an animal. In the pane world 9, a coral
+bay, had none either: its flock was not where it was reckoned. 110, 153 and 263 have one or two plants near by instead of three (110 in the picture: a lake among autumn woods).
 
-To settle when building: how much faster. The loop goes 2.8 units a second and a world is up to 330 across, so a crossing
-takes two minutes; at 8 units a second it takes 40 seconds. And how long after the last key the eye waits before it goes
-back: the head waits five seconds now.
+`makeWorld` takes 96 ms on the average where it took 85 (node, 270 worlds, in turn). The eye over a whole loop (3, 29, 15, 14): 2.2 units/s, 0.36 units/s², pan 1.4 °/s, tilt 1.1,
+turn times the lens 5.3. It looks closer at least once a loop in all 20 worlds of step 8. The page at 1366x768: nothing scrolls, the keys work. Looked at as the page
+begins: some 60 worlds of all regions, 17 of them at 5, 13, 22 and 30 seconds. `PW.census.seen` had left out the four-legged animals since they got a file of their own (step 5): put
+right, which makes the counts of the ground in steps 4 to 9 too low.
 
-Done when: every place within reach can be come to; a steered eye goes no faster than 8 units a second, and its
-acceleration stays under the 6 units/s² `/check` allows the loop, with no single step that stands out; the way back to the
-loop has no jump in place, height or gaze. `README.md` and the `check` skill name the new keys.
+The weakest beginnings: savanna 25 (round crowns fill the lower half for twenty seconds), 3 (wood from edge to edge), 45 (a reef with much bare sand in front), 284 (a bare
+slope of the seamount). Pictures: `sheet-step18-begin-land.jpg`, `sheet-step18-begin-under.jpg` and `sheet-step18-before-after.jpg` in
+`%TEMP%\painted-world-shots`.
 
-## 20. More skies: weather, the height of the sun, night
-
-The owner asked for more skies of their own: for kinds of weather, for where the sun stands, different by chance for each
-world, and perhaps nights with a moon and stars. **To be run in a session of its own, with model Fable on high effort.**
-
-Now there are six looks on land (`LOOKS` in `paint.js`: golden, rose, silver, ember, jade, azure), all with a low or middling
-sun and fair weather; a world mixes two of them and has more or less cloud (`W.light` in `world.js`). To add: a high noon, a
-sun low behind the eye and one before it; a grey sky, mist that lies in the low ground, rain that falls far off, a sky
-before a storm, snow that falls; night with a moon in one of its shapes, stars, and the land lit by them. Which sky a world
-has comes from its seed, and from its region and season: no snowfall in the tropics, a sun that stays low over the tundra.
-Under water the sky shows as the light that comes through the surface.
-
-Every colour of a new sky comes from the world's light, as the rules say, and nothing in it may flicker: stars that do not
-sparkle, rain as soft strokes and not as dots that jump. A night has to be one that could be: which animals are about in
-the dark belongs to step 10.
-
-Done when: each new sky has been looked at by the owner, in two regions; over 100 land worlds no one look takes more than
-a quarter of them; the picture scan stays under 4 in every sky; a frame costs no more than 0.5 ms more.
+To look for: ten worlds in a row with N; whether the first half minute is as good as the first picture; whether you would rather begin toward the sun or with it behind you (it
+does not count now), and on a coral island at the shore with its flamingos, which takes a turn of the head the loop does not make.
 
 ## 21. Two lists, and a click takes the eye there
 
@@ -374,8 +175,301 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 60 px on the picture; on the way there and back the eye keeps to the numbers of a steered eye in step 19, and the turn
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
+2026-12-15, built while the owner was away. Two lists, L and G, each with its button. A name with a fine line under it can be clicked. The finding is in a file of its own, `visit.js`: which one of the kind, from
+where, how close; `eye.js` got a height for the place it is sent to and a thing to turn its head to; `sight.js` holds what stands in the way (it was in `main.js`).
+
+How it goes: the eye picks one that is near, at rest, well grown, in the light and seen past the land, the trees and the grass; travels to a place some 8 to 40 units from it (3 under water, for the
+smallest), on the side the sun is, about at its height, and comes down there (as low as a metre and a half over the ground, where the loop keeps nine). The head turns to it all the way. The lens draws in once the eye is there, up to ten times for what is
+smallest. Herds are followed as they walk; where the animal has walked behind something, another of the herd is taken, or another place. Beside a school, a ray, a turtle or dolphins the eye swims or flies along. A whale
+is waited for: the place is chosen where it will come up, and the lens stays until it has been up for some seconds. Birds in the air, and tuna, are faster than a head may turn after them: where
+they will be is reckoned two minutes ahead, and the eye waits where they come by at a slant.
+
+Settled: the look lasts **14 seconds** with the lens in (some 20 with its drawing in; birds 4 to 12, as long as they take to pass; a whale up to a minute); the nearest is taken unless a better one is little further; the list
+goes when the mouse rests, after three seconds and after nine while it is open, for reading it. Space stops the eye on the way, or keeps it at what it looks at; an eye that was held goes, and is held there. The turn of the head on the
+way back is slower than in step 19 (6 °/s where it was 8), also after the keys, so that it keeps under the 8.
+
+Measured by clicking every name in 70 worlds, two of every region and season (`tools/visits.mjs`, new, which runs the page without a picture; `/check` has how):
+
+| | There | On the way back | At most |
+| --- | --- | --- | --- |
+| Speed, up and down counted with it | 7.9 units/s | 5.6 | 8 |
+| Acceleration | 3.8 units/s² | 2.1 | 6 |
+| Its change from one frame to the next, at 30 a second (at 10) | 0.20 (0.65) | 0.11 (0.39) | no step that stands out |
+| The turn; times the lens | 7.1 °/s; 7.5 | 6.4; 6.8 | 8 |
+| The lens | 0.20 a second | 0.20 | 0.25 |
+| From the click until it first stands at 60 px | plants 20 s (nine of ten within 35), animals 36 (62), the longest 181 | back on the loop after some 60 to 85 s in all | |
+
+**The measure that is not quite reached: every name that can be clicked brings one of its kind to 60 px.** Of 1677 names 1654 can be clicked. Two of those found nothing at the moment of the click (birds, whose name then
+loses its line), one animal came to 55 px, seven (birds and whales) stood at 60 px for two to three and a half seconds only; all others for longer, animals at 208 px in the middle. So 99.8%, with animals that walk where
+they will; the step stays `busy` for that. The 23 that are no link: 21 groups of birds in the air, nearly always small ones (white-winged dove, quelea, parakeet, red-winged blackbird, snow bunting, barn swallow, Eleonora's
+falcon), a coot and a dolphin out of reach. Of an animal a tenth or less is hidden in most looks, a third in one of ten, 71% at the worst (as reckoned: grass, mostly). Read off the picture itself, 80 to 100% of the animal showed in six looks in the tall grass of the savanna (30), 69 to 100% in nine in Japan (62) and on the prairie (8).
+
+In Firefox, with the owner's own browser open beside it: in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
+and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent.
+Nothing near the thing was still unpainted when the eye came (168). Keys, another name, Space, the mouse, N and a click in a closer look were each tried on the way and in the look, on land and under water. The loop is the same
+as before to the last number, the strokes of the plants too, and a world is not changed by visits. At 1366x768 and 1920x1080 the longest lists of 700 worlds fit (13 animals, 22 plants). One fault found on the way: a name that stood for
+two kinds, lesser flamingos on the ground and in the air, could lose the eye for good; mended, and looked for in some 1100 visits more.
+
+Not looked at in motion: that is yours. To look for: whether the way there is too long (half the plants take under 20 s until they stand large and half the animals under 36; the longest three minutes, after an animal that kept walking off); whether the eye comes too near or too low for your taste (`stands` in `visit.js`:
+`ds` how far, `es` how high; `fr` and `f` how large); whether 14 seconds is the short pause you meant (`LOOK`); whether the birds are worth their few seconds; swimming beside a school (bannerfish in reef 14, sea lions in kelp 5).
+The weakest: small birds that wheel in a cloud are seen for four seconds or not at all; a whale or a dolphin shows for five seconds in a minute, and the eye looks at empty water between; what is painted plainly (marmot, hares, lynx) shows it now; a small flower's surroundings are bare from so near.
+Pictures: `sheet-step21-1.jpg` and `sheet-step21-2.jpg` in `%TEMP%\painted-world-shots`.
+
+## The sweep
+
+Asked for by the owner on 2026-12-15, after all steps were built: everything I would change, in one phase. It is the table "Weakest, to rework" and what is worth doing of "Later,
+perhaps", put in steps. What the owner finds bad when they look goes first, whatever its step. The steps are in the order I would take them: first what is untrue or misses its goal, then
+what is plain near by, then what is new. They need no share of the budget of their own: each leaves the frame within half a millisecond of where it found it, in Firefox, in the heaviest world it touches.
+
+A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js` 27; `waders.js`, `swimmers.js`, `fliers.js` 28; `whales.js`, `fishes.js`, `gliders.js` 29; `trees.js`,
+`shrubs.js`, `flora.js` 30; `herbs.js` and the fields of flowers 31; `seabed.js` and the fields of the deep 32; the skies 33; `visit.js` 26. The step takes the row out when the owner finds the kind good.
+In "Later, perhaps" an arrow says which step takes an entry up.
+
+## 25. Every animal at its true pace
+
+The owner, of leaping dolphins: reality before calm. Those are mended (step 15), but other animals were slowed for calm too, and nobody has gone through them. Known: the birds in the air
+beat no more than three times a second, and the far ones less deeply (`fliers.js`: a starling really beats some ten times); the cloud of starlings flies wide and slow; a heron's and a crane's head goes
+less far back and forth than it does; some schools stay near the eye. Go through every family: walking pace for its size, wing beats, the speed of flight and of swimming, how fast a head goes
+down or up, how quickly it turns, against what is known of the kind.
+
+A limit that is real: at 30 frames a second a wing that beats more than some ten times a second cannot be shown beat by beat, and would flicker. Such a wing is painted as what one sees of it, a blur.
+
+Done when: a table here gives for every kind that moves its pace and its beat beside the true one, none under three quarters of it without a reason; the flicker by the `check` skill is no more than
+before; the eye keeps to its limits when it follows them.
+
+## 26. The eye finds its own look the way a click does
+
+This ends steps 8, 18 and 21. When the eye looks closer by itself it only turns its head to what can be seen from the loop, and finds a heron behind reeds or a gazelle in tall grass. A click (`visit.js`) finds a place
+from which the animal stands clear, and goes there. Let the eye's own look go by the same finding: leave the loop a little, look, and come back. On a coral island that brings the waders of the shore
+into the picture, which the loop never does; the beginning of a world (`begin`) can then count on it. Also: more than the same pair of geese on the savanna, fish, turtles and rays more often, less waiting between two looks (100 to
+150 seconds now), and no look that lets go half-way. Small birds that wheel get a way of being followed, or are shown as a flock from further off.
+
+Done when: in ten looks in a row on the savanna (30), the prairie (8) and a reef (14) no animal is hidden for more than a quarter while the eye looks; two looks at least in 400 seconds, also under water, at different kinds;
+the beginning meets step 18's numbers in 50 of 50 worlds, 3 and 6 with them; and every name with a line brings its kind to 60 px for three seconds. Then 8, 18 and 21 go to `look`.
+
+## 27. The weakest four-legged animals
+
+By `/kind`. Their plain painting shows more now that a click brings the eye close. In this order: lynx and bobcat (a pig's head), hares, macaques and the baboon, the marmot, the raccoon dog, the muskox; then the snouts of the cheetah and the tiger.
+
+Done when: each is known for what it is without its name, from the side and from before, at 60 and at 250 px; the owner finds them good.
+
+## 28. The weakest birds
+
+By `/kind`. The secretarybird's head, the roadrunner, plover and dunlin, curlew, crane and ostrich; the female ducks and the whistling duck; ducks that tip up, and birds on the water from the front; soaring birds near by, whose feathers are a
+row of lumps; gulls and crows told apart by shape and not by colour alone; the small birds of a cloud by their kind. And a crane in the air, neck and legs stretched, in the seasons they pass.
+
+Done when: as step 27, and from a distance of 60 m the silhouettes of a gull, a crow, a starling and a swallow are told apart.
+
+## 29. The weakest of the sea: dolphins, whales, fish, turtles
+
+By `/kind`. A splash, soft and gone in two seconds, where a leaping dolphin falls back: at its true pace it goes in without one. Dolphins with a melon and a beak near by; the shape of a whale or a dolphin to be seen under clear water before
+it comes up, so that a look at one is not at empty water between its breaths; a humpback's ragged flukes and a blow that does not read as a lamp; the corners of the sperm whale. Then the
+fins of the round reef fish as a membrane, the wrasse, the sea bass and grouper, the seals, the sunfish; the turtle's flipper, head and shell; the manta from the side; the threads of the jellyfish.
+
+Done when: as step 27; the splash and the shapes under water pass the flicker measure.
+
+## 30. The weakest trees and shrubs
+
+By `/kind`. Broadleaf crowns near by that read as broccoli are the most seen fault of all, so they come first; then spruce, fir and the Japanese conifers by their own outline, with snow that lies along the boughs; birch, gewa, the mangrove apple; bamboo as a
+grove; the leaf of a fan palm; cypress, juniper, mountain pine and sagebrush, all too dark or too smooth. And the shadow of a tree that lies over the legs of what stands in it.
+
+Done when: at 15 m a crown shows leaves and gaps and no balls; four conifers are told apart at 60 m; the frame as the sweep says, in the mangrove (29) and on the palm shore (168).
+
+## 31. Meadows that close, and flowers that stand out
+
+Grass far off is flecks on paint, and from a few metres the ground between the tufts is bare: a meadow should close, near and far. The colour of the ground under a field of flowers is so strong that the flowers drown in it. The dark patch
+cut straight at the foot of a tuft. Then, by `/kind`, moss campion and saxifrage as tight domes, lavender, skunk cabbage, the florets of lupine and fireweed, and the heads of grass that glow in red light.
+
+Done when: in prairie 8 and alpine 17 no bare ground shows between tufts at 10 m where the grass is dense; poppies stand out from their field; no more flicker than before, also through the lens, where step 17 nearly doubled it on the prairie.
+
+## 32. The weakest corals, and who covers the sea floor
+
+By `/kind`. Table coral (a lily pad from above), carnation coral (balls on sticks), lobe coral, the puffball sponge, the net of the sea fans, the crusts. Sea grass as a meadow that closes. Fewer of the anemones and carnation corals that take up half of all plants, so that the large
+corals and the kelp get their place; this changes what a seed gives. The yellow ground of the deep. Bring the dearest place on the reef (14) back under its share: step 23 went over it by half a millisecond there.
+
+Done when: each kind is told from the others without its name, from the side and from above; the reef's dearest place costs no more than 7.4 ms (7.9 now).
+
+## 33. The weakest skies
+
+Under water a grey day, a low sun and a night each as a picture of their own. Mist that reads as mist in every world that has it (12 hardly does). A snow sky in one even grey, and flakes that show on snow. The band of light under the stars. Lit land before a storm, also over a
+wood. The sun's path on the water, and cloud shadows that agree with a bank of cloud.
+
+Done when: the owner names each sky from its picture alone, on land and under water; the measures of step 20 hold.
+
+## 34. Who is about at night, and in bad weather
+
+A night has the day's animals: vultures circle on warm air that is not there. Who sleeps is away or lies down, waders roost, and the kinds of the night come by `/kind`: an owl, a nightjar, bats; on a reef at night soldierfish out and parrotfish asleep. No bird soars under a closed sky or
+before a storm. What it takes is in "Later, perhaps".
+
+Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
+
+## 35. Animals that do what they really do
+
+Moose and giraffes reach up into shrubs and trees instead of grazing; the Arctic fox hunts and does not graze; herds lift their heads or move off when a hunter comes near; geese and swans graze on land; birds come down from the air now and then, and go up; blacksmiths hang in clouds in the
+kelp; a flamingo rests on one leg. And two faults in what lives where: lakes that would be ice in winter lie open, and the coral island mixes birds of the Caribbean and the Pacific.
+
+Done when: each of these is seen in a named world, and no herd is put on top of another of its kind; the hunters keep the distances of step 10.
+
+## 36. Loose ends
+
+A second click on a name goes to another of that kind. The eye's loop and the kelp it goes through now and then. `tools/bench.html` that never ends when its window is covered or when a world is asked for twice. The pine numbers in `nature.js` that nothing
+reads. The last sixth of a tree's touches that never shows in full. Drawing only what the nearest plant keeps (`CELLS`) for woods on land too, if it saves time.
+
+Done when: each is done, or struck out here with the reason.
+
+## Weakest, to rework
+
+What each step named as its weakest, in one place, so that a rework can be picked from it: "rework the dolphins" is a `/kind` job.
+The owner's own word counts for more: what they call bad goes in as a row, and a row goes out once they find its kind good.
+Begun on 2026-12-15; the sections of the steps say more on each.
+
+| What | What is wrong | Step | File |
+| --- | --- | --- | --- |
+| Hares (mountain, European, jackrabbit, Arctic) | A level barrel on four equal legs; no long hind legs, no crouch; ears like horns | 5 | `beasts.js` |
+| Macaques, olive baboon | Walk like a dog or a piglet; arms no longer than legs, a tube for a muzzle, no arched tail, never sit | 5 | `beasts.js` |
+| Lynx, bobcat | A pig's head (tube snout, small ears, no tufts), a piglet's body, no spots | 5 | `beasts.js` |
+| Cheetah, tiger | The same tube snout, less so | 5 | `beasts.js` |
+| Raccoon dog | A slim pinkish fox; no dark mask or legs, snout too long | 5 | `beasts.js` |
+| Marmot | A pale piglet on legs | 5 | `beasts.js` |
+| Muskox | A dark barrel; head and horns lost in it | 5 | `beasts.js` |
+| Secretarybird | A grey heron with an orange face; no eagle's head or hooked bill | 6 | `waders.js` |
+| Roadrunner | A small brown bird with a tail | 6 | `waders.js` |
+| Golden plover, dunlin | Generic small waders near by | 6 | `waders.js` |
+| Curlew, common crane, ostrich | Neck carried too upright; no white stripe on the black neck; neck too thin | 6 | `waders.js` |
+| Female ducks | Plain brown and much alike | 11 | `swimmers.js` |
+| Whistling duck, Egyptian goose | Generic | 11 | `swimmers.js` |
+| Ducks tipping up | A column more than a wedge | 11 | `swimmers.js` |
+| Birds on the water, from the front | Folded wings are two small flaps; the wake's arms are thin lines from low over the water | 11 | `swimmers.js` |
+| Manta | From the side, wings up, a dark triangle like a shark's fin | 14 | `gliders.js` |
+| Turtles | Front flipper a blade more than a paddle; plain head; soft edge to the shell | 14 | `gliders.js` |
+| Jellyfish | Threads are straight thin lines; the moon jelly's arms are faint | 14 | `gliders.js` |
+| Humphead wrasse | A heavy lump; from above the brow reads as a second one | 13 | `fishes.js` |
+| Giant sea bass, grouper | Plain | 13 | `fishes.js` |
+| Seals, sea lion | Long plain bodies with a round head | 13 | `fishes.js` |
+| Sunfish | Its disc is made of strokes that cross | 13 | `fishes.js` |
+| Round reef fish, moorish idol, batfish | Fins are blades with gaps, not a membrane; corners of the bands stand off the body | 13 | `fishes.js` |
+| Soaring birds, near by | Long feathers and fingers read as a row of lumps | 12 | `fliers.js` |
+| Small birds in a cloud (starling, quelea, blackbird, bunting) | All one generic shape | 12 | `fliers.js` |
+| Gulls; crows, rook, chough | Differ by colour alone | 12 | `fliers.js` |
+| Dolphins, near by | Long flat bodies, small beak and melon; a leap goes in without a splash | 15 | `whales.js` |
+| Humpback | From far off the blow reads like a lamp; fluke edge smooth where it is ragged | 15 | `whales.js` |
+| Sperm whale, head-on | Soft at its corners | 15 | `whales.js` |
+| Broadleaf crowns, near by (ash, cottonwood most) | Round lumps, like broccoli | 16 | `trees.js` |
+| Spruce, fir, Japanese conifers | Hard to tell apart; snow on a fir is a scatter of white dots | 16 | `trees.js` |
+| Birch, near by | A light, shapeless cloud | 16 | `trees.js` |
+| Gewa in the dry season | Flat orange lumps | 16 | `trees.js` |
+| Mangrove apple | Its crown is a smooth pale disc at 60 to 120 units | 16 | `trees.js` |
+| Bamboo | A thin clump more than a grove; culms too yellow-green | 22 | `shrubs.js` |
+| Fan palm, doum palm | A leaf is five fingers near by | 22 | `shrubs.js` |
+| Cypress | Smooth | 22 | `shrubs.js` |
+| Juniper, mountain pine | Dark lumps | 22 | `shrubs.js` |
+| Sagebrush, dome shrubs | Too dark on the shaded side; the foot sometimes cut square | 22 | `shrubs.js` |
+| Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
+| Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |
+| Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |
+| Grass far off | Flecks on the paint of the ground, no meadow that closes | 17 | `herbs.js` |
+| Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
+| Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
+| Fields of flowers | The ground has the colour of the flowers so strongly that they hardly stand out (poppy, saxifrage) | 17 | `paint.js` (`FIELDS`) |
+| Lobe coral, near by | Flat facets with hard edges more than round lobes | 23 | `seabed.js` |
+| Carnation coral | Its heads are round dabs, a bunch of balls on sticks | 23 | `seabed.js` |
+| Table coral | The stalk is heavy, and the plate with its pale rim reads as a lily pad from above | 23 | `seabed.js` |
+| Orange puffball sponge | A ball of crossed strokes with a few pale dots | 23 | `seabed.js` |
+| Sea fans, near by | The net between the branches is a few smooth see-through discs, no mesh | 23 | `seabed.js` |
+| Sea grass | Separate shoots with sand between them, no meadow that closes; bright green in green water | 23 | `seabed.js` |
+| Coralline crust, strawberry anemones | Scattered pink patches and dots, not a skin over the rock | 23 | `seabed.js` |
+| Yellow fields in the deep | The ground under the cluster anemones is painted bright yellow far past them | 23 | `paint.js` (`FIELDS`) |
+| A grey sky and a low sun, under water | Differ little from a fair day there: a little duller, a little warmer | 20 | `paint.js` (`seaSky`) |
+| A night under water | A dim blue reef more than a picture of its own; the moon's window overhead hardly shows | 20 | `paint.js` (`seaSky`) |
+| Falling snow | Shows against the sky and the trees only: on snow that lies a flake is white on white | 20 | `paint.js` (`FLAKES`) |
+| The snow sky | Bands of cream and slate, where it would be one even grey | 20 | `brush.js` (`skyCol`, `uBank`) |
+| The band of light under the stars | Reads as grey smudges more than as the Milky Way | 20 | `paint.js` (`paintStars`) |
+| Grass tufts, from a few metres | The soft shade at a tuft's foot is a dark patch cut off straight below; the ground between plants is bare strokes | 21 (17) | `herbs.js` |
+| The shadow of a tree, through a long lens | Lies .28 over the ground: a small animal in it has it before its legs and looks veiled (the eye avoids those now) | 21 | `flora.js` (`castShade`) |
+| Looking at a dolphin or a whale | Shown for seconds, then empty water; nothing of it shows under the surface | 21 (15) | `whales.js`, `visit.js` |
+| Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds | 21 | `visit.js` (`birds`) |
+| A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
+
 ## Later, perhaps
 
-- Herds that lift their heads, or move off, when a hunter comes near.
-- A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained.
+- (→ 36) A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
+- (→ 26) A closer look by itself (`closer` in `main.js`) could go by the same finding as a click: leave the loop a little for a herd, instead of only turning to what can be seen from it (step 21).
+
+- (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
+  What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
+  `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
+  waders roost, and the kinds of the night are added by `/kind` (an owl, a nightjar, bats; under water the parrotfish sleep and squirrelfish come out). `begin` then reckons with who shows.
+  The same for weather: no bird soars under a closed sky or before a storm.
+- (→ 33) The sun has no path on the water as the moon has (`uMist.w` in `brush.js` draws the moon's light out downward in the mirror); it would suit a low sun before the eye (step 20).
+- A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).
+- (→ 33) Snow falls but does not settle on what it falls on, far rain never comes nearer, and the ground is not wet after it. Under water, rain would show as rings on the surface from below (step 20).
+- (→ 33) The shadows of clouds on the land know nothing of a bank: under a storm's wall the far land is as sunlit as the near (step 20).
+- The stars are placed by dice, not as they stand in the sky, and the moon's shape is not tied to where the sun went down: a waxing moon may stand anywhere (step 20).
+- A valley never has the sun set before or behind the eye: it opens toward its sun, which the land needs before the eye's loop is known (step 20).
+
+- (→ 36) The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not.
+  `between` and `high` in `eye.js` could serve the loop too (found 2026-12-15, in step 19).
+- (→ 26) On a coral island the eye's loop never has the waders of the shore in its picture: it looks across the middle. An eye that looks along the shore
+  on small islands would show them (found 2026-12-15, in step 18).
+- Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
+  the down of a fireweed) in the next season (found 2026-12-15, in step 17).
+- (→ 36) The cut of a region in pieces (`CELLS` in `flora.js`), each drawing only what its own nearest plant keeps, is used under water only; the trees and shrubs of a wood near
+  the eye would draw fewer strokes with it too (found 2026-12-15, in step 23).
+- (→ 36) `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends (step 23 measured back to back, with a
+  fresh Firefox for each version: the second world in one window came out up to twice as dear).
+- (→ 32) The kelp forest has some 7000 green anemones and the reef some 6000 carnation corals, of 12000 to 15000 plants (`solo: 0` and `small` in `nature.js`, so they stand all over):
+  fewer of them would leave more to the large corals and the kelp (step 23; `nature.js` and `world.js` were left alone).
+- (→ 30) In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
+  blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
+- (→ 36) Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows
+  in full (found 2026-12-15, in step 22).
+- (→ 36) A bench of one world twice (`seeds=168,168`) never ends: the frame's address does not change, so it does not load again (step 22).
+- (→ 30) The snow on a spruce or fir is a scatter of white dots; snow lying along the boughs would read better (found 2026-12-15, in step 16).
+- (→ 36) `nature.js` still has the pine numbers the old painter used (`lobes`, `deep`, `flat`, `lean`); `trees.js` does not read them (step 16).
+
+- (→ 35) The Arctic fox has no `nograze` and so lowers its head to graze like a caribou; it hunts lemmings (step 9 counts it with the grazers).
+- (→ 35) The dice can put two or three herds of one kind on one spot (three reindeer herds in boreal wetland 43); step 9 keeps a moved group off its
+  own kind, the first placing does not.
+- (→ 35) Browsers lower their heads as grazers do, where a moose or a giraffe would reach into a shrub or a tree. Waders keep to their depth when
+  they wade, but not to still water (step 9 places them there).
+
+- (→ 26) After a closer look the eye waits until the head is back within a few thousandths of a degree (`near.c` in `main.js`) before it may look
+  again; with a slow turn that takes some 100 to 150 s, so under water a 400 s stretch holds one or two looks (step 7 found it).
+- (→ 35) Blacksmith (Chromis punctipinnis) hang in great clouds in the kelp, picking plankton, as the chromis on the reef do; here they swim as a
+  travelling school (`hover` in `nature.js`, a kind's change for `/kind`). And the chromis' patch is 6 to 14 m wide, so its cloud is thin
+  where on a reef it stands over one coral head (found 2026-12-15, in step 7).
+
+- (→ 26) Under water the eye did not look closer at a fish in 400 seconds of reef 14 after step 13 (once at an eagle ray). Hovering fish now
+  swim at 0.1 to 0.3 m/s (the eye's rule `spd/d` lets it follow them from some 7 m), schools at 1.2 to 3 m/s; a cloud of chromis over a
+  coral is the slowest and most numerous thing to look at (step 7). Found 2026-12-15, in step 13.
+- A moray eel (Gymnothorax javanicus) would show a reef's eel; the fish frames can bend all along, but it lives in holes in the reef
+  (step 10 or a new kind). Found 2026-12-15, in step 13.
+- (→ 28) A crane in the air: the cranes (Grus, Antigone, Balearica) are waders on the ground only; they fly in a V, neck and legs stretched out,
+  and `fliers.js` has the frame. They would be a flock kind of their own in the regions and seasons where they migrate (found in step 12).
+- (→ 35) The birds in the air never come down: geese and gulls land on the water or the shore, a vulture drops to a carcass. And the eye never
+  looks closer at a bird in the air (found in step 12).
+
+- (→ 35) Herds that lift their heads, or move off, when a hunter comes near.
+- A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
+  with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
 - A key to keep the eye from looking closer, for those who want the wide view only.
+- (→ 35) A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
+- (→ 26) Under water the eye seldom looks closer at a turtle or a ray: in 350 seconds of reef 14 it did not once. Its reach there is a fifth
+  of how far one sees (65 m), and what it looks at must be off its gaze by less than 0.5 and far enough off to follow calmly (31 m for
+  a turtle, 50 for a manta); few are both (step 7). Found 2026-12-15, in step 14.
+- (→ 26) On the savanna (30) most closer looks are at a pair of Egyptian geese on the water (6 of 10 in one run): small on the picture
+  (20 to 70 px), as the grass hides the herds. Thomson's gazelles and impalas in red oat grass are hidden from all but high up. Herons at 90
+  to 100 m through the lens are 30 to 60 px high. Found 2026-12-15, in step 8.
+- (→ 26) A look that lets go half-way when a tree comes between the eye and the herd (on savanna 30 up to 6 of 16 tries; the old eye 10 of 20): the
+  head turns most of the way and back. Found 2026-12-15, in step 8.
+- (→ 35) Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
+  water only swim. Birds on the water stay on open water in winter, where much of it would be frozen. Found 2026-12-15, in step 11 (the
+  American white pelican no longer winters on the prairie: step 10). The water itself does not freeze in winter: in the taiga, the tundra
+  and a high Alpine valley the lakes would be ice, with mallards and swans only where a river keeps them open (found in step 10).
+- (→ 35) The coral island mixes the Caribbean (American flamingo, brown pelican, magnificent frigatebird) with the Pacific (Pacific reef heron,
+  golden plover, white tern, red-footed booby): each lives in the trade-wind seas, but not all on one island. Found 2026-12-15, in step 10.
+- An orca (Orcinus orca), with the tallest fin of all, and a pod that surfaces together: no region has one; it lives off Hokkaido, in the
+  Arctic in summer, off California and in the Strait of Gibraltar (`/kind add`). The eye never looks closer at a whale or a pod: they show
+  for some seconds a minute, and a look would have to wait for the next breath. A whale under clear water shows nothing until it breaks the
+  surface; a dark shape under the water before it does would be true. A humpback that breaches or slaps its flippers. Found 2026-12-15,
+  in step 15.
