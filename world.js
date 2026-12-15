@@ -347,7 +347,7 @@ function begin(W){const U=W.under,size=W.flora.map(f=>[f.def.h[0],f.def.h[1],f.d
    It changes the light the first dice drew (W.light) and says the rest in W.sky: sun (where it stands as the world opens: before, behind, side, high), mist (how thick, 0 to 1)
    and mistH (how high it reaches), bank (heavy cloud on one side of the sky: its bearing az, how far round it reaches, how much), rain, snow (how much falls), moon (its shape,
    how much of it is lit, how it is tilted), stars, thick (how many times thicker the air is). NIGHT is the one switch for nights: 0, and there are none. */
-export const NIGHT=0,SKIES={fair:2,before:1.2,behind:1.2,noon:1,grey:1,mist:1,rain:1,storm:.8,snow:3.5,night:1.1},SEAS={fair:2.2,low:1.2,grey:.9,night:.5};
+export const NIGHT=1,SKIES={fair:2,before:1.2,behind:1.2,noon:1,grey:1,mist:1,rain:1,storm:.8,snow:3.5,night:1.1},SEAS={fair:2.2,low:1.2,grey:.9,night:.5};
 const LOWSUN=['golden','rose','ember','jade'],SOFT=['rose','silver','golden','jade'],MOONS={crescent:.17,half:.5,gibbous:.8,full:1};
 function skyOf(W,ask){let askMoon;const S=mkRng(W.seed*4817+29),B=W.biomeDef,Se=B.season[W.season]||{},U=W.under,wl=W.light,valley=W.layout==='valley',r=[];for(let i=0;i<24;i++)r.push(S());
  const w={...(U?SEAS:SKIES)};if(!U&&!W.snow)w.snow=0;if(valley)w.before=w.behind=0;   /* a valley opens toward its sun (land): there the sun stays where the first dice put it */
