@@ -11,7 +11,7 @@
 // A fish is painted as masses that lie in its own planes: its side in the plane of its back and belly, so that seen from above it is a
 // narrow back and head-on a thin upright lens; its back from above; its depth across head-on. Its marks (bands, stripes, spots, the tips
 // of its fins) are in nature.js.
-import {TAU,lerp,smooth,mul,mix3} from './world.js';
+import {TAU,lerp,smooth,mul,mix3,WY,way,wideOf,weave} from './world.js';
 import {put,lie} from './brush.js';
 import {H,lit,cam,SURF} from './paint.js';
 
@@ -90,15 +90,6 @@ export const fishFrame=frame;
 export const fishSpeed=d=>d.hover?hoverPace(d):d.speed||1.5;
 const hoverPace=d=>Math.min((d.speed||1)*.4,d.size*1.6);
 
-/* WHERE A SCHOOL GOES. Round its own stretch of water on a loop (rounder than the loop a flock of birds flies), and on that loop it
-   weaves: wide and slow for a fast fish, so that none is pulled round hard. way() gives the place on the loop at th and how it runs there (first and second
-   change with th), into WY */
-const WY=new Float64Array(6);
-function way(g,M,th){const c=Math.cos(th),s=Math.sin(th),R=g.rad,a1=2*th+g.r*6,a2=3*th+g.r*9,s1=Math.sin(a1),c1=Math.cos(a1),s2=Math.sin(a2),c2=Math.cos(a2);
- const w=M.w,Rx=R*(1+w*s1),Rz=R*(1+w*c2),m1=M.k1*th+M.p1,m2=M.k2*th+M.p2,sm1=Math.sin(m1),cm1=Math.cos(m1),sm2=Math.sin(m2),cm2=Math.cos(m2);
- WY[0]=g.cx+c*Rx+M.A*sm1;WY[1]=g.cz+s*Rz+M.A*.8*cm2;
- WY[2]=-s*Rx+c*R*2*w*c1+M.A*M.k1*cm1;WY[3]=c*Rz-s*R*3*w*s2-M.A*.8*M.k2*sm2;
- WY[4]=-c*Rx-4*s*R*w*c1-c*R*4*w*s1-M.A*M.k1*M.k1*sm1;WY[5]=-s*Rz-6*c*R*w*s2-s*R*9*w*c2-M.A*.8*M.k2*M.k2*cm2}
 /* A SCHOOL THAT LINGERS. Barracuda and jacks hang in the water in a school by day, batfish and amberjack come up to a diver and
    circle, bannerfish, blacksmith, halfmoon and opaleye hang in the water where it brings them food: such a school, when the eye comes within
    30 m of it, slows to a drift of .2 m/s while the eye stays within 45 m and a minute or so after (four minutes at the most), then goes on,
@@ -115,8 +106,7 @@ function linger(G,d,time,dt){if(G.pace===undefined){G.pace=G.pace1=1;G.lin=0;G.l
  G.wt+=Math.min(dt,.1)*G.pace}
 /* the school as a whole, each frame: where its middle is (into o: x, z, how far it reaches), how high it swims */
 export function school(G,d,time,dt,o){const g=G.g,S=d.size,n=G.list.length;linger(G,d,time,dt);const sp=(d.speed||1.5)*G.pace;
- if(!G.m){const sp=d.speed||1.5;G.len=Math.cbrt(n)*S*2.6+S*2;G.wid=n>2?Math.cbrt(n)*S*1.2+S*.5:S*.4*n;const lam=clamp(4*Math.max(sp*sp/.3,4*G.wid,8*S),30,300);
-  G.m={w:.12*Math.min(1,2.2/sp),A:.025*lam,k1:TAU*g.rad/lam,k2:TAU*g.rad/lam*.63,p1:g.r*11,p2:g.r*17};G.th=g.ph+g.dir*time*sp/g.rad}
+ if(!G.m){const sp=d.speed||1.5;G.len=Math.cbrt(n)*S*2.6+S*2;G.wid=wideOf(n,S);G.m=weave(g,d,n);G.th=g.ph+g.dir*time*sp/g.rad}
  /* it goes on along its way at its pace, however the way bends */
  let cx=g.cx,cz=g.cz;if(!d.hover&&!G.show){way(g,G.m,G.th);G.vm=Math.hypot(WY[2],WY[3])||1;G.th+=g.dir*sp*Math.min(dt,.1)/G.vm;way(g,G.m,G.th);G.vm=Math.hypot(WY[2],WY[3])||1;cx=WY[0];cz=WY[1]}
  G.ox=cx;G.oz=cz;

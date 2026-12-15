@@ -51,6 +51,12 @@ After a change to where groups stand, count how many herds of grazers stand wher
 more over half of a herd's circle) over 100 land worlds: 94.5% on 2026-12-15 (step 9), 84.1% before. `PW.census.grown()` counts it for the
 animals as they walk.
 
+The world picks where on its loop the eye begins (`begin` in `world.js`): change where plants or groups stand, how the eye goes or what the
+picture holds, and the beginnings change with it. Look at a dozen as the page begins: open a seed, `PW.run(14, 18)`, a screenshot; then 20
+seconds on, for a crown or a kelp against the lens. `PW.census.seen` at that moment (below) gives the animals in the picture: on 2026-12-15,
+over the first 35 worlds on land and 15 under water, one at 24 px or more in 37 of the 50 (18 when the eye began anywhere), and none at
+all in the coral islands 6 and 9. `makeWorld` took 95 ms on the average in node, 84 without the choice.
+
 After a change to the land, also give the share of ground steeper than 20 degrees, for each shape: the owner wants gentle land.
 Measured on 2026-12-14 over 160 seeds: plain 0.1%, hills 0.5%, island 1.0%, delta 1.0%, wetland 1.5%, bay 2.3%, coast 2.4%,
 river 3.0%, lakes 4.7%, archipelago 9.1%. The valley has 58%: its mountains, which is what it is for.
@@ -71,6 +77,7 @@ Add `&&PW.near.G.d.name.includes('zebra')` to wait for one kind. `PW.look(x, y, 
 To see four-legged kinds side by side, whatever lives in this world: `PW.census.parade(['bison','reddeer','zebra'], x, z, {walk, graze, live, rad, gap})` stands the named kinds (keys of `FAUNA`) nose to tail along x in place of the world's animals, and returns them; `walk` sets them walking straight on, `live` lets each rest, graze and walk about within `rad`. It takes waders too (`waders.js`); with `wet:true` each wader is moved a little along z, or on along x, until it stands in shallow water (a sixth of its size deep). Birds on the water (`swimmers.js`) are always moved so, until they float where their kind may swim; `male:false` shows the ducks' plumage, not the drakes'. Turtles, rays and jellyfish (`gliders.js`) hang at a depth, `up` over the floor, and swim or pulse where they are (`walk`: rays and turtles swim straight on). Fish (`fishes.js`, the kinds whose form is `school`) hang at a depth too and swim where they are; `h:Math.PI/2` turns them to face an eye at +z, for head-on. Birds in the air (`fliers.js`, flocks and soarers) hold still in a row `up` over the ground (20), facing `h`, their wings going as they do; with `walk` they fly one behind the other round a circle about (x, z), `rad` wide, at `v` (6 m/s); `n` of a kind flies as a flock in its shape. `PW.census.air()` gives the groups in the air of a world, and `fly(G, G.d, t)` from `fliers.js` puts each bird where it is at time t, for measuring their calm without painting. Pick ground with short grass (a tundra plain in summer) or the legs are hidden. A reload brings the world's own animals back. For plants, `PW.lineup(['oak','birch','spruce'], x, z, {season, a, gap})` (`flora.js`) stands the named kinds (keys of `FLORA`) in a row in place of the world's plants, `a` the way the row runs; look from the side the sun is on. Low plants (keys of `LOW`: grasses, reeds, flowers, cushions) stand as patches of `n` (7), `gap` 1.3 is close enough; from 6 units with the eye's own lens they are as large as through the long lens, and nothing else grows meanwhile. `PW.lineup([])` or a reload brings the world's own back.
 
 After a change to how many animals there are or where they live, count how many stand in the picture, over a whole loop of the eye. `PW.census.seen` holds, for the last frame painted: birds and fish at 8 px or more (on a screen 768 high), those at 24 px or more, then the same two for the animals of the ground and the water.
+(Until step 18, 2026-12-15, the four-legged animals were left out of it since they got their own file: counts of the ground from before then are too low.)
 
 ```js
 PW.free();PW.eye.pause=false;const f=PW.census.seen,t0=PW.now,s=[0,0,0,0];

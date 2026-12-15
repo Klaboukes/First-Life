@@ -7,7 +7,9 @@ under water: a reef, a kelp forest, the deep. There the eye all but stops to loo
 cloud of small fish over the reef.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
-and animals in the same places. A new seed gives another world.
+and animals in the same places. A new seed gives another world. The eye goes round each world on a loop of its own, and begins at the place
+on it where the first half minute shows the most: land, sky and water, plants near and far, flowers, and a herd, a flock or a
+school.
 
 ## Running it
 
@@ -97,7 +99,7 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | File | What it holds |
 | --- | --- |
 | `index.html`, `main.js` | The page, the drifting eye, the keys |
-| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is |
+| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins |
 | `nature.js` | The regions, the shapes their worlds can have, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `paint.js` | Sky, land, water, light, and the picture as a whole |

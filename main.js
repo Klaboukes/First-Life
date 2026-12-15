@@ -1,5 +1,5 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,groundAt,woodAt,LAYOUTS,SEA,TAU,clamp,lerp,smooth,mkRng} from './world.js';
+import {makeWorld,groundAt,eyeAt,SEA,TAU,clamp,lerp,smooth,mkRng} from './world.js';
 import * as paint from './paint.js';
 import {grassAt,lineup} from './flora.js';
 import {crownFoot} from './trees.js';
@@ -15,27 +15,14 @@ const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
    that moves ahead of it. Where the land goes on past the map it keeps to the middle of it (W.reach); under water it stays below the surface
    and close over the floor. Everything it does is a slow sum of sines, so it never starts, stops or turns suddenly. Dragging turns the
    head; let go and it finds its way back. Now and then it looks closer at a herd it can see well (closer, below). */
-const eye={t:0,cx:0,cz:0,R0:140,R1:22,R2:12,p1:0,p2:0,p3:0,p4:0,dir:1,period:780,y:30,lookY:4,yawOff:0,pitchOff:0,held:false,idle:9,pause:false,vy:0,vl:0};
+const eye={t:0,dir:1,period:780,y:30,lookY:4,yawOff:0,pitchOff:0,held:false,idle:9,pause:false,vy:0,vl:0};
 function ground(x,z){return Math.max(groundAt(W,x,z),SEA)}
-function setEye(){const t=W.eye;
- /* round the middle of the land, as wide as the world says and wandering as it says (middle and track in world.js) */
- eye.cx=W.mid[0];eye.cz=W.mid[1];eye.R0=W.ring;eye.R1=t.R1;eye.R2=t.R2;eye.p1=t.p1;eye.p2=t.p2;eye.p3=t.p3;eye.p4=t.p4;eye.dir=t.dir;eye.t=t.start*eye.period;
+/* round the middle of the land, as wide as the world says and wandering as it says, from where the world begins best (track and begin in world.js) */
+function setEye(){eye.dir=W.eye.dir;eye.t=W.eye.start*eye.period;
  eye.yawOff=eye.pitchOff=0;place(0,true)}
-/* where the eye is at time t of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look z, look height]. The eye
-   follows this (place), and when it looks closer it reckons with where it will be (closer) */
-function spot(t){const e=eye,th=e.dir*t*TAU/e.period,R=e.R0+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2),x=e.cx+Math.cos(th)*R,z=e.cz+Math.sin(th)*R;
- /* how high: a slow rise and fall, and always clear of the ground round about */
- let g=SEA;for(let k=0;k<8;k++){const a=k*TAU/8;g=Math.max(g,ground(x+Math.cos(a)*10,z+Math.sin(a)*10),ground(x+Math.cos(a)*22,z+Math.sin(a)*22)-2)}
- /* and over the trees where a wood stands, here or close by */
- const B=W.biomeDef;let wd=0;for(let k=0;k<17;k++){const a=k*TAU/8,rr=k<8?14:k<16?27:0,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;wd=Math.max(wd,smooth(B.woodAt-.05,B.woodAt+.06,woodAt(W,px,pz))*smooth(-.7,.6,groundAt(W,px,pz)-SEA))}   /* it comes in softly at the water's edge: a wood that began at once was a jolt */
- wd*=Math.min(1,B.cover*1.5)*W.treeH*1.2;
- const sw=.5+.5*Math.sin(th*2+e.p3),sw2=.5+.5*Math.sin(th*5+e.p4),deep=W.under&&W.surf-g>55,want=deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+9+8*sw+6*sw2;
- /* where it looks: across the land, to a place that goes ahead of it on a smaller loop */
- const out=LAYOUTS[W.layout].out,la=th+e.dir*((out?2.2:.95)+.3*Math.sin(th*3+e.p4)),lr=e.R0*((out?.45:.3)+.14*Math.sin(th*2+e.p2)),lx=e.cx+Math.cos(la)*lr,lz=e.cz+Math.sin(la)*lr;
- /* on a small loop the gaze would fall steeply on the place it looks at: there it looks across the middle to the far side, and no lower than a
-    little under the skyline; in a valley it looks level, at the mountains */
- const ly=Math.max(ground(lx,lz)+3,want+Math.hypot(lx-x,lz-z)*(W.layout==='valley'?.02:deep?.05:out?-.17:-9));
- return[x,z,want,lx,lz,ly]}
+/* where the eye is at time t of its loop and where it looks (eyeAt in world.js). The eye follows this (place), and when it looks closer it reckons
+   with where it will be (closer) */
+const spot=t=>eyeAt(W,eye.dir*t*TAU/eye.period);
 /* it slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
    the two, eased so that its pace has no kink. Under water it all but stops (SLOW), as a diver hangs in the water to watch fish: what it
    looks at there is near, and its own drift would sweep the long lens across it */
