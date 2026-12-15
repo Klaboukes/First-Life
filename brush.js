@@ -313,7 +313,9 @@ void main(){
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
  if(shape<3.5)col*=1.+.3*clamp((u*vF.x+(v*2.-1.)*asp*vF.y)/max(asp,1.),-1.,1.);
 #endif
- a=clamp(a*op,0.,1.);col=clamp(col,0.,8.);
+ /* no mark puts out more than the picture holds (the disc of the sun with the body of its paint on it came to 4 and more, and to 4.8 in the mirror): the
+    brightest keep their hue and stop at 3.7 */
+ a=clamp(a*op,0.,1.);col=max(col,0.);col*=min(1.,3.7/max(max(col.r,col.g),max(col.b,1e-3)));
 #ifdef ADD
  oCol=vec4(col*a,0.);
 #else
