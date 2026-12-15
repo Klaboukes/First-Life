@@ -35,8 +35,9 @@ function spot(t){const e=eye,th=e.dir*t*TAU/e.period,R=e.R0+e.R1*Math.sin(2*th+e
  const ly=Math.max(ground(lx,lz)+3,want+Math.hypot(lx-x,lz-z)*(W.layout==='valley'?.02:deep?.05:out?-.17:-9));
  return[x,z,want,lx,lz,ly]}
 /* it slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
-   the two, eased so that its pace has no kink */
-function place(dt,first){const e=eye;if(e.fixed)return;if(first)near.G=null,near.on=near.a=near.b=near.c=0,near.wait=25,near.q=[];if(!e.pause)e.t+=dt*(1-.85*(.5*(near.b+near.c+Math.hypot(near.b-near.c,.05))-.025));
+   the two, eased so that its pace has no kink. Under water it all but stops (SLOW), as a diver hangs in the water to watch fish: what it
+   looks at there is near, and its own drift would sweep the long lens across it */
+function place(dt,first){const e=eye;if(e.fixed)return;if(first)near.G=null,near.on=near.a=near.b=near.c=0,near.wait=25,near.q=[];if(!e.pause)e.t+=dt*(1-(W.under?SLOW:.85)*(.5*(near.b+near.c+Math.hypot(near.b-near.c,.05))-.025));
  const [x,z,want,lx,lz,ly]=spot(e.t);
  /* height and gaze follow as a damped spring, so that neither ever starts or stops at once: a step in the ground ahead becomes a slow swell */
  if(first){e.y=want;e.vy=0;e.lookY=ly;e.vl=0}
@@ -58,8 +59,8 @@ const TAN25=Math.tan(25*TAU/360),near={G:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,
 /* how slow a step is: slower for a wide turn and for a long lens. Up to a turn of .6 as it always was; a wider one keeps the head no faster than that */
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),turn=(off,dp,Z)=>Math.max(clamp(Math.max(Math.hypot(off,dp)/.2,Math.log(Z)/.9),1,3),Math.hypot(off,dp)/.2)*2.4;
 /* on land, how far off its gaze a herd may be when the head turns to it: a little more than to the side (under water .5); and how far the head
-   follows it as the eye travels on, the further the wider it turned: as far as over its shoulder (follow) */
-const TURN=1.9,follow=o=>W.under?.6:Math.max(.6,Math.min(2.4,o+.6));
+   follows it as the eye travels on, the further the wider it turned: as far as over its shoulder (follow; under water to 1.1) */
+const TURN=1.9,follow=o=>W.under?Math.min(1.1,o+.6):Math.max(.6,Math.min(2.4,o+.6));
 /* how far off the gaze a herd is counted on from where it was, so that one that falls behind as the eye travels on does not flip the head round
    the other way; and past how far the head follows, as it lets go, it follows ever less (soft), so that it does not turn round after a herd */
 const soft=(x,L)=>{const a=Math.abs(x);return a<=L?x:Math.sign(x)*(L+.4*Math.tanh((a-L)/.4))};
@@ -67,15 +68,21 @@ const soft=(x,L)=>{const a=Math.abs(x);return a<=L?x:Math.sign(x)*(L+.4*Math.tan
    off, eight times at most, and less on fish that travel: the lens enlarges the turn that follows them. And how far off a herd may be to be
    looked at: where eight times still shows it well (a bird on the water shows little more than half its height), and under water no further
    than can be seen */
-const lens=(h,d)=>clamp(Math.min(d*2*TAN25/(h.size*6),d*TAN25/Math.max(h.r*.6,h.size*2),h.spd?.175*d/h.spd:99),1,8);
-const reach=h=>h.far<1e8?Math.min(h.far,h.size*160):Math.min(125,h.size*(h.G.d.form==='swim'?60:100));
+const lens=(h,d)=>clamp(Math.min(d*2*TAN25/(h.size*6),cloud(h)?99:d*TAN25/Math.max(h.r*.6,h.size*2),h.spd?.175*d/(h.spd+CRAWL):99),1,8);
+const reach=h=>h.far<1e8?Math.min(h.far,h.size*(cloud(h)?200:160)):Math.min(125,h.size*(h.G.d.form==='swim'?60:100));
+/* under water: a cloud of fish that hover over the reef (chromis, anthias) may fill the picture and run past its edges, and its fish, each
+   a few centimetres long, need stand only some 33 px high through the lens (.04 of the picture) where others stand at .055. The eye
+   that all but stops as it looks (SLOW) still drifts at some CRAWL m/s: the lens reckons with that as with the pace of the fish */
+const SLOW=.93,CRAWL=.08,cloud=h=>W.under&&h.G.d.hover&&h.n>=10;
 /* is there nothing between an eye at (ex, ey, ez) and that place: no rise in the ground, and no tree. A tree close to the eye would fill a long lens,
-   so there it may not stand anywhere in the picture; close to the herd it may not stand before it */
+   so there it may not stand anywhere in the picture; close to the herd it may not stand before it. A kelp is not a crown but a stem with its
+   blades, as wide as they reach and it sways (flora.js); one that stands to the side of the picture leaves the fish in its middle free, and a
+   kelp forest is full of them */
 function clear(x,y,z,Z,ex=cam.x,ey=cam.y,ez=cam.z,list=W.plants){const dx=x-ex,dz=z-ez,d2=dx*dx+dz*dz,d=Math.sqrt(d2),half=d*TAN25/Z;
  for(let i=1;i<12;i++){const t=i/12;if(ground(ex+dx*t,ez+dz*t)>lerp(ey,y,t)-.5)return false}
  for(const p of list){const ax=p.x-ex,az=p.z-ez,t=(ax*dx+az*dz)/d2;if(t<.02||t>.97)continue;
-  const df=W.flora[p.sp].def,rad=Math.max(1.5,df.h[1]*.4),lat=Math.abs(ax*dz-az*dx)/d,top=p.y+df.h[1]*1.05,ry=lerp(ey,y,t);
-  if(t<.8?lat<rad+t*half*2.2&&top>ry-t*half*1.2:lat<rad*.5&&top>ry)return false}
+  const df=W.flora[p.sp].def,rad=df.form==='kelp'?Math.max(1,df.h[1]*.05):Math.max(1.5,df.h[1]*.4),lat=Math.abs(ax*dz-az*dx)/d,top=p.y+df.h[1]*1.05,ry=lerp(ey,y,t);
+  if(t<.8?lat<rad+t*half*(df.form==='kelp'?.6:2.2)&&top>ry-t*half*1.2:lat<rad*.5&&top>ry)return false}
  return true}
 /* how much of the line from a point y0 over an animal's feet to the eye gets through the grass in front of it (grassAt in flora.js: how tall the
    tufts stand there and how many there are), from 1 (all) down. GK: how much of a step's width a tuft covers that stands above the line */
@@ -106,8 +113,15 @@ function hidden(h,ex,ey,ez,list=W.plants){const A=h.size*1.15,posts=[];
    reckoned from how far off it is now). Through the lens the animals must stand at least a twelfth of the picture high (.08). It gives that
    tau, or -1 if the herd will not be seen well */
 function sees(h,yb,pb){const e=eye,dx=h.x-cam.x,dz=h.z-cam.z,d=Math.hypot(dx,dz),y=h.y+h.up,o=Math.abs(wrap(Math.atan2(dx,-dz)-yb)),dp=Math.atan2(y-cam.y,d)-pb;
- if(W.under)return clear(h.x,y,h.z,lens(h,d))?turn(o,dp,lens(h,d)):-1;
  const most=follow(o),at=(k,tau)=>{const [x,z,ey,lx,lz]=spot(e.t+k*tau),ex=h.x-x,ez=h.z-z;return[x,z,ey,Math.hypot(ex,ez),Math.abs(wrap(Math.atan2(ex,-ez)-Math.atan2(lx-x,-(lz-z))))]};
+ /* under water: from where it is now, and from where it will be while it looks, to where the fish will have swum by then (vx, vz). It all but
+    stops as the head turns (SLOW): after k tau of the look it has gone on only go(k) tau of its way. What it passes slides across the gaze: the
+    turn is as slow as for the furthest off the gaze the fish will be by then (no slower than for .6), and that may be no further than the head
+    follows. Nothing may come between: in a kelp forest it would nearly stop by a stem */
+ if(W.under){const Z=lens(h,d);if(!clear(h.x,y,h.z,Z))return -1;
+  const go=k=>k-SLOW*(k-2+Math.exp(-k)*(2+k)),off=(k,tau)=>{const T=k*tau,[x,z,ey,lx,lz]=spot(e.t+go(k)*tau),fx=h.x+h.vx*T,fz=h.z+h.vz*T,ex=fx-x,ez=fz-z;return[x,z,ey,fx,fz,Math.abs(wrap(Math.atan2(ex,-ez)-Math.atan2(lx-x,-(lz-z))))]};
+  let wide=o;for(const k of [1.25,1.75,2.5,3.5])wide=Math.max(wide,off(k,turn(Math.max(o,.6),dp,Z))[5]);if(wide>most)return -1;
+  const tau=turn(Math.max(wide,.6),dp,Z);for(const k of [1.25,1.75,2.5,3.5]){const [x,z,ey,fx,fz]=off(k,tau);if(!clear(fx,y,fz,Z,x,ey,z))return -1}return tau}
  let wide=o;for(const k of [1.25,1.75])wide=Math.max(wide,at(k,turn(o,dp,lens(h,d)))[4]);const tau=turn(wide,dp,lens(h,d));
  const ps=[1.25,1.75,2.1,2.5].map(k=>at(k,tau));let x0=h.x,x1=h.x,z0=h.z,z1=h.z;
  for(const [x,z,ey,d1,o1] of ps){if(d1<16||o1>most||(ey-y)/d1>.7)return -1;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
@@ -124,10 +138,10 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
    const dx=n.x-cam.x,dz=n.z-cam.z,d=Math.hypot(dx,dz),off=n.ou+wrap(Math.atan2(dx,-dz)-yb-n.ou),oe=W.under?off:soft(off,follow(n.o0));n.ou=off;n.Z+=(lens(h,d)-n.Z)*Math.min(1,dt/3);
    const dp=Math.atan2(n.y-cam.y,d)-pb;
    /* it lets go when the time is up, or the herd has gone too far off its gaze, too near, or (once the lens draws in) too far, or out of sight for
-      six seconds (a tree that passes before it is waited out), or when the animals have walked into grass or behind plants that hide them */
-   if(n.on){n.hold-=dt;const late=W.under||n.c>.5;
+      six seconds (a tree or a kelp that passes before it is waited out), or when the animals have walked into grass or behind plants that hide them */
+   if(n.on){n.hold-=dt;const late=n.c>.5;
     if(late&&n.chk<=0){n.chk=1;n.blk=clear(n.x,n.y,n.z,n.Z*1.6)?0:n.blk+1;n.gh=!W.under&&n.c>.9&&hidden(h,cam.x,cam.y,cam.z)?n.gh+1:0}
-    n.why=n.hold<=0?'time':Math.abs(off)>follow(n.o0)?'off':d<(W.under?4:14)?'near':late&&d>n.far*(W.under?1.25:1.5)?'far':e.held||n.off?'hand':h.stale||h.spd/d>.026?'fast':n.blk>(W.under?0:5)?'hid':n.gh>1?'grass':'';
+    n.why=n.hold<=0?'time':Math.abs(off)>follow(n.o0)?'off':d<(W.under?4:14)?'near':late&&d>n.far*(W.under?1.25:1.5)?'far':e.held||n.off?'hand':h.stale||h.spd/d>.026?'fast':n.blk>5?'hid':n.gh>1?'grass':'';
     if(n.why){n.on=0;n.tauT=turn(off,dp,n.Z)}}   /* why: for measuring */
    else if(n.c*Math.max(.6,Math.abs(oe))<6e-5&&n.b<1e-4){n.last=n.G;n.rest=140;n.G=null;n.a=n.b=n.c=0;n.wait=35+Math.random()*35}
    n.dy=oe*n.c;n.dp=dp*n.c}}
@@ -139,7 +153,7 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
     const sl=(cam.y-h.y-h.up)/d;   /* seen from too high an animal is a back and four feet: it looks at those it sees from the side; on land a little higher than under water, which sees over the grass */
     /* under water all is nearer; and fish that would cross the picture faster than the head may turn are let go by. On land a herd may still be
        further off than it is looked at from: the eye comes nearer while the head turns (sees) */
-    if(d<(W.under?7:26)||d>far*(W.under?1:1.4)||off>OFF||sl>(W.under?.42:.6)||sl<-.5||h.spd/d>.018||W.under&&h.size*lens(h,d)/d<.055||(h.size<.5&&h.n<3)||(h.G===n.last&&n.rest>0))continue;
+    if(d<(W.under?7:26)||d>far*(W.under?1:1.4)||off>OFF||sl>(W.under?.42:.6)||sl<-.5||h.spd/d>.018||W.under&&h.size*lens(h,d)/d<(cloud(h)?.04:.055)||(h.size<.5&&h.n<3)||(h.G===n.last&&n.rest>0))continue;
     c.push([(1-off/OFF)*.5+(1-Math.max(sl,0)/.4)*.7+(1-d/far)*.3+Math.min(h.n,8)*.1,h])}
    n.q=c.sort((p,q)=>q[0]-p[0]).slice(0,8).map(v=>v[1])}}
   else if(n.chk<-1)n.q=[];   /* a list grown old is let go */

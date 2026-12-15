@@ -3,7 +3,8 @@
 A picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
 then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
-under water: a reef, a kelp forest, the deep.
+under water: a reef, a kelp forest, the deep. There the eye all but stops to look closer, at a school that lingers near it or at a
+cloud of small fish over the reef.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world.
@@ -54,6 +55,8 @@ Each fish is built on the frame of its family, with its own fins, tail and marks
 tail alone, a jack in its rear half, a shark along most of its body; wrasses, damselfish and tangs row with their breast fins, a sea
 lion flies with its fore flippers, a whale and a dolphin beat their flukes up and down. A school weaves as one, each fish turning where
 the one ahead of it turned; fish that hover over a coral swim to a place, hang there a while with their fins working, and go on.
+Barracuda, jacks, batfish, bannerfish, blacksmith, halfmoon and opaleye slow to a drift when the eye comes near, as they do round a
+diver, and go on again once it has gone.
 
 A world also has a shape, and a region has the shapes that suit it:
 
