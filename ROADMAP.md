@@ -33,7 +33,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 9 | Herds stand where their food grows | look | 4 |
 | 10 | Every region's kinds in their season | look | 3 |
 | 12 | Birds in the air worth a closer look | look | 11 |
-| 15 | Whales and dolphins | to do | 13 |
+| 15 | Whales and dolphins | look | 13 |
 | 16 | Trees with a crown | to do | 5 |
 | 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
 | 17 | Grass, reeds, flowers and cushions | to do | 16 |
@@ -702,6 +702,58 @@ whole animal. Each kind by its own back, fin and blow.
 
 Done when: the owner finds them good, at the surface and under it.
 
+2026-12-15, built while the owner was away. Whales and dolphins have a file of their own, `whales.js`: what they do (`surface`) and how they
+are painted (`cetacean`, `blows`, `water`). 13 frames by genus: humpback, rorqual (fin whale; the minke by its species), gray whale,
+bowhead, sperm whale, beluga, narwhal, dolphin (bottlenose, common), spinner, white-sided, porpoise, Irrawaddy. A frame sets the body (how
+deep and broad, where deepest, the tail stock), the head (a rorqual's flat pointed one with the ridge before the blowholes and a humpback's
+knobs, a gray whale's narrow one, a bowhead's crown and bowed jaw with its white chin, a sperm whale's box with a flat face ahead and the
+pale narrow jaw, a melon with a beak, a porpoise's round head, a narwhal's tusk on the males, held a little up so that its tip comes out of the water as the head rises), the fin on the back (a dolphin's tall and
+curved, a white-sided dolphin's hooked and two-coloured, a rorqual's small one far back, a humpback's on its hump; a gray whale's hump and
+knuckles; a beluga's and a narwhal's low ridge; none on a bowhead), the flippers (a humpback's long pale ones), the flukes (a humpback's
+pale underneath), and how it surfaces: its pace, how much of its back shows, how many breaths and how far apart, how long a dive, how
+steeply, whether the flukes lift, whether it leaps. Each kind's colours and marks are in `nature.js` (cape, belly, flank patches, a gray
+whale's mottling, a narwhal's spots, a fin whale's pale right jaw, a bowhead's chin).
+
+At the surface a group goes round a ring of water deep enough for it all the way (the largest that fits near where the world put it), one
+animal behind the other and a little to the side. Its way in the water rises to each breath and falls again, with a dive after the last;
+the slope of the way, and how fast it bends, never jump. Every part of the body follows the head along that way at its own distance behind
+it, so that the back rolls through the surface from the head to the tail; on a dive the back arches and, for a humpback, a gray whale and a
+bowhead, the tail stock straightens and lifts so that the flukes rise out of the water (some 3 m) and slide back in. Dolphins roll, and
+the bottlenose, spinner and white-sided dolphins sometimes leap, a spinner turning over once in the air. The pace along the way is eased in
+two stages. The body is cut where it meets the water (`FLOAT`, its own layer), and the parts that lie wholly under it are not put down.
+A blow rises once each time the blowhole comes out: in under a second, then it hangs, spreads, drifts on the wind and is gone in some
+seconds, its colour the light's on vapour (`lit` and the sky); each kind's own: a humpback's bushy, a fin whale's tall column, a minke's
+low and faint, a gray whale's heart, a bowhead's V, a beluga's and narwhal's small puff. On the water: a pale line where the body breaks
+the surface and a smooth patch where the tail went down, fading in twenty seconds. Under water (the deep) the sperm whale, the fin whale
+and the common dolphin swim with `fishes.js` as before and are painted by `whales.js` (their old painting is gone from `fishes.js`);
+head-on the sperm whale is now a block taller than it is broad, not a ball. `PW.census.parade` takes whales and dolphins at the surface
+(`walk`, `leap`), `PW.census.cet()` gives a world's groups.
+
+No orca: no region has one. It would show the tallest fin ("Later, perhaps").
+
+Measured. Calm, every part of the body that shows (head to fluke tips, eleven places), stepped at 1/30 s over 30 s in the line-up
+swimming on: acceleration at most 0.61 m/s² for a humpback (as its back arches into a dive), 0.47 a fin whale, 0.63 a minke, 0.12 a gray
+whale, 0.06 a bowhead, 0.67 a porpoise, 0.39 an Irrawaddy dolphin, 0.34 a beluga, 0.39 a narwhal; the dolphins that leap 1.4 to 1.6 in
+the water and 2.3 in the air (a slow arc: gravity would be 9.8). A first try had 20 to 56 m/s²: the pace that jumped as a dive began, a
+tail that stopped short when its tilt was held at a limit, and the body laid on the way by straight pieces; all three are mended. Turn on
+their rings 0.06 to 0.13 rad/s. Picture scan, the loop of the eye (80 views, picture and mirror) and the whales and dolphins through the
+lens as they come up and blow (30, 18 and 12 views): tropical bay 88 4.06 on the loop and 3.11 through the lens, desert coast 60 4.00 and
+2.53, tundra delta 117 4.47 and 1.56, nothing below zero; every value over 4 is the sun in the mirror, the same with the whales and their
+blows hidden. A frame in Firefox at `mp=2.07` (`tools/bench.html`), before and after: tropical bay 88 (three humpbacks, four pods) 5.6 and
+5.6 ms, desert coast 60 (gray whales, two pods) 4.3 and 4.3, mangrove 29 7.5 and 7.5 (one run gave 40 ms, with the machine busy; run again it gave 7.5); coral island 27 (four pods) 6.5 after. In the
+pane, the 33 dolphins of 27 taken away and put back in turn, three times each: 4.10 and 4.15 ms (the pane was in the background). Over 300 seeds every world is the same as before.
+
+Looked at (a coral island, the line-up held at one moment of the roll or the dive, and the world's own animals through a lens of 7 to 10
+degrees from 110 to 150 m and 20 to 25 m up), from the side, from behind, from ahead and above: a humpback's long dark back with its hump
+and small fin; its flukes from behind, pale beneath, lifting out in a V; a gray whale's flukes and knuckles; a fin whale's long low back
+and tall blow; dolphins mid-leap; a beluga's white back and a narwhal's spotted one, its tusk out of the water; under water the sperm whale from the side and head-on. The weakest: the dolphins near by, whose bodies
+are long and flat, the beak and melon small; a humpback's blow, a column with a cloud on it that from far off reads like a lamp; the sperm
+whale head-on, still soft at its corners; a leap, which is slow; a humpback's flippers and the minke's white band, which are under the
+water at the surface; the fluke edge of a humpback, smooth where it is ragged. The minke's and fin whale's flukes do not lift (they do not).
+
+To look for: a back rolling through the surface and the blow, in motion; the flukes lifting before a dive and sliding in; a pod rolling,
+and a leap; whether a blow is calm enough (it rises in under a second).
+
 ## 16. Trees with a crown
 
 By `/kind`, which was written with animals in mind: where it says movement and contact, a plant has being drawn on without a
@@ -871,3 +923,8 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
   and a high Alpine valley the lakes would be ice, with mallards and swans only where a river keeps them open (found in step 10).
 - The coral island mixes the Caribbean (American flamingo, brown pelican, magnificent frigatebird) with the Pacific (Pacific reef heron,
   golden plover, white tern, red-footed booby): each lives in the trade-wind seas, but not all on one island. Found 2026-12-15, in step 10.
+- An orca (Orcinus orca), with the tallest fin of all, and a pod that surfaces together: no region has one; it lives off Hokkaido, in the
+  Arctic in summer, off California and in the Strait of Gibraltar (`/kind add`). The eye never looks closer at a whale or a pod: they show
+  for some seconds a minute, and a look would have to wait for the next breath. A whale under clear water shows nothing until it breaks the
+  surface; a dark shape under the water before it does would be true. A humpback that breaches or slaps its flippers. Found 2026-12-15,
+  in step 15.
