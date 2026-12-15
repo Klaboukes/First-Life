@@ -56,7 +56,7 @@ export function around(x,z,r){const o=[],a=clamp(Math.floor((x-r+AH)/RS),0,RG-1)
 export function shown(t,ex,ey,ez,posts,rough){const dx=ex-t.x,dz=ez-t.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,near=Math.min(t.w,t.h)*.4;let ok=0;
  for(let k=0;k<5;k++){const o=k<3?0:(k-3.5)*.6*t.w,ax=t.x-uz*o,az=t.z+ux*o,y=t.y+t.h*(k===0?.35:k===1?.6:k===2?.85:.6),sl=(ey-y)/d;let hit=false;
   for(let s=Math.max(near,.4);s<d&&!hit;s+=Math.max(1,d/16))if(groundAt(W,ax+ux*s,az+uz*s)>y+sl*s-.03)hit=true;
-  for(let i=0;i<posts.length&&!hit;i++){const q=posts[i];if(q[7]===t.me)continue;const s=(q[0]-ax)*ux+(q[1]-az)*uz;if(s<0||s>d)continue;const lat=Math.abs((q[0]-ax)*uz-(q[1]-az)*ux);if(lat>q[4])continue;
-   const ly=y+sl*s;if(ly>q[2]-.2&&ly<q[2]+q[3]&&lat<(ly<q[5]?q[6]:q[4]))hit=true}
+  for(let i=0;i<posts.length&&!hit;i++){const q=posts[i];if(q[7]===t.me)continue;const s=(q[0]-ax)*ux+(q[1]-az)*uz;if(s<0||s>d)continue;const lat=Math.abs((q[0]-ax)*uz-(q[1]-az)*ux),wide=q[4]*1.15+.25;if(lat>wide)continue;
+   const ly=y+sl*s;if(ly>q[2]-.2&&ly<q[2]+q[3]&&lat<(ly<q[5]?q[6]:wide))hit=true}
   if(!hit)ok++}
  return ok/5*(rough||!t.grass||W.under||!ok?1:Math.min(1,through(t.x,t.z,t.y+t.h*.5,ex,ey,ez)*1.15))}

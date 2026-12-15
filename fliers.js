@@ -147,6 +147,8 @@ const P0=[0,0,0],P1=[0,0,0],P2=[0,0,0],EPS=.1;
 const speed=(G,d)=>G.v=G.g.v||frame(d).pace*(d.form==='flock'&&!d.swirl?Math.min(d.fast||1,1.4):1);
 /* where the flock's loop has its leader at this time (the middle of a cloud that wheels), for the height of the ground under it */
 export function lead(G,d,time,o){const g=G.g,v=speed(G,d)*(d.swirl?.2:1);path(g,g.ph+g.dir*time*v/g.rad,o);return o}
+/* where bird i of the group will be at a time to come, with the flock at height y: for the eye, which goes to where it will pass (visit.js) */
+export function birdAt(G,d,i,time,y,o){const y0=G.y;speed(G,d);G.y=y;place(G,d,frame(d),G.list[i],i,time,o);G.y=y0;return o}
 export function fly(G,d,time){const B=frame(d),g=G.g;speed(G,d);
  for(let i=0;i<G.list.length;i++){const a=G.list[i];
   place(G,d,B,a,i,time-EPS,P0);place(G,d,B,a,i,time,P1);place(G,d,B,a,i,time+EPS,P2);

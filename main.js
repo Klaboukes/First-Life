@@ -6,6 +6,7 @@ import {lineup} from './flora.js';
 import {stand} from './seabed.js';
 import {TAN25,clear,through,hidden,sightOf} from './sight.js';
 import {census,herds} from './fauna.js';
+import {visit,visitOf,names,send,tend,space} from './visit.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
 let W=null,now=0,last=0,veil=1,next=0;   /* next: the number of the world that waits for the canvas to be bare */
@@ -16,11 +17,11 @@ const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
    below). It slows as the head turns to a herd, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
    the two, eased so that its pace has no kink. Under water it all but stops (SLOW), as a diver hangs in the water to watch fish: what it
    looks at there is near, and its own drift would sweep the long lens across it */
-function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];sightOf(W);enter(W,stand);place(0)}
-function place(dt){const n=near;if(eye.fixed)return;
+function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];sightOf(W);enter(W,stand);visitOf(W,lists);place(0)}
+function place(dt){const n=near;if(eye.fixed)return;const z=tend(dt,now);   /* z: the lens, where it is sent to look at something (visit.js) */
  if(ride(dt,1-(W.under?SLOW:.85)*(.5*(n.b+n.c+Math.hypot(n.b-n.c,.05))-.025)))letGo();
- cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;closer(dt,eye.yb,eye.pb);head(dt,n.dy,n.dp,n.zoom);
- cam.yaw=eye.yaw;cam.pitch=eye.pitch;cam.fov=2*Math.atan(TAN25/n.zoom)*360/TAU}
+ cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;closer(dt,eye.yb,eye.pb);head(dt,n.dy,n.dp,n.zoom*z,n.zoom);
+ cam.yaw=eye.yaw;cam.pitch=eye.pitch;cam.fov=2*Math.atan(TAN25/(n.zoom*z))*360/TAU}
 
 /* IT LOOKS CLOSER. A herd the eye can see, with nothing in between and neither grass nor trees hiding the animals: the head turns to it and the lens
    draws in until the animals stand large enough to be read, the eye travels on more slowly meanwhile, and after half a minute it lets go. The animals
@@ -113,10 +114,12 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
 /* THE WORDS */
 const $=id=>document.getElementById(id);
 function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;$('seed').textContent='world '+W.seed;
- const li=(d)=>`<li>${d.name} <i>${d.latin}</i></li>`,uniq=a=>a.filter((d,i)=>a.findIndex(o=>o.name===d.name)===i);
- $('flora').innerHTML=uniq([...W.flora.map(f=>f.def),...W.low.map(l=>l.def)]).map(li).join('');
- $('fauna').innerHTML=uniq(W.groups.map(g=>g.sp.def)).map(li).join('');
- document.title=W.title+' · a painted world'}
+ lists();document.title=W.title+' · a painted world'}
+/* the two lists. A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
+const rows=new Map();
+function lists(){for(const [id,L] of [['fauna',names.who],['flora',names.grows]]){const ul=$(id);
+ if(rows.get(id)?.L!==L){rows.set(id,{L,b:L.map(()=>null)});ul.innerHTML=L.map(e=>`<li><button type="button">${e.name}</button> <i>${e.latin}</i></li>`).join('');ul.querySelectorAll('button').forEach((b,i)=>{rows.get(id).b[i]=b;b.onclick=ev=>{if(ev.detail)b.blur();if(!next)send(L[i]);awake(3200)}})}
+ rows.get(id).b.forEach((b,i)=>{if(b)b.disabled=!L[i].go})}}
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
 const askSky=new URLSearchParams(location.search).get('sky');
@@ -127,18 +130,21 @@ const fresh=()=>1+Math.floor(Math.random()*999983);
 let nextOpt={};
 function another(seed,opt){if(!next){next=seed||fresh();nextOpt=opt||{}}}
 
-let wake=0;
-function awake(){document.body.classList.add('awake');clearTimeout(wake);wake=setTimeout(()=>{if(!$('who').classList.contains('open'))document.body.classList.remove('awake')},3200)}
-addEventListener('mousemove',awake);addEventListener('touchstart',awake,{passive:true});
+/* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which is read with the mouse at rest, some nine. An open list that has gone shows again with the rest */
+let wake=0;const PANELS=['who','grows'],isOpen=()=>PANELS.some(p=>$(p).classList.contains('open')),isAwake=()=>document.body.classList.contains('awake');
+function awake(ms){document.body.classList.add('awake');clearTimeout(wake);wake=setTimeout(()=>document.body.classList.remove('awake'),ms>0?ms:isOpen()?9000:3200)}
+for(const t of ['mousemove','touchstart','focusin'])addEventListener(t,()=>awake(),{passive:true});
+/* one list at a time; a key shows one that was open and had gone */
+function list(id){const on=!($(id).classList.contains('open')&&isAwake());for(const p of PANELS)$(p).classList.toggle('open',on&&p===id);awake()}
 $('bnew').onclick=()=>another();
-$('bwho').onclick=()=>{$('who').classList.toggle('open');awake()};
+$('bwho').onclick=()=>list('who');$('bgrows').onclick=()=>list('grows');
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where the letters do not; the others by their
    letter, or by their place where the keyboard writes no Latin ones. With Ctrl, Alt or the Windows key a key is the browser's. down: those held now */
 const STEER={KeyW:['push',1,1],KeyS:['push',1,-1],KeyD:['push',0,1],KeyA:['push',0,-1],ArrowRight:['turn',0,1],ArrowLeft:['turn',0,-1],ArrowUp:['turn',1,1],ArrowDown:['turn',1,-1]},down=new Set();
 function steer(){eye.push[0]=eye.push[1]=eye.turn[0]=eye.turn[1]=0;for(const c of down){const [what,i,v]=STEER[c];eye[what][i]+=v}eye.keys=down.size>0}
 const letAll=()=>{down.clear();steer()};
-const KEYS={n:()=>another(),l:()=>$('bwho').click(),r:()=>$('bfps').click(),' ':()=>{eye.pause=!eye.pause},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
+const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),r:()=>$('bfps').click(),' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
+addEventListener('keydown',e=>{if(e.key==='Tab')awake();if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
  if(STEER[e.code]){down.add(e.code);steer();e.preventDefault();return}
  const k=e.key.length>1||/[ a-z]/i.test(e.key)?e.key.toLowerCase():e.code.slice(3).toLowerCase();if(KEYS[k]&&!e.repeat)KEYS[k]();if(k===' ')e.preventDefault()});
 addEventListener('keyup',e=>{if(down.delete(e.code))steer()});
@@ -190,6 +196,6 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  /* o.k a herd by its number; else the herd that is seen best */
  const v=o.k!==undefined?view(hs[o.k]):hs.map(view).sort((p,q)=>q.sc-p.sc)[0],{h,d,ty}=v,b=v.c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
-/* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
+/* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.live(seconds) the eye and the animals, without painting, PW.send('Moose') is a click on a name, PW.another(n) opens world n,
    PW.another(n,{biome,layout,season,sky}) that world as another kind, PW.sky(kind) this world under another sky */
-window.PW={census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)}};
+window.PW={visit,names:()=>names,send:n=>send([...names.who,...names.grows].find(e=>e.name===n)),census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)},live(sec,fps=10){for(let i=0;i<sec*fps;i++){now+=1/fps;place(1/fps);paint.look();paint.hooks.step(1/fps,now,.5)}}};

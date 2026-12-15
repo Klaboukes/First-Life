@@ -91,6 +91,11 @@ function bout(G,B,D,L,show){const K=G.keys,last=K[K.length-1];let x=last.x;const
   else{/* the dive: from level it bends down quickly (over some third of its length), then goes straight down */
    const dy=yp+.12*D-yd,tn=Math.tan(B.dang*PI/180),r0=Math.max(.9*L,6)*B.dang*PI/180;let dx=dy/tn/.7,q0=.3;for(let k=0;k<4;k++){q0=clamp(r0/dx,.05,.65);dx=dy/tn/(1-q0/2-.125)}
    G.dv.push(x);key(dx,yd,q0,.25,2);key((show?8:B.dive[0]+rnd()*(B.dive[1]-B.dive[0]))*B.v-dx-up,yd)}}}
+/* where its way takes it in so many seconds (into o: x, z, and how fast it goes there, x and z) */
+export function sails(G,a,s,o){const B=frame(G.d),X=a.X+B.v*.95*s-G.d.size*.2;wayAt(G.rt,X,a.lat);o[0]=WP[0];o[1]=WP[1];o[2]=Math.cos(WP[2])*B.v;o[3]=Math.sin(WP[2])*B.v;return o}
+/* when this animal will show at the surface in the seconds to come, for the eye that waits for it (visit.js): of each breath how many seconds from now, and where */
+export function breaths(G,a,secs){const B=frame(G.d),L=G.d.size,D=B.deep*L,K=G.keys,o=[];if(!K)return o;while(K[K.length-1].x<a.X+secs*B.v*1.2)bout(G,B,D,L,false);
+ let t=0,x=a.X,y=K[a.kp-1]?K[a.kp-1].y:K[a.kp].y;for(let i=a.kp;i<K.length&&t<secs;i++){const k=K[i];t+=Math.hypot(k.x-x,i>a.kp?yK(a,k)-y:0)/B.v/(k.t===2?.6:1);x=k.x;y=yK(a,k);if(y>-D*.5){wayAt(G.rt,x-L*.3,a.lat);o.push([t,WP[0],WP[1]])}}return o}
 /* the height of the way at X for this animal: from its keys (kp: the stretch it is in) */
 function yAt(G,a,X){const K=G.keys;while(a.kp<K.length-1&&K[a.kp].x<=X)a.kp++;const k1=K[a.kp],k0=K[a.kp-1]||k1;if(k1===k0||X>=k1.x)return yK(a,k1);
  const t=clamp((X-k0.x)/(k1.x-k0.x),0,1);return lerp(yK(a,k0),yK(a,k1),prof(t,k1.q0,k1.q1))}

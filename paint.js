@@ -436,8 +436,10 @@ export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.va
  paintSky();paintFar();if(hooks.world)hooks.world(w,time)}
 
 function seen(r,mirrored){sph.center.set(r.cx,mirrored?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
+/* which way the eye looks, from how its head is turned */
+export function look(){const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);cF[0]=Math.sin(cam.yaw)*cp;cF[1]=sp;cF[2]=-Math.cos(cam.yaw)*cp}
 export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9;   /* under water: past this the water has hidden everything */
- const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);cF[0]=Math.sin(cam.yaw)*cp;cF[1]=sp;cF[2]=-Math.cos(cam.yaw)*cp;
+ look();
  if(camera.fov!==cam.fov){camera.fov=cam.fov;camera.updateProjectionMatrix()}
  camera.position.set(cam.x,cam.y,cam.z);camera.lookAt(cam.x+cF[0],cam.y+cF[1],cam.z+cF[2]);camera.updateMatrixWorld();
  U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);
