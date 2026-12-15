@@ -23,7 +23,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 3 | A world that could be | look | |
 | 5 | Four-legged animals worth a closer look | look | 2 |
 | 24 | The time a frame has, spent where the eye sees | look | |
-| 4 | What the herds eat in winter | to do | 3, 5 |
+| 4 | What the herds eat in winter | look | 3, 5 |
 | 6 | Waders worth a closer look | to do | 5 |
 | 11 | Birds on the water worth a closer look | to do | 6 |
 | 14 | Turtles, rays and jellyfish | to do | 5 |
@@ -189,6 +189,29 @@ that feed in snow get the same with their own steps (6 and 11), when they have f
 Done when: in three worlds under snow, every four-legged animal with its head down stands at a patch; a patch is drawn on and
 wears off slowly, so that none appears or goes in less than five seconds; the picture scan stays under 4 and a frame costs no
 more than 0.5 ms more.
+
+2026-12-15, built while the owner was away. Where snow lies under its mouth when it comes to rest, a grazer looks for a patch
+(`feed` in `beasts.js`): one its herd scraped open before and nobody stands at, or else it scrapes a new one. While the patch
+opens it stands with its head up and strikes at the snow with a fore hoof; it lowers its head when the patch is mostly open,
+and lifts it again before it steps on. A scraped patch is a hollow about as long as the animal: a floor of sedge and dry grass
+(lichen for reindeer and caribou), the wall toward the sun in shade, the snow thrown out on the far rim. Muskoxen do not
+scrape: they walk to ground the wind has blown bare, a few wide stretches of sedge, lichen and stones on the rises of their
+herd's ground, made where the herd is and snowed over once it has gone. A hunter keeps its head up in snow. A patch opens
+over six seconds and is snowed over in forty-five once nobody has used it for a minute; a herd keeps at most three for each
+animal and six more. The patches are in `fauna.js` ("What the herds eat in winter"), their colours from the ground and `lit`.
+
+Measured in the pane, sampled every 0.2 s over 600 to 850 seconds a world (`PW.census.food()`): tundra 129, taiga 140,
+prairie 274, the owner's tundra 926299 and an alpine valley in winter (33). Of 170,000 times an animal stood with its head down
+and snow under its mouth, every one was at a patch more than half open; none on plain snow. The fastest a patch went from 1% to
+99% was 5.2 s, the fastest it went to nothing 38.6 s; no patch changed faster than a quarter of its strength a second. At most
+162 patches in a world. Picture scan: 3.33 (129), 3.90 (140, the same with the patches off), 2.70 (33), and 1.7 to 2.4 close to
+grazing herds; nothing below zero. A frame, in Firefox at `mp=2.07` (`tools/bench.html?seeds=129,140,274`), before and after:
+4.3 and 4.4 ms, 6.1 and 6.2, 5.1 and 5.0. In the pane, the patches on and off in turn (`PW.census.food.off`): 0.06 to 0.12 ms.
+
+To look for: whether a herd in snow reads as feeding, through the eye's lens and in motion; whether the patches are too
+small or too pale in some light (in the rose light of the tundra the lichen is near the colour of the snow); the hoof that
+scrapes; whether bare ground going under snow when a muskox herd moves on looks right. Pictures: `step4-*` in
+`%TEMP%\painted-world-shots`.
 
 ## 6. Waders worth a closer look
 
@@ -417,7 +440,9 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 ## Later, perhaps
 
 - Herds that lift their heads, or move off, when a hunter comes near.
-- A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained.
+- A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
+  with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
+- In winter a brown bear walks the taiga (140) and marmots graze the Alps (33), where both would sleep (step 10).
 - A key to keep the eye from looking closer, for those who want the wide view only.
 - The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
   painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
