@@ -11,7 +11,7 @@
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
 import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from './world.js';
-import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather} from './brush.js';
+import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
 
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 export const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -365,7 +365,10 @@ postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMateri
 /* the picture at the screen's own size, up to that of a 1920x1080 screen (on a larger one it is stretched a little); it was held to 1.5 megapixels
    until 2026-12-15, 85% of such a screen */
 const size=new THREE.Vector2(),PIXELS=2.1e6;let quality=1;
-export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt(PIXELS/(iw*ih*dpr*dpr)))*quality;renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
+/* a phone has three pixels where the picture has one and a half: every pixel of the picture is seen there, and the strokes are painted so that it can be (FINE).
+   STRETCH: how many times as wide as its own a pixel of the picture may stand on the screen before that is done. A 1920x1080 screen has 1 */
+const STRETCH=1.4;
+export function resize(){const iw=Math.max(320,innerWidth),ih=Math.max(240,innerHeight),dpr=Math.min(devicePixelRatio||1,1.5),k=Math.min(1,Math.sqrt(PIXELS/(iw*ih*dpr*dpr)))*quality;fine(devicePixelRatio*quality>dpr*k*STRETCH);renderer.setPixelRatio(dpr*k);renderer.setSize(iw,ih,false);
  renderer.getDrawingBufferSize(size);picture.setSize(size.x,size.y);mirror.setSize(Math.round(size.x/2.5),Math.round(size.y/2.5));camera.aspect=iw/ih;camera.updateProjectionMatrix()}
 export function setQuality(q){quality=q;resize()}
 export function setVeil(v){uVeil.value=v}
@@ -458,7 +461,8 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
    if(what===5){if(!paintTile(best,early))break}else if(what===1){if(!paintPlants(best,early))break}else if(what===2)best.l1=fineLayer(best,1,time);else{best.l2=fineLayer(best,2,time);n2++}}
   if(n2>26&&far2&&far2.d>120){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
- /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer. */
+ /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer.
+    Of a quarter a pointed stroke is a bare diamond: on a stretched picture (FINE) that is large enough to see, and it stays at half */
  for(const r of reg)if(r.pl)for(const p of r.pl.parts)ranked(p,zf);
  /* the mirror image: the same world upside down, seen with the same eye */
  snowM.visible=false;
@@ -468,7 +472,7 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);snowM.visible=FALLS;
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
-  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
+  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190||FINE?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
   for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}

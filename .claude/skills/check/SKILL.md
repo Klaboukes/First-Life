@@ -121,6 +121,19 @@ d.renderer.setRenderTarget(null);d.camera.layers.set(0);m.layers.disable(1);scan
 
 What it found on 2026-12-14: the colour of the flat ground under the strokes was carried on past the edge of its triangles (a pixel is shaded at its middle, also where a triangle covers only a corner of it), and came out negative past a sliver of far ground with one corner in the sun and one in the shade. Strokes and water hid most of them: alone, the ground had them in 6 views of 120 in a savanna delta (down to -1.6), the whole picture in 3, the mirror image in 2; a mangrove wetland and a valley in winter had them too. `centroid` on that colour cured it. Any colour that a shader takes from the corners of a triangle and that differs between them needs the same; the strokes carry theirs `flat`, one colour to a stroke.
 
+### On a phone
+
+A phone has three pixels of the screen to one of the page and the picture has one and a half, so it is stretched to twice its size and every pixel of it is seen. There the brush paints finer
+(`FINE`: `fine` in `brush.js`, `resize` in `paint.js`). No phone is needed to see it: the pane at 360x640, then in the console
+
+```js
+Object.defineProperty(window,'devicePixelRatio',{value:3});PW.paint.resize();const B=await import('./brush.js');B.fine(false)   // as it was; B.fine(true): as a phone has it
+```
+
+and enlarge a screenshot: without it the rims and bristles of strokes have teeth two pixels of the picture wide (`dFdx` gives one slope to every two by two pixels), and crowns far off are bare diamonds
+(two pieces to a stroke). After a change to `a`, `fr` or `h` in the fragment shader the same must be done in `bodyAt`. On 2026-12-15 it cost the mangrove nothing that could be measured at 540x960, and 8% at 1528x2716. How fast a real phone
+paints was not measured.
+
 ### Skies
 
 A world's sky (`W.sky`, from `skyOf` in `world.js`) is its weather, where its sun stands, or a night; it comes from dice of its own, thrown last,
