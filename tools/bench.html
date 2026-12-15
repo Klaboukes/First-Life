@@ -6,8 +6,9 @@
 /* Frame cost in this browser, on this machine: each world is opened in the frame below, painted on for 40 s, then
    (1) 60 frames rendered back to back and waited for, as the page's own loop runs them, and
    (2) the frames a second that requestAnimationFrame keeps with k extra frames rendered each tick.
-   Results go into the title, so a script can read them from the window. ?seeds=29,30,14 (&mp=2.07) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0;
+   Results go into the title, so a script can read them from the window. ?seeds=29,30,14 (&mp=2.07). &look=1: measured while the eye
+   looks closer (the world is run on, in steps of a tenth of a second, until it does), where fish or a herd fill the picture */
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1';
 const f=document.getElementById('f'),out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const g=document.createElement('canvas').getContext('webgl2'),ext=g&&g.getExtension('WEBGL_debug_renderer_info');
 const gpu=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):(g?g.getParameter(g.RENDERER):'none');
@@ -21,12 +22,13 @@ function fps(w,k,secs){return new Promise(res=>{const ts=[];function tick(t){ts.
    res({fps:+(d.length*1000/(ts[ts.length-1]-ts[0])).toFixed(0),p99:+d[Math.floor(d.length*.99)].toFixed(1)})}}w.requestAnimationFrame(tick)})}
 (async()=>{for(const s of seeds){say('world '+s+' painting on');f.src='../index.html?b='+s+'#'+s;await new Promise(r=>f.onload=r);
   const w=f.contentWindow;await sleep(40000);const d=w.PW.paint.debug;
+  if(look){const n=w.PW.near;say('world '+s+' waiting for a closer look');for(let i=0;i<300&&!(n.G&&n.c>.95);i++){w.PW.run(2,10);await sleep(0)}w.PW.eye.pause=true;n.hold=1e9}
   /* at the window's full resolution, or at ?mp= megapixels: 2.07 is a screen of 1920x1080 when the window is smaller, 1.5 the size the page
      had on such a screen before 2026-12-15 */
   const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;
   w.PW.paint.setQuality(1);const p0=d.picture.width*d.picture.height;w.PW.paint.setQuality(Math.sqrt((mp?mp*1e6:px)/p0)+.0005);await sleep(1000);
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
-  let r=s+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
+  let r=s+(look?'@'+(w.PW.near.G?w.PW.near.G.d.name.split(' ').pop()+'x'+w.PW.near.zoom.toFixed(1):'none'):'')+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
   for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}
  f.src='about:blank';   /* a world left open would go on painting, and slow whatever is measured next */
  say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+(mp?' mp='+mp:'')+' | '+out.join(' | '))})();
