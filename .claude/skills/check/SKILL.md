@@ -163,6 +163,9 @@ the pane meanwhile: they share the GPU. Each run opens a window of its own; the 
 with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.
 `nv` means Firefox runs on the NVIDIA GPU; anything else is a fault of the machine's settings, not of the page. The real cost
 of a frame is about the one at which the frames a second fall: on 2026-12-14 the mangrove 10 ms, the savanna 6.
+On 2026-12-15, after far trees kept a third of their strokes (step 24), back to back at `mp=2.07`: the mangrove 7.4 ms, the
+savanna 5.1, the reef 4.3. To see a far tree as it was before, in the pane: the tree material's `uRank` (`RANKD` in `paint.js`)
+with `x` and `y` set to 1e5 keeps every stroke.
 
 **In the pane, to compare two versions.** Render frames back to back and wait once at the end. Never wait after each frame:
 that adds idle time the page never has and gave 13 to 15 ms for a frame that costs 6 to 10.

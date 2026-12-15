@@ -22,7 +22,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 2 | The eye looks closer at a herd | look | 1 |
 | 3 | A world that could be | look | |
 | 5 | Four-legged animals worth a closer look | look | 2 |
-| 24 | The time a frame has, spent where the eye sees | to do | |
+| 24 | The time a frame has, spent where the eye sees | look | |
 | 4 | What the herds eat in winter | to do | 3, 5 |
 | 6 | Waders worth a closer look | to do | 5 |
 | 11 | Birds on the water worth a closer look | to do | 6 |
@@ -46,7 +46,8 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 ## The budget
 
 The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop.
-About 10 ms are used today (step 24). The rest was shared out on 2026-12-14, so that the first steps do not take what the
+About 10 ms were used on 2026-12-14; after step 24 the mangrove costs 7.4 ms a frame back to back at the pixels of a
+1920x1080 screen, where it cost 8.6 (`tools/bench.html`, `mp=2.07`). The rest was shared out on 2026-12-14, so that the first steps do not take what the
 last ones need:
 
 | What | Steps | Share |
@@ -147,6 +148,33 @@ Its own:
 
 Done when: past 200 units a tree keeps about a third of its strokes, and the owner sees no pop and finds the far woods as
 good as before; at the same picture size the mangrove frame is at least 1 ms less than before.
+
+2026-12-15, built while the owner was away. Every stroke of a tree, shrub or coral has a rank within its plant: the body first
+(a trunk, the dark stroke of a conifer or a cypress), then leaf, lights, boughs and bloom in a mixed order of the plant's own
+dice, limbs hidden in a crown last (kept first, the dark hearts made the far woods 10% darker; kept last, far crowns were
+see-through). From 40 to 200 units, as the eye's lens sees them, a plant keeps from all of its strokes to a third (`RANKD` in
+`paint.js`); the last in rank run dry like a brush, and the kept ones grow up to half again as broad, not the body (a broad
+conifer looked fat). A region's strokes are sorted by rank and it draws only those its nearest stroke still keeps. Far forms
+past the map keep their two or three strokes. The picture is held to 2.1 megapixels now, a 1920x1080 screen in full.
+
+Measured in Firefox on the NVIDIA GPU, a frame rendered back to back (`tools/bench.html`; mangrove 29, savanna 30, reef 14):
+
+| | Mangrove | Savanna | Reef |
+| --- | --- | --- | --- |
+| Old picture size (1.5 megapixels), before | 7.5 ms (four runs 7.5 to 7.6) | 4.6 | 4.0 |
+| Old picture size, after | 6.4 | 4.4 | 3.9 |
+| A 1920x1080 screen (2.07 megapixels), before | 8.6 | 5.3 | 4.6 |
+| A 1920x1080 screen, after: what the page costs now | 7.4 | 5.1 | 4.3 |
+
+Past 200 units the plants keep 33% of their strokes (35% with the far forms); over a loop of the eye the mangrove draws 53% of its
+tree strokes. No stroke is ever left undrawn while its fade would show it: checked over 560,000 strokes at 40 places on the loop
+and three lenses in the mangrove, and in a kelp forest with three units of sway allowed. The far woods keep their tone: the
+mean brightness of bands of far woods within 7% of before in a mangrove, a savanna and an alpine valley in autumn; the middle
+distance of the valley is the darkest of them. Through the pane, far trees look sparser but read as their kind; the large
+round crowns of the savanna are the most changed. As the lens draws in, a stroke comes back over about a second.
+
+To look for: whether any tree changes as the eye moves, whether the far woods are as good as before, and whether the picture
+is sharper on the whole screen. The full-size picture is commit "The picture at the screen's full size", to undo alone.
 
 ## 4. What the herds eat in winter
 
@@ -391,3 +419,5 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained.
 - A key to keep the eye from looking closer, for those who want the wide view only.
+- The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
+  painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
