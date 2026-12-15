@@ -1,7 +1,7 @@
 # Roadmap: what is built
 
-The steps of `ROADMAP.md` that are built, moved here on 2026-12-15 at the owner's word: what each was for, what was made, what it measured, and what to look for. `look` means that
-it has been built and measured and that the owner has not yet said it is good; `done` that they have. A complaint brings a step back to `ROADMAP.md`. What is weak in them is in the table "Weakest, to
+The steps of `ROADMAP.md` that are built, moved here on 2026-12-15 at the owner's word: what each was for, what was made, what it measured, and what to look for. All were marked `done` on
+2026-12-15 at the owner's word, without each having been looked at in motion: there was too much to look at. So "to look for" in a section is still worth a glance. A complaint brings a step back to `ROADMAP.md`. What is weak in them is in the table "Weakest, to
 rework" there, and the share of the frame each was given is under "The budget".
 
 Begun on 2026-12-14, when the owner asked for the winter-food plan and the open suggestions of that day's work to be written
@@ -18,27 +18,27 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 
 | # | Step | Status | After |
 | --- | --- | --- | --- |
-| 1 | Animals at their true size | look | |
-| 2 | The eye looks closer at a herd | look | 1 |
-| 3 | A world that could be | look | |
-| 5 | Four-legged animals worth a closer look | look | 2 |
-| 24 | The time a frame has, spent where the eye sees | look | |
-| 4 | What the herds eat in winter | look | 3, 5 |
-| 6 | Waders worth a closer look | look | 5 |
-| 11 | Birds on the water worth a closer look | look | 6 |
-| 14 | Turtles, rays and jellyfish | look | 5 |
-| 13 | Fish, family by family | look | 5 |
-| 7 | A sea that is not empty at true size | look | 1, 2, 13 |
-| 9 | Herds stand where their food grows | look | 4 |
-| 10 | Every region's kinds in their season | look | 3 |
-| 12 | Birds in the air worth a closer look | look | 11 |
-| 15 | Whales and dolphins | look | 13 |
-| 16 | Trees with a crown | look | 5 |
-| 22 | Palms, bamboo, cactus and shrubs | look | 16 |
-| 17 | Grass, reeds, flowers and cushions | look | 16 |
-| 23 | What grows under water | look | 16 |
-| 19 | An eye that goes where it is steered | look | |
-| 20 | More skies: weather, the height of the sun, night | look | |
+| 1 | Animals at their true size | done | |
+| 2 | The eye looks closer at a herd | done | 1 |
+| 3 | A world that could be | done | |
+| 5 | Four-legged animals worth a closer look | done | 2 |
+| 24 | The time a frame has, spent where the eye sees | done | |
+| 4 | What the herds eat in winter | done | 3, 5 |
+| 6 | Waders worth a closer look | done | 5 |
+| 11 | Birds on the water worth a closer look | done | 6 |
+| 14 | Turtles, rays and jellyfish | done | 5 |
+| 13 | Fish, family by family | done | 5 |
+| 7 | A sea that is not empty at true size | done | 1, 2, 13 |
+| 9 | Herds stand where their food grows | done | 4 |
+| 10 | Every region's kinds in their season | done | 3 |
+| 12 | Birds in the air worth a closer look | done | 11 |
+| 15 | Whales and dolphins | done | 13 |
+| 16 | Trees with a crown | done | 5 |
+| 22 | Palms, bamboo, cactus and shrubs | done | 16 |
+| 17 | Grass, reeds, flowers and cushions | done | 16 |
+| 23 | What grows under water | done | 16 |
+| 19 | An eye that goes where it is steered | done | |
+| 20 | More skies: weather, the height of the sun, night | done | |
 
 ## 1. Animals at their true size
 
