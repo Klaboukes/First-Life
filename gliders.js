@@ -10,7 +10,7 @@
 // thin line with its wings bent, as it is, and not a kite.
 import {TAU,WS,lerp,smooth,mul,mix3} from './world.js';
 import {put,lie} from './brush.js';
-import {H,nrm,lit,cam,SURF,W} from './paint.js';
+import {H,nrm,lit,cam,SURF,W,GLINT} from './paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -206,7 +206,7 @@ function turtle(a,d,B,S,time){
   const fe=nw(pf,pu,ps),cf1=mix3(mix3(csd,csu,.45),csu,smooth(-.15,.15,fe)),kk=nearS?1:.85;
   ID=4+k*3;const i=K(r0f,r0u,r0s,m0,m1,m2,t0,t1,t2,B.fc*S,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
   /* near by: the pale scales along its leading edge */
-  if(n1>0){const lf=B.fc*S*.3;ID=5+k*3;const j=K(r0f+lf*.5*cf,r0u,r0s+lf*.5*cs2,m0+lf*cf,m1,m2+lf*cs2,t0+lf*.3*cf,t1,t2+lf*.3*cs2,B.fc*S*.3,mul(mix3(cf1,d.pale||cf1,.5),kk),mul(cf1,kk),1,.35,nearS?.008:.003,n1);lay(j,pf,pu,ps,.45)}}
+  if(n1>0){const lf=B.fc*S*.3;ID=5+k*3;const j=K(r0f+lf*.5*cf,r0u,r0s+lf*.5*cs2,m0+lf*cf,m1,m2+lf*cs2,t0+lf*.3*cf,t1,t2+lf*.3*cs2,B.fc*S*.3,mul(mix3(cf1,d.pale?C(d.pale,Ls):cf1,.5),kk),mul(cf1,kk),1,.35,nearS?.008:.003,n1);lay(j,pf,pu,ps,.45)}}
  /* THE HIND FLIPPERS, which steer */
  for(let k=0;k<2;k++){const sg=k?side:-side,sw2=Math.sin(time*.7+a.ph+k)*.012*S*(1-fo)+a.k*S*.3*sg;ID=16+k;
   const i=K(B.hf*S,-sb*.2,sg*B.hs*S,B.hf*S-B.hlen*S*.45,-sb*.25+sw2,sg*(B.hs*S+B.hlen*S*.35),B.hf*S-B.hlen*S*.85,-sb*.3+sw2*1.6,sg*(B.hs*S+B.hlen*S*.5),B.hlen*S*.6,csu,csu,2,.3,k?.004:.001,nb);lay(i,0,1,0)}
@@ -217,7 +217,7 @@ function turtle(a,d,B,S,time){
   /* head-on the head is round */
   K(hf+hl*.55-bk,-sh*.06-dn*.7,-hw*.45,hf+hl*.58-bk,-sh*.05-dn*.7,0,hf+hl*.55-bk,-sh*.06-dn*.7,hw*.45,hw*1.3,cs,csu,3,.3,.007,nb*smooth(.55,.85,aF));
   /* near by: the beak and the eye, on the side turned to it */
-  if(n2>0){const ce=mul(d.col,.15);K(hf+hl*.88-bk*1.4,-sh*.2-dn,0,hf+hl*.95-bk*1.5,-sh*.22-dn,0,hf+hl*1.02-bk*1.5,-sh*.24-dn,0,hw*.5,C(d.pale||d.belly||d.col,Ls),cs,1,.3,.009,n2);
+  if(n2>0){const ce=mul(C(d.col,Ls),.15);K(hf+hl*.88-bk*1.4,-sh*.2-dn,0,hf+hl*.95-bk*1.5,-sh*.22-dn,0,hf+hl*1.02-bk*1.5,-sh*.24-dn,0,hw*.5,C(d.pale||d.belly||d.col,Ls),cs,1,.3,.009,n2);
    K(hf+hl*.62-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.64-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.66-bk,-sh*.02-dn*.75,side*hw*.5,hw*.32,ce,ce,3,.3,.012,n2*(1-smooth(.7,.95,aF)))}}
  if(n1<=0)return;
  /* NEAR BY. The plates of the shell: a row down the middle, a row on each side, light and dark streaks; its pale rim on the side turned to it */
@@ -283,7 +283,7 @@ function ray(a,d,B,S,time){
 export function jelly(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s;LY=Ly;OP=op;BT=bt;SD=a.sd;ID=0;
  const dist=eye(a.x,a.y,a.z,S);sizes(S*(1+Math.min(B.tl,1.5)*.4),dist);
  const Wd=S*(1-B.sq*a.c),hb=S*B.bh*(1+.3*a.c),ea=A[0]*TE[0]+A[1]*TE[1]+A[2]*TE[2],el=Math.abs(ea);
- const Lt=lit(ONE,A,1,a.y),Ls=lit(ONE,[TE[0]-A[0]*ea,TE[1]-A[1]*ea+.3,TE[2]-A[2]*ea],1,a.y),cb=C(d.col,Ls),ct=C(d.col,Lt,1.1),cr=mix3(ct,[1,1,1],.2);
+ const Lt=lit(ONE,A,1,a.y),Ls=lit(ONE,[TE[0]-A[0]*ea,TE[1]-A[1]*ea+.3,TE[2]-A[2]*ea],1,a.y),cb=C(d.col,Ls),ct=C(d.col,Lt,1.1),cr=mix3(ct,GLINT,.2);
  const X=(r,an,up)=>{const c=Math.cos(an),s=Math.sin(an);return[a.x+(P[0]*c+Q[0]*s)*r+A[0]*up,a.y+(P[1]*c+Q[1]*s)*r+A[1]*up,a.z+(P[2]*c+Q[2]*s)*r+A[2]*up]};
  const J=(p0,p1,p2,w,c1,c2,shape,dry,o)=>{const id=ID++;if(o<=.004)return -1;return put(LY,p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],p2[0],p2[1],p2[2],w,c1,c2,shape,BT,dry,OP*o,(SD+id*.0731)%1)};
  /* the dome from the side, the disc from above */

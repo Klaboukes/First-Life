@@ -6,7 +6,7 @@
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0 from where the eye
 // drifts, 1 the fine touches, only where the lens comes near.
 import {TAU,lerp,clamp,mul,mix3,mkRng} from './world.js';
-import {W,SURF,lit,SUN,SUNH,norm} from './paint.js';
+import {W,SURF,lit,SUN,SUNH,norm,GLINT} from './paint.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, of b, light through, glow, n: the way the
    surface faces that it lies on, none: it faces the eye, how far it covers). R: the dice of this plant */
@@ -22,7 +22,7 @@ const pt=(p,d,k)=>[p[0]+d[0]*k,p[1]+d[1]*k,p[2]+d[2]*k];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+(2*m[i]-.5*(a[i]+b[i]))*2*s*t+b[i]*t*t;return o};
 const L=(alb,n,y,k=1)=>lit(alb,n,SV,y,k);
-const pale=(c,k)=>mix3(c,[.95,.93,.88],k),dark=(c,k)=>mul(c,k),light=c=>[c[0]*1.16+.006,c[1]*1.16+.006,c[2]*1.16+.006];
+const pale=(c,k)=>mix3(c,[.95,.93,.88],k),dark=(c,k)=>mul(c,k),light=c=>[c[0]*1.16+.006*GLINT[0],c[1]*1.16+.006*GLINT[1],c[2]*1.16+.006*GLINT[2]];
 /* the way a thin thing is lit: by which way it stands out, the day from above */
 const side=v=>norm([v[0]*.5+SUNH[0]*.25,.55,v[2]*.5+SUNH[2]*.25]);
 const UPN=[0,1,0];

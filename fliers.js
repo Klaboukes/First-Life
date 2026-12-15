@@ -313,4 +313,4 @@ export function flier(Ly,Lf2,op,bt,a,d,time){const B=frame(d),S=d.span*(a.s||1),
  if(n1<=0)return;
  /* the eye, and a bare face of its own colour (a turkey vulture's red head) */
  if(P.face){const cfc=C(P.face,Ls);ID=80;K(hx-hl*.25,hy,0,hx,hy+hdp*.05,0,hx+hl*.45,by,0,hdp*1.2,cfc,cfc,2,.3,.035,n1)}
- ID=81;{const ce=mul(P.hd,.12);K(hx+hl*.05,hy+hdp*.25,side*hdp*.5,hx+hl*.1,hy+hdp*.25,side*hdp*.5,hx+hl*.15,hy+hdp*.25,side*hdp*.5,hdp*.4,ce,ce,3,.3,.037,n2*(1-smooth(.6,.9,aU)))}}
+ ID=81;{const ce=mul(C(P.hd,Ls),.12);K(hx+hl*.05,hy+hdp*.25,side*hdp*.5,hx+hl*.1,hy+hdp*.25,side*hdp*.5,hx+hl*.15,hy+hdp*.25,side*hdp*.5,hdp*.4,ce,ce,3,.3,.037,n2*(1-smooth(.6,.9,aU)))}}

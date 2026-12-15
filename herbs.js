@@ -7,7 +7,7 @@
 // painted only where the lens comes near (tiles in paint.js). Each touch has a rank (how far off it lets go) and may have a
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and nothing pops.
 import {TAU,lerp,mul,mix3,mkRng} from './world.js';
-import {W,lit,SUN,SUNH,norm} from './paint.js';
+import {W,lit,SUN,SUNH,norm,GLINT} from './paint.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, sway of b, light through, glow, grow, from, reach).
    grow: how much broader it gets far off; from: how far off it comes in (a share of the way, 0 always there); reach: how much further than the grass it shows */
@@ -15,7 +15,7 @@ let PS=null,D=Math.random,T=Math.random,LV=0,SV=1,Y=0;
 const q=(a,b)=>a+(b-a)*T(),qd=(a,b)=>a+(b-a)*D();   /* T: the dice of this level's touches; D: those of the plant, the same at both levels */
 const vary=(c,k)=>{const a=1+(T()-.5)*k,b=(T()-.5)*k*.5;return[c[0]*a*(1+b),c[1]*a,c[2]*a*(1-b)]};
 const L=(alb,n,k=1)=>lit(alb,n,SV,Y,k),UPN=()=>[SUNH[0]*.3,.9,SUNH[2]*.3],DIM=[0,.35,0];
-const light=c=>[c[0]*1.2+.02,c[1]*1.2+.02,c[2]*1.2+.02];
+const light=c=>[c[0]*1.2+.02*GLINT[0],c[1]*1.2+.02*GLINT[1],c[2]*1.2+.02*GLINT[2]];   /* GLINT: the lift is the light's own, or flower heads shine at night */
 const pt=(p,d,k)=>[p[0]+d[0]*k,p[1]+d[1]*k,p[2]+d[2]*k];
 const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+(2*m[i]-.5*(a[i]+b[i]))*2*s*t+b[i]*t*t;return o};
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
@@ -180,7 +180,7 @@ function farmark(d,x,y,z,hh,col,big=1,reach=1){const c=L(col,UPN(),q(.88,1.12)),
   else{const s=(q(.15,.28)+hh*.08)*big;S(0,[fx-s*.5,t,fz],[fx,t+s*.15,fz],[fx+s*.5,t,fz],s,c,c2,3,.3,hh*.18,hh*.18,.4,.4,0,FARIN,reach)}}}
 
 /* A GRASS at (x, z), hh tall, on ground of height at: al the colour of the meadow there. rip: how far its heads are out (0 none, spring; 1 full) */
-export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mkRng(seed);T=mkRng(seed+lv*7919+1);const B=habit(d),y0=Y=at(x,z),c=L(al,n,q(.95,1.2)),c2=[c[0]*1.22+.01,c[1]*1.2+.01,c[2]*1.1];
+export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mkRng(seed);T=mkRng(seed+lv*7919+1);const B=habit(d),y0=Y=at(x,z),c=L(al,n,q(.95,1.2)),c2=[c[0]*1.22+.01*GLINT[0],c[1]*1.2+.01*GLINT[1],c[2]*1.1];
  if(B.fern)return fern(x,y0,z,hh,al,n);if(B.sasa)return sasa(x,y0,z,hh,al,n);
  const fx=B.turf?.55:.1+.1*hh,a0=D()*TAU;
  const blade=(rk,w,c,c2,k)=>{const a=B.turf?T()*TAU:a0+(k+T()*.8)*2.4,ln=hh*B.fan*q(.35,1.15),bx=x+q(-fx,fx),bz=z+q(-fx,fx),by=(B.turf?at(bx,bz):y0)-.04,bh=hh*q(.7,1.15)*(1-.25*B.fan*(1-B.stiff));
@@ -195,7 +195,7 @@ export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mk
   if(rip>0&&B.head)for(let i=0;i<B.hn;i++){const h=stalk(B,x,y0,z,hh,i,at);if(h.d>rip)continue;const hc=L(mix3(al,mul(B.hc,.8),.7),UPN(),q(.9,1.1));
    S(.3+.4*T(),along(h.b,h.m,h.t,.62),along(h.b,h.m,h.t,.82),h.t,(.02+hh*.05)*(B.head==='airy'||B.head==='nod'?1.7:B.head==='fingers'||B.head==='flag'?1.3:1),hc,light(hc),2,.6,hh*.2,hh*.33,.5,.1,.6,NEARGO)}
   return}
- const nf=B.fine;for(let k=0;k<nf;k++){const t=q(.86,1.14),cc=[c[0]*t,c[1]*t,c[2]*t*.96];blade(FINE*q(.99,1.005),(.018+hh*.034)*B.wide,cc,[cc[0]*1.2+.01,cc[1]*1.18+.01,cc[2]*1.1],k)}
+ const nf=B.fine;for(let k=0;k<nf;k++){const t=q(.86,1.14),cc=[c[0]*t,c[1]*t,c[2]*t*.96];blade(FINE*q(.99,1.005),(.018+hh*.034)*B.wide,cc,[cc[0]*1.2+.01*GLINT[0],cc[1]*1.18+.01*GLINT[1],cc[2]*1.1],k)}
  if(rip>0&&B.head)for(let i=0;i<B.hn;i++){const h=stalk(B,x,y0,z,hh,i,at);if(h.d<=rip)ear(B,h,hh,al)}}
 /* where a stem of the grass stands, the same at both levels */
 function stalk(B,x,y0,z,hh,i,at){const f=B.turf?.5:.1,a=D()*TAU,b=[x+qd(-f,f),0,z+qd(-f,f)],h=hh*B.tall*qd(.88,1.08),ln=hh*B.fan*qd(.2,.55),dd=D();b[1]=(B.turf?at(b[0],b[2]):y0)-.04;
@@ -296,7 +296,7 @@ function blooms(B,s,h,col,stc,sw){const lv=LV,r0=B.r*HK,up=UPN();
   case'cotton':{const bb=[c[0],c[1],c[2]];for(let k=0;k<B.n;k++){const aa=T()*TAU,e=[bb[0]+Math.cos(aa)*r*.7,bb[1]-r*q(.6,1.6),bb[2]+Math.sin(aa)*r*.7],pc=L(vary(col,.12),[Math.cos(aa)*.5,.6,Math.sin(aa)*.5]);S(FINE,bb,[mid(bb,e)[0]+Math.cos(aa)*r*.4,bb[1]-r*.15,mid(bb,e)[2]+Math.sin(aa)*r*.4],e,r*.75,pc,light(pc),2,.5,sw,sw,.7,.2)}}break;
   case'spray':for(let k=0;k<3;k++)dab(FINE,[c[0]+q(-1,1)*r*2,c[1]+q(-.5,.5)*r*2,c[2]+q(-1,1)*r*2],r*1.4,cc,light(cc),sw,3,.7);break;
   case'bell':{/* hanging bells: each a short skirt, broader at its foot, with a lighter lip */const b1=[c[0],c[1]-r*2.1,c[2]],m1=[c[0],c[1]-r,c[2]];S(FINE,c,m1,b1,r*2,mul(cc,.8),cc,0,0,sw,sw,.5,.2);
-    ring([c[0],c[1]-r*1.9,c[2]],[0,-1,0],r*1.25,4,.25,.7,mix3(col,[1,1,1],.12),0,sw);if(B.hairs)for(let k=0;k<3;k++){const aa=T()*TAU;S(FINE,c,[c[0]+Math.cos(aa)*r,c[1]+r,c[2]+Math.sin(aa)*r],[c[0]+Math.cos(aa)*r*2.6,c[1]+r*2,c[2]+Math.sin(aa)*r*2.6],.008,cc,light(cc),1,.4,sw,sw)}}break;
+    ring([c[0],c[1]-r*1.9,c[2]],[0,-1,0],r*1.25,4,.25,.7,mix3(col,GLINT,.12),0,sw);if(B.hairs)for(let k=0;k<3;k++){const aa=T()*TAU;S(FINE,c,[c[0]+Math.cos(aa)*r,c[1]+r,c[2]+Math.sin(aa)*r],[c[0]+Math.cos(aa)*r*2.6,c[1]+r*2,c[2]+Math.sin(aa)*r*2.6],.008,cc,light(cc),1,.4,sw,sw)}}break;
   case'umbel':{const n=B.rays,foot=[c[0],c[1]-r*(B.flat?.9:.7),c[2]];for(let k=0;k<n;k++){const aa=k*2.4,o=Math.sqrt((k+.3)/n),e=[c[0]+Math.cos(aa)*o*r,c[1]+(1-o*o)*B.dome*r,c[2]+Math.sin(aa)*o*r],pc=L(vary(col,.2),[Math.cos(aa)*o*.6,.8,Math.sin(aa)*o*.6]);
     S(FINE,foot,[mid(foot,e)[0],mid(foot,e)[1]-r*.06,mid(foot,e)[2]],e,.008+r*.03,stc,stc,1,.2,sw,sw);dab(FINE,e,r*.2,pc,light(pc),sw,3,.6)}}break;
   case'spider':{/* narrow petals that spread and curl back, and long threads between them */ring(c,ax,r*.9,B.n,.15,.13,col,0,sw,{bow:.5,in:.05});const tc=L(mix3(col,[.98,.6,.5],.3),up);for(let k=0;k<6;k++){const aa=k*1.05+T()*.4,e=[c[0]+Math.cos(aa)*r*1.25,c[1]+r*q(.3,.75),c[2]+Math.sin(aa)*r*1.25];S(FINE,c,[c[0]+Math.cos(aa)*r*.8,c[1]+r*.05,c[2]+Math.sin(aa)*r*.8],e,.007,tc,light(tc),1,.2,sw,sw)}}break;
@@ -369,7 +369,7 @@ export function cushion(ps,lv,seed,d,x,z,hh,col,al,sv,at,rc,rs,stone){PS=ps;LV=l
   switch(B.fl){
   case'spikes':{const l=hh*(B.long||.4)*q(.8,1.2),t=[p[0]+dx*u*.08,p[1]+l,p[2]+dz*u*.08];if(B.long){const s=tone([0,.7,0],1);S(FINE,[p[0],p[1]-hh*.3,p[2]],p,mid(p,t),.008,s,s,1,.1,sw,sw*2)}for(let k=0;k<3;k++){const f=(k+.6)/3,o=[lerp(p[0],t[0],f)+q(-.006,.006),lerp(p[1],t[1],f),lerp(p[2],t[2],f)+q(-.006,.006)],s=B.long?.022:.016;S(FINE,[o[0],o[1]-l*.14,o[2]],o,[o[0],o[1]+l*.16,o[2]],s*(1.2-.3*f),mul(c,q(.85,1.15)),light(c),2,.2,sw*2,sw*2.2,.4,.2)}}break;
   case'balls':for(let k=0;k<5;k++){const aa=k*1.26,e=[p[0]+Math.cos(aa)*r*.75,p[1]+r*q(.1,.6),p[2]+Math.sin(aa)*r*.75];dab(FINE,e,r*.5,vary(c,.2),light(c),sw*(B.stalk?2:1),3,.8)}break;
-  case'berries':dab(FINE,[p[0],p[1]+r*.5,p[2]],r,c,[c[0]*1.5+.08,c[1]*1.5+.08,c[2]*1.5+.08],sw,3,.95,.1);break;
+  case'berries':dab(FINE,[p[0],p[1]+r*.5,p[2]],r,c,[c[0]*1.5+.08*GLINT[0],c[1]*1.5+.08*GLINT[1],c[2]*1.5+.08*GLINT[2]],sw,3,.95,.1);break;
   case'stars':case'dots':ring(p,ax,r,5,.2,B.fl==='dots'?.8:.55,col,0,sw,{in:.1});dab(FINE,pt(p,ax,r*.15),r*.25,hc,hc,sw);break;
   case'cups':ring(p,ax,r,5,.35,.85,col,0,sw,{sh:3,in:.2});dab(FINE,pt(p,ax,r*.2),r*.28,hc,hc,sw);break;
   case'trumpets':ring(p,ax,r,5,.35,.95,col,0,sw,{sh:3,in:.2});dab(FINE,pt(p,ax,r*.12),r*.4,mul(c,.5),mul(c,.6),sw);break;

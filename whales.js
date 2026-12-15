@@ -11,7 +11,7 @@
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
 import {TAU,SEA,lerp,smooth,mul,mix3} from './world.js';
 import {put,lie} from './brush.js';
-import {H,lit,cam,LIGHT,SUNH,UNDER} from './paint.js';
+import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from './paint.js';
 import {fishFrame} from './fishes.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],N=10;
@@ -235,7 +235,7 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw
   ID=50;side(K(-.005,.04,0,.15,.06,0,.32,.05,0,D*1.02,cs,cu,0,.25,.002,nb),.15);
   {const o=nb*smooth(.3,.7,Math.abs(nw(0,1,0,0))),ww=hw(B,.2,D)*2.1;ID=51;across(K(.004,-.46,0,0,.01,0,.004,.48,0,ww,cu,cs,0,.25,.004,o),0);ID=58;across(K(.004,.46,0,0,0,0,.004,-.44,0,ww*.9,cs,cu,0,.25,.005,o),0)}
   ID=52;flat(K(.0,.42,0,.15,.47,0,.3,.45,0,w0*1.8,ct,cu,0,.3,.004,nb*smooth(.2,.5,Math.abs(nw(.15,0,1,0)))),.15);
-  ID=53;side(K(.06,-.44,0,.16,-.47,0,.27,-.42,0,D*.09,mix3(cb,ONE,.4),cb,1,.35,.006,nb),.16);
+  ID=53;side(K(.06,-.44,0,.16,-.47,0,.27,-.42,0,D*.09,mix3(cb,GLINT,.4),cb,1,.35,.006,nb),.16);
   if(n1>0)for(let k=0;k<4;k++){const u=.36+k*.06;ID=54+k;side(K(u,.3,0,u+.012,0,0,u,-.3,0,S*.008,mul(cs,.8),mul(cs,.8),1,.45,.006,n1*.7),u)}}
  else if(h==='melon'){/* the melon, and a beak before it */
   ID=50;side(K(.02,.1,0,.07,.17,0,.13,.14,0,D*(B.kind==='beluga'?.85:.6),cu,ct,3,.3,.003,nb),.07);

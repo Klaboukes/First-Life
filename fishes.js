@@ -13,7 +13,7 @@
 // of its fins) are in nature.js.
 import {TAU,lerp,smooth,mul,mix3,WY,way,wideOf,weave} from './world.js';
 import {put,lie} from './brush.js';
-import {H,lit,cam,SURF} from './paint.js';
+import {H,lit,cam,SURF,GLINT} from './paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -216,7 +216,7 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
  /* THE FINS on the back and the belly */
  for(let k=0;k<B.dor.length;k++){ID=20+k*2;fin(B.dor[k],1,finc,k)}
  for(let k=0;k<B.anal.length;k++){ID=26+k*2;fin(B.anal[k],-1,finc,k)}
- if(B.pen){const t=hd(.33)*.8;ID=30;side(K(.33,t,0,.45,t+.8,0,.82,t+1.15,0,S*.1,mix3(cs,[1,1,1],.15),cs,1,.35,.001,nb),.5)}
+ if(B.pen){const t=hd(.33)*.8;ID=30;side(K(.33,t,0,.45,t+.8,0,.82,t+1.15,0,S*.1,mix3(cs,GLINT,.15),cs,1,.35,.001,nb),.5)}
  if(B.fil&&a.male){const t=hd(.3);ID=31;side(K(.3,t,0,.33,t+.45,0,.38,t+.9,0,S*.02,finc,finc,1,.4,.001,nb),.32)}
  if(n1<=0)return marks(a,d,B,S,D,Ls,cs,aR,time);
  /* NEAR BY: the breast fins, rowing or held; an eye on the side turned to it */
@@ -237,7 +237,7 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.5
  if(h==='point'){ID=18;side(K(.12,-.02,0,.05-B.sn*.4,-.05,0,-B.sn,-.08,0,D*.24,cs,cu,1,.3,.002,nb),.05)}
  else if(h==='jaw'){ID=18;side(K(-.02,-.1,0,.06,-.12,0,.16,-.14,0,D*.35,mix3(cs,cb,.5),cs,1,.3,.002,nb),.08)}
  else if(h==='hump'){ID=18;side(K(.03,.22,0,.12,.4,0,.28,.4,0,D*.3,cu,ct,2,.3,.002,nb),.15);ID=19;side(K(-.005,-.04,0,.02,-.06,0,.05,-.07,0,D*.16,mix3(cs,cb,.4),cs,3,.3,.004,nb*n1),.02)}
- else if(h==='beak'){ID=18;side(K(-.01,-.02,0,.01,-.03,0,.04,-.04,0,D*.2,mix3(cb,[.9,.95,.9],.3),cb,3,.3,.004,nb),.02)}
+ else if(h==='beak'){ID=18;side(K(-.01,-.02,0,.01,-.03,0,.04,-.04,0,D*.2,mix3(cb,[.9*GLINT[0],.95*GLINT[1],.9*GLINT[2]],.3),cb,3,.3,.004,nb),.02)}
  else if(h==='mouth'||h==='big'){ID=18;side(K(.01,-.06,sg*wd*.3,.08,-.13,sg*wd*.45,.15,-.18,sg*wd*.45,D*.04,dark,dark,1,.4,.006,n1*smooth(.25,.55,aR)),.08);
   if(h==='big'){ID=19;side(K(.04,-.3,0,.1,-.36,0,.18,-.34,0,D*.22,cb,cb,2,.3,.004,nb),.1)}}
  else if(h==='flat'){ID=18;flat(K(-.01,.05,0,.06,.1,0,.2,.1,0,wd*1.15,ct,cu,0,.3,.006,nb*smooth(.25,.6,Math.abs(nw(0,1,0)))),.1);
