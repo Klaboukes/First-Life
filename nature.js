@@ -398,7 +398,10 @@ Object.assign(LOW,{
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
    of a male). A bird on the water may have a bill of its own colour.
-   In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox). */
+   In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
+   A wader: size is its height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
+   col2 is (neck, head, wing, flight: the long feathers, belly, back, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
+   of the wing), feet: colours of its own. */
 const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.12,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
 const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o});
 const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
@@ -453,16 +456,16 @@ export const FAUNA={
  stork:S('White stork','Ciconia ciconia',2.0,G(.9,.9,.88),{n:[2,5],tip:G(.05,.05,.05)}),
  hawk:S('Harris\'s hawk','Parabuteo unicinctus',1.15,G(.14,.08,.05),{n:[1,3]}),
  /* birds that stand in the shallows */
- flamingo:Wd('Greater flamingo','Phoenicopterus roseus',1.35,[16,40],G(.97,.72,.72),{col2:G(.95,.42,.45),legc:G(.9,.45,.5)}),
- lesserflamingo:Wd('Lesser flamingo','Phoeniconaias minor',1.0,[24,60],G(.96,.6,.62),{col2:G(.92,.32,.4),legc:G(.8,.25,.3),groups:[1,2]}),
- amflamingo:Wd('American flamingo','Phoenicopterus ruber',1.3,[12,30],G(.96,.4,.34),{col2:G(.9,.22,.2),legc:G(.9,.4,.4)}),
- heron:Wd('Grey heron','Ardea cinerea',.95,[1,2],G(.5,.52,.56),{col2:G(.82,.82,.84),legc:G(.3,.28,.2),groups:[1,3]}),
- egret:Wd('Great egret','Ardea alba',.95,[2,5],G(.95,.95,.93),{legc:G(.06,.06,.06),groups:[1,2]}),
- crane:Wd('Common crane','Grus grus',1.15,[2,7],G(.5,.5,.52),{col2:G(.1,.1,.11),legc:G(.1,.1,.1),bustle:1,hab:'shore',groups:[1,2]}),
- redcrowned:Wd('Red-crowned crane','Grus japonensis',1.45,[2,6],G(.95,.95,.93),{col2:G(.05,.05,.05),legc:G(.1,.1,.1),bustle:1,crown:G(.85,.05,.05),hab:'shore',groups:[1,2]}),
- sandhill:Wd('Sandhill crane','Antigone canadensis',1.15,[3,9],G(.45,.46,.48),{col2:G(.47,.43,.39),legc:G(.1,.1,.1),bustle:1,crown:G(.8,.08,.06),hab:'shore',groups:[1,2]}),
- crownedcrane:Wd('Grey crowned crane','Balearica regulorum',1.05,[2,6],G(.42,.42,.46),{col2:G(.9,.88,.8),legc:G(.1,.1,.1),bustle:1,crown:G(.9,.72,.2),hab:'shore'}),
- whitestork:Wd('White stork','Ciconia ciconia',1.05,[2,5],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.85,.25,.1),hab:'shore'}),
+ flamingo:Wd('Greater flamingo','Phoenicopterus roseus',1.35,[16,40],G(.97,.72,.72),{col2:G(.95,.42,.45),legc:G(.9,.45,.5),two:'wing',prim:G(.04,.035,.04),bill:G(.92,.7,.7)}),
+ lesserflamingo:Wd('Lesser flamingo','Phoeniconaias minor',1.0,[24,60],G(.96,.6,.62),{col2:G(.92,.32,.4),legc:G(.8,.25,.3),groups:[1,2],two:'wing',prim:G(.04,.035,.04),bill:G(.45,.1,.14)}),
+ amflamingo:Wd('American flamingo','Phoenicopterus ruber',1.3,[12,30],G(.96,.4,.34),{col2:G(.9,.22,.2),legc:G(.9,.4,.4),two:'wing',prim:G(.04,.035,.04),bill:G(.95,.82,.72)}),
+ heron:Wd('Grey heron','Ardea cinerea',.95,[1,2],G(.5,.52,.56),{col2:G(.82,.82,.84),legc:G(.3,.28,.2),groups:[1,3],two:'neck',plume:G(.04,.04,.05),bill:G(.85,.7,.3)}),
+ egret:Wd('Great egret','Ardea alba',.95,[2,5],G(.95,.95,.93),{legc:G(.06,.06,.06),groups:[1,2],bill:G(.88,.72,.2)}),
+ crane:Wd('Common crane','Grus grus',1.15,[2,7],G(.5,.5,.52),{col2:G(.1,.1,.11),legc:G(.1,.1,.1),bustle:1,hab:'shore',groups:[1,2],two:'neck',crown:G(.75,.08,.06),stripe:G(.9,.9,.9),bill:G(.45,.42,.38)}),
+ redcrowned:Wd('Red-crowned crane','Grus japonensis',1.45,[2,6],G(.95,.95,.93),{col2:G(.05,.05,.05),legc:G(.1,.1,.1),bustle:1,crown:G(.85,.05,.05),hab:'shore',groups:[1,2],two:'neck bustle',bill:G(.5,.52,.4)}),
+ sandhill:Wd('Sandhill crane','Antigone canadensis',1.15,[3,9],G(.45,.46,.48),{col2:G(.47,.43,.39),legc:G(.1,.1,.1),bustle:1,crown:G(.8,.08,.06),hab:'shore',groups:[1,2],two:'wing',face:G(.75,.12,.08),bill:G(.15,.14,.14)}),
+ crownedcrane:Wd('Grey crowned crane','Balearica regulorum',1.05,[2,6],G(.42,.42,.46),{col2:G(.9,.88,.8),legc:G(.1,.1,.1),bustle:1,crown:G(.9,.72,.2),hab:'shore',two:'wing',face:G(.92,.9,.88),bill:G(.12,.12,.12)}),
+ whitestork:Wd('White stork','Ciconia ciconia',1.05,[2,5],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.85,.25,.1),hab:'shore',two:'flight',bill:G(.85,.22,.1)}),
  /* birds on the water */
  muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{neck:.8,bill:G(.9,.4,.08)}),
  whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{neck:.85,straight:1,bill:G(.9,.75,.1)}),
@@ -575,30 +578,30 @@ Object.assign(FAUNA,{
  seaeagle:S('White-bellied sea eagle','Icthyophaga leucogaster',2.0,G(.36,.36,.38),{n:[1,2],pale:G(.94,.94,.93)}),
  swainson:S("Swainson's hawk",'Buteo swainsoni',1.25,G(.26,.18,.12),{n:[2,5]}),
  /* more birds that stand: on the shore, in the shallows, and some on the open land */
- oystercatcher:Wd('Eurasian oystercatcher','Haematopus ostralegus',.42,[4,12],G(.05,.05,.05),{col2:G(.93,.93,.92),legc:G(.85,.4,.35),hab:'shore'}),
- curlew:Wd('Eurasian curlew','Numenius arquata',.55,[2,8],G(.5,.42,.32),{legc:G(.4,.42,.45)}),
- littleegret:Wd('Little egret','Egretta garzetta',.6,[2,7],G(.96,.96,.95),{legc:G(.06,.06,.06)}),
- spoonbill:Wd('Eurasian spoonbill','Platalea leucorodia',.8,[3,9],G(.96,.96,.95),{legc:G(.06,.06,.06)}),
- ostrich:Wd('Common ostrich','Struthio camelus',2.0,[2,6],G(.06,.05,.05),{col2:G(.9,.9,.88),legc:G(.7,.55,.5),hab:'meadow'}),
- marabou:Wd('Marabou stork','Leptoptilos crumenifer',1.35,[2,6],G(.2,.21,.24),{col2:G(.9,.9,.88),legc:G(.7,.7,.7),hab:'shore'}),
- secretarybird:Wd('Secretarybird','Sagittarius serpentarius',1.25,[1,2],G(.6,.6,.62),{col2:G(.06,.06,.06),legc:G(.8,.6,.5),hab:'meadow',groups:[1,2]}),
- sacredibis:Wd('African sacred ibis','Threskiornis aethiopicus',.7,[4,12],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.08,.08,.08)}),
- reefheron:Wd('Pacific reef heron','Egretta sacra',.6,[1,3],G(.2,.22,.26),{legc:G(.5,.5,.3),groups:[1,3]}),
- goldenplover:Wd('Pacific golden plover','Pluvialis fulva',.26,[5,14],G(.5,.42,.24),{legc:G(.3,.3,.32),hab:'shore'}),
- stilt:Wd('Black-winged stilt','Himantopus himantopus',.42,[4,12],G(.94,.94,.93),{col2:G(.05,.05,.05),legc:G(.9,.4,.45)}),
- glossyibis:Wd('Glossy ibis','Plegadis falcinellus',.6,[4,12],G(.24,.1,.1),{legc:G(.3,.26,.2)}),
- greatblue:Wd('Great blue heron','Ardea herodias',1.1,[1,2],G(.42,.47,.56),{col2:G(.8,.8,.82),legc:G(.36,.3,.2),groups:[1,3]}),
- reddishegret:Wd('Reddish egret','Egretta rufescens',.75,[1,3],G(.36,.4,.46),{col2:G(.55,.3,.26),bustle:1,legc:G(.2,.25,.4)}),
- roadrunner:Wd('Greater roadrunner','Geococcyx californianus',.3,[1,2],G(.36,.3,.22),{col2:G(.7,.66,.56),legc:G(.4,.42,.45),hab:'meadow',groups:[1,2]}),
- dunlin:Wd('Dunlin','Calidris alpina',.2,[10,30],G(.5,.36,.24),{col2:G(.9,.9,.88),legc:G(.1,.1,.1)}),
- whitenaped:Wd('White-naped crane','Antigone vipio',1.3,[2,6],G(.36,.37,.4),{col2:G(.93,.93,.92),legc:G(.8,.45,.5),bustle:1,hab:'shore',when:['winter','autumn']}),
- toki:Wd('Crested ibis','Nipponia nippon',.75,[2,6],G(.96,.9,.88),{col2:G(.95,.7,.62),legc:G(.8,.2,.15),hab:'shore'}),
- avocet:Wd('American avocet','Recurvirostra americana',.45,[5,14],G(.93,.93,.92),{col2:G(.05,.05,.05),legc:G(.5,.55,.65)}),
- whooping:Wd('Whooping crane','Grus americana',1.5,[2,4],G(.96,.96,.95),{legc:G(.1,.1,.1),crown:G(.8,.08,.06),hab:'shore'}),
- adjutant:Wd('Lesser adjutant','Leptoptilos javanicus',1.2,[1,3],G(.1,.11,.13),{col2:G(.9,.9,.88),legc:G(.3,.3,.32),hab:'shore',groups:[1,2]}),
- blackheadedibis:Wd('Black-headed ibis','Threskiornis melanocephalus',.7,[4,12],G(.95,.95,.93),{legc:G(.06,.06,.06)}),
- openbill:Wd('Asian openbill','Anastomus oscitans',.8,[3,9],G(.86,.86,.84),{col2:G(.06,.06,.06),legc:G(.6,.4,.4)}),
- purpleheron:Wd('Purple heron','Ardea purpurea',.85,[1,2],G(.34,.3,.36),{col2:G(.56,.3,.2),bustle:1,legc:G(.4,.36,.2),groups:[1,3]}),
+ oystercatcher:Wd('Eurasian oystercatcher','Haematopus ostralegus',.42,[4,12],G(.05,.05,.05),{col2:G(.93,.93,.92),legc:G(.85,.4,.35),hab:'shore',two:'belly',bill:G(.92,.38,.1)}),
+ curlew:Wd('Eurasian curlew','Numenius arquata',.55,[2,8],G(.5,.42,.32),{legc:G(.4,.42,.45),bill:G(.18,.15,.13)}),
+ littleegret:Wd('Little egret','Egretta garzetta',.6,[2,7],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.06,.06,.06),plume:G(.95,.95,.94),feet:G(.85,.75,.2)}),
+ spoonbill:Wd('Eurasian spoonbill','Platalea leucorodia',.8,[3,9],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.08,.08,.08),tip:G(.85,.7,.2),plume:G(.95,.94,.9)}),
+ ostrich:Wd('Common ostrich','Struthio camelus',2.0,[2,6],G(.06,.05,.05),{col2:G(.9,.9,.88),legc:G(.7,.55,.5),hab:'meadow',two:'wing tail',face:G(.62,.5,.48),bill:G(.7,.6,.5)}),
+ marabou:Wd('Marabou stork','Leptoptilos crumenifer',1.35,[2,6],G(.2,.21,.24),{col2:G(.9,.9,.88),legc:G(.7,.7,.7),hab:'shore',two:'belly',face:G(.78,.58,.52),bill:G(.72,.66,.56)}),
+ secretarybird:Wd('Secretarybird','Sagittarius serpentarius',1.25,[1,2],G(.6,.6,.62),{col2:G(.06,.06,.06),legc:G(.8,.6,.5),hab:'meadow',groups:[1,2],two:'flight thigh',face:G(.9,.45,.15),plume:G(.06,.06,.06),bill:G(.25,.24,.26)}),
+ sacredibis:Wd('African sacred ibis','Threskiornis aethiopicus',.7,[4,12],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.08,.08,.08),two:'head bustle',bill:G(.06,.06,.06)}),
+ reefheron:Wd('Pacific reef heron','Egretta sacra',.6,[1,3],G(.2,.22,.26),{legc:G(.5,.5,.3),groups:[1,3],bill:G(.6,.55,.36)}),
+ goldenplover:Wd('Pacific golden plover','Pluvialis fulva',.26,[5,14],G(.5,.42,.24),{legc:G(.3,.3,.32),hab:'shore',bill:G(.08,.08,.08)}),
+ stilt:Wd('Black-winged stilt','Himantopus himantopus',.42,[4,12],G(.94,.94,.93),{col2:G(.05,.05,.05),legc:G(.9,.4,.45),two:'wing back',bill:G(.06,.06,.06)}),
+ glossyibis:Wd('Glossy ibis','Plegadis falcinellus',.6,[4,12],G(.24,.1,.1),{legc:G(.3,.26,.2),bill:G(.3,.25,.22)}),
+ greatblue:Wd('Great blue heron','Ardea herodias',1.1,[1,2],G(.42,.47,.56),{col2:G(.8,.8,.82),legc:G(.36,.3,.2),groups:[1,3],two:'head',plume:G(.05,.05,.06),bill:G(.82,.68,.3)}),
+ reddishegret:Wd('Reddish egret','Egretta rufescens',.75,[1,3],G(.36,.4,.46),{col2:G(.55,.3,.26),bustle:1,legc:G(.2,.25,.4),two:'neck',bill:G(.85,.55,.6)}),
+ roadrunner:Wd('Greater roadrunner','Geococcyx californianus',.3,[1,2],G(.36,.3,.22),{col2:G(.7,.66,.56),legc:G(.4,.42,.45),hab:'meadow',groups:[1,2],two:'belly',plume:G(.15,.12,.1),bill:G(.18,.16,.15)}),
+ dunlin:Wd('Dunlin','Calidris alpina',.2,[10,30],G(.5,.36,.24),{col2:G(.9,.9,.88),legc:G(.1,.1,.1),two:'belly',bill:G(.08,.08,.08)}),
+ whitenaped:Wd('White-naped crane','Antigone vipio',1.3,[2,6],G(.36,.37,.4),{col2:G(.93,.93,.92),legc:G(.8,.45,.5),bustle:1,hab:'shore',when:['winter','autumn'],two:'neck',face:G(.8,.15,.1),bill:G(.6,.6,.5)}),
+ toki:Wd('Crested ibis','Nipponia nippon',.75,[2,6],G(.96,.9,.88),{col2:G(.95,.7,.62),legc:G(.8,.2,.15),hab:'shore',two:'wing',face:G(.82,.15,.12),plume:G(.96,.9,.88),bill:G(.12,.1,.1)}),
+ avocet:Wd('American avocet','Recurvirostra americana',.45,[5,14],G(.93,.93,.92),{col2:G(.05,.05,.05),legc:G(.5,.55,.65),two:'flight',bill:G(.06,.06,.06)}),
+ whooping:Wd('Whooping crane','Grus americana',1.5,[2,4],G(.96,.96,.95),{legc:G(.1,.1,.1),crown:G(.8,.08,.06),hab:'shore',prim:G(.05,.05,.05),face:G(.8,.1,.08),bill:G(.4,.38,.3)}),
+ adjutant:Wd('Lesser adjutant','Leptoptilos javanicus',1.2,[1,3],G(.1,.11,.13),{col2:G(.9,.9,.88),legc:G(.3,.3,.32),hab:'shore',groups:[1,2],two:'belly',face:G(.75,.6,.48),bill:G(.6,.56,.46)}),
+ blackheadedibis:Wd('Black-headed ibis','Threskiornis melanocephalus',.7,[4,12],G(.95,.95,.93),{legc:G(.06,.06,.06),col2:G(.05,.05,.05),two:'head',bill:G(.06,.06,.06)}),
+ openbill:Wd('Asian openbill','Anastomus oscitans',.8,[3,9],G(.86,.86,.84),{col2:G(.06,.06,.06),legc:G(.6,.4,.4),two:'flight',bill:G(.45,.42,.38)}),
+ purpleheron:Wd('Purple heron','Ardea purpurea',.85,[1,2],G(.34,.3,.36),{col2:G(.56,.3,.2),bustle:1,legc:G(.4,.36,.2),groups:[1,3],two:'neck',plume:G(.05,.05,.06),bill:G(.8,.65,.3)}),
  /* more birds on the water */
  goldeneye:Sw('Common goldeneye','Bucephala clangula',.45,[3,9],G(.92,.92,.9),{neck:.2,col2:G(.04,.1,.07)}),
  grebe:Sw('Great crested grebe','Podiceps cristatus',.5,[1,3],G(.36,.3,.26),{neck:.45,col2:G(.9,.88,.84),straight:1,groups:[1,2]}),

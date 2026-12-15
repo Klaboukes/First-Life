@@ -41,7 +41,9 @@ trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
 jellyfish. All of them are real species; `nature.js` is the list. A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals. In winter the herds graze where they have scraped the snow away with a
-hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare.
+hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. Waders stalk through the
+shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes slowly, a
+flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare.
 
 A world also has a shape, and a region has the shapes that suit it:
 
@@ -66,4 +68,5 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `paint.js` | Sky, land, water, light, and the picture as a whole |
 | `flora.js`, `fauna.js` | How plants and animals are painted |
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
+| `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `vendor/` | three.js and two fonts |
