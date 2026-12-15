@@ -7,6 +7,8 @@ import {stand} from './seabed.js';
 import {TAN25,clear,through,hidden,sightOf} from './sight.js';
 import {census,herds} from './fauna.js';
 import {visit,visitOf,names,send,tend,space} from './visit.js';
+import {fill,mark,rest,tone} from './ui.js';
+import {U} from './brush.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
 let W=null,now=0,last=0,veil=1,next=0;   /* next: the number of the world that waits for the canvas to be bare */
@@ -113,40 +115,49 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
 
 /* THE WORDS */
 const $=id=>document.getElementById(id);
-function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;$('seed').textContent='world '+W.seed;
+const said=()=>{if(W)$('seed').textContent='world '+W.seed+(fps===30?'':' · '+fps+' frames a second')};
+function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;said();
  lists();document.title=W.title+' · Landskip'}
-/* the two lists. A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
-const rows=new Map();
-function lists(){for(const [id,L] of [['fauna',names.who],['flora',names.grows]]){const ul=$(id);
- if(rows.get(id)?.L!==L){rows.set(id,{L,b:L.map(()=>null)});ul.innerHTML=L.map(e=>`<li><button type="button">${e.name}</button> <i>${e.latin}</i></li>`).join('');ul.querySelectorAll('button').forEach((b,i)=>{rows.get(id).b[i]=b;b.onclick=ev=>{if(ev.detail)b.blur();if(!next)send(L[i]);awake(3200)}})}
- rows.get(id).b.forEach((b,i)=>{if(b)b.disabled=!L[i].go})}}
+/* the two lists (ui.js writes them). A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
+function lists(){const pick=e=>{if(!next)send(e);list();awake(6000)};fill('fauna',names.who,W,pick);fill('flora',names.grows,W,pick)}
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
 const askSky=new URLSearchParams(location.search).get('sky');
 function open(seed){W=makeWorld(seed,askSky&&!nextOpt.sky?{...nextOpt,sky:askSky}:nextOpt);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
- paint.setWorld(W,now);setEye();words()}
+ paint.setWorld(W,now);setEye();words();tone(U.uSky.value)}
 const fresh=()=>1+Math.floor(Math.random()*999983);
 /* opt may name a biome, a layout or a season to have in that world, for looking at one kind: PW.another(7,{biome:'reef',layout:'bank'}) */
 let nextOpt={};
 function another(seed,opt){if(!next){next=seed||fresh();nextOpt=opt||{}}}
 
-/* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which is read with the mouse at rest, some nine. An open list that has gone shows again with the rest */
-let wake=0;const PANELS=['who','grows'],isOpen=()=>PANELS.some(p=>$(p).classList.contains('open')),isAwake=()=>document.body.classList.contains('awake');
-function awake(ms){document.body.classList.add('awake');clearTimeout(wake);wake=setTimeout(()=>document.body.classList.remove('awake'),ms>0?ms:isOpen()?9000:3200)}
+/* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which is read with the mouse at rest, some nine (a finger does not move over the page: six, and twenty). An open list that has gone shows again with the rest */
+let wake=0;const PANELS=['who','grows','keys'],isOpen=()=>PANELS.some(p=>$(p).classList.contains('open')),isAwake=()=>document.body.classList.contains('awake');
+const touch=()=>document.body.classList.contains('touch');let woke=0;
+function awake(ms){if(!isAwake())woke=performance.now();document.body.classList.add('awake');clearTimeout(wake);wake=setTimeout(()=>{document.body.classList.remove('awake');if(touch())rest()},ms>0?ms:touch()?(isOpen()?20000:6000):isOpen()?9000:3200)}
+/* the tap that wakes the buttons is not yet a tap on one of them */
+document.addEventListener('click',e=>{if(e.detail&&touch()&&performance.now()-woke<450&&e.target.closest('.ui')){e.stopPropagation();e.preventDefault()}},true);
 for(const t of ['mousemove','touchstart','focusin'])addEventListener(t,()=>awake(),{passive:true});
-/* one list at a time; a key shows one that was open and had gone */
-function list(id){const on=!($(id).classList.contains('open')&&isAwake());for(const p of PANELS)$(p).classList.toggle('open',on&&p===id);awake()}
-$('bnew').onclick=()=>another();
-$('bwho').onclick=()=>list('who');$('bgrows').onclick=()=>list('grows');
+/* one panel at a time; a key shows one that was open and had gone. No id: the open one is put away */
+function list(id){const on=!!id&&!($(id).classList.contains('open')&&isAwake());rest();for(const p of PANELS){const o=on&&p===id;$(p).classList.toggle('open',o);$('b'+p).ariaExpanded=String(o)}awake()}
+$('bnew').onclick=()=>{if(isOpen())list();another()};
+/* a click anywhere puts an open panel away: on the picture (but not at the end of a drag), in the panel, on a name. The buttons do what they say */
+{let x=0,y=0;addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY},true);
+ addEventListener('click',e=>{if(e.detail&&isOpen()&&!e.target.closest('#bar')&&Math.hypot(e.clientX-x,e.clientY-y)<8)list()})}
+$('bwho').onclick=()=>list('who');$('bgrows').onclick=()=>list('grows');$('bkeys').onclick=()=>list('keys');
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where the letters do not; the others by their
    letter, or by their place where the keyboard writes no Latin ones. With Ctrl, Alt or the Windows key a key is the browser's. down: those held now */
 const STEER={KeyW:['push',1,1],KeyS:['push',1,-1],KeyD:['push',0,1],KeyA:['push',0,-1],ArrowRight:['turn',0,1],ArrowLeft:['turn',0,-1],ArrowUp:['turn',1,1],ArrowDown:['turn',1,-1]},down=new Set();
 function steer(){eye.push[0]=eye.push[1]=eye.turn[0]=eye.turn[1]=0;for(const c of down){const [what,i,v]=STEER[c];eye[what][i]+=v}eye.keys=down.size>0}
+/* what Space will do next, said in the panel of the keys */
+let held=false;const hold=()=>{if(held!==eye.pause){held=eye.pause;$('hold').textContent=held?'Let the eye drift again':'Hold the eye still'}};
 const letAll=()=>{down.clear();steer()};
-const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),r:()=>$('bfps').click(),' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
+const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),h:()=>list('keys'),escape:()=>{if(isOpen())list()},r:()=>{setFps(fps>30?30:60);awake()},' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
 addEventListener('keydown',e=>{if(e.key==='Tab')awake();if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
  if(STEER[e.code]){down.add(e.code);steer();e.preventDefault();return}
  const k=e.key.length>1||/[ a-z]/i.test(e.key)?e.key.toLowerCase():e.code.slice(3).toLowerCase();if(KEYS[k]&&!e.repeat)KEYS[k]();if(k===' ')e.preventDefault()});
+/* a line in the panel of the keys does what its key does; a cross puts its panel away */
+for(const b of document.querySelectorAll?.('[data-press]')||[])b.onclick=ev=>{if(ev.detail)b.blur();KEYS[b.dataset.press]()};
+for(const b of document.querySelectorAll?.('.shut')||[])b.onclick=()=>list();
 addEventListener('keyup',e=>{if(down.delete(e.code))steer()});
 /* a key let go while another window has the keyboard is never heard of */
 addEventListener('blur',letAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)letAll()});
@@ -162,15 +173,15 @@ addEventListener('resize',paint.resize);
    ?fps=60 in the address asks for a rate for that visit alone. */
 const FPSKEY='paintedworld.fps',fpsOf=v=>Math.min(120,Math.max(10,+v||30)),askFps=new URLSearchParams(location.search).get('fps');
 let fps=fpsOf(askFps||(()=>{try{return localStorage.getItem(FPSKEY)}catch(e){return null}})()),STEP=1000/fps,acc=0,prev=0;
-function setFps(v,keep=true){fps=fpsOf(v);STEP=1000/fps;acc=0;$('bfps').textContent=fps+' fps';if(keep)try{localStorage.setItem(FPSKEY,String(fps))}catch(e){}}
+function setFps(v,keep=true){fps=fpsOf(v);STEP=1000/fps;acc=0;said();$('pace').textContent=fps+' frames a second';if(keep)try{localStorage.setItem(FPSKEY,String(fps))}catch(e){}}
 function frame(ms){requestAnimationFrame(frame);if(!prev)prev=ms;const el=Math.min(ms-prev,250);prev=ms;acc+=el;if(acc<STEP-1)return;const dt=Math.min(acc,100)/1000;acc=acc>STEP*3?0:acc-STEP;
  step(dt)}
 function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
- place(dt);paint.render(now,dt)}
-setFps(fps,false);$('bfps').onclick=()=>{setFps(fps>30?30:60);awake()};
+ place(dt);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);hold()}
+setFps(fps,false);
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */

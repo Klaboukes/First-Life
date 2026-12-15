@@ -4,47 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Landskip</title>
+<meta name="description" content="A painted world to leave open and look at. Every number is another one, with the real plants and animals of one region of the Earth.">
+<!-- what a shared link shows; the address of the picture has to be a whole one -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Landskip">
+<meta property="og:title" content="Landskip: a painted world to look at">
+<meta property="og:description" content="Rough brush strokes, a slow eye, and the real plants and animals of one region of the Earth. Every number is another world.">
+<meta property="og:url" content="https://klaboukes.github.io/Landskip/">
+<meta property="og:image" content="https://klaboukes.github.io/Landskip/pictures/preview.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A maple wood in autumn colours by a lake with swans, painted in rough strokes">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 <style>
 @font-face{font-family:Hand;src:url(vendor/fonts/nothing-you-could-do.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Sans;src:url(vendor/fonts/alegreya-sans-500.woff2) format('woff2');font-display:swap}
 html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;font:15px/1.35 Sans,system-ui,sans-serif}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #gl.drag{cursor:grabbing}
-/* everything over the picture shows only while the mouse moves */
-.ui{position:fixed;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s;pointer-events:none;text-shadow:0 1px 10px rgba(20,12,6,.75),0 0 2px rgba(20,12,6,.6)}
-body.awake .ui{opacity:1;visibility:visible;transition:opacity .35s ease,visibility 0s}
+/* everything over the picture shows only while the mouse moves, and comes and goes slowly */
+.ui{position:fixed;opacity:0;visibility:hidden;transition:opacity 1.6s ease,visibility 0s 1.6s;pointer-events:none}
+body.awake .ui{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
 body.awake .ui.live{pointer-events:auto}
-#name{left:28px;bottom:22px;max-width:60vw}
-#name h1{font:400 34px/1.05 Hand,cursive;margin:0 0 6px;letter-spacing:.5px}
-#name p{margin:0;opacity:.92}
-#name small{opacity:.6;font-size:13px}
-#keys{display:block}
-#bar{right:24px;bottom:22px;display:flex;gap:10px}
-button{font:inherit;color:#f3e9d6;background:rgba(43,30,20,.55);border:1px solid rgba(243,233,214,.4);border-radius:18px;padding:6px 15px;cursor:pointer;backdrop-filter:blur(3px)}
-button:hover,button:focus-visible{background:rgba(70,48,30,.75);border-color:rgba(243,233,214,.8);outline:none}
-.list{right:24px;bottom:70px;width:min(540px,calc(100vw - 48px));max-height:calc(100vh - 110px);overflow:hidden;background:rgba(43,30,20,.62);border:1px solid rgba(243,233,214,.25);border-radius:12px;padding:12px 16px 14px;box-sizing:border-box;backdrop-filter:blur(4px);display:none}
-.list.open{display:block}
-.list h2{font:400 20px/1 Hand,cursive;margin:2px 0 8px}
-.list ul{list-style:none;margin:0;padding:0;columns:2;column-gap:18px}
-.list li{break-inside:avoid;font-size:14px;line-height:1.3;padding:1px 0}
-.list i{opacity:.6;font-size:12.5px}
-/* a name the eye can be sent to: a fine line under it, stronger under the mouse */
-.list li button{font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:3px;padding:0;backdrop-filter:none;text-shadow:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(243,233,214,.5);text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-color .3s}
-.list li button:hover,.list li button:focus-visible{background:none;text-decoration-color:#f3e9d6}
-.list li button:focus-visible{outline:1px solid rgba(243,233,214,.8);outline-offset:2px}
-.list li button:disabled{cursor:default;text-decoration-color:transparent}
-@media (max-height:620px){.list li{font-size:12.5px;line-height:1.2}.list i{display:none}.list h2{font-size:17px;margin-bottom:4px}}
+#name{left:36px;bottom:30px;max-width:min(46vw,600px);color:#f2f5f7;text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
+#name h1{font:400 36px/1.15 Hand,cursive;margin:0 0 8px;letter-spacing:.5px}
+#name p{margin:0 0 2px;font-size:15.5px}
+#name small{font-size:13.5px;opacity:.85}
+/* frosted glass, light, with dark letters. --paper: its colour, dimmer at night (ui.js) */
+:root{--paper:247,249,251;--ink:#1f2b35;--soft:#4d5c68}
+.panel,#bar,#tip{color:var(--ink);background:rgba(var(--paper),.87);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-radius:18px;box-shadow:0 8px 34px rgba(14,24,34,.2),inset 0 0 0 1px rgba(255,255,255,.28)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid #3d6b8c;outline-offset:1px}
+#bar{right:24px;bottom:24px;display:flex;gap:2px;padding:5px;border-radius:24px}
+#bar button,.cols li button,button.row{transition:background-color .3s,color .6s}
+#bar button{padding:8px 15px;border-radius:19px;white-space:nowrap}
+#bar button:hover,.cols li button:hover,button.row:hover{background:rgba(31,55,75,.09)}
+#bar button[aria-expanded=true],.cols li.at button{background:rgba(31,55,75,.15)}
+.panel{right:24px;bottom:84px;width:min(660px,calc(100vw - 48px));box-sizing:border-box;padding:18px 16px 16px}
+body.awake .panel:not(.open){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.panel h2{font:400 25px/1.2 Hand,cursive;margin:0 44px 12px 10px}
+.panel h3{font:inherit;font-size:13px;line-height:1.3;color:var(--soft);margin:0 10px 3px;break-after:avoid}
+.panel ul{list-style:none;margin:0;padding:0}
+.cols{columns:2;column-gap:12px;margin-bottom:-12px}
+.cols section{padding-bottom:12px}
+.cols li,.cols .few{break-inside:avoid}
+.cols li button{display:flex;gap:10px;width:100%;box-sizing:border-box;text-align:left;line-height:1.25;padding:3.5px 10px;border-radius:9px}
+.cols li button:disabled{pointer-events:none;cursor:default}
+.cols li.no button{opacity:.55}
+.cols b{font-weight:inherit}
+.cols i,#tip i{font-size:13px;color:var(--soft)}
+.dot{flex:none;width:11px;height:11px;margin-top:4px;border-radius:50%;box-shadow:0 0 0 1px rgba(31,43,53,.28)}
+.shut{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;color:var(--soft);transition:background-color .3s}
+.shut:hover{background:rgba(31,55,75,.09)}
+.shut svg{display:block;margin:auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+kbd{font:inherit;font-size:12.5px;line-height:1;display:inline-block;min-width:11px;text-align:center;padding:4px 6px;border-radius:6px;background:rgba(31,55,75,.1)}
+#keys{width:min(460px,calc(100vw - 48px))}
+#keys .row{display:grid;grid-template-columns:124px 1fr;align-items:center;width:100%;box-sizing:border-box;text-align:left;padding:5px 10px;border-radius:9px}
+#keys kbd{margin-right:4px}
+/* the card that tells what the mouse rests on */
+#tip{z-index:3;left:0;top:0;max-width:260px;padding:8px 13px;border-radius:13px;font-size:14.5px;line-height:1.4}
+body.awake #tip:not(.open){opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+body.awake #tip.open{transition:opacity .35s ease,visibility 0s}
+#tip kbd{margin-left:10px}
+#tip.kind{width:196px;padding:14px 18px 15px;border-radius:18px}
+#tip h4{font:400 21px/1.25 Hand,cursive;margin:0 0 3px}
+#tip ul{list-style:none;margin:9px 0;padding:0}
+#tip p{margin:0;font-size:13.5px;color:var(--soft)}
+/* words for a mouse and for a finger (ui.js sets touch on the body), long and short ones */
+body.touch .m,body:not(.touch) .t,.short{display:none!important}
+body.touch .cols li button{padding:7px 10px}
+body.touch .shut{width:44px;height:44px;right:8px;top:8px}
+body.touch #bar button{padding:12px 15px}
+body.touch #bar{border-radius:28px}body.touch #bar button{border-radius:23px}
+body.touch .panel{bottom:94px}
+body.touch #keys{width:min(320px,calc(100vw - 48px))}
+body.touch #keys .row{display:block;padding:11px 10px}
+body.touch #keys kbd{display:none}
+@media (max-width:1000px){#name{bottom:96px}body:has(.panel.open) #name,body:has(#tip.kind.open) #name{opacity:0}}
+@media (max-height:640px) and (min-width:681px){.panel{padding:12px 12px 10px}.panel h2{font-size:21px;margin-bottom:5px}.cols{margin-bottom:-5px}.cols section{padding-bottom:5px}.cols li button,body.touch .cols li button{font-size:13px;line-height:1.15;padding:2px 10px}.dot{margin-top:2px}.cols i{display:none}}
+/* a phone held upright */
+@media (max-width:680px){.long{display:none!important}.short{display:inline!important}#bar{left:12px;right:12px;bottom:14px;justify-content:space-between;gap:0}#bar button,body.touch #bar button{padding:12px 11px}
+ #name{left:24px;bottom:84px;max-width:calc(100vw - 48px)}#name h1{font-size:31px}
+ .panel,body.touch .panel,body.touch #keys{left:12px;right:12px;width:auto;bottom:78px;padding:14px 8px 10px}
+ .cols{column-gap:4px}.cols li button{font-size:14.5px;line-height:1.15;gap:8px}.cols li button,body.touch .cols li button{padding-left:8px;padding-right:4px}.panel h2{margin-left:8px}.panel h3{margin-left:8px}.dot{margin-top:2px}.cols i{display:none}}
+@media (max-width:680px) and (min-height:700px){body.touch .cols li button{padding-top:9px;padding-bottom:9px}}
+@media (max-width:680px) and (max-height:640px){.panel h2{margin-bottom:6px}.cols{margin-bottom:-6px}.cols section{padding-bottom:6px}body.touch .cols li button{padding-top:5px;padding-bottom:5px}}
+@media (max-width:680px) and (max-height:600px){body.touch .cols li button{padding-top:3.5px;padding-bottom:3.5px}body:not(.touch) #keys .row{font-size:13px;padding:1px 10px}#keys kbd{padding:3px 5px}}
+/* and on its side */
+@media (max-height:480px){.panel,body.touch .panel{left:24px;width:auto;bottom:72px;padding:10px 12px 8px}#bar,body.touch #bar{bottom:14px}#keys,body.touch #keys{left:auto;width:min(460px,calc(100vw - 48px))}.cols{columns:4;column-gap:8px}.cols section{padding-bottom:4px}
+ #keys .row{font-size:13px;padding:1px 10px}body.touch #keys .row{padding:5px 10px}#keys kbd{padding:2px 5px}#bar button,body.touch #bar button{padding:8px 13px}}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="name" class="ui"><h1 id="title"></h1><p id="sub"></p><small id="seed"></small><small id="keys">W A S D go there &middot; arrows look round &middot; space holds still &middot; L and G who lives and what grows here: click a name to go there</small></div>
-<div id="who" class="ui live list"><h2>Who lives here</h2><ul id="fauna"></ul></div>
-<div id="grows" class="ui live list"><h2>What grows here</h2><ul id="flora"></ul></div>
-<div id="bar" class="ui live"><button id="bwho" title="The animals of this world; click a name and the eye goes there (L)">Who lives here</button><button id="bgrows" title="The plants of this world; click a name and the eye goes there (G)">What grows here</button><button id="bnew" title="Paint another world (N)">New world</button><button id="bfps" title="Thirty frames a second, or sixty for a machine with power to spare (R)">30 fps</button></div>
+<div id="name" class="ui"><h1 id="title"></h1><p id="sub"></p><small id="seed"></small></div>
+<div id="who" class="ui live panel" role="region" aria-labelledby="hwho"><h2 id="hwho">Who lives here</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button><div id="fauna" class="cols"></div></div>
+<div id="grows" class="ui live panel" role="region" aria-labelledby="hgrows"><h2 id="hgrows">What grows here</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button><div id="flora" class="cols"></div></div>
+<div id="keys" class="ui live panel" role="region" aria-labelledby="hkeys"><h2 id="hkeys">Finding your way</h2><button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 17 17" aria-hidden="true"><path d="M3 3.5Q8 8 14 13.5M13.5 3Q9 8 3.5 14"/></svg></button>
+<div class="row t">Drag the picture to look round</div>
+<div class="row m"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Go there; let go, and the eye finds its way back</div>
+<div class="row m"><span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></span>Look round, or drag the picture</div>
+<button type="button" class="row" data-press=" "><span><kbd>Space</kbd></span><span id="hold">Hold the eye still</span></button>
+<button type="button" class="row m" data-press="l"><span><kbd>L</kbd></span><span>Who lives here</span></button>
+<button type="button" class="row m" data-press="g"><span><kbd>G</kbd></span><span>What grows here</span></button>
+<button type="button" class="row m" data-press="n"><span><kbd>N</kbd></span><span>Paint another world</span></button>
+<button type="button" class="row" data-press="f"><span><kbd>F</kbd></span><span>Full screen</span></button>
+<button type="button" class="row" data-press="r"><span><kbd>R</kbd></span><span id="pace"></span></button>
+<div class="row m"><span><kbd>H</kbd> <kbd>Esc</kbd></span>Open this panel, or close it</div></div>
+<div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who" data-tip="The animals of this world" data-key="L"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows" data-tip="The plants of this world" data-key="G"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew" data-tip="Paint another world" data-key="N"><span>New world</span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys" data-tip="How to look round" data-key="H"><span class="m">Keys</span><span class="t">More</span></button></div>
+<div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>
 <div id="err">This picture needs WebGL 2, and it has to be opened through a web server (python tools/serve.py), not as a file.</div>
 <script type="module" src="main.js"></script>
 </body>
