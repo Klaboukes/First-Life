@@ -25,7 +25,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 24 | The time a frame has, spent where the eye sees | look | |
 | 4 | What the herds eat in winter | look | 3, 5 |
 | 6 | Waders worth a closer look | look | 5 |
-| 11 | Birds on the water worth a closer look | to do | 6 |
+| 11 | Birds on the water worth a closer look | look | 6 |
 | 14 | Turtles, rays and jellyfish | to do | 5 |
 | 8 | A closer look that shows the herd | to do | 2, 6 |
 | 13 | Fish, family by family | to do | 5 |
@@ -266,12 +266,54 @@ the bird walks reads as a bird or as a jolt (`bob` in `waders.js`: 0 takes it aw
 
 ## 11. Birds on the water worth a closer look
 
-By `/kind`. Ducks, geese, swans, grebes, pelicans, gulls at rest: 23 kinds, and the eye already looks closer at them.
+By `/kind`. Swans, geese, ducks, loons, grebes, coots and pelicans: 23 kinds, and the eye already looks closer at them (no gull rests
+on the water: the gulls are flocks in the air).
 
 Its own: a frame for each build with how low it floats, the line of the neck, the bill. They turn slowly, paddle on, dip the
 head or up-end to feed; the water takes a mark where they pass.
 
 Done when: the owner finds each build good through the lens. No bird turns faster than it travels.
+
+2026-12-15, built while the owner was away. The birds on the water have a file of their own, `swimmers.js`: what they do
+(`paddle`) and how they are painted (`swimmer`). Nine frames by genus: swan, goose (the Egyptian goose and the whistling duck),
+dabbling duck, diving duck, eider, loon, grebe, coot, pelican. A frame sets how long the body is and how high it stands out of
+the water (a loon lies low, a coot and a goose ride high), how the stern and tail are carried (cocked on a dabbler, on the water on
+a diver), where the neck leaves the body, how long it is and how it is held (a mute swan's S, the straight neck of the other
+swans, a pelican's folded back on its shoulders, a duck's short thick one), the head and the bill (a duck's flat one, a goose's,
+a swan's with a mute swan's knob, a loon's and grebe's dagger, an eider's wedge, a coot's with its white shield, a pelican's with
+its pouch). The paint of the body is cut where it meets the water (`FLOAT` in `brush.js`): one waterline, and the mirror below it.
+Each kind has its plumage in `nature.js` (head, breast, back, stern, speculum, ring, cheek, crest ...), and where the duck looks
+unlike the drake her own plumage (`fem`); a group shows both. A bird steers like a boat: it eases how sharply it turns, never
+sharper than a circle of its own length, and turns only as it travels. It rests, its head sunk on its shoulders, or feeds as its
+kind does: swans and dabbling ducks tip up, tail in the air and feet paddling, or dabble with the bill on the surface; diving ducks,
+eiders, loons, grebes and coots go down slowly and come up a little way on; pelicans scoop with the pouch. Where it paddles the
+water takes a soft wake (two arms that open behind it for four seconds, the water parted at its breast), a soft line where it
+floats, and rings where it dives, comes up or tips up; these lie on the water and are not in its mirror. `PW.census.parade` takes
+birds on the water and floats them where their kind may swim (`male:false` for the ducks' plumage).
+
+None of the 23 kinds is a goose that grazes in snow: the only goose on the water is the Egyptian goose, of the savanna; the geese of
+the snow are flocks in the air. So step 4's patches have nothing to do here. Swans and geese that graze on land are under "Later, perhaps".
+
+Measured in the pane, every bird of a world stepped at 1/30 s over 25 to 28 seconds. Before (the old swimmers, tundra lakes 114,
+99 birds): they turned on the spot at 1.3 rad/s (667 frames turning with no speed at all), started and stopped at once (15 m/s²,
+jerk 450 m/s³). After: turn at most 0.28 rad/s, and never faster than the bird travels: the turn times the body's length over the
+speed was at most 0.59 (114), 0.58 (tundra bay 1, 171 birds), 0.48 (mangrove 57); no frame turned without speed. Acceleration at
+most 0.16 m/s², its change 0.5 m/s³, the change of the turn 0.19 rad/s². Picture scan, the loop of the eye (80 views, picture
+and mirror): tundra bay 1 3.93; tundra lakes 114 4.16 and mangrove 57 4.17, both from the sky in the mirror, the same with the
+birds and their wakes hidden, and 114 the same with the old code ("Later, perhaps"); close to each kind through the lens 1.03 to
+1.75; nothing below zero. A frame in Firefox at `mp=2.07` (`tools/bench.html?seeds=29,57,114,1`), before and after: wetland 29
+(no birds on its water) 7.5 and 7.4 ms, mangrove 57 (53 birds) 8.6 and 8.8, tundra lakes 114 (99) 4.4 and 4.4, tundra bay 1
+(171) 5.1 and 5.1. In the pane, the birds of the water taken away and put back in turn: 0.02 to 0.07 ms on 57, 0.1 to 0.2 on 1.
+
+Looked at in the line-up (a tundra lake in summer, `PW.another(7,{biome:'tundra',layout:'lakes',season:'summer'})`), from the
+side, three-quarters, the front and above, at rest, tipped up and swimming, drakes and ducks; and through the eye's own lens in
+114 and 57. The weakest: the ducks (female plumage) are plain brown and much alike; the whistling duck and the Egyptian goose are
+generic; the teal's white crescent and the goldeneye's cheek spot are small dabs that show only near by; a tipped-up duck is a
+column more than a wedge; the tundra swan has no yellow spot on its bill; the wings seen from the front are two small flaps.
+Pictures: `step11-*` in `%TEMP%\painted-world-shots`.
+
+To look for: each build through the lens, resting, paddling, tipping up and diving, in motion; whether the wake reads as water
+or as lines (from low over the water its arms are thin); whether a bird going under and coming up is calm enough.
 
 ## 14. Turtles, rays and jellyfish
 
@@ -487,3 +529,8 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
 - The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
   painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
+- The sun in the mirror of a tundra lake (seed 114) reaches 4.16 in the picture scan, with the old painting as with the new (found
+  2026-12-15, in step 11).
+- Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
+  water only swim. Birds on the water stay on open water in winter, where much of it would be frozen, and the American white pelican
+  winters on the prairie (step 10). Found 2026-12-15, in step 11.
