@@ -34,7 +34,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 10 | Every region's kinds in their season | look | 3 |
 | 12 | Birds in the air worth a closer look | look | 11 |
 | 15 | Whales and dolphins | look | 13 |
-| 16 | Trees with a crown | to do | 5 |
+| 16 | Trees with a crown | look | 5 |
 | 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
 | 17 | Grass, reeds, flowers and cushions | to do | 16 |
 | 23 | What grows under water | to do | 16 |
@@ -768,6 +768,48 @@ Painted as masses with light and shade. The line-up stands them in a row, near, 
 Done when: for each of the six forms the owner finds it good near and far. A frame in a mangrove wetland (seed 29) costs no
 more than 4 ms more for this step and step 22 together, their share of the budget.
 
+2026-12-15, built while the owner was away. The six forms have a file of their own, `trees.js` (`tree` paints, `frame` gives the frame;
+in `flora.js` only the call). Frames by genus, in shares of the tree's height: how many stems, where the trunk divides or a leader runs on
+up, how many limbs and how steeply they climb, how far down the crown reaches and its outline (dome, egg, cone, vase, flat lid, level
+tiers), how many masses it is made of and how large, whether it is open, whether its leaf hangs, a crooked trunk, a spreading foot.
+Broadleaf builds: oak, holm oak, beech (and hornbeam), lime, ash (and rowan), alder, willow, poplar, fruit trees, Yoshino cherry, maple,
+tiered (Japanese maple, sea almond), ginkgo, olive, the big figs and camphor, small many-stemmed trees, plane, vase (zelkova), dense
+evergreens, yew, holly, the desert thorns, mangroves on stilts, sundari, grey mangrove; birches: silver, downy, paper, aspen, mangrove
+apple. Pines by species (Scots, ponderosa, black, Aleppo, red, lodgepole, arolla, she-oak), the stone pine as a broadleaf is built, limbs
+under one dome. Spruce, fir, larch, Japanese cedar and hinoki by genus. Umbrella thorn and fever tree. The baobab.
+
+How it is painted: the trunk and the limbs that hold each mass (bare in winter: limbs and twigs, and a finer twig near by); a crown of
+masses on its skin (a third more than the frame's number), each blocked in by one broad pointed stroke in the tone of the side of the crown
+it is on, lit touches over it laid along its curve and turned by chance, a fine touch or three at its edge that only show near by, the sun on
+its top where the crown faces the sun; lit as part of the whole crown, not as a ball of its own. A dense crown has three dark strokes inside
+it, not one: before the lens a stroke fades at some three times its size, and one the size of the crown was gone from a tree 25 units away.
+Pines are clouds of needles on boughs, laid in with pointed touches; a she-oak's hang. An umbrella thorn is one to three level layers of flat
+masses on crooked limbs. A baobab's body is one pointed stroke whose lower end is in the ground, so it swells above the foot and narrows to
+the neck. Every point sways by its height in the tree (nothing at the foot, most at the top), so what joins moves together. A birch's trunk
+is one stroke, white with dark marks (two on one line would fight for the same pixels and flicker). The old `round`, `birch`, `pine`, `spire`
+and `baobab` painters are gone from `flora.js`; under water the table and leather corals keep the old umbrella (step 23).
+
+Far off: a crown's masses get a rank of their own (.5), kept right after the trunk, and a tree of many strokes keeps no more than 16 far
+off (`KF` in `flora.js`; a plant of fewer than 48 strokes is ranked as before). Without that the far crowns came apart into loose touches.
+`PW.lineup(keys, x, z, {season, a, n, gap, s})` stands named plants in a row in place of the world's own (the world is not changed; a reload
+or `PW.lineup([])` brings its own back). The eye's line of sight (`hidden` in `main.js`) takes where a crown begins and how wide the trunk
+is from the frames (`crownFoot`); over a loop each of seeds 2, 4, 8, 11, 15, 29, 30 still looks closer 1 to 4 times.
+
+Measured. A frame in Firefox at `mp=2.07` (`tools/bench.html`), before and after, in turn: mangrove 29 7.5 and 8.6 ms, again 7.5 and 8.7
+(one more run before gave 7.8): 1.1 to 1.2 ms of the 4 that steps 16 and 22 share; savanna 30 5.3 and 5.7, again 5.3 and 5.7. A first try
+that kept a third of every tree far off cost 2.4 ms. The mangrove has 2.4 times the tree strokes it had (447,000), most of them near only.
+Picture scan, 80 views each: mangrove 29 2.58 in the picture (3.5 in the mirror, 4.08 once: the sun, the same with every tree hidden),
+savanna 30 1.92 and 2.65, an alpine valley in winter 2.49 and 1.52; nothing below zero. No errors in the console; the reef paints as before.
+Draw-on is as before (each stroke from its birth, the trunk first); a stroke goes and comes back by its rank as before.
+
+Looked at, in the line-up on a tundra plain (all six forms and some 35 kinds) from the sunny side at 25, 90 and 200 units and through a
+14-degree lens, in summer and winter, and through the eye in an alpine valley in autumn, a savanna delta, the mangrove and a Mediterranean
+river. The weakest: near by a broadleaf crown is soft and its masses read as round lumps ("broccoli"), most of all an ash or a cottonwood;
+the three spire genera differ little (the larch most); a fir's snow is a scatter of white dots; the far masses are angular strokes; a birch
+is a light, fairly shapeless cloud near by; the gewa's red dry-season crowns are flat orange lumps.
+
+To look for: the six forms near and far, in motion (sway and draw-on), whether the woods keep their tone, whether any tree flickers or pops.
+
 ## 22. Palms, bamboo, cactus and shrubs
 
 By `/kind`, as step 16, of which this was a part until 2026-12-14. The forms without a crown on a trunk: palm, bamboo,
@@ -875,6 +917,9 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
 ## Later, perhaps
+
+- The snow on a spruce or fir is a scatter of white dots; snow lying along the boughs would read better (found 2026-12-15, in step 16).
+- `nature.js` still has the pine numbers the old painter used (`lobes`, `deep`, `flat`, `lean`); `trees.js` does not read them (step 16).
 
 - The Arctic fox has no `nograze` and so lowers its head to graze like a caribou; it hunts lemmings (step 9 counts it with the grazers).
 - The dice can put two or three herds of one kind on one spot (three reindeer herds in boreal wetland 43); step 9 keeps a moved group off its

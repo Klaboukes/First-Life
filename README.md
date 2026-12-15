@@ -41,7 +41,10 @@ tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, 
 Coral Triangle, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
-jellyfish. All of them are real species; `nature.js` is the list. Herds stand where their food grows: grazers on the grass, not on
+jellyfish. All of them are real species; `nature.js` is the list. A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
+egg, a birch's white trunk under leaf that hangs, a Scots pine's clouds of needles high on a bare trunk, a stone pine's dome, a spruce's
+cone, an umbrella thorn's flat layers, a baobab's bottle; each crown a few masses of leaf, lit on the side the sun is on, and in winter its
+limbs and twigs. Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs.
 A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
@@ -95,6 +98,7 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `paint.js` | Sky, land, water, light, and the picture as a whole |
 | `flora.js`, `fauna.js` | How plants and animals are painted |
+| `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
