@@ -7,7 +7,8 @@ import * as THREE from 'three';
 export const NF=32;   /* numbers per stroke */
 /* 0-2 start, 3 width | 4-6 control point, 7 seed | 8-10 end, 11 birth | 12-14 pigment one, 15 shape
    16-18 pigment two, 19 dryness | 20-22 the surface it lies on (none: it faces the eye), 23 opacity
-   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far plant lets its strokes go), 29 whether it grows broader then, 30-31 free
+   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far plant lets its strokes go), 29 how much broader it grows then | 30, 31 (HERB, low growth) from how far
+   off it comes in, how much further than the rest it shows
    shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light */
 export function layer(max){return{a:new Float32Array(max*NF),n:0,max}}
 export function room(L,n){if(L.n+n<=L.max)return;let m=L.max;while(m<L.n+n)m=Math.ceil(m*1.6)+64;const a=new Float32Array(m*NF);a.set(L.a.subarray(0,L.n*NF));L.a=a;L.max=m}
@@ -165,9 +166,18 @@ void main(){
  vec2 sw=vec2(sin(uTime*.7+ph),cos(uTime*.53+ph*1.3))*(.55+.45*sin(uTime*.19+ph*.5))*uWind;
  A.xz+=sw*a6.x;B.xz+=sw*a6.y;C.xz+=sw*(a6.x+a6.y)*.5;
  vec3 M=A*.25+C*.5+B*.25,vd=normalize(M-cameraPosition);
+#ifdef HERB
+ /* a mark that lies outside the picture is let go before anything is reckoned for it: through a long lens most of a tile does */
+ {vec4 q=viewMatrix*vec4(M,1.);float r=length(B-A)+length(C-A)+w*6.;vec2 pj=vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+  if(q.z>r||any(greaterThan(abs(q.xy)*pj,vec2(-q.z)+r*(pj+1.)))){gl_Position=vec4(2.,2.,2.,1.);return;}}
+#endif
 #ifdef THIN
  /* low growth thins out with the distance, each mark at a distance of its own (from its seed), so there is no ring where it stops */
+#ifdef HERB
+ op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31))/max(a7.w,.1));
+#else
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition)*(.85+.3*fract(seed*5.31)));
+#endif
  if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
 #endif
 #ifdef LENS
@@ -181,7 +191,16 @@ void main(){
     By the distance it seems to be at, the lens counted in (26 degrees: half the eye's own lens), so it changes as slowly as the eye moves.
     keepAt in paint.js is the same sum, for how many strokes a region draws at all */
  {float far=smoothstep(uRank.x,uRank.y,distance(M,cameraPosition)/(projectionMatrix[1][1]*.48773)),keep=1.-(1.-uRank.z)*far;
-  vLens*=smoothstep(a7.x,a7.x+.15,keep);w*=1.+uRank.w*far*a7.y;
+#ifdef HERB
+  vLens*=smoothstep(a7.x,a7.x+.06,keep);   /* low growth is nearer: a shorter way is as slow */
+#else
+  vLens*=smoothstep(a7.x,a7.x+.15,keep);
+#endif
+  w*=1.+uRank.w*far*a7.y;
+#ifdef HERB
+  /* a touch that stands for what is painted finer near by: it comes in as that goes (herbs.js) */
+  if(a7.z>0.)vLens*=smoothstep(a7.z,a7.z*1.8+.05,far);
+#endif
   if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
 #endif
 #ifdef FAR

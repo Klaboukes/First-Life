@@ -293,30 +293,60 @@ export function setQuality(q){quality=q;resize()}
 export function setVeil(v){uVeil.value=v}
 
 /* what flora.js and fauna.js hang on the easel: plants(r, early, time) paints a region's trees and their shadows and gives its meshes,
-   low(r, early, time) its low growth, step(dt, time, view) moves and draws the animals, world() is told of a new world, mirror(on) of the mirror pass */
-export const hooks={plants:null,low:null,step:null,world:null,mirror:null};
+   low(r, early, time) what grows low on the sea floor, herbs(t, level, early) the low growth of a tile of land, a piece at a time, step(dt, time, view) moves and draws the animals, world() is told of a new world, mirror(on) of the mirror pass */
+export const hooks={plants:null,low:null,herbs:null,step:null,world:null,mirror:null};
 /* fewer strokes on far plants: from near to far (x to y, in units as the eye's own lens sees them) the share of its strokes a plant keeps goes
    from all to least (z), and the strokes it keeps grow broader by up to w. The brush (RANK) fades each stroke by this; a region draws only the
    strokes its nearest plant still keeps (its ranks are sorted) */
 export const RANKD=new THREE.Vector4(40,200,1/3,.5);
-export const keepAt=d=>1-(1-RANKD.z)*smooth(RANKD.x,RANKD.y,d);
+export const keepAt=(d,K=RANKD)=>1-(1-K.z)*smooth(K.x,K.y,d);
 function ranked(r,zf){const pl=r.pl,rk=pl.rk,b=pl.box;if(!rk)return;
  /* the nearest the middle of one of the region's strokes can be: on the map, so never more than it is */
  const dx=Math.max(0,b[0]-cam.x,cam.x-b[1]),dz=Math.max(0,b[2]-cam.z,cam.z-b[3]),k=keepAt(Math.hypot(dx,dz)*zf);let lo=0,hi=rk.length;
  while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<k)lo=m+1;else hi=m}pl.Ms[0].geometry.instanceCount=lo}
 export const LOWREACH=86;
+const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
+/* THE LOW GROWTH OF THE LAND (herbs.js) is painted in tiles, at two levels: 0, a quarter of a region, from here to LOWREACH; 1, its fine touches, in
+   tiles a third as wide, painted only where the lens is near (NEARLOW, in units as the eye's own lens sees them) and let go when it has left. RANKL is for it what
+   RANKD is for the trees. Through a long lens it shows further off, as far as a herd may be looked at (LOWLOD): it comes in there as slowly as the
+   lens draws in. A tile is painted a piece at a time (WORKLOW ms a frame), so that a rich one never holds up a frame */
+export const RANKL=new THREE.Vector4(5,70,.25,2.6),LOWLOD=new THREE.Vector2(LOWREACH*.6,LOWREACH*.95);
+const NEARLOW=17,WORKLOW=4,FULL=Math.tan(25*Math.PI/180)/Math.tan(26*Math.PI/180);let lowFar=LOWREACH;
+const tile=(cx,cz,half,k)=>({cx,cz,half,k,lo:0,hi:-1e9,d:1e9,o:null,work:null,sub:k?[]:[-1,0,1].flatMap(b=>[-1,0,1].map(a=>tile(cx+a*half*2/3,cz+b*half*2/3,half/3,1)))});
+for(const r of reg)r.tiles=[-1,1].flatMap(b=>[-1,1].map(a=>tile(r.cx+a*RS/4,r.cz+b*RS/4,RS/4,0)));
+export function dropTile(t){if(t.o&&t.o.M){scene.remove(t.o.M);t.o.M.geometry.dispose()}t.o=t.work=null;for(const s of t.sub)dropTile(s)}
+/* how near the nearest of a tile can be: a clump stands a little over its edge, a reed some metres over its ground. Never more than it is, or a stroke would pop: once it is painted it is
+   measured from the middles of its strokes (box, flora.js) */
+function tileDist(t,whole){const b=!whole&&t.o&&t.o.box;if(b)return Math.hypot(Math.max(0,b[0]-cam.x,cam.x-b[1]),Math.max(0,b[2]-cam.y,cam.y-b[3]),Math.max(0,b[4]-cam.z,cam.z-b[5]));
+ return Math.hypot(Math.max(0,Math.abs(cam.x-t.cx)-t.half-2),Math.max(0,Math.abs(cam.z-t.cz)-t.half-2),Math.max(0,cam.y-t.hi-3))}
+const bx=new THREE.Box3();
+function tileSeen(t){const b=t.o&&t.o.box;if(b){bx.min.set(b[0]-.7,b[2]-.7,b[4]-.7);bx.max.set(b[1]+.7,b[3]+.7,b[5]+.7)}else{bx.min.set(t.cx-t.half-1,t.lo-.5,t.cz-t.half-1);bx.max.set(t.cx+t.half+1,t.hi+3,t.cz+t.half+1)}return frustum.intersectsBox(bx)}
+function tileShape(t){t.lo=1e9;t.hi=-1e9;for(let j=0;j<=6;j++)for(let i=0;i<=6;i++){const h=H(t.cx+(i/3-1)*t.half,t.cz+(j/3-1)*t.half);if(h<t.lo)t.lo=h;if(h>t.hi)t.hi=h}for(const s of t.sub){s.lo=t.lo;s.hi=t.hi}}
+/* what is still to be painted of a tile, for the nearest of which is painted first: calls owe(tile, how soon) */
+function tileOwes(t,zf,owe){if(t.hi<-1e8)tileShape(t);if(t.hi<SEA-.4)return;const d=t.d=tileDist(t,true);
+ if(!t.o){if(d<LOWREACH*1.46||d<lowFar*1.46&&tileSeen(t))owe(t,d+15);return}
+ if(d*zf<NEARLOW)for(const s of t.sub)if(!s.o&&(s.d=tileDist(s,true))*zf<NEARLOW&&tileSeen(s))owe(s,s.d-20)}
+/* paint on it for a while; true when it is done */
+function paintTile(t,early){if(!t.work)t.work=hooks.herbs(t,t.k,early);const t1=performance.now()+WORKLOW;
+ try{do{const g=t.work.next();if(g.done){t.o=g.value||{M:null};t.work=null;return true}}while(performance.now()<t1);return false}
+ catch(e){console.error(e);t.o={M:null};t.work=null;return true}}   /* a tile that fails stays bare; the rest goes on */
+/* a tile in this frame: how many of its strokes are drawn, the nearer tiles over the further ones */
+function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o,d=t.d=tileDist(t),dw=tileDist(t,true);if(!o)return;
+ if(dw*zf>(t.k?NEARLOW*1.6:1e9)||dw>lowFar*1.75){dropTile(t);return}   /* by the whole tile, as when it was begun, or one with a few plants in its far corner would come and go */
+ if(o.M){const M=o.M,rk=o.rk,kp=keepAt(d*zf,RANKL);v=v&&d<lowFar*1.5&&tileSeen(t);let lo=0,hi=rk.length;while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<kp)lo=m+1;else hi=m}
+  M.visible=v&&lo>0;M.geometry.instanceCount=lo;M.coarse(d*zf<(t.k?8:16)?0:1);M.renderOrder=order}
+ for(const s of t.sub)showTile(s,v,zf,order+1e-4)}
 
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that follow */
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
  UNDER=!!w.under;SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
- for(const r of reg){for(const key of['l1','l2','pl','lw']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}}
+ for(const r of reg){for(const key of['l1','l2','pl','lw']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}for(const t of r.tiles){dropTile(t);t.hi=-1e9}}
  FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='cushion'?.6:l.def.kind==='grass'?.55:.3,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
  setLight();bakeShade();uploadHeights();paintTerrain();
  let base=0;for(const r of reg){r.off=r.rim&&!out;if(r.off){r.land=false;continue}regionShape(r);buildGround(r.k,0,G0,base,true,time);base+=N0}G0.n=base;g0M.sync();
  paintSky();paintFar();if(hooks.world)hooks.world(w,time)}
 
-const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
 function seen(r,mirrored){sph.center.set(r.cx,mirrored?2*SEA-r.cy:r.cy,r.cz);sph.radius=r.rad;return frustum.intersectsSphere(sph)}
 export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9;   /* under water: past this the water has hidden everything */
  const cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);cF[0]=Math.sin(cam.yaw)*cp;cF[1]=sp;cF[2]=-Math.cos(cam.yaw)*cp;
@@ -325,27 +355,31 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  U.uTime.value=time;U.uWash.value=smooth(0,2.2,time-T0);U.uTone.value=.2+.8*smooth(1.4,6.5,time-T0);
  const cosView=Math.cos(Math.min(1.5,Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.hypot(1,camera.aspect))+.06));
  if(hooks.step)hooks.step(dt,time,cosView);
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
+ lowFar=LOWREACH/Math.min(1,Math.max(zf/FULL,.5));LOWLOD.set(lowFar*.6,lowFar*.95);
  /* painting that is still owed: trees for every region, middle strokes for every region, fine strokes and low growth near the eye. A few each frame. */
  {const t0=performance.now(),early=time-T0<9;let n2=0,far2=null,fd=0;
   for(const r of reg){r.d=Math.hypot(r.cx-cam.x,r.cy-cam.y,r.cz-cam.z);if(r.l2){n2++;if(r.d>fd){fd=r.d;far2=r}}}
   for(let pass=0;pass<24&&performance.now()-t0<5;pass++){let best=null,bd=1e9,what=0;
-   for(const r of reg){if(r.off||r.d>sight+r.rad+40)continue;const w=!r.pl&&r.land&&hooks.plants?1:!r.l1?2:!r.l2&&r.d<70+r.rad*.3?3:!r.lw&&r.land&&hooks.low&&r.d<LOWREACH+r.rad?4:0;if(!w)continue;const d=r.d+(w===2?60:w===1?-40:0);if(d<bd){bd=d;best=r;what=w}}
+   for(const r of reg){if(r.off||r.d>sight+r.rad+40)continue;
+    if(!UNDER&&hooks.herbs&&r.land&&r.l1&&r.d<lowFar*1.5+r.rad)for(const t of r.tiles)tileOwes(t,zf,(s,d)=>{if(d<bd){bd=d;best=s;what=5}});
+    const w=!r.pl&&r.land&&hooks.plants?1:!r.l1?2:!r.l2&&r.d<70+r.rad*.3?3:UNDER&&!r.lw&&r.land&&hooks.low&&r.d<LOWREACH+r.rad?4:0;if(!w)continue;const d=r.d+(w===2?60:w===1?-40:0);if(d<bd){bd=d;best=r;what=w}}
    if(!best)break;
-   if(what===1)best.pl=hooks.plants(best,early,time);else if(what===2)best.l1=fineLayer(best,1,time);else if(what===3){best.l2=fineLayer(best,2,time);n2++}else best.lw=hooks.low(best,early,time)}
+   if(what===5){if(!paintTile(best,early))break}else if(what===1)best.pl=hooks.plants(best,early,time);else if(what===2)best.l1=fineLayer(best,1,time);else if(what===3){best.l2=fineLayer(best,2,time);n2++}else best.lw=hooks.low(best,early,time)}
   if(n2>26&&far2&&far2.d>120){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
  /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer. */
- const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
  for(const r of reg)if(r.pl)ranked(r,zf);
  /* the mirror image: the same world upside down, seen with the same eye */
  if(!UNDER){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);g0M.coarse(1);if(hooks.mirror)hooks.mirror(true);
- for(const r of reg){if(r.off)continue;const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.lw)for(const M of r.lw.Ms)M.visible=false;
+ for(const r of reg){if(r.off)continue;const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.lw)for(const M of r.lw.Ms)M.visible=false;for(const t of r.tiles){if(t.o&&t.o.M)t.o.M.visible=false;for(const s of t.sub)if(s.o&&s.o.M)s.o.M.visible=false}
   if(r.pl){const[tm,sm]=r.pl.Ms;tm.visible=v&&r.d<300;tm.coarse(2);sm.visible=false}}
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
   if(r.pl){const[tm,sm]=r.pl.Ms;tm.visible=v;tm.coarse(r.d*zf<85?0:r.d*zf<190?1:2);sm.visible=v&&r.d<330}
-  if(r.lw)for(const M of r.lw.Ms){M.visible=v&&r.d<LOWREACH+r.rad;M.coarse(r.d*zf<40?0:1)}}
+  if(r.lw)for(const M of r.lw.Ms){M.visible=v&&r.d<LOWREACH+r.rad;M.coarse(r.d*zf<40?0:1)}
+  if(!UNDER)for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}
 export const debug={renderer,scene,camera,reg,U,LOOKS,picture,mirror,layers:{SKY,G0,WATER,FARL}};
