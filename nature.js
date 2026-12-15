@@ -9,7 +9,8 @@
 // An animal: form (quad, flock, soar, wader, swim, whale, dolphin; under water school, glide, jelly), hab (where its group lives:
 //   meadow, wood, crag, shore, shallows, water, channel, sea), n (how many in a group), groups (how many groups), needs (a bird of the
 //   air that keeps to the water: which water), and what its form needs.
-// A part of the Earth: its seasons and looks, the shapes its worlds can have (layouts, with a title for each), how many kinds a world
+// A part of the Earth: its seasons and looks (a season's away: the kinds of its list that are not there then: birds that have flown,
+//   animals asleep for the winter, whales in other seas; a kind's when does the same for every part it lives in), the shapes its worlds can have (layouts, with a title for each), how many kinds a world
 //   takes (treeN, shrubN, flowerN, faunaN), and under (for the sea: how deep the water is over the floor, how fast the light goes out).
 
 const G=(r,g,b)=>[r,g,b];
@@ -703,7 +704,7 @@ for(const k of ['polarbear','brownbear','blackbear','moonbear','wolf','arcticwol
 /* lean: how little grows in a region, 0 to 1. Lean land feeds few animals; so does any land under snow */
 export const BIOMES={
  boreal:{title:'Boreal lake country',where:'the taiga of the north',seasons:{summer:3,autumn:3,winter:1.6},
-  season:{summer:{name:'midsummer'},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)}},winter:{name:'deep winter',snow:1,looks:{silver:2,rose:2,jade:1}}},
+  season:{summer:{name:'midsummer'},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)}},winter:{name:'deep winter',snow:1,looks:{silver:2,rose:2,jade:1},away:['brownbear','whooper','loon','crane','beangoose','mallard','goldeneye','osprey','minke']}},
   layouts:{lakes:2,archipelago:1.2,island:.5,bay:.8,coast:.8,plain:1,hills:1.2,river:1.5,wetland:1.2,delta:.6,valley:.6},
   titles:{coast:'Taiga shore',plain:'Taiga and mire',hills:'Forest hills of the north',river:'Taiga river',wetland:'Northern mire',delta:'Delta in the taiga',valley:'Mountain valley of the north'},
   hill:[7,16],looks:{golden:1.2,rose:1,silver:1.3,ember:.8,jade:1.1},
@@ -712,7 +713,7 @@ export const BIOMES={
   low:['grass','tuftedhair','reed','fireweed','cottongrass','heather','lingonberry','cloudberry','globeflower','cranesbill','bilberry','harebell'],
   fauna:['moose','reindeer','brownbear','whooper','loon','crane','beangoose','eagle','raven','mallard','wolf','redfox','mountainhare','lynx','osprey','goldeneye','tern','minke'],faunaN:[7,11]},
  temperate:{title:'Oak and heath coast',where:'the Atlantic side of Europe',seasons:{spring:3,summer:3,autumn:3,winter:.8},
-  season:{spring:{name:'spring',ground:{grassA:G(.2,.38,.08),grassB:G(.3,.42,.1)}},summer:{name:'high summer'},autumn:{name:'autumn',ground:{grassA:G(.3,.3,.09),grassB:G(.44,.3,.1)}},winter:{name:'winter',snow:.75,looks:{silver:2,rose:2}}},
+  season:{spring:{name:'spring',ground:{grassA:G(.2,.38,.08),grassB:G(.3,.42,.1)}},summer:{name:'high summer'},autumn:{name:'autumn',ground:{grassA:G(.3,.3,.09),grassB:G(.44,.3,.1)}},winter:{name:'winter',snow:.75,looks:{silver:2,rose:2},away:['spoonbill']}},
   layouts:{island:.6,bay:1,lakes:.8,archipelago:.5,coast:1,plain:2,hills:2,river:1.4,delta:.7,wetland:.6},
   titles:{plain:'Meadows',hills:'Rolling hills',river:'River meadows',delta:'River delta',wetland:'Fen and reed',coast:'Oak and heath shore'},
   hill:[7,16],looks:{golden:1.3,rose:1,silver:1.4,ember:.7,jade:.9},
@@ -737,7 +738,7 @@ export const BIOMES={
   low:['beachgrass','swordfern','morningglory','beachdaisy','beachpea','beachlily','nohu'],flowerN:[3,5],
   fauna:['pelican','frigatebird','whitetern','amflamingo','egret','dolphin','humpback','booby','tropicbird','sootytern','noddy','reefheron','goldenplover','spinner'],faunaN:[7,10]},
  mediterranean:{title:'Cypress and olive shore',where:'the Mediterranean',seasons:{spring:2.5,summer:3,autumn:1.5},
-  season:{spring:{name:'spring',ground:{grassA:G(.3,.42,.12),grassB:G(.42,.44,.15)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.46,.42,.19),grassB:G(.38,.38,.15)}}},
+  season:{spring:{name:'spring',ground:{grassA:G(.3,.42,.12),grassB:G(.42,.44,.15)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.46,.42,.19),grassB:G(.38,.38,.15)},away:['swift','whitestork','kite','stilt']}},
   layouts:{bay:1.6,island:1,archipelago:1.2,coast:1.4,hills:1.6,river:.6,delta:.7,plain:.6},
   titles:{hills:'Olive hills',river:'River among olive hills',delta:'Delta of reeds and salt',plain:'Plain of olives and wheat'},
   hill:[9,19],looks:{golden:2,rose:1.2,silver:1,ember:1,jade:.6,azure:1.4},
@@ -745,7 +746,7 @@ export const BIOMES={
   trees:['cypress','stonepine','olive','holmoak','almond','datepalm','aleppopine','corkoak','carob','fig','arbutus','judas','plane','pomegranate'],treeN:[5,8],shrubs:['broom','oleander','myrtle','rockrose','mastic','rosemary','treespurge'],
   low:['fescue','wildoat','reed','giantreed','lavender','poppy','wildfennel','oxeye','crowndaisy','asphodel','seadaffodil','thyme','crownanemone','cyclamen','seasquill','borage'],flowerN:[5,7],
   fauna:['flamingo','camargue','krikri','yellowgull','swift','whitestork','kite','dolphin','fallow','boar','mouflon','goldenjackal','griffon','eleonora','beeeater','shearwater','cormorant','littleegret','stilt','glossyibis','finwhale','mallard'],faunaN:[8,12]},
- desert:{lean:.6,title:'Desert shore',where:'the Sonoran Desert',seasons:{spring:2.5,summer:2},season:{spring:{name:'desert spring'},summer:{name:'summer'}},
+ desert:{lean:.6,title:'Desert shore',where:'the Sonoran Desert',seasons:{spring:2.5,summer:2},season:{spring:{name:'desert spring'},summer:{name:'summer',away:['graywhale']}},
   layouts:{bay:1.2,island:.6,lakes:.3,coast:1.4,plain:1.2,hills:1.2,river:.6,valley:.5},
   titles:{plain:'Desert plain',hills:'Desert hills',river:'Desert river',valley:'Desert basin among mountains'},
   hill:[8,18],looks:{golden:2,ember:1.6,rose:1.2,jade:.7,silver:.6},
@@ -754,7 +755,8 @@ export const BIOMES={
   low:['bunchgrass','bushmuhly','marigold','desertlupine','goldpoppy','sandverbena','duneprimrose','owlsclover','globemallow','penstemon','chicory'],
   fauna:['bighorn','muledeer','coyote','turkeyvulture','pelican','graywhale','hawk','egret','javelina','pronghorn','kitfox','jackrabbit','bobcat','roadrunner','whitewingeddove','redtail','heermann','bluefooted','frigatebird','greatblue','reddishegret','osprey','dolphin'],faunaN:[8,12]},
  tundra:{lean:.4,title:'Arctic tundra',where:'the shore of the polar sea',seasons:{summer:2.5,autumn:2.5,winter:1.4},
-  season:{summer:{name:'brief summer'},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)}},winter:{name:'polar winter',snow:1,looks:{rose:2,silver:1.6,jade:1.4},away:['sandhill','snowgoose','tern','jaeger','brant','dunlin','tundraswan','redthroated']}},
+  season:{summer:{name:'brief summer'},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)}},winter:{name:'polar winter',snow:1,looks:{rose:2,silver:1.6,jade:1.4},
+   away:['sandhill','snowgoose','tern','jaeger','brant','dunlin','tundraswan','redthroated','eider','kingeider','longtail','glaucous','snowbunting','beluga','bowhead','narwhal']}},
   layouts:{lakes:1.4,archipelago:.8,bay:1,island:.4,coast:1.2,plain:1.4,wetland:1.4,delta:.8,river:.8,hills:.6},
   titles:{plain:'Open tundra',wetland:'Tundra ponds',delta:'Arctic delta',river:'Tundra river',hills:'Tundra hills'},
   hill:[4,11],looks:{rose:1.4,silver:1.2,golden:1,jade:1.3,ember:.8},
@@ -763,7 +765,7 @@ export const BIOMES={
   low:['sedge','arcticgrass','cottongrass','saxifrage','arcticpoppy','mosscampion','avens','arcticlupine','lousewort','riverbeauty','reindeerlichen','bistort'],
   fauna:['caribou','muskox','polarbear','arcticfox','snowgoose','tern','beluga','bowhead','eider','raven','arctichare','arcticwolf','snowyowl','gyrfalcon','tundraswan','kingeider','longtail','redthroated','sandhill','jaeger','snowbunting','brant','narwhal','glaucous','dunlin'],faunaN:[8,12]},
  japan:{title:'Maple and cherry hills',where:'the islands of Japan',seasons:{spring:3,summer:1.6,autumn:3,winter:1.4},
-  season:{spring:{name:'cherry blossom',ground:{grassA:G(.22,.38,.09),grassB:G(.3,.42,.12)}},summer:{name:'summer'},autumn:{name:'maple season',ground:{grassA:G(.2,.31,.09),grassB:G(.3,.34,.11)}},winter:{name:'snow country',snow:1,looks:{silver:2,rose:2,jade:1}}},
+  season:{spring:{name:'cherry blossom',ground:{grassA:G(.22,.38,.09),grassB:G(.3,.42,.12)}},summer:{name:'summer',away:['whooper','whitefront','beangoose']},autumn:{name:'maple season',ground:{grassA:G(.2,.31,.09),grassB:G(.3,.34,.11)}},winter:{name:'snow country',snow:1,looks:{silver:2,rose:2,jade:1},away:['moonbear']}},
   layouts:{archipelago:1.4,bay:1.2,island:.8,lakes:.6,coast:1,hills:1.6,river:1.2,valley:1,plain:.5},
   titles:{coast:'Pine shore',hills:'Maple and cherry hill country',river:'River among maples',valley:'Mountain valley of Japan',plain:'Fields and groves'},
   hill:[9,19],looks:{rose:1.5,silver:1.3,golden:1.2,jade:1.2,ember:.7},
@@ -772,7 +774,8 @@ export const BIOMES={
   low:['grass','sasa','reed','iris','susuki','spiderlily','nanohana','kikyo','katakuri','jprimrose','ominaeshi','kisuge','mizubasho','nogiku'],
   fauna:['redcrowned','sika','whooper','mandarin','kite','egret','heron','macaque','serow','redfox','moonbear','tanuki','stellers','whitenaped','toki','whitefront','blacktailedgull','jcrow','spotbill','cormorant','whitesided','beangoose'],faunaN:[8,12]},
  prairie:{title:'Prairie and aspen parkland',where:'the Great Plains',seasons:{spring:2,summer:2.5,autumn:3,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.3,.4,.11),grassB:G(.4,.42,.14)}},summer:{name:'summer'},autumn:{name:'fall',ground:{grassA:G(.64,.47,.18),grassB:G(.56,.36,.13)}},winter:{name:'winter',snow:.8,looks:{silver:2,rose:2}}},
+  season:{spring:{name:'spring',ground:{grassA:G(.3,.4,.11),grassB:G(.4,.42,.14)}},summer:{name:'summer',away:['snowgoose','whooping']},autumn:{name:'fall',ground:{grassA:G(.64,.47,.18),grassB:G(.56,.36,.13)}},winter:{name:'winter',snow:.8,looks:{silver:2,rose:2},
+   away:['sandhill','whooping','snowgoose','ampelican','greatblue','avocet','franklin','teal','pintail','redwing','swainson','turkeyvulture','blackbear']}},
   layouts:{lakes:1.6,bay:.3,island:.2,plain:2.4,hills:1.6,river:1.6,wetland:1,valley:.6},
   titles:{plain:'Open prairie',hills:'Prairie hills',river:'Prairie river',wetland:'Prairie potholes',valley:'Valley under the Rockies'},
   hill:[4,12],looks:{golden:1.8,ember:1.2,rose:1,silver:1,jade:.7},
@@ -781,14 +784,14 @@ export const BIOMES={
   low:['bluestem','bluegrama','reed','bulrush','lupine','paintbrush','sunflower','goldenrod','coneflower','blazingstar','prairiesmoke','blanketflower','pasque','bergamot','smoothaster'],flowerN:[5,7],
   fauna:['bison','pronghorn','elk','baldeagle','sandhill','canadagoose','trumpeter','coyote','mallard','whitetail','muledeer','swiftfox','wolf','moose','blackbear','redtail','swainson','goldeneagle','ampelican','greatblue','avocet','snowgoose','whooping','redwing','franklin','teal','pintail','turkeyvulture'],faunaN:[8,12]},
  alpine:{title:'Alpine valley',where:'the Alps',seasons:{spring:2,summer:3,autumn:2.5,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,looks:{silver:2,rose:2,azure:1}}},
+  season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,looks:{silver:2,rose:2,azure:1},away:['marmot','brownbear','griffon']}},
   layouts:{valley:3,hills:.8,river:.5},titles:{hills:'Alpine pasture',river:'River in the foothills'},
   hill:[8,16],looks:{golden:1.2,rose:1.3,silver:1.4,azure:1.6,jade:.8,ember:.6},
   ground:{sand:G(.56,.52,.44),rock:G(.36,.35,.35),rock2:G(.5,.48,.46),grassA:G(.18,.34,.08),grassB:G(.28,.36,.1)},far:[2,5],cover:.9,woodAt:.47,boulders:70,
   trees:['spruce','eularch','arolla','silverfir','beech','sycamore','rowan','birch','greyalder'],treeN:[4,7],shrubs:['mugo','greenalder','alpenrose','juniper'],
   low:['alpinegrass','grass','cottongrass','heather','mosscampion','globeflower','bilberry','gentian','alpinepasque','arnica','edelweiss','alpineaster','crocus','forgetmenot','yellowgentian','bellflower'],flowerN:[5,7],
   fauna:['ibex','chamois','reddeer','roe','marmot','brownbear','wolf','redfox','mountainhare','lynx','goldeneagle','lammergeier','griffon','chough','alpineswift','raven','mallard','tuftedduck','muteswan','heron'],faunaN:[8,12]},
- mangrove:{title:'Mangrove forest',where:'the Sundarbans',seasons:{dry:2,wet:2},season:{dry:{name:'cool dry season'},wet:{name:'monsoon',looks:{silver:2,jade:2}}},
+ mangrove:{title:'Mangrove forest',where:'the Sundarbans',seasons:{dry:2,wet:2},season:{dry:{name:'cool dry season'},wet:{name:'monsoon',looks:{silver:2,jade:2},away:['osprey','spotpelican','brownheadedgull']}},
   layouts:{wetland:2.2,delta:1.5,coast:.8,archipelago:.5},titles:{delta:'Mangrove delta',coast:'Mangrove shore',archipelago:'Mangrove islands'},
   hill:[1,3],looks:{jade:1.5,silver:1.3,golden:1.3,rose:1,ember:.8,azure:1},
   ground:{sand:G(.4,.34,.26),rock:G(.3,.26,.22),rock2:G(.38,.33,.27),grassA:G(.16,.3,.08),grassB:G(.26,.32,.11),water:G(.03,.06,.045),bed:G(.26,.22,.16)},far:[0,1],cover:1.5,woodAt:.3,wind:.8,

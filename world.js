@@ -213,7 +213,7 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
    if(ok&&(!d||fed(d,hab,x,z,rr)))return[x,z]}
   return null};
  const has={},can=hab=>hab in has?has[hab]:(has[hab]=!!find(hab));
- const gone=(B.season[W.season]||{}).away||[];   /* the birds that leave for the winter */
+ const gone=(B.season[W.season]||{}).away||[];   /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
  const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
   if(d.needs&&!can(d.needs))continue;

@@ -44,7 +44,9 @@ ducks on the water, whales and dolphins out at sea; under water corals, sea fans
 jellyfish. All of them are real species; `nature.js` is the list. Herds stand where their food grows: grazers on the grass, not on
 the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs.
 A world takes some of its region's kinds: about eight trees
-and shrubs, six grasses and flowers and ten animals. In winter the herds graze where they have scraped the snow away with a
+and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
+sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.
+The herds that stay graze where they have scraped the snow away with a
 hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. Waders stalk through the
 shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes slowly, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
