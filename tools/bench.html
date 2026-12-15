@@ -28,5 +28,6 @@ function fps(w,k,secs){return new Promise(res=>{const ts=[];function tick(t){ts.
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
   let r=s+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
   for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}
+ f.src='about:blank';   /* a world left open would go on painting, and slow whatever is measured next */
  say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+(mp?' mp='+mp:'')+' | '+out.join(' | '))})();
 </script></body></html>
