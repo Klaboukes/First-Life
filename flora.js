@@ -1,31 +1,42 @@
 // What grows: trees and shrubs as masses of leaf, each kind in the form it has on Earth, their shadows on the ground,
 // and the low growth of the meadow: grass that leans with the wind, reeds along the water, flowers in fields.
 // Under water the same hands paint what stands on the sea floor: corals, sea fans, sponges, kelp, sea grass.
-// Every form is a handful of strokes: a trunk, limbs, and dabs of leaf lit as one body.
+// Every form is a handful of strokes: a trunk, limbs, and dabs of leaf lit as one body. The trees with a crown on a trunk (broadleaf,
+// birch, pine, spruce and fir, umbrella thorn, baobab) are built and painted in trees.js.
 import * as THREE from 'three';
-import {RS,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from './world.js';
+import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from './world.js';
 import {NF,layer,put,lie,more,strokeMesh,strokeMat} from './brush.js';
-import {W,T0,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,add,mad,norm,LOWREACH,RANKD} from './paint.js';
+import {tree} from './trees.js';
+import {W,T0,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,add,mad,norm,LOWREACH,RANKD,reg,scene} from './paint.js';
+import {FLORA} from './nature.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.','RANK'],{uniforms:{uRank:{value:RANKD}}}),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
 const lowMat=strokeMat(COMMON,['WORLD','LENS 1.','THIN'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(LOWREACH*.6,LOWREACH*.95)}}});
 const SNOWC=[.92,.92,.97];
 
 /* the stroke being put down: into layer TL, at the second PB, with dice of the plant's own. RK: what the stroke is to the plant's form,
-   0 its body (a trunk, the one dark stroke of a conifer or a cypress), 1 what shows of it (a dab of leaf or a light on it, the dark heart
-   of a mass of leaf, a bough, a bare limb, twigs), .7 blossom, which goes a little later, 2 a small touch, a little sooner, 2.5 a limb inside
-   a crown, which shows only where the leaf has gone, so it goes first. Far off the body stays and the rest thins out */
+   0 its body (a trunk, the one dark stroke of a conifer or a cypress), .5 a mass of a crown blocked in, which stays nearly as long,
+   1 what shows of it (a dab of leaf or a light on it, the dark heart of a mass of leaf, a bough, a bare limb, twigs), .7 blossom, which goes
+   a little later, 2 a small touch, a little sooner, 2.5 a limb inside a crown, which shows only where the leaf has gone, so it goes first,
+   3 a touch seen only near by, first of all. Far off the body stays and the rest thins out */
 let TL=null,SL=null,PB=0,pr=Math.random,RK=1;
 const q=(a,b)=>a+(b-a)*pr();
+/* the brush lent to trees.js: a stroke with its rank, and this plant's dice */
+const brush=(rk,a,m,b,w,c1,c2,sh,dry,s0,s2,tr,gl)=>{RK=rk;return PS(a,m,b,w,c1,c2,sh,dry,s0,s2,tr,gl)},dice=()=>pr();
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.15){const k=1.15/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
 function PS(p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow){const i=put(TL,p0[0],p0[1],p0[2],pm[0],pm[1],pm[2],p2[0],p2[1],p2[2],w,cap(c1),cap(c2),shape,PB,dry,1,pr());more(TL,i,s0||0,s2||0,trans||0,glow||0);TL.a[i+28]=RK;PB+=.014;return i}
 /* the strokes of one plant, from..TL.n, get their ranks: the body first, then the rest in an order of the plant's own dice that mixes
    them, so that a far tree keeps some of each and the colour of the woods stays what it was (with the dark hearts kept first the far
-   woods went dark). The ranks run evenly from 0 to 1, so that a plant that keeps a third keeps a third of its strokes.
+   woods went dark). The ranks run evenly from 0 to 1, so that a plant that keeps a third keeps a third of its strokes. A plant of many
+   strokes (a tree of trees.js) keeps no more than KF far off: its first KF share the ranks up to the least that is kept, the rest the others.
+   .5: a mass of a crown blocked in (trees.js), kept right after the body, so that a far crown keeps its outline. 3: a touch that only shows
+   near by (a tree's fine touches), which goes first of all.
    Slot 29: 1 where a stroke may grow broader as the others go (not the body: a conifer would grow fat) */
+const KF=16;
 function ranks(from){const a=TL.a,n=TL.n-from,s=[];if(n<1)return;
- for(let j=0;j<n;j++){const c=a[(from+j)*NF+28];s.push([c<.4?pr()*.1:c<.8?.8+pr()*.8:c<1.5?.8+pr():c<2.2?.85+pr():1.2+pr(),j])}
- s.sort((x,y)=>x[0]-y[0]);for(let k=0;k<n;k++){const o=(from+s[k][1])*NF;a[o+29]=s[k][0]<.5?0:1;a[o+28]=(k+.5)/n}}
+ for(let j=0;j<n;j++){const c=a[(from+j)*NF+28];s.push([c<.4?pr()*.1:c<.6?.5+pr()*.1:c<.8?.8+pr()*.8:c<1.5?.8+pr():c<2.2?.85+pr():c<2.8?1.2+pr():2.2+pr(),j])}
+ const z=RANKD.z,k0=Math.min(n*z,KF);
+ s.sort((x,y)=>x[0]-y[0]);for(let k=0;k<n;k++){const o=(from+s[k][1])*NF;a[o+29]=s[k][0]<.5?0:1;a[o+28]=k<k0?(k+.5)/k0*z:z+(k-k0+.5)/(n-k0)*(1-z)}}
 /* a region's strokes in order of rank, so that it can draw only the first of them; the ranks, sorted, go with the mesh */
 function byRank(L){const n=L.n,a=L.a,o=new Uint32Array(n).map((_,i)=>i),b=new Float32Array(L.max*NF),rk=new Float32Array(n);
  o.sort((x,y)=>a[x*NF+28]-a[y*NF+28]);for(let k=0;k<n;k++){b.set(a.subarray(o[k]*NF,o[k]*NF+NF),k*NF);rk[k]=b[k*NF+28]}L.a=b;return rk}
@@ -61,26 +72,9 @@ function mass(c,rx,ry,n,alb,sv,sw,o={}){const R=o.r||Math.min(rx,ry*1.5)*(o.size
 function twigs(c,r,bark,sv,sw,n=5){const bk=lit([bark[0]*1.3+.03,bark[1]*1.3+.03,bark[2]*1.3+.04],[0,.6,0],sv,c[1]),rk=RK;RK=1;
  for(let i=0;i<n;i++){const a=pr()*TAU,up=q(.2,1),l=r*q(.7,1.2),e=[c[0]+Math.cos(a)*l*(1-up*.5),c[1]+l*up*.9,c[2]+Math.sin(a)*l*(1-up*.5)];
   PS([c[0],c[1]-r*.3,c[2]],[(c[0]+e[0])/2+q(-.1,.1)*r,(c[1]+e[1])/2,(c[2]+e[2])/2],e,.06+r*.02,vary(bk,.2),mul(bk,1.3),1,.5,sw*.5,sw*1.4,0,0)}RK=rk}
-/* snow lying on a mass */
-function snowCap(c,rx,ry,sv,sw){const sn=lit(SNOWC,[SUNH[0]*.3,.9,SUNH[2]*.3],sv,c[1]);
- for(let i=0;i<3;i++){const a=pr()*TAU,o=rx*q(0,.6),p=[c[0]+Math.cos(a)*o,c[1]+ry*q(.5,.85),c[2]+Math.sin(a)*o],ta=pr()*TAU,l=rx*q(.3,.5);
-  PS([p[0]-Math.cos(ta)*l,p[1],p[2]-Math.sin(ta)*l],[p[0],p[1]+l*.12,p[2]],[p[0]+Math.cos(ta)*l,p[1],p[2]+Math.sin(ta)*l],l*.55,sn,mul(sn,1.08),3,.4,sw*.8,sw,0,0)}}
-
 /* THE FORMS. Each paints one plant at (x, y, z), h high. f is the kind as this world has it (its leaf and bloom for the season),
    sv how much sun the place gets, den how thick the wood is round it (the lower parts of a tree in a wood are in shade). */
 const FORMS={
- /* a conifer: tiers of drooping boughs that narrow to a point */
- spire(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),sw=h*.01,top=[x+q(-.015,.015)*h,y+h,z+q(-.015,.015)*h],r0=h*d.w*q(.9,1.15),n=d.tiers+Math.floor(pr()*2),a0=pr()*TAU;
-  trunk([x,y-.3,z],[x,y+h*(leaf?.1:.5),z],leaf?[x,y+h*.2,z]:top,h*.03+.12,sw*.3,sv,d.trunk);
-  if(!leaf){for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(.2,.95,t),r=r0*(1-t*.85);for(let i=0;i<2;i++){const a=a0+k*2.4+i*Math.PI+q(-.4,.4),bk=lit(d.trunk,[0,.5,0],sv,yy,1.3);
-    PS([x,yy,z],[x+Math.cos(a)*r*.5,yy+r*.1,z+Math.sin(a)*r*.5],[x+Math.cos(a)*r,yy-r*.1,z+Math.sin(a)*r],.07+h*.004,bk,mul(bk,1.3),1,.5,sw*t,sw*t*1.5,0,0)}}return}
-  /* the body of the tree: one dark stroke, broad at the foot and pointed at the top; then the boughs on it, tier on tier */
-  {const dk=lit(leaf,[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*(.55-.2*den),y+h*.5,.8);RK=0;PS([x,y+h*.1,z],[x,y+h*.52,z],[top[0],y+h*1.02,top[2]],r0*(d.airy?1.5:2.1),dk,vary(mul(dk,1.2),.15),1,d.airy?.55:.3,0,sw*1.6,.15,0);RK=1}
-  for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(.16,.92,t),r=r0*(1-t*.84)*q(.85,1.12),m=t<.5?4:3,sh=sv*(1-.45*den*(1-t));
-   for(let i=0;i<m;i++){const a=a0+k*1.9+i/m*TAU+q(-.3,.3),dx=Math.cos(a),dz=Math.sin(a),col=lit(leaf,[dx*.75,.5,dz*.75],sh,yy,q(.84,1.16));
-    PS([x+dx*r*.1,yy+r*.3,z+dz*r*.1],[x+dx*r*.6,yy+r*.12,z+dz*r*.6],[x+dx*r*.98,yy-r*.36,z+dz*r*.98],r*(d.airy?.5:.7),col,vary(mul(col,1.2),.2),d.airy?2:0,.55,sw*t,sw*t*1.6,.25,0);
-    if(W.snow&&i%2===0){const sn=lit(SNOWC,[dx*.4,.9,dz*.4],sh,yy);PS([x+dx*r*.1,yy+r*.44,z+dz*r*.1],[x+dx*r*.5,yy+r*.32,z+dz*r*.5],[x+dx*r*.85,yy-r*.08,z+dz*r*.85],r*.4,sn,mul(sn,1.1),2,.5,sw*t,sw*t*1.6,0,0)}}}
-  const col=lit(leaf,[SUNH[0]*.5,.7,SUNH[2]*.5],sv,y+h);RK=0;PS([x,y+h*.84,z],[top[0],y+h*.94,top[2]],[top[0],y+h*1.03,top[2]],r0*.3,col,mul(col,1.2),2,.4,sw*.8,sw*1.6,.25,0)},
  /* a cypress: one dark flame */
  column(x,y,z,h,f,sv){const leaf=one(f.leaf),d=f.def,r=h*d.w*q(.9,1.2),sw=h*.008,lean=q(-.02,.02)*h;
   trunk([x,y-.3,z],[x,y+h*.04,z],[x,y+h*.09,z],h*.02+.1,0,sv,d.trunk);
@@ -89,40 +83,7 @@ const FORMS={
   PS([x+SUNH[0]*r*.5,y+h*.08,z+SUNH[2]*r*.5],[x+SUNH[0]*r*.6+lean*.4,y+h*.5,z+SUNH[2]*r*.6],[x+lean+SUNH[0]*r*.1,y+h*.96,z+SUNH[2]*r*.1],r*1.1,lt,mul(lt,1.25),2,.45,0,sw*2,.3,0);
   RK=2;for(let i=0;i<5;i++){const t=q(.1,.82),a=pr()*TAU,o=r*q(.3,.8),c=lit(leaf,[Math.cos(a)*.7,.5,Math.sin(a)*.7],sv,y+h*t,q(.85,1.2)),bx=x+lean*t+Math.cos(a)*o,bz=z+Math.sin(a)*o;
    PS([bx,y+h*t,bz],[bx,y+h*(t+.07),bz],[bx-Math.cos(a)*o*.4,y+h*Math.min(t+.16,1),bz-Math.sin(a)*o*.4],r*.9,c,mul(c,1.2),1,.5,sw*t,sw*t*2,.3,0)}},
- /* a broadleaf tree: a trunk, limbs, a crown of several rounded masses; bare in winter, in blossom in spring where it is that kind */
- round(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),bloom=one(f.bloom),r=h*d.w*q(.85,1.1),th=h*q(.28,.4),lx=q(-.06,.06)*h,lz=q(-.06,.06)*h,sw=h*.012,top=[x+lx,y+th+r*.3,z+lz];
-  trunk([x,y-.3,z],[x+lx*.5+(d.gnarl?q(-.5,.5):0),y+th*.55,z+lz*.5],top,h*.045+.14+(d.gnarl?.1:0),sw*.3,sv,d.trunk);
-  /* a mangrove stands on roots that arch out of its trunk and down into the mud */
-  if(d.stilts){const bk=lit(d.trunk,[0,.3,0],sv*.7,y+1),n=4+Math.floor(pr()*3);
-   for(let i=0;i<n;i++){const a=pr()*TAU,o=h*q(.1,.2),y0=y+th*q(.35,.8),ex=x+Math.cos(a)*o,ez=z+Math.sin(a)*o;PS([x+lx*.4,y0,z+lz*.4],[x+Math.cos(a)*o*.75,y0-th*.04,z+Math.sin(a)*o*.75],[ex,Math.min(y,H(ex,ez))-.4,ez],h*.012+.07,bk,mul(bk,1.3),1,.4,0,0,0,0)}}
-  const cy=y+h-r*.78,nL=3+Math.floor(pr()*3),a0=pr()*TAU,lf=leaf&&vary(leaf,.16);
-  for(let k=0;k<nL;k++){const a=a0+k/nL*TAU+q(-.3,.3),o=k?r*q(.38,.6):0,c=[x+lx+Math.cos(a)*o,cy+(k?q(-.25,.3):.35)*r,z+lz+Math.sin(a)*o],lr=r*(k?q(.5,.66):.7);
-   if(k&&(k<3||!leaf)){const bk=lit(d.trunk,[-SUNH[0],.2,-SUNH[2]],sv,c[1]);RK=leaf?2.5:1;PS(top,[(top[0]+c[0])/2,(top[1]+c[1])/2-r*.1,(top[2]+c[2])/2],c,h*.02+.08,bk,mul(bk,1.3),1,.4,sw*.3,sw*.8,0,0);RK=1}
-   if(leaf){mass(c,lr,lr*.8,d.airy?3:5,lf,sv*(1-.35*den*(k?1:0)),sw,{size:d.airy?.5:.66,core:d.airy?0:1});
-    if(bloom)mass(c,lr,lr*.8,d.airy?3:4,bloom,sv,sw,{size:.45,lights:1,trans:.25,glow:.2,core:0})}
-   /* bare wood, and on some kinds the blossom or the fruit before the leaf */
-   else{twigs(c,lr,d.trunk,sv,sw);if(bloom)mass(c,lr,lr*.8,3,bloom,sv,sw,{size:.4,lights:1,trans:.25,glow:.25,core:0})}
-   if(W.snow&&(d.leaf.all||!leaf)&&k<2)snowCap(c,lr,lr*.6,sv,sw)}},
- /* a birch or an aspen: a slender pale trunk with dark marks, a light crown that hangs */
- birch(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),sw=h*.016,lx=q(-.07,.07)*h,lz=q(-.07,.07)*h,top=[x+lx,y+h*.94,z+lz],mid=[x+lx*.35+q(-.03,.03)*h,y+h*.5,z+lz*.35],w=h*.022+.1;
-  const wt=lit(d.trunk,[SUNH[0]*.5,.4,SUNH[2]*.5],sv,mid[1]),dk=lit(d.trunk2,[0,.5,0],sv,mid[1]);
-  RK=0;PS([x,y-.3,z],mid,top,w,wt,mix3(wt,dk,.75),1,.35,0,sw,0,0);RK=1;
-  const c=[top[0]*.6+x*.4,y+h*.7,top[2]*.6+z*.4],rx=h*d.w*q(.9,1.15),ry=h*.3;
-  if(leaf){const lf=vary(leaf,.14);mass(c,rx,ry,11,lf,sv*(1-.3*den),sw*1.3,{size:.62,lights:4,trans:.45});
-   for(let i=0;i<3;i++){const a=pr()*TAU,o=rx*q(.5,.9),bx=c[0]+Math.cos(a)*o,bz=c[2]+Math.sin(a)*o,yy=c[1]-ry*q(.2,.6),col=lit(lf,[Math.cos(a)*.6,.5,Math.sin(a)*.6],sv,yy,q(.9,1.2));
-    PS([bx,yy+ry*.3,bz],[bx,yy,bz],[bx+q(-.2,.2),yy-ry*.45,bz],rx*.34,col,mul(col,1.2),1,.5,sw*.6,sw*1.8,.45,0)}}
-  else twigs(c,rx*1.2,[.2,.14,.12],sv,sw,7)},
- /* a pine: a bare trunk, warm where the sun is on it, and flat clouds of needles high up; one wide dome for a stone pine, a leaning one for a shore pine */
- pine(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),sw=h*.01,ln=d.lean?q(.12,.3)*(pr()<.5?-1:1):q(-.05,.05),la=pr()*TAU,lx=Math.cos(la)*ln*h,lz=Math.sin(la)*ln*h;
-  const top=[x+lx,y+h*.9,z+lz],mid=[x+lx*(d.lean?.15:.5),y+h*.5,z+lz*(d.lean?.15:.5)];
-  trunk([x,y-.3,z],mid,top,h*.035+.14,sw*.3,sv,d.trunk,d.trunk2);
-  const nL=d.lobes+(d.lobes>1&&pr()<.5?1:0),R=h*d.w;
-  for(let k=0;k<nL;k++){const t=nL>1?k/(nL-1):1,a=pr()*TAU,o=nL>1?R*q(.25,.6)*(1-t*.5):0,rx=nL>1?R*q(.5,.75)*(1-t*.25):R*q(.9,1.1),ry=rx*(d.flat?.34:d.deep?.6:.42);
-   const c=[top[0]+Math.cos(a)*o-lx*(1-t)*.3,y+h*lerp(d.deep?.5:.66,.93,t)-(nL>1?0:ry*.2),top[2]+Math.sin(a)*o-lz*(1-t)*.3];
-   if(nL>1&&o>R*.2){const bk=lit(d.trunk2||d.trunk,[0,.3,0],sv,c[1]),tm=[lerp(x,top[0],lerp(.6,.95,t)),c[1]-ry*.6,lerp(z,top[2],lerp(.6,.95,t))];PS(tm,[(tm[0]+c[0])/2,c[1]-ry*.5,(tm[2]+c[2])/2],c,h*.012+.07,bk,mul(bk,1.2),1,.4,sw*.4,sw,0,0)}
-   mass(c,rx,ry,nL>1?5:10,leaf,sv*(1-.3*den*(1-t)),sw,{r:rx*(nL>1?.5:.36),flat:1,trans:.3});
-   if(W.snow)snowCap(c,rx,ry,sv,sw)}},
- /* an umbrella thorn: a leaning trunk that forks under one flat crown */
+ /* a table coral, a leather coral: a stem that forks under one flat top (the umbrella thorns of the savanna are trees.js's) */
  umbrella(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),sw=h*.008,la=pr()*TAU,ln=q(.05,.2)*h,R=h*d.w*q(.5,.62),cy=y+h*.92,cx=x+Math.cos(la)*ln,cz=z+Math.sin(la)*ln;
   const fork=[x+Math.cos(la)*ln*.4,y+h*q(.4,.5),z+Math.sin(la)*ln*.4];
   trunk([x,y-.3,z],[x+Math.cos(la)*ln*.1,y+h*.22,z+Math.sin(la)*ln*.1],fork,h*.045+.14,0,sv,d.trunk);
@@ -130,16 +91,6 @@ const FORMS={
   for(let i=0;i<nb;i++){const a=a0+i/nb*TAU+q(-.3,.3),e=[cx+Math.cos(a)*R*q(.4,.7),cy-R*.12,cz+Math.sin(a)*R*q(.4,.7)];
    PS(fork,[(fork[0]+e[0])/2+q(-.2,.2),(fork[1]+e[1])/2-h*.03,(fork[2]+e[2])/2],e,h*.026+.13,bk,mul(bk,1.3),1,.4,0,sw,0,0)}
   mass([cx,cy,cz],R,R*.15,11,vary(leaf,.14),sv,sw,{r:R*.34,flat:1,lights:4,trans:.35})},
- /* a baobab: a bottle of a trunk and short thick limbs, bare in the dry season */
- baobab(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),w=h*q(.2,.27),th=h*q(.5,.6);
-  const dk=lit(d.trunk,[-SUNH[0],.15,-SUNH[2]],sv,y+th*.5),br=lit(mul(d.trunk,1.25),SUN,sv,y+th*.5);
-  RK=0;PS([x,y-.4,z],[x,y+th*.5,z],[x,y+th,z],w,vary(dk,.1),vary(mul(dk,1.2),.2),0,.2,0,0,0,0);
-  PS([x+SUNH[0]*w*.28,y-.3,z+SUNH[2]*w*.28],[x+SUNH[0]*w*.3,y+th*.5,z+SUNH[2]*w*.3],[x+SUNH[0]*w*.2,y+th*.97,z+SUNH[2]*w*.2],w*.42,br,mul(br,1.2),0,.5,0,0,0,0);
-  const nb=6+Math.floor(pr()*3),a0=pr()*TAU;RK=1;
-  for(let i=0;i<nb;i++){const a=a0+i/nb*TAU+q(-.3,.3),l=h*q(.22,.38),up=q(.45,1),b=[x+Math.cos(a)*w*.25,y+th*.92,z+Math.sin(a)*w*.25],e=[b[0]+Math.cos(a)*l*(1-up*.5),b[1]+l*up,b[2]+Math.sin(a)*l*(1-up*.5)],m=[(b[0]+e[0])/2+Math.cos(a)*l*.15,(b[1]+e[1])/2,(b[2]+e[2])/2+Math.sin(a)*l*.15],c=lit(d.trunk,[Math.cos(a)*.5,.5,Math.sin(a)*.5],sv,e[1]);
-   PS(b,m,e,w*.22,c,mul(c,1.25),1,.4,0,h*.004,0,0);
-   if(leaf)mass(e,l*.42,l*.3,3,leaf,sv,h*.008,{size:.7,lights:1});
-   else for(let k=0;k<2;k++){RK=2;const a2=a+q(-.9,.9),e2=[e[0]+Math.cos(a2)*l*.35,e[1]+l*q(.1,.4),e[2]+Math.sin(a2)*l*.35];PS(e,[(e[0]+e2[0])/2,(e[1]+e2[1])/2+l*.05,(e[2]+e2[2])/2],e2,.09,c,mul(c,1.2),1,.5,0,h*.006,0,0);RK=1}}},
  /* a palm: a thin trunk that bows, and fronds that arch out of its head and move with the wind */
  palm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),la=pr()*TAU,ln=d.stout||d.low?q(0,.05):q(.08,.3),sw=h*.02,top=d.low?[x,y+h*.05,z]:[x+Math.cos(la)*ln*h,y+h*(d.stout?.72:.86),z+Math.sin(la)*ln*h],mid=[x+Math.cos(la)*ln*h*.25,y+h*.45,z+Math.sin(la)*ln*h*.25];
   const bk=lit(d.trunk,[-SUNH[0]*.6,.3,-SUNH[2]*.6],sv,mid[1]),br=lit(mul(d.trunk,1.3),SUN,sv,mid[1]);
@@ -232,17 +183,32 @@ function farForm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf)||mix3(d.trunk,[.3,
  PS([x+SUNH[0]*r*.35,cy-ry*.1,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.35,cy+ry*.3,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.3,cy+ry*.75,z+SUNH[2]*r*.3],r*1.3,lt,vary(mul(lt,1.15),.2),3,dry+.1,sw*.8,sw,.3,0)}
 let CUR=0;   /* which way the swell carries what floats under the surface */
 /* a region's trees, shrubs and boulders, and their shadows */
-hooks.plants=(r,early,time)=>{const list=W.plantsIn[r.k],B=W.biomeDef;TL=layer(Math.max(64,list.length*(r.rim?8:26)));SL=layer(Math.max(16,list.length+8));CUR=mkRng(W.seed*5+2)()*TAU;
- for(const p of list){pr=mkRng(p.r*1e9);const f=W.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
+hooks.plants=(r,early,time)=>{if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,list=P.plantsIn[r.k],B=W.biomeDef;TL=layer(Math.max(64,list.length*(r.rim?8:26)));SL=layer(Math.max(16,list.length+8));CUR=mkRng(W.seed*5+2)()*TAU;
+ for(const p of list){pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
   PB=early?T0+4+pr()*4.5:time+pr()*1.5;
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
-  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,h,f,sv)}else{FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);ranks(from)}
+  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,h,f,sv)}else{if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))FORMS[d.form](p.x,p.y,p.z,h,f,sv,den);RK=1;ranks(from)}
   const wide=d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'||d.form==='kelp'||d.form==='fan'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'||d.form==='dome'?h*d.w*.9:h*d.w*1.7;
   castShade(p.x,p.z,Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
- RK=0;for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;pr=mkRng(b.r*1e9);PB=early?T0+3.5+pr()*3:time+pr();boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
+ RK=0;if(!SHOW)for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;pr=mkRng(b.r*1e9);PB=early?T0+3.5+pr()*3:time+pr();boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
  const rk=byRank(TL),tm=hang(strokeMesh(TL,treeMat,8),7),sm=hang(strokeMesh(SL,shadeMat,4),4.5);return{Ms:[tm,sm],rk,box:reach(TL)}};
 
+/* THE LINE-UP (the kind skill): the named kinds (keys of FLORA) in a row from (x, z) along x (or o.a: the way the row runs, in radians from x toward z), in place of this world's plants, as they are in
+   season o.season (the world's own if not given). o.n of each, side by side along z, o.gap apart (else by the widest crown); o.s how tall,
+   0 to 1 between the kind's least and greatest height (.8). Only what is painted changes: the world is as it was, and lineup() with no kinds,
+   or a reload, gives the world's own plants back. It gives where each kind stands */
+let SHOW=null;
+export function lineup(keys,x=0,z=0,o={}){const out=[];SHOW=null;
+ if(keys&&keys.length){const se=o.season||W.season,n=o.n||1,ca=Math.cos(o.a||0),sa=Math.sin(o.a||0);let u=0;const s=.5+(o.s===undefined?.8:o.s)/1.6,leafOf=d=>d.leaf?(se in d.leaf?d.leaf[se]:d.leaf.all!==undefined?d.leaf.all:d.leaf.summer!==undefined?d.leaf.summer:Object.values(d.leaf)[0]):null;
+  SHOW={W,plantsIn:W.plantsIn.map(()=>[]),flora:[]};
+  for(const k of keys){const d=FLORA[k];if(!d)continue;const i=SHOW.flora.length,w=d.h[1]*(d.w||.3)*2.2,g=o.gap||Math.max(w,3);
+   SHOW.flora.push({key:k,def:d,share:1,leaf:leafOf(d),bloom:d.bloom&&(d.bloom[se]||d.bloom.all)||null});u+=g*.5;
+   for(let j=0;j<n;j++){const v=(j-(n-1)/2)*g,px=x+ca*u-sa*v,pz=z+sa*u+ca*v,p={x:px,z:pz,y:H(px,pz),sp:i,s,r:((i*7.13+j*3.1)*.618)%1};
+    SHOW.plantsIn[Math.min(RG-1,Math.max(0,Math.floor((pz+AH)/RS)))*RG+Math.min(RG-1,Math.max(0,Math.floor((px+AH)/RS)))].push(p)}
+   out.push({k,x:+(x+ca*u).toFixed(1),z:+(z+sa*u).toFixed(1),h:d.h});u+=g*.5}}
+ for(const r of reg)if(r.pl){for(const M of r.pl.Ms){scene.remove(M);M.geometry.dispose()}r.pl=null}
+ return out}
 /* THE LOW GROWTH of a region: one mark to a step of the ground or so. Grass takes the colour of the meadow it stands in and leans with
    the wind; reeds stand along the water; flowers stand where their kind has its fields (paint.js tints the ground there), in the open,
    under the trees or along the shore. Lavender grows in rows. */

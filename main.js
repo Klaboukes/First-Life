@@ -1,7 +1,8 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
 import {makeWorld,groundAt,woodAt,LAYOUTS,SEA,TAU,clamp,lerp,smooth,mkRng} from './world.js';
 import * as paint from './paint.js';
-import {grassAt} from './flora.js';
+import {grassAt,lineup} from './flora.js';
+import {crownFoot} from './trees.js';
 import {census,herds} from './fauna.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
@@ -92,11 +93,11 @@ function through(ax,az,y0,ex,ey,ez){const dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),
  return Math.exp(-k)}
 /* do grass or the plants that stand by them hide the animals of a herd, seen from (ex, ey, ez): two fifths of their height up must be seen through the
    grass, and the line to the middle of each pass the plants by. A plant is a post of its height and crown, as for a picture (portrait, below);
-   under the crown of a tree (from CROWN of its height up, by its form) only its trunk stands */
+   under the crown of a tree (where its frame in trees.js puts it, else from CROWN of its height up, by its form) only its trunk stands */
 const CROWN={round:.3,birch:.4,pine:.5,baobab:.55,umbrella:.75,palm:.8};
 function hidden(h,ex,ey,ez,list=W.plants){const A=h.size*1.15,posts=[];
- for(const p of list){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>h.r+14)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),lo=D.small?0:CROWN[D.form]||0;
-  posts.push([p.x,p.z,p.y,ph,Math.max(.4,ph*(D.w||.3)*.6),p.y+ph*lo,D.form==='baobab'?ph*.12:Math.max(.2,ph*.03)])}
+ for(const p of list){const e=Math.hypot(p.x-h.x,p.z-h.z);if(e>h.r+14)continue;const f=W.flora[p.sp];if(!f)continue;const D=f.def,ph=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),cf=D.small?null:crownFoot(D),lo=D.small?0:cf?cf[0]:CROWN[D.form]||0;
+  posts.push([p.x,p.z,p.y,ph,Math.max(.4,ph*(D.w||.3)*.6),p.y+ph*lo,cf?Math.max(.2,ph*cf[1]*.5):Math.max(.2,ph*.03)])}
  const swim=h.G.d.form==='swim',at=(ax,az,ay)=>{if(!W.under&&!swim&&through(ax,az,ay+A*.4,ex,ey,ez)<.55)return true;
   const y=ay+A*.5,dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d,sl=(ey-y)/d;
   for(const [px,pz,py,ph,pr,lo,tr] of posts){const s=(px-ax)*ux+(pz-az)*uz;if(s<0||s>16)continue;const ly=y+sl*s;if(ly<py-.2||ly>py+ph)continue;
@@ -234,4 +235,4 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
 /* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.another(n) opens world n,
    PW.another(n,{biome,layout,season}) that world as another kind */
-window.PW={census,herds,near,shot,portrait,seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
+window.PW={census,herds,lineup,near,shot,portrait,seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps,false)}};
