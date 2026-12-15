@@ -1,10 +1,14 @@
-# A painted world
+<img src="logo.png" width="180" alt="The logo: sky, evening glow, a low sun and land, one brush stroke each">
 
-A picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
+# Landskip
+
+A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
 then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
 under water: a reef, a kelp forest, the deep. There the eye all but stops to look closer, at a school that lingers near it or at a
 cloud of small fish over the reef.
+
+*Landskip* is the old English spelling of landscape, from the Dutch *landschap*: a painters' word, for the picture and not the land.
 
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world. The eye goes round each world on a loop of its own, and begins at the place
@@ -143,4 +147,5 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
 | `whales.js` | Whales and dolphins: the frame of each kind (its back, its fin, its head, its flukes), how it comes up to breathe, rolls, blows, leaps and dives along a way in the water that its whole body follows, and how it is painted above the water and under it |
 | `fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks (whales and dolphins in `whales.js`) |
+| `logo.png`, `favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
 | `vendor/` | three.js and two fonts |

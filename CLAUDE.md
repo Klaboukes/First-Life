@@ -1,4 +1,4 @@
-# A painted world
+# Landskip
 
 A seeded, procedurally painted world to watch: rough brush strokes, real plants and animals of one region of the Earth, a slow
 drifting eye. No game, no story, no simulation. See `README.md` for what it does and which file holds what.
