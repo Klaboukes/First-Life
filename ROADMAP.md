@@ -30,7 +30,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 8 | A closer look that shows the herd | busy | 2, 6 |
 | 13 | Fish, family by family | look | 5 |
 | 7 | A sea that is not empty at true size | look | 1, 2, 13 |
-| 9 | Herds stand where their food grows | to do | 4 |
+| 9 | Herds stand where their food grows | look | 4 |
 | 10 | Every region's kinds in their season | to do | 3 |
 | 12 | Birds in the air worth a closer look | to do | 11 |
 | 15 | Whales and dolphins | to do | 13 |
@@ -551,6 +551,35 @@ the shrubs, waders where the water is shallow and still.
 
 Done when: over 100 land worlds, nine herds in ten of grazers stand where the ground is grown.
 
+2026-12-15, built while the owner was away. "Grown" is the world's own sums for its ground and grass (`grownAt` in `world.js`): how fully
+the world's grass grows at a place against the fullest it grows there (a desert's sparse grass counts in full where it is as thick as it
+gets), none on the sand along the water (`groundAlb` in `paint.js`), none where the ground is steep enough for rock or flora.js has no
+grass, little on the stone above the trees, less in a wood; snow is left out, since the herds scrape it open (step 4). A herd stands where
+the ground is grown when half or more of its circle has 0.5 or more. `nature.js` now says what an animal eats (`eats`): grass unless named,
+browse for the giraffe, moose, mule and white-tailed deer, roe, serow, collared peccary and chital (in the Sundarbans they eat the keora
+leaves the monkeys drop), wood for the boar and the raccoon dog; nothing for the hunters and the `nograze` kinds. Where the dice put a group
+off its food, it moves to food within 60 (else 120), no further from the eye's loop than it stood, not onto a group of its kind and no
+nearer the other sort; that search has dice of its own, so the numbers stay as the seed gave them. Grazers then walk, and their herd moves
+on, only over grown ground (`G.fit` in `fauna.js`). Waders go to still shallows (too flat for surf, no tree within 6, one flock to a pool):
+a commit of its own.
+
+Measured over 100 land worlds (seeds from 1, those under water skipped), before and after: grazer herds on grown ground 84.1% and 94.5% (over
+200: 85.3% and 97.0%); most of the rest are chamois and ibex on the crags of an Alpine valley. Browsers with three or more trees or shrubs on
+their ground 80.7% and 98.3%; boars and raccoon dogs among five or more 59.7% and 91.7%; wader groups in still water 19.7% and 52.7%. In the
+pane, sampled every 5 s over 200 s in 16 worlds, 96 to 100% of the grazing animals stood on grown ground (one boreal wetland, 43, 49%: three
+reindeer herds the dice put on one spot, with no grass near). Step 3 still holds: world 926299 has 12 caribou, 12 muskoxen and one polar
+bear, as before; over 250 land worlds no hunter stands within 66.9 units of a herd (63.4 before); 7616 groups and 12807 four-legged animals
+(7620 and 12799). Ground groups within 40 of the eye's loop 56.2% (54.0%). The eye looks closer at least once a loop in all 20 seeds of
+step 8 (43 looks, 47 before). Animals in the picture over a loop (`PW.census.seen`, on the ground at 8 and 24 px; noisy, so two to five runs
+before): prairie 2 13.7 to 21.4 and 1.3 to 5.1 (19.2 to 27, 4.3 to 10), prairie 8 1.4 and 0.3 (1.2 to 1.4, 0.2 to 0.3), savanna 30 1.4 and
+0.2 (1.8 to 2.0, 0.1 to 0.4), alpine 15 8.0 and 1.8 (7.4 to 8.2, 1.2 to 1.8), island 3 3.3 to 3.5 and 2.6 to 2.7 (1.6 to 2.0, 1.6 to 2.0),
+mangrove 29 0.6 and 0 (0.4 and 0), coast 34 10.3 and 2.7 (11.2 to 15.2, 2.7 to 3.9), tundra 129 0 and 0 (0 and 0). Picture scan: 2.65 (30),
+2.05 (15), 3.32 (129), nothing below zero. In snow (926299) every grazer with its head down still stands at a patch. What a seed gives has
+changed: herd places, and through the hunters kept apart some other groups (savanna 30 the most).
+
+To look for: whether the herds read as grazing on grass and the browsers as among their trees; whether waders in still water are as easy to
+come upon; whether a herd that keeps to its grass looks hemmed in. Pictures: `step9-*` in `%TEMP%\painted-world-shots`.
+
 ## 10. Every region's kinds in their season
 
 Only the tundra's winter was checked. Each region's list is read against its seasons: which birds are away, which animals
@@ -698,6 +727,12 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
 ## Later, perhaps
+
+- The Arctic fox has no `nograze` and so lowers its head to graze like a caribou; it hunts lemmings (step 9 counts it with the grazers).
+- The dice can put two or three herds of one kind on one spot (three reindeer herds in boreal wetland 43); step 9 keeps a moved group off its
+  own kind, the first placing does not.
+- Browsers lower their heads as grazers do, where a moose or a giraffe would reach into a shrub or a tree. Waders keep to their depth when
+  they wade, but not to still water (step 9 places them there).
 
 - After a closer look the eye waits until the head is back within a few thousandths of a degree (`near.c` in `main.js`) before it may look
   again; with a slow turn that takes some 100 to 150 s, so under water a 400 s stretch holds one or two looks (step 7 found it).
