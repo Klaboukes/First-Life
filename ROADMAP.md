@@ -32,7 +32,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 7 | A sea that is not empty at true size | look | 1, 2, 13 |
 | 9 | Herds stand where their food grows | look | 4 |
 | 10 | Every region's kinds in their season | look | 3 |
-| 12 | Birds in the air worth a closer look | to do | 11 |
+| 12 | Birds in the air worth a closer look | look | 11 |
 | 15 | Whales and dolphins | to do | 13 |
 | 16 | Trees with a crown | to do | 5 |
 | 22 | Palms, bamboo, cactus and shrubs | to do | 16 |
@@ -646,6 +646,55 @@ a loose cloud). The line-up flies them on a circle; a picture of a bird in the a
 Done when: seen from below and from the side through the lens, a goose, a gull, a crane and a vulture can be told apart by
 outline and by how they fly, and the owner finds them good.
 
+2026-12-15, built while the owner was away. The birds in the air have a file of their own, `fliers.js`: where each is and how its wings
+go (`fly`) and how it is painted (`flier`). 27 frames by genus: goose, gull, tern, crane (the storks and the flamingo: neck and legs
+stretched out), heron (the cattle egret: neck drawn in, legs trailing), vulture (the turkey vulture in a strong V and rocking, the
+bearded vulture with its long diamond tail), eagle (the bateleur almost tailless, in a V), buzzard, kite (forked tail), osprey,
+falcon, frigatebird, booby, pelican (head drawn back, the bill with its pouch), cormorant, corvid, owl, skua, shearwater,
+tropicbird, swift, swallow, bee-eater, dove, parakeet, lapwing, and a small one for the starlings, queleas, blackbirds and buntings.
+A frame sets the body, neck, head, bill, tail (square, fan, wedge, fork, a frigatebird's deep fork, long middle or outer feathers,
+diamond) and trailing legs, and the wing: arm and hand, how broad at the body, the wrist and the tip, how far the wrist is pushed
+forward and the hand swept back, how many long feathers are spread at the tip as fingers. It flies by its frame: rows on (a goose, a
+cormorant, a crane), beats and glides in turn (a gull, a falcon, a pelican), or sails and beats only some five seconds a minute (a
+vulture, an eagle, a stork); how the wings are held when it glides (a gull's arm up and hand down, a vulture's shallow V, a turkey
+vulture's and a bateleur's steep one, a kite's bowed); the beat, with the stroke down taking 60% of it, the hand following the arm
+and folding back on the way up. A flock keeps its shape: a V (a second V behind the first past 13 birds), a line (pelicans, each
+beating when the one before it did), a loose crowd, or a cloud that wheels round its middle (swifts, swallows, starlings). Where a
+bird is, is a function of the time alone; it heads, banks into its turn and climbs as its path does. The loop a flock flies bends no
+tighter than two thirds of its width (it was a circle of 4 m for some worlds: "Later, perhaps"). Each kind has its plumage in
+`nature.js` where it matters for its outline or its colours from below: the underside and the lining of the wing (`under`), the
+long feathers (`flight`, `flightu` from below), a greylag's pale forewing (`fore`), a turkey vulture's red head (`face`), the
+osprey's and buzzard's dark wrist (`carpal`), bills and legs. The wings and tails lie flat, in a layer of their own without the
+round body of the other strokes. Detail goes by the span on the picture: far off a body and two bent wings; from some 8 px the wing
+in its parts; from some 16 px its long feathers one by one, so that its back edge is the row of their tips. `PW.census.parade` takes
+birds in the air (still in a row, or with `walk` round a circle); `PW.census.air()` gives a world's groups in the air.
+
+There is no crane in the air: the cranes are waders on the ground (step 6). Its frame stands, and the white stork and the lesser
+flamingo fly on it; a crane in flight is under "Later, perhaps".
+
+Measured. Calm, every bird of the groups in the air of prairie 8, coast 11, tundra 36, savanna 73 and coral island 3, placed at
+1/30 s over 40 to 60 s: the turn at most 0.52 rad/s (a starling wheeling), 0.18 in a V, 0.49 for one that soars; the change of the
+turn at most 0.08 rad/s²; the change of speed at most 0.9 m/s² (an outer goose of a V in a turn) and its change 0.4 m/s³; banking
+at most 0.17 rad/s (a bateleur rocking). Before, the loop bent to a circle of 4 m. A frame in Firefox at `mp=2.07`
+(`tools/bench.html?seeds=30,29`), before and after: savanna delta 30 5.2 and 5.2 ms, mangrove 29 7.5 and 7.5. In the pane, the birds
+of the air taken away and put back: 0.04 to 0.1 ms with the cloud of 119 starlings near the eye (coast 11; 24 of them 8 px or more on the picture), 0.02 with a V of greylags through the
+lens. Picture scan: the line-up of all 66 kinds from below, the side and ahead, beating and gliding, 44 views: highest 3.76, nothing
+below zero; the loop of prairie 8, 80 views: 2.96; coast 11, 40 views: 4.04 in 4 pixels of the mirror, the same with the birds of
+the air taken away (the sun in the water, as in "Later, perhaps"). The same seeds give the same worlds.
+
+Looked at in the line-up (a tundra plain in summer) at the size the lens shows a bird (some 150 to 300 px), from the side and from
+below across one beat, held, and head-on; and as flocks in prairie 8 and coast 11. A greylag (long neck stretched out, pointed
+wings rowing), a herring gull (white, narrow wings bent at the wrist with black tips, gliding between beats), a white stork (neck,
+red bill and legs stretched out, black and white wings with fingers) and a white-backed vulture (broad dark planks with seven
+fingers, small head, short tail, held in a shallow V) are plain to tell apart from either side. The weakest: the broad wings of the
+soaring birds seen near by, where the long feathers and fingers read as a row of lumps; the small birds of a cloud (starling,
+quelea, red-winged blackbird, snow bunting), which are one generic small shape; the gulls among themselves, and the crows, rook and
+chough, which differ by colour alone; from below most birds are dark against the sky, as they are, so a white bird's lining is a
+pale grey. Pictures: `s12-*` in `%TEMP%\painted-world-shots`.
+
+To look for: the wing beat in motion (the stroke down slower than the stroke up, the hand folding), a gull's turns between beating
+and gliding, a V turning, a wheeling cloud of starlings, a vulture circling with its slow, rare beats.
+
 ## 15. Whales and dolphins
 
 By `/kind`. What shows above the water: a back that rolls, a fin, a blow, flukes that lift before a dive; under water the
@@ -793,7 +842,11 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - A moray eel (Gymnothorax javanicus) would show a reef's eel; the fish frames can bend all along, but it lives in holes in the reef
   (step 10 or a new kind). Found 2026-12-15, in step 13.
 - The loop a flock of birds flies (`path` in `fauna.js`) bends as tight as a circle of 4 m for some worlds (step 12). Found 2026-12-15,
-  in step 13.
+  in step 13. Done in step 12: it bends no tighter than two thirds of its width.
+- A crane in the air: the cranes (Grus, Antigone, Balearica) are waders on the ground only; they fly in a V, neck and legs stretched out,
+  and `fliers.js` has the frame. They would be a flock kind of their own in the regions and seasons where they migrate (found in step 12).
+- The birds in the air never come down: geese and gulls land on the water or the shore, a vulture drops to a carcass. And the eye never
+  looks closer at a bird in the air (found in step 12).
 
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
