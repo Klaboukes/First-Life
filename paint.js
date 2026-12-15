@@ -289,6 +289,15 @@ export function setVeil(v){uVeil.value=v}
 /* what flora.js and fauna.js hang on the easel: plants(r, early, time) paints a region's trees and their shadows and gives its meshes,
    low(r, early, time) its low growth, step(dt, time, view) moves and draws the animals, world() is told of a new world, mirror(on) of the mirror pass */
 export const hooks={plants:null,low:null,step:null,world:null,mirror:null};
+/* fewer strokes on far plants: from near to far (x to y, in units as the eye's own lens sees them) the share of its strokes a plant keeps goes
+   from all to least (z), and the strokes it keeps grow broader by up to w. The brush (RANK) fades each stroke by this; a region draws only the
+   strokes its nearest plant still keeps (its ranks are sorted) */
+export const RANKD=new THREE.Vector4(40,200,1/3,.5);
+export const keepAt=d=>1-(1-RANKD.z)*smooth(RANKD.x,RANKD.y,d);
+function ranked(r,zf){const pl=r.pl,rk=pl.rk,b=pl.box;if(!rk)return;
+ /* the nearest the middle of one of the region's strokes can be: on the map, so never more than it is */
+ const dx=Math.max(0,b[0]-cam.x,cam.x-b[1]),dz=Math.max(0,b[2]-cam.z,cam.z-b[3]),k=keepAt(Math.hypot(dx,dz)*zf);let lo=0,hi=rk.length;
+ while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<k)lo=m+1;else hi=m}pl.Ms[0].geometry.instanceCount=lo}
 export const LOWREACH=86;
 
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that follow */
@@ -319,14 +328,15 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
    if(what===1)best.pl=hooks.plants(best,early,time);else if(what===2)best.l1=fineLayer(best,1,time);else if(what===3){best.l2=fineLayer(best,2,time);n2++}else best.lw=hooks.low(best,early,time)}
   if(n2>26&&far2&&far2.d>120){scene.remove(far2.l2.M);far2.l2.M.geometry.dispose();far2.l2=null}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
+ /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter, and fewer strokes (ranked). A narrow lens brings it nearer. */
+ const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
+ for(const r of reg)if(r.pl)ranked(r,zf);
  /* the mirror image: the same world upside down, seen with the same eye */
  if(!UNDER){U.uMirror.value=-1;seaM.visible=waterM.visible=false;U.uRes.value.set(mirror.width,mirror.height);g0M.coarse(1);if(hooks.mirror)hooks.mirror(true);
  for(const r of reg){if(r.off)continue;const v=r.hi>SEA&&r.d<420&&seen(r,true);if(r.l1){r.l1.M.visible=v&&r.d<110;r.l1.M.coarse(1)}if(r.l2)r.l2.M.visible=false;if(r.lw)for(const M of r.lw.Ms)M.visible=false;
   if(r.pl){const[tm,sm]=r.pl.Ms;tm.visible=v&&r.d<300;tm.coarse(2);sm.visible=false}}
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);
- /* a plant far off is a few pixels: half the pieces to a stroke will do, then a quarter. A narrow lens brings it nearer. */
- const zf=Math.tan(cam.fov*Math.PI/360)/Math.tan(26*Math.PI/180);
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
   if(r.pl){const[tm,sm]=r.pl.Ms;tm.visible=v;tm.coarse(r.d*zf<85?0:r.d*zf<190?1:2);sm.visible=v&&r.d<330}
   if(r.lw)for(const M of r.lw.Ms){M.visible=v&&r.d<LOWREACH+r.rad;M.coarse(r.d*zf<40?0:1)}}

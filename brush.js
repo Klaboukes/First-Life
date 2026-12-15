@@ -7,7 +7,7 @@ import * as THREE from 'three';
 export const NF=32;   /* numbers per stroke */
 /* 0-2 start, 3 width | 4-6 control point, 7 seed | 8-10 end, 11 birth | 12-14 pigment one, 15 shape
    16-18 pigment two, 19 dryness | 20-22 the surface it lies on (none: it faces the eye), 23 opacity
-   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28-31 free
+   24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far plant lets its strokes go), 29 whether it grows broader then, 30-31 free
    shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light */
 export function layer(max){return{a:new Float32Array(max*NF),n:0,max}}
 export function room(L,n){if(L.n+n<=L.max)return;let m=L.max;while(m<L.n+n)m=Math.ceil(m*1.6)+64;const a=new Float32Array(m*NF);a.set(L.a.subarray(0,L.n*NF));L.a=a;L.max=m}
@@ -104,6 +104,9 @@ vec3 hazed(vec3 c,vec3 p){vec3 v=p-cameraPosition;float d=length(v);v/=d;
 const VS=/* glsl */`
 in vec4 a0;in vec4 a1;in vec4 a2;in vec4 a3;in vec4 a4;in vec4 a5;in vec4 a6;in vec4 a7;
 uniform sampler2D tRefl;uniform float uRipple;uniform vec2 uLod;
+#ifdef RANK
+uniform vec4 uRank;
+#endif
 out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;
 #ifdef LENS
 flat out float vLens;
@@ -172,6 +175,14 @@ void main(){
     that passes close by never hangs across the picture. It does not turn see-through but runs dry, in the fragment shader */
  {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab));vLens=smoothstep(LENS*(.35+.55*r),LENS*(1.2+2.6*r),distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
  if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
+#endif
+#ifdef RANK
+ /* far off a plant keeps fewer of its strokes: the last in rank (a7.x: the small touches) run dry first, the rest grow a little broader.
+    By the distance it seems to be at, the lens counted in (26 degrees: half the eye's own lens), so it changes as slowly as the eye moves.
+    keepAt in paint.js is the same sum, for how many strokes a region draws at all */
+ {float far=smoothstep(uRank.x,uRank.y,distance(M,cameraPosition)/(projectionMatrix[1][1]*.48773)),keep=1.-(1.-uRank.z)*far;
+  vLens*=smoothstep(a7.x,a7.x+.15,keep);w*=1.+uRank.w*far*a7.y;
+  if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
 #endif
 #ifdef FAR
  birth+=uT0;
