@@ -28,7 +28,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 11 | Birds on the water worth a closer look | look | 6 |
 | 14 | Turtles, rays and jellyfish | look | 5 |
 | 8 | A closer look that shows the herd | busy | 2, 6 |
-| 13 | Fish, family by family | to do | 5 |
+| 13 | Fish, family by family | look | 5 |
 | 7 | A sea that is not empty at true size | to do | 1, 2, 13 |
 | 9 | Herds stand where their food grows | to do | 4 |
 | 10 | Every region's kinds in their season | to do | 3 |
@@ -431,6 +431,61 @@ depth, side-on and head-on.
 Done when: from the side and head-on, on a reef, in kelp and in the deep, the owner finds each family good. A frame on reef
 14 costs no more than 1 ms more.
 
+2026-12-15, built while the owner was away. Fish have a file of their own, `fishes.js`: what a school and a fish do (`school`, `swim`)
+and how a fish is painted (`fish`). The 38 kinds that swim as fish do include the seals, the sea lion, the two whales and the dolphin of
+the kelp and the deep: they got frames here too, since the old painter is gone; step 15 still does what shows at the surface. Frames by
+genus, 21 builds: fusilier, damselfish (chromis, blacksmith, garibaldi), anthias (its lyre tail, a male's long spine), tang, bannerfish
+and Moorish idol (the pennant), butterflyfish (its thread), jack (trevally, amberjack, jack mackerels: the narrow tail stalk and its
+hard scales, the sickle breast fins), tuna (stiff, a crescent tail, its finlets), barracuda (its jaw, two small dorsal fins far apart),
+wrasse (humphead with its brow, parrotfish with its beak, sheephead with its big head and white chin, señorita), batfish, bass (kelp
+bass, giant sea bass, grouper: the wide mouth), sea chub (opaleye, halfmoon with its crescent tail), sardine, shark (blacktip, leopard
+shark, blue shark with its long breast fins, whale shark with its broad flat head), sunfish (fins on the back and belly that beat from
+side to side, no tail but its clavus), seal, sea lion, whale (the sperm whale's box head, a rorqual's pointed head), dolphin (melon and
+beak). Each frame gives the outline (how deep, where deepest, the tail stalk), the fins on back and belly, the tail (forked, crescent,
+round, square, a shark's, a lyre, flat flukes, a seal's flippers), the head, and where it bends: a tuna at the tail alone, a jack in its
+rear half, a shark along most of it; wrasses, damselfish, tangs, butterflyfish and batfish hardly bend and row with their breast fins; a
+sea lion flies with its fore flippers; whales and the dolphin bend up and down. No eel is among the 38 kinds: the frames can bend all along
+(`bp`, `kw`), but no kind does. The marks are each kind's own, in `nature.js` (`mk`: bands, bars, stripes, spots, a coloured head or
+hind part, black fin tips; `belly`, `tail`, `finc`); a kind's numbers and colours are as they were.
+
+A fish is painted in its own planes: its side (two masses, deepest at its place, the darker back and paler belly over them, a round
+fish a stroke across), its back from above as broad as it is thick, across it head-on; so that from above it is a narrow back and
+head-on a thin upright lens with its fins as lines. Its fins stand on the outline and bend with the body; near by the breast fins (rowing
+or held), an eye, its marks. Far off one stroke, and its tail from some 5 px (before: two strokes always). The strokes go into a layer of
+their own drawn in 12 pieces, since the bodies bend (`XL` in `fauna.js`).
+
+A school goes round its own loop, rounder than before (the loop the birds fly had bends as tight as 4 m), and weaves on it, slow and
+wide for a fast fish; it goes on along it at its pace however the way bends, and each fish takes the way at its place in the school, so a
+turn runs through it from front to back. Heading and turn come from the way, never from a wiggle. Low over the floor a fish keeps clear
+of it here and a little ahead on a damped spring, the height it makes for moving no faster than .3 m/s. A fish that hovers (chromis,
+anthias, butterflyfish, garibaldi, kelp bass, grouper) swims to a place in its patch, best one ahead and into the water that goes by,
+hangs a while with its fins working, and goes on; speed and turn eased in two stages, no circle tighter than three lengths, and it turns
+only as it travels (before, it turned on the spot as it drifted round). The line-up (`PW.census.parade`) takes fish too, at a depth.
+
+Measured in the pane, five fish of every school stepped at 1/30 s for 20 s, only while their school was painted (reef 14, kelp 5, deep
+48). Schools that travel: acceleration at most 0.20 m/s² (the sea lion at 4 m/s 0.49, the common dolphin at 5 m/s 0.32), its change at
+most 0.07 m/s³ (dolphin 0.13), turn at most 0.13 rad/s, the turn times the length over the speed at most 0.21 (the sperm whale), speed
+within a fifth of the kind's own (a first try, on the old loop with a weave, reached 1.8 times it, 45 m/s² where it cut the corner of a
+bend, and a turn of 0.9 rad/s). Fish that hover: speed at most 0.34 m/s, acceleration 0.12, its change 0.15, turn 0.45 rad/s, turn
+times length over speed 0.35. The eye under water, reef 14, 400 s: pan 1.55 °/s, tilt 0.91, turn times the lens 3.55, change of the pan
+0.19, acceleration 0.06; it looked closer once, at an eagle ray. Picture scan, the loop of the eye (80 views) and each school through the
+lens from four sides and three heights: reef 14 1.84 and 2.22 (276 views), kelp 5 1.15 and 1.29 (276), deep 48 1.17 and 1.18 (120); the
+line-up of all 38 from close by, 228 views, 1.60; nothing below zero. A frame in Firefox at `mp=2.07` (`tools/bench.html?seeds=14,5,48,14`),
+before and after: reef 14 4.4/4.4 and 4.5/4.5 ms, kelp 5 4.3 and 4.9, deep 48 3.4 and 3.5. Over 300 seeds every world is the same as
+before.
+
+Looked at in the line-up (the coral bank, `up` 3 to 9), side-on and head-on, from above and three-quarters, family by family; the schools
+in reef 14 from where the eye would be. The weakest: the humphead wrasse, a heavy lump whose brow from above reads as a second lump; the
+giant sea bass and the grouper, plain; the seals and the sea lion, long plain bodies with a round head; the sperm whale head-on, a ball
+of strokes; the sunfish's disc, strokes that cross; the fins of the round reef fish are blades with gaps between, not a membrane; a band
+across an idol or a batfish is a flat stroke whose corners can stand off a narrow body; from above a tail vanishes (it lies edge-on);
+the smallest fish (chromis, anthias) are one stroke at the eye's distances. Pictures: `step13-sheet-*` and `step13-*` in
+`%TEMP%\painted-world-shots` (the line-ups were taken before the last small mends: rounder spots and eyes, a round tail of two
+strokes, one dorsal fin on the basses).
+
+To look for: each family through the lens, in motion: the tail beat of a jack and a tuna, the wrasses and tangs rowing, the shark's
+sweep, a school's turn running through it, the hovering chromis and butterflyfish hanging and going on.
+
 ## 7. A sea that is not empty at true size
 
 At true size a fish reads only within 10 to 25 units. Fish of 24 px or more on the reef stayed at about 4 (12 when enlarged);
@@ -599,6 +654,14 @@ Done when: at 1366x768 each list fits without scrolling; every name that can be 
 times the lens stays under 8 °/s; the list goes away when the mouse rests, as now.
 
 ## Later, perhaps
+
+- Under water the eye did not look closer at a fish in 400 seconds of reef 14 after step 13 (once at an eagle ray). Hovering fish now
+  swim at 0.1 to 0.3 m/s (the eye's rule `spd/d` lets it follow them from some 7 m), schools at 1.2 to 3 m/s; a cloud of chromis over a
+  coral is the slowest and most numerous thing to look at (step 7). Found 2026-12-15, in step 13.
+- A moray eel (Gymnothorax javanicus) would show a reef's eel; the fish frames can bend all along, but it lives in holes in the reef
+  (step 10 or a new kind). Found 2026-12-15, in step 13.
+- The loop a flock of birds flies (`path` in `fauna.js`) bends as tight as a circle of 4 m for some worlds (step 12). Found 2026-12-15,
+  in step 13.
 
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
