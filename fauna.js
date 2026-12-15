@@ -4,9 +4,9 @@
 // Nobody is in a hurry.
 import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng} from './world.js';
 import {layer,put,lie,strokeMesh,strokeMat,U} from './brush.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON} from './paint.js';
+import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON} from './paint.js';
 import {FAUNA} from './nature.js';
-import {amble,beast} from './beasts.js';
+import {amble,beast,feed,mouth} from './beasts.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -44,13 +44,74 @@ function fits(d,x,z){if(Math.abs(x)>WS*.47||Math.abs(z)>WS*.47)return false;cons
 
 let ALL=[];
 hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
- for(const g of w.groups){const d=g.sp.def,G={d,g,list:[],x:g.x,z:g.z,rad:g.rad,t:60+R()*120,y:null};
+ for(const g of w.groups){const d=g.sp.def,G={d,g,list:[],x:g.x,z:g.z,rad:g.rad,t:60+R()*120,y:null,pat:[]};
   for(let i=0;i<g.n;i++){const a={s:g.n>4&&R()<.18?.64:lerp(.88,1.12,R()),sd:R(),r:R(),r2:R(),male:R()<.4,h:R()*TAU,t:R()*20,st:0,gz:R()<.7?1:0,g:0,walk:0,ph:R()*TAU,x:0,z:0,y:0,tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
    if(!g.air){let ok=false;for(let k=0;k<14&&!ok;k++){const an=R()*TAU,rr=Math.sqrt(R())*g.rad;a.x=g.x+Math.cos(an)*rr;a.z=g.z+Math.sin(an)*rr;ok=fits(d,a.x,a.z)}
     if(!ok){a.x=g.x+(R()-.5)*3;a.z=g.z+(R()-.5)*3}a.y=H(a.x,a.z);a.g=d.nograze?0:a.gz}
    G.list.push(a)}
-  ALL.push(G)}};
-hooks.mirror=on=>{cM.visible=!on};
+  ALL.push(G)}
+ /* in snow: the ground the wind has blown bare where the muskoxen are, and the patches that those of a herd that graze stand at */
+ FOOD.on=!w.under&&(!!w.snow||w.snowline<1e8);
+ if(FOOD.on)for(const G of ALL){const d=G.d;if(d.form!=='quad'||d.nograze)continue;if(d.bare)bare(G,R,T0+4.5);
+  for(const a of G.list){if(!a.gz)continue;const S=d.size*a.s;
+   /* a muskox that grazes stands on such ground from the first */
+   if(d.bare){const p=FOOD.bare(G),m=mouth(d,S);if(p){const an=R()*TAU,rr=Math.sqrt(R())*Math.max(0,p.r*.7-m-.35*S),x=p.x+Math.cos(an)*rr,z=p.z+Math.sin(an)*rr;if(fits(d,x,z)){a.x=x;a.z=z;a.y=H(x,z)}}}
+   feed(G,a,d,S,FOOD);a.g=a.gz}
+  /* what is there from the first is painted on after the land */
+  for(const p of G.pat)p.from=Math.max(p.from,T0+4.5)}};
+hooks.mirror=on=>{cM.visible=!on;fM.visible=!on};
+
+/* WHAT THE HERDS EAT IN WINTER. Where a herd grazes in snow, the snow is scraped away in patches and the lichen and the sedge under it show;
+   muskoxen graze where the wind has blown the ground bare. Which animal grazes where is decided in amble (beasts.js), with this to ask.
+   A patch opens over six seconds (o: how far, 0 to 1); one that no animal has used for a minute is snowed over again in forty-five, a bare
+   stretch only once its herd has gone. None is ever there or gone at once. The colours are those of the ground under this world's light */
+const FL=layer(800),fM=hang(strokeMesh(FL,softMat,4),4.55);
+const LICHEN=[.44,.46,.36],STRAW=[.5,.41,.25],EARTH=[.15,.12,.09];
+const FOOD={on:false,snow:(x,z)=>snowAt(x,z),
+ /* a patch of the herd under this mouth that this animal may graze at: not a hollow another one stands at already */
+ at(G,a,x,z){for(const p of G.pat)if((p.bare||!p.who||p.who===a)&&(p.bare||!G.d.bare)&&Math.hypot(p.x-x,p.z-z)<p.r*.75)return p;return null},
+ dig(G,x,z,S){const d=G.d,p=patch(x,z,(.55+.15*rnd())*d.len*S,false,d.lichen);G.pat.push(p);return p},
+ bare(G){const L=G.pat.filter(p=>p.bare&&p.want);return L.length?L[rnd()*L.length|0]:null},
+ use(a,p){a.pat=p;p.who=a;p.want=1},
+ done(a){const p=a.pat;if(p){if(p.who===a)p.who=null;p.used=NOW;a.pat=null}}};
+/* bare ground for a herd of muskoxen, where it has none yet: on the rises of its ground, where the wind takes the snow off */
+function bare(G,R,from){const d=G.d,n=Math.ceil(G.list.length/2)+1;let k=G.pat.filter(p=>p.bare&&p.want&&Math.hypot(p.x-G.x,p.z-G.z)<G.rad).length;
+ for(let t=0;t<12&&k<n;t++){let best=null,bs=-1e9;
+  for(let c=0;c<5;c++){const an=R()*TAU,rr=Math.sqrt(R())*G.rad*.8,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr,r=(2.2+1.4*R())*d.size;
+   if(!fits(d,x,z)||snowAt(x,z)<.3||G.pat.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+r))continue;
+   const rise=H(x,z)-(H(x+8,z)+H(x-8,z)+H(x,z+8)+H(x,z-8))/4;if(rise>bs){bs=rise;best=[x,z,r]}}
+  if(best){const p=patch(best[0],best[1],best[2],true,false);p.from=from;G.pat.push(p);k++}}}
+/* a new patch, and the strokes it is painted with, lying on the ground. A hollow scraped in the snow: its floor of sedge and dry grass (of
+   lichen, for reindeer), the wall toward the sun in shade, the snow thrown out on the far rim in the light. Bare ground: sedge, grass and
+   lichen, a stone or two, and tongues of snow over its edge */
+function patch(x,z,r,isBare,lichen){const h=H(x,z),n=nrm(x,z),sv=shadeAt(x,z),g=W.ground,sa=groundAlb(x,z,h,n[1]),R=mkRng((rnd()*1e9)|0),rr=(a,b)=>a+(b-a)*R();
+ const snow=lit(sa,n,sv,h,.95),shade=lit(sa,n,0,h,.75),sedge=lit(mix3(g.grassB,STRAW,.55),n,sv*.8,h),grass=lit(mix3(g.grassA,STRAW,.4),n,sv*.8,h),
+  lich=lit(LICHEN,n,sv*.85,h),earth=lit(mix3(EARTH,g.grassA,.3),n,sv*.7,h),rock=lit(g.rock2,n,sv,h);
+ const k=[],sx=SUNH[0],sz=SUNH[2],L=(ax,az,mx,mz,bx,bz,w,c1,c2,shape,dry,op)=>k.push([ax,H(ax,az)+.12,az,mx,H(mx,mz)+.12,mz,bx,H(bx,bz)+.12,bz,w,c1,c2,shape,dry,op,R()]);
+ /* a stroke over the patch, its middle at (u, v) from the centre, along angle an, l long */
+ const T=(u,v,an,l,w,c1,c2,shape,dry,op)=>{const cx=x+u,cz=z+v,dx=Math.cos(an)*l/2,dz=Math.sin(an)*l/2,b=rr(-.3,.3);L(cx-dx,cz-dz,cx-dz*b,cz+dx*b,cx+dx,cz+dz,w,c1,c2,shape,dry,op)};
+ /* an arc along the rim, at q times the radius, round the side that (ux, uz) points to, sp to each side of it */
+ const A=(ux,uz,q,sp,w,c1,c2,op,shape=2)=>{const a0=Math.atan2(uz,ux),P=t=>[x+Math.cos(a0+t)*r*q,z+Math.sin(a0+t)*r*q],p0=P(-sp),p1=P(0),p2=P(sp);L(p0[0],p0[1],p1[0],p1[1],p2[0],p2[1],w,c1,c2,shape,.35,op)};
+ if(!isBare){const an=rr(0,TAU);
+  T(0,0,an,r*1.9,r*1.5,earth,sedge,4,.3,1);
+  T(rr(-.15,.15)*r,rr(-.15,.15)*r,an+rr(-.4,.4),r*1.5,r*.75,sedge,grass,2,.6,.95);
+  T(rr(-.25,.25)*r,rr(-.25,.25)*r,an+rr(1,2),r*1.1,r*.5,lichen?lich:grass,lichen?mul(lich,1.1):sedge,2,.6,.9);
+  A(sx,sz,.78,.8,r*.55,shade,mul(shade,1.1),1,4);
+  A(-sx,-sz,1.1,.9,r*.26,mul(snow,1.06),snow,.8)}
+ else{const run=rr(0,TAU);for(let i=0;i<2;i++)T(rr(-.2,.2)*r,rr(-.2,.2)*r,run+rr(-.5,.5),r*rr(1.4,1.8),r*rr(.8,1),i?sedge:earth,grass,4,.3,.9);
+  for(let i=0;i<8;i++){const a=rr(0,TAU),q=Math.sqrt(R())*r*.55,c=[sedge,grass,lich,sedge,earth,grass,sedge,lich][i];T(Math.cos(a)*q,Math.sin(a)*q,run+rr(-.6,.6),r*rr(.6,1),r*rr(.24,.38),c,mul(c,1.1),2,.55,.9)}
+  for(let i=0;i<3;i++){const a=rr(0,TAU),q=rr(.2,.6)*r;T(Math.cos(a)*q,Math.sin(a)*q,rr(0,TAU),r*.14,r*rr(.1,.16),rock,mul(rock,1.15),3,.3,.95)}
+  for(let i=0;i<4;i++){const a=i*TAU/4+rr(-.5,.5);A(Math.cos(a),Math.sin(a),rr(.82,.98),rr(.4,.7),r*rr(.2,.3),snow,mul(snow,1.04),.8)}}
+ return{x,z,y:h,r,n,bare:isBare,o:0,from:0,want:1,who:null,used:NOW,k}}
+/* each frame: a patch opens, or is snowed over, as it is used or not, and is painted where it may be seen */
+function upkeep(G,dt,cv){const L=G.pat;if(!L||!L.length)return;let crs=0;
+ for(let i=L.length-1;i>=0;i--){const p=L[i];if(p.who)p.used=NOW;
+  if(p.want&&!p.who&&NOW-p.used>(p.bare?(Math.hypot(p.x-G.x,p.z-G.z)>G.rad+25?30:1e9):60))p.want=0;
+  if(p.want&&!p.bare&&++crs>G.list.length*3+6&&!p.who)p.want=0;   /* too many hollows: the oldest are let go */
+  p.o=p.want?(NOW>=p.from?Math.min(1,p.o+dt/6):p.o):Math.max(0,p.o-dt/45);
+  if(!p.want&&p.o<=0){L.splice(i,1);continue}
+  if(p.o<=0||!vis(p.x,p.y,p.z,260,cv))continue;const op=p.o*p.o*(3-2*p.o);
+  for(const s of p.k){const j=put(FL,s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],s[9],s[10],s[11],s[12],BT,s[13],s[14]*op,s[15]);lie(FL,j,p.n)}}}
 
 /* walking about: an animal rests (and grazes), then walks to another spot within its group's ground */
 function roam(G,a,d,dt,v,stride,rest){a.t-=dt;
@@ -72,8 +133,8 @@ function quads(G,d,time,dt,cv){
  /* the herd moves on now and then, to a place nearby */
  G.t-=dt;if(G.t<=0){G.t=80+rnd()*160;for(let k=0;k<8;k++){const an=rnd()*TAU,rr=20+rnd()*35,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr;
    /* not toward the hunters, and a hunter not in among a herd */
-   if(fits(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;break}}}
- for(const a of G.list){const S=d.size*a.s*SC;amble(G,a,d,dt,G.show?ANY:fits);   /* how it walks and how it is painted: beasts.js */
+   if(fits(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
+ for(const a of G.list){const S=d.size*a.s*SC;amble(G,a,d,dt,G.show?ANY:fits,G.show?null:FOOD);   /* how it walks and how it is painted: beasts.js */
   if(!vis(a.x,a.y+S*.6,a.z,330,cv))continue;
   a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
 const ANY=()=>true;
@@ -232,11 +293,12 @@ function jellies(G,d,time,dt,cv){const g=G.g,S=d.size,o=OP;OP=o*.78;G.seen=NOW;
  OP=o}
 
 const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins,school:schools,glide:glides,jelly:jellies};
-hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
+hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
  /* the animals come last, when the land has been painted */
  OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
+ if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  if(OP>0)for(const G of ALL){GR=G.g.air?0:2;DRAW[G.d.form](G,G.d,time,dt,cv)}
- aM.sync();cM.sync();pM.sync()};
+ aM.sync();cM.sync();pM.sync();fM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels. With a
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
@@ -251,6 +313,13 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
  o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:size*.7,spd:!sea?0:f==='jelly'?.1:f==='glide'?(d.shell?1.1:2.2):d.hover?.1:d.speed||1.5,far:sea?SIGHT*.2:1e9,stale,name:d.name})}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
 census.seen=SEEN;
+/* for measuring step 4: of the four-legged animals with the head down (more than half) once they are painted, how many have their mouth where snow lies, how many of
+   those at a patch that is more than half open (list: which, and where their mouths are), and the others; the patches (open: each, o is how far it is open) */
+census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
+ for(const G of ALL){const d=G.d;if(d.form!=='quad'||G.show)continue;o.patches+=G.pat.length;for(const p of G.pat)o.open.push(p);
+  for(const a of G.list){if(a.g<=.5||OP<=0)continue;o.down++;const m=mouth(d,d.size*a.s),x=a.x+Math.cos(a.h)*m,z=a.z+Math.sin(a.h)*m;if(snowAt(x,z)<.3)continue;o.snow++;
+   if(G.pat.some(p=>p.o>.5&&Math.hypot(p.x-x,p.z-z)<p.r)){o.at++;o.list.push([d.name,+x.toFixed(1),+z.toFixed(1)])}else o.bad.push({name:d.name,x,z,g:a.g,st:a.st,pat:a.pat?[a.pat.o,Math.hypot(a.pat.x-x,a.pat.z-z)/a.pat.r]:null})}}
+ return o};
 /* for looking at how the kinds are painted: the named four-legged kinds in a row from (x, z), nose to tail along x, instead of the animals of
    this world. o: walk (they walk on), graze (heads down), h (which way they face), male, s (how large). It gives the animals back */
 census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];

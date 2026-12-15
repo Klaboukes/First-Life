@@ -111,6 +111,13 @@ export function fieldMask(f,x,z,e){if(e<1.1)return 0;const B=W.biomeDef;
 export function meadowAlb(x,z){const g=W.ground,X=x+W.nx,Z=z+W.nz,n1=fbm(X*.11,Z*.11,3),n4=fbm(X*.33+9,Z*.33,2),pv=fbm(X*.0065+11,Z*.0065+3,2);
  const c=mul(mix3(g.grassA,g.grassB,smooth(.36,.64,fbm(X*.017+5,Z*.017,3)+(n4-.5)*.3)),.78+.44*n1),dry=smooth(.52,.7,pv),lush=smooth(.48,.3,pv);
  return[c[0]*(1+.16*dry-.2*lush),c[1]*(1+.04*dry-.06*lush),c[2]*(1-.18*dry-.1*lush)]}
+/* snow: all over the land in winter, and all year above the snowline of a mountain, save on the steepest rock. e: how high above the sea,
+   sl: how steep, n1 to n4: the grain of the ground there, as groundAlb has it */
+function snowOf(e,sl,n1,n2,n3,n4){if(e<=0)return 0;let sn=W.snow?smooth(.28,.5,W.snow*1.15-n4*.5+(n1-.5)*.3)*(1-smooth(.3,.55,sl))*smooth(.25,.9,e):0;
+ if(e>W.snowline-40)sn=Math.max(sn,smooth(W.snowline-16,W.snowline+12,e+(n1-.5)*22+(n2-.5)*14)*(1-smooth(.5,.8,sl+(n3-.5)*.1)));return sn}
+/* how much snow lies at one place (0 to 1): for the animals that graze there (fauna.js) */
+export function snowAt(x,z){const e=H(x,z)-SEA;if(e<=0||!W.snow&&e<W.snowline-40)return 0;const X=x+W.nx,Z=z+W.nz;
+ return snowOf(e,1-nrm(x,z)[1],fbm(X*.11,Z*.11,3),vn(X*.035+3,Z*.035),vn(X*.9,Z*.9),fbm(X*.33+9,Z*.33,2))}
 export function groundAlb(x,z,h,ny){const g=W.ground,B=W.biomeDef,e=h-SEA,sl=1-ny,X=x+W.nx,Z=z+W.nz,n1=fbm(X*.11,Z*.11,3),n2=vn(X*.035+3,Z*.035),n3=vn(X*.9,Z*.9),n4=fbm(X*.33+9,Z*.33,2);
  const rock=mix3(g.rock,g.rock2,smooth(.3,.7,n2+(n1-.5)*.6));
  let c=meadowAlb(x,z);
@@ -124,10 +131,7 @@ export function groundAlb(x,z,h,ny){const g=W.ground,B=W.biomeDef,e=h-SEA,sl=1-n
   if(e>W.treeline)c=mix3(c,rock,.75*smooth(W.treeline,W.treeline+45,e+(n2-.5)*24))}
  {const band=vn(h*.3+n1*3+W.nx,n2*4),k=1+(band-.5)*.5*smooth(.1,.3,sl);c=mix3(c,[rock[0]*k*(1+(n2-.5)*.24),rock[1]*k,rock[2]*k*(1-(n2-.5)*.3)],smooth(.16,.4,sl+(n3-.5)*.12))}
  c=e>0?mix3(g.sand,c,smooth(.5,2.3,e+(n1-.5)*2)):mix3(g.sand,mix3(g.sand,g.bed||BEDC,.62),smooth(1,20,-e+(n1-.5)*8));
- /* snow: all over the land in winter, and all year above the snowline of a mountain, save on the steepest rock */
- if(e>0){let sn=W.snow?smooth(.28,.5,W.snow*1.15-n4*.5+(n1-.5)*.3)*(1-smooth(.3,.55,sl))*smooth(.25,.9,e):0;
-  if(e>W.snowline-40)sn=Math.max(sn,smooth(W.snowline-16,W.snowline+12,e+(n1-.5)*22+(n2-.5)*14)*(1-smooth(.5,.8,sl+(n3-.5)*.1)));
-  if(sn>0)c=mix3(c,SNOW,sn*.96)}
+ {const sn=snowOf(e,sl,n1,n2,n3,n4);if(sn>0)c=mix3(c,SNOW,sn*.96)}
  if(e>0){const wet=1-smooth(.05,.8,e);if(wet>0)c=mix3(c,[c[0]*.55,c[1]*.57,c[2]*.64],wet)}
  return c}
 

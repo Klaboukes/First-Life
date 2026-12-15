@@ -397,7 +397,8 @@ Object.assign(LOW,{
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male). A bird on the water may have a bill of its own colour. */
+   of a male). A bird on the water may have a bill of its own colour.
+   In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox). */
 const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.12,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
 const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o});
 const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
@@ -405,8 +406,8 @@ const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:
 const Sw=(name,latin,size,n,col,o={})=>({name,latin,form:'swim',size,n,col,hab:'water',...o});
 export const FAUNA={
  moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2]}),
- reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,groups:[1,2]}),
- caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,groups:[1,3],spread:1.4}),
+ reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,lichen:1,groups:[1,2]}),
+ caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,lichen:1,groups:[1,3],spread:1.4}),
  reddeer:Q('Red deer','Cervus elaphus',1.3,[4,10],'meadow',G(.3,.15,.07),G(.36,.2,.1),{antler:'branch',groups:[1,2]}),
  fallow:Q('Fallow deer','Dama dama',.95,[4,9],'meadow',G(.36,.2,.09),G(.62,.5,.38),{antler:'branch',mark:'spot',groups:[1,2]}),
  sika:Q('Sika deer','Cervus nippon',.9,[3,8],'meadow',G(.34,.18,.08),G(.6,.48,.36),{antler:'branch',mark:'spot',groups:[1,2]}),
@@ -420,7 +421,7 @@ export const FAUNA={
  bison:Q('American bison','Bison bison',1.85,[6,16],'meadow',G(.09,.055,.035),G(.17,.1,.06),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.15,head:.4,hump:.3,horn:1,groups:[1,2],spread:1.3}),
  pronghorn:Q('Pronghorn','Antilocapra americana',.95,[4,10],'meadow',G(.56,.36,.17),G(.88,.82,.72),{horn:1,pale:1,groups:[1,2]}),
  elk:Q('Elk','Cervus canadensis',1.5,[4,9],'meadow',G(.42,.3,.17),G(.5,.38,.24),{antler:'branch',darkneck:G(.13,.08,.05),groups:[1,2]}),
- muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.22,.17,.11),{len:1.3,deep:.74,leg:.3,neck:.12,na:-.1,head:.36,hump:.14,horn:1,thick:1,groups:[1,2]}),
+ muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.22,.17,.11),{len:1.3,deep:.74,leg:.3,neck:.12,na:-.1,head:.36,hump:.14,horn:1,thick:1,bare:1,groups:[1,2]}),
  polarbear:Q('Polar bear','Ursus maritimus',1.4,[1,2],'shore',G(.86,.84,.76),G(.76,.73,.64),{len:1.5,deep:.6,leg:.42,neck:.34,na:.1,head:.36,thick:1,groups:[1,1]}),
  brownbear:Q('Brown bear','Ursus arctos',1.25,[1,2],'shore',G(.2,.11,.06),G(.28,.17,.09),{len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,hump:.1,groups:[1,1]}),
  arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,groups:[1,2]}),

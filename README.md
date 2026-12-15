@@ -40,7 +40,8 @@ Coral Triangle, a kelp forest off California, and the blue deep over a seamount 
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
 jellyfish. All of them are real species; `nature.js` is the list. A world takes some of its region's kinds: about eight trees
-and shrubs, six grasses and flowers and ten animals.
+and shrubs, six grasses and flowers and ten animals. In winter the herds graze where they have scraped the snow away with a
+hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare.
 
 A world also has a shape, and a region has the shapes that suit it:
 

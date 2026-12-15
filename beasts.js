@@ -84,7 +84,10 @@ function stand(a,d,S,B){const ft=a.ft=new Float32Array(36);a.cl=rnd()*8;a.v=a.v1
  for(let i=0;i<4;i++){const o=i*9,k=(hh(a.sd,i+70)-.5)*.2*S;home(a,S,B,d.len,i);HX+=Math.cos(a.h)*k;HZ+=Math.sin(a.h)*k;ft[o]=HX;ft[o+1]=HZ;ft[o+2]=H(HX,HZ);ft[o+6]=1;ft[o+7]=Math.floor(a.cl-ORD[i]);sy+=ft[o+2]}
  a.by=a.y=sy/4}
 function step(a,d,S,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),Tsw=.27*Lc/vn,k=Math.min(1,a.v/vn),A=(Lc*(.55+.45*k)-a.v*Tsw)*.5*smooth(0,.3,k);let sy=0,sf=0;
- for(let i=0;i<4;i++){const o=i*9;home(a,S,B,d.len,i);let s=ft[o+6];
+ for(let i=0;i<4;i++){const o=i*9;
+  /* scraping snow away: a fore hoof is lifted, strikes forward and is drawn back, again and again from where it stood (pw: how many times) */
+  if(a.pw>0&&i===a.pl){const q=a.pw%1,f=.16*S*Math.sin(PI*q);ft[o]=ft[o+3]+c*f;ft[o+1]=ft[o+4]+n*f;ft[o+2]=ft[o+5];ft[o+6]=q;sy+=ft[o+2];sf+=(i&1?1:-1)*ft[o+2];continue}
+  home(a,S,B,d.len,i);let s=ft[o+6];
   if(s>=1){const due=Math.floor(a.cl-ORD[i]);
    /* its turn has come, or the body has gone too far from it */
    if(due>ft[o+7]||Math.hypot(ft[o]-HX,ft[o+1]-HZ)>.6*S){ft[o+7]=due;ft[o+3]=ft[o];ft[o+4]=ft[o+1];ft[o+5]=ft[o+2];s=0;const ld=A+a.v*Tsw;ft[o+8]=H(HX+c*ld,HZ+n*ld)}}
@@ -96,28 +99,54 @@ function step(a,d,S,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),Ts
 
 /* WHAT IT DOES: it rests, and grazes if its kind does, moving on a step or two with its head down; then it walks to another place on its
    group's ground. It starts and stops slowly, and turns no faster than it walks. fits(d, x, z) says whether its kind may stand there */
-export function amble(G,a,d,dt,fits){const S=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,S,B);
- const vn=B.pace*1.15*Math.sqrt(S),Lc=.9*S;let want=0;a.t-=dt;
+export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,S,B);
+ const vn=B.pace*1.15*Math.sqrt(S),Lc=.9*S,snow=food&&food.on;let want=0;a.t-=dt;
  if(a.st){const ex=a.tx-a.x,ez=a.tz-a.z,dd=Math.hypot(ex,ez);
-  if(dd<.3*S||a.t<-90){if(a.st===1){a.gz=d.nograze?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else a.t=a.cr>0?3+rnd()*8:5+rnd()*20;a.st=0}
+  if(dd<.3*S||a.t<-90){if(a.st===1){a.gz=d.nograze?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
   else{let dh=Math.atan2(ez,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
    a.w+=(clamp(dh*1.2,-B.turn,B.turn)-a.w)*Math.min(1,dt*2);
    want=vn*(a.st===2?.45:1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
    /* it looks ahead now and then, and stops in good time where it may not go */
-   if((a.lk-=dt)<=0){a.lk=.4;const q=a.v*1.8+.3*S;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q)){a.st=0;a.t=3+rnd()*6;want=0}}}}
- else if(a.t<=0){a.t=3;
+   if((a.lk-=dt)<=0){a.lk=.4;const q=a.v*1.8+.3*S;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q)){a.st=0;a.t=3+rnd()*6;want=0;if(snow)wait(a,food)}}}}
+ else if(a.t<=0){
+  /* in snow it lifts its head before it moves on, so that its mouth never leaves the patch while it is down */
+  if(snow&&(a.fd||a.pat||a.g>.2)){if(!a.fd){food.done(a);a.gz=0}a.t=.3}
+  else{a.t=3;
   if(a.cr>0){a.cr--;const an=a.h+(rnd()-.5)*1.1,rr=(.6+rnd())*S,x=a.x+Math.cos(an)*rr,z=a.z+Math.sin(an)*rr;if(fits(d,x,z)){a.tx=x;a.tz=z;a.st=2;a.t=0}}
-  else for(let k=0;k<6;k++){const an=rnd()*TAU,rr=Math.sqrt(rnd())*G.rad,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr,keep=d.len*S*1.3;let ok=fits(d,x,z);
+  else{/* a muskox in snow goes to ground that the wind has blown bare, and stands so that its mouth comes down on it */
+   const pb=snow&&d.bare&&rnd()<.8?food.bare(G):null,rb=pb?Math.max(0,pb.r*.7-mouth(d,S)-.35*S):0;
+   for(let k=0;k<6;k++){const an=rnd()*TAU,rr=Math.sqrt(rnd())*(pb?rb:G.rad),x=(pb?pb.x:G.x)+Math.cos(an)*rr,z=(pb?pb.z:G.z)+Math.sin(an)*rr,keep=d.len*S*1.3;let ok=fits(d,x,z);
    /* not where another of the herd stands or is going */
    if(ok)for(const b of G.list)if(b!==a&&(Math.hypot(b.x-x,b.z-z)<keep||(b.st&&Math.hypot(b.tx-x,b.tz-z)<keep))){ok=false;break}
-   if(ok){a.tx=x;a.tz=z;a.st=1;a.t=0;break}}}
+   if(ok){a.tx=x;a.tz=z;a.st=1;a.t=0;break}}}}}
  if(!a.st)a.w-=a.w*Math.min(1,dt*2.5);
  a.h+=a.w*dt;a.v1+=(want-a.v1)*Math.min(1,dt*2);a.v+=(a.v1-a.v)*Math.min(1,dt*2);
  const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;
  a.cl+=(ds+Math.abs(a.w)*dt*.3*d.len*S)/(Lc*(.55+.45*Math.min(1,a.v/vn)));
  a.walk+=((a.st===1?1:0)-a.walk)*Math.min(1,dt*1.2);
- const kg=Math.min(1,dt*1.3);a.g1+=((a.st!==1&&a.gz&&!d.nograze?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ /* in snow it looks for its food once it has come to a stand, where its mouth will be */
+ if(a.fd&&a.st===0&&a.v<.03*S&&Math.abs(a.w)<.03){a.fd=0;feed(G,a,d,S,food)}
+ /* the head goes down to graze; in snow only where it stands still at a patch that is open */
+ const down=a.st!==1&&a.gz&&!d.nograze&&(!snow||a.st===0&&(!a.snw||a.pat&&a.pat.o>=.7));
+ const kg=Math.min(1,dt*1.3);a.g1+=((down?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ /* it scrapes with a fore hoof while the patch is opening, and ends the stroke it is in when that is done */
+ if(snow){const dig=a.st===0&&a.pat&&!a.pat.bare&&a.pat.o<.7;
+  if(dig&&!a.pw){const l=a.sd<.5?1:3,o=l*9;if(a.ft[o+6]>=1){a.pl=l;a.ft[o+3]=a.ft[o];a.ft[o+4]=a.ft[o+1];a.ft[o+5]=a.ft[o+2];a.pw=1e-3}}
+  else if(a.pw>0){const was=a.pw;a.pw+=dt/.75;if(!dig&&Math.floor(a.pw)>Math.floor(was)){const o=a.pl*9;a.pw=0;a.ft[o]=a.ft[o+3];a.ft[o+1]=a.ft[o+4];a.ft[o+2]=a.ft[o+5];a.ft[o+6]=1}}}
  step(a,d,S,B,dt,vn,Lc)}
+
+/* where its mouth comes down when it grazes: how far ahead of where it stands, as the head and neck are painted (beast) */
+export function mouth(d,S){const B=frame(d),nk=d.neck*B.nl,hl=d.head*(B.hs||1),thg=Math.asin(clamp((.05-B.nbu-hl*Math.sin(B.graze))/nk,-1,Math.sin(B.up)));
+ return(B.nbf*d.len+nk*Math.cos(thg)+hl*Math.cos(B.graze))*S}
+/* WHAT IT EATS IN SNOW: when it comes to rest wanting to graze, it looks for the ground under its mouth. Where snow lies, it grazes only at a
+   patch: one its herd has scraped open before, or else it scrapes a new one, and lowers its head when that is open. A muskox (bare) only grazes
+   on ground the wind has blown bare. A hunter does not nose in the snow. food (fauna.js) holds the patches */
+function wait(a,food){food.done(a);a.fd=1;a.snw=1}
+export function feed(G,a,d,S,food){food.done(a);a.snw=0;if(!a.gz||d.nograze)return;
+ const m=mouth(d,S),mx=a.x+Math.cos(a.h)*m,mz=a.z+Math.sin(a.h)*m;if(food.snow(mx,mz)<.3)return;
+ a.snw=1;const p=d.hunt?null:food.at(G,a,mx,mz)||(d.bare?null:food.dig(G,mx,mz,S));
+ if(!p){a.gz=0;a.cr=0;return}
+ food.use(a,p);a.cr=Math.min(a.cr,2);a.t=Math.max(0,.7-p.o)*6+1.5+5+rnd()*12}
 
 /* THE PAINT. A stroke through three points, each given along the body, up, and to its right, in metres from where the animal stands;
    lift brings it toward the eye by that share of the animal's height, so that what lies on the body is painted over it */
