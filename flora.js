@@ -244,9 +244,12 @@ hooks.low=(r,early,time)=>{const L=layer(2400),R=mkRng(r.k*977+W.seed*13),B=W.bi
    else for(let k=0;k<2;k++){const fx=x+q(-.6,.6),fz=z+q(-.6,.6),y=H(fx,fz)+hh*q(.75,1.05),s=q(.16,.3)+hh*.08;PS([fx-s*.5,y,fz],[fx,y+s*.15,fz],[fx+s*.5,y,fz],s,c,c2,3,.3,hh*.18,hh*.18,.4,.4)}}}
  return{Ms:[hang(strokeMesh(L,lowMat,4),7.5)]}};
 /* the grass of the meadow at (x, z) as the eye reckons it when it looks closer (main.js): [the least and the most a tuft is tall there, the share of
-   steps of the ground that have a tuft]. The same sums as the grass in hooks.herbs above: change one and the other must follow */
+   steps of the ground that have a tuft]. The same sums as the grass and the reeds in hooks.herbs above: change one and the other must follow. REEDS: what share of a step three culms with their leaf
+   close, against a tuft of grass */
+const REEDS=.55;
 export function grassAt(x,z){if(!W||W.under)return null;const e=H(x,z)-SEA;
- if(e<.9)return null;
+ /* a bed of reeds, which hides a wader that stands behind it */
+ if(e<.9){if(e<-.4||fbm(x*.05+W.nx,z*.05+W.nz,2)<=.52)return null;const r=W.low.find(l=>l.def.kind==='reed');return r?[r.def.h[0],r.def.h[1],REEDS]:null}
  if(nrm(x,z)[1]<.86)return null;
  const gs=W.low.filter(l=>l.def.kind==='grass'&&l.def.where!=='field');if(!gs.length)return null;
  const d=gs[gs.length>1&&fieldAt(W,x,z,7)>.5?1:0].def,B=W.biomeDef,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
