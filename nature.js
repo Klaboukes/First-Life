@@ -489,7 +489,10 @@ export const FAUNA={
 const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
 const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.3,deep:.6,leg:.42,neck:.2,na:.6,head:.42,ear:2.3},monkey={len:1.15,deep:.52,leg:.5,neck:.2,na:.5,head:.42,tail:1,nograze:1,ear:.5};
 /* under water. A fish: size is its length, deep how deep its body is as a share of that, alt how far above the floor it swims, rad how wide its round is,
-   speed, hover (it stays about one place), shark (a fin on the back), fluke (a tail that lies flat, as a whale's). A ray or a turtle glides on two wings. */
+   speed, hover (it stays about one place), shark (a fin on the back), fluke (a tail that lies flat, as a whale's). A ray or a turtle glides on two wings
+   (gliders.js): span from tip to tip; col its back (a turtle's skin), belly; a turtle's shell, mark and pale (the dark and light streaks of its
+   plates); a ray's patch (a manta's pale shoulders), spots (white, on its back), spot (dark, on its belly), fr (what its own wings have).
+   A jellyfish (gliders.js): size is the bell's width; ring (a moon jelly's four rings), stripe, wart, tent (its threads), arm (its oral arms). */
 const Fi=(name,latin,size,n,col,o={})=>({name,latin,form:'school',size,n,col,rad:[40,120],...o});
 const Gl=(name,latin,span,n,col,o={})=>({name,latin,form:'glide',span,n,col,rad:[30,70],...o});
 const Je=(name,latin,size,n,col,o={})=>({name,latin,form:'jelly',size,n,col,rad:[14,34],...o});
@@ -645,10 +648,10 @@ Object.assign(FAUNA,{
  batfish:Fi('Longfin batfish','Platax teira',.5,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),deep:.9,alt:[6,13],speed:1.2}),
  humphead:Fi('Humphead wrasse','Cheilinus undulatus',1.3,[1,2],G(.15,.5,.5),{col2:G(.1,.35,.45),deep:.45,alt:[4,9],speed:1.2}),
  blacktip:Fi('Blacktip reef shark','Carcharhinus melanopterus',1.5,[1,3],G(.5,.45,.4),{col2:G(.75,.72,.68),deep:.2,shark:1,alt:[4,10],speed:2.6,groups:[1,2]}),
- greenturtle:Gl('Green sea turtle','Chelonia mydas',1.6,[1,2],G(.3,.32,.2),{shell:G(.36,.3,.16),alt:[5,11],groups:[1,2]}),
- manta:Gl('Reef manta ray','Mobula alfredi',3.5,[1,3],G(.05,.06,.08),{alt:[10,15]}),
- eagleray:Gl('Spotted eagle ray','Aetobatus ocellatus',1.8,[2,6],G(.12,.14,.2),{alt:[6,12]}),
- moonjelly:Je('Moon jellyfish','Aurelia aurita',.3,[10,26],G(.8,.85,.95),{alt:[7,14]}),
+ greenturtle:Gl('Green sea turtle','Chelonia mydas',1.6,[1,2],G(.24,.26,.17),{shell:G(.27,.23,.13),belly:G(.78,.72,.5),mark:G(.13,.1,.05),pale:G(.5,.44,.27),alt:[5,11],groups:[1,2]}),
+ manta:Gl('Reef manta ray','Mobula alfredi',3.5,[1,3],G(.05,.06,.08),{belly:G(.88,.88,.86),patch:G(.62,.64,.66),spot:G(.08,.08,.1),alt:[10,15]}),
+ eagleray:Gl('Spotted eagle ray','Aetobatus ocellatus',1.8,[2,6],G(.12,.14,.2),{belly:G(.92,.92,.9),spots:G(.9,.9,.88),alt:[6,12]}),
+ moonjelly:Je('Moon jellyfish','Aurelia aurita',.3,[10,26],G(.8,.85,.95),{ring:G(.72,.5,.78),alt:[7,14]}),
  /* A KELP FOREST */
  garibaldi:Fi('Garibaldi','Hypsypops rubicundus',.3,[2,6],G(.98,.4,.05),{deep:.5,alt:[2,6],speed:.7,hover:1,rad:[8,18],groups:[2,4]}),
  blacksmith:Fi('Blacksmith','Chromis punctipinnis',.25,[30,70],G(.25,.33,.5),{col2:G(.15,.2,.3),deep:.4,alt:[5,13],speed:1.2,groups:[1,2]}),
@@ -663,8 +666,8 @@ Object.assign(FAUNA,{
  opaleye:Fi('Opaleye','Girella nigricans',.35,[8,20],G(.3,.4,.33),{deep:.42,alt:[3,8],speed:1}),
  halfmoon:Fi('Halfmoon','Medialuna californiensis',.3,[10,24],G(.36,.45,.56),{deep:.42,alt:[5,12],speed:1.3}),
  jackmackerel:Fi('Pacific jack mackerel','Trachurus symmetricus',.5,[40,80],G(.45,.55,.5),{col2:G(.8,.85,.8),deep:.22,alt:[8,15],speed:2.5}),
- batray:Gl('Bat ray','Myliobatis californica',1.2,[1,4],G(.2,.17,.14),{alt:[2,6]}),
- seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.5,[6,16],G(.85,.5,.2),{alt:[8,15],long:1}),
+ batray:Gl('Bat ray','Myliobatis californica',1.2,[1,4],G(.2,.17,.14),{belly:G(.88,.86,.82),alt:[2,6]}),
+ seanettle:Je('Pacific sea nettle','Chrysaora fuscescens',.5,[6,16],G(.85,.5,.2),{stripe:G(.42,.15,.06),tent:G(.5,.12,.08),arm:G(.95,.86,.72),alt:[8,15],long:1}),
  /* THE DEEP */
  spermwhale:Fi('Sperm whale','Physeter macrocephalus',15,[1,3],G(.2,.2,.22),{col2:G(.28,.28,.3),deep:.22,fluke:1,blunt:1,alt:[30,55],speed:2,rad:[110,180]}),
  finwhaledeep:Fi('Fin whale','Balaenoptera physalus',19,[1,2],G(.16,.18,.2),{col2:G(.5,.52,.55),deep:.15,fluke:1,alt:[35,60],speed:2.6,rad:[120,190]}),
@@ -677,9 +680,9 @@ Object.assign(FAUNA,{
  yellowmouth:Fi('Yellowmouth barracuda','Sphyraena viridensis',.8,[20,50],G(.5,.56,.6),{deep:.13,alt:[8,20],speed:1.8}),
  amberjack:Fi('Greater amberjack','Seriola dumerili',1.1,[6,16],G(.5,.5,.4),{col2:G(.8,.75,.5),deep:.28,alt:[8,20],speed:3}),
  grouper:Fi('Dusky grouper','Epinephelus marginatus',.9,[1,2],G(.3,.24,.18),{col2:G(.5,.45,.3),deep:.38,alt:[2,5],speed:.6,hover:1,rad:[10,22],groups:[1,3]}),
- devilray:Gl('Sicklefin devil ray','Mobula tarapacana',3,[4,10],G(.25,.28,.2),{alt:[14,30]}),
- loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.5,.3,.14),{shell:G(.5,.3,.14),alt:[20,40]}),
- mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{alt:[10,35],long:1}),
+ devilray:Gl('Sicklefin devil ray','Mobula tarapacana',3,[4,10],G(.25,.28,.2),{belly:G(.85,.85,.82),fr:{tf:-.15,bulge:1.6,hollow:.5},alt:[14,30]}),
+ loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.4,.26,.14),{shell:G(.42,.24,.11),belly:G(.82,.68,.4),mark:G(.3,.15,.07),pale:G(.76,.6,.34),alt:[20,40]}),
+ mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{wart:G(.92,.66,.86),tent:G(.72,.36,.62),arm:G(.86,.52,.76),alt:[10,35],long:1}),
 });
 /* birds of the air that keep to the water */
 for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frigatebird:'sea',flamingoflight:'water',eagle:'water'}))FAUNA[k].needs=n;
