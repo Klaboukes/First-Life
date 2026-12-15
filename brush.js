@@ -238,6 +238,10 @@ in vec2 vF;
 #endif
 void main(){
  if(uMirror<0.&&vY<uSea)discard;
+#ifdef FLOAT
+ /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line */
+ if(uMirror>0.&&vY<uSea)discard;
+#endif
  float u=vUV.x,v=vUV.y,asp=vP.x,seed=vP.y,front=vP.z,wet=vP.w,shape=vQ.x,dry=vQ.y,op=vQ.z;
  /* a stroke that is still to come shows nothing, unless it has an old colour: that one stays until the brush passes */
  if(op<=0.||(front<=0.&&vQ.w<.5))discard;

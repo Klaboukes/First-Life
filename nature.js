@@ -397,11 +397,14 @@ Object.assign(LOW,{
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male). A bird on the water may have a bill of its own colour.
+   of a male).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    A wader: size is its height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
    col2 is (neck, head, wing, flight: the long feathers, belly, back, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
-   of the wing), feet: colours of its own. */
+   of the wing), feet: colours of its own.
+   A bird on the water: size is its length, bill to tail; its frame is in swimmers.js, by its genus (straight: a swan that holds its neck straight,
+   upbill: a bill held a little up, fr: what its frame has of its own). col is its flanks, col2 its head; the rest of its plumage is named there
+   (swimmers.js, plumage). fem: where the duck looks unlike the drake, her plumage (femh her head, femb her bill). */
 const Q=(name,latin,size,n,hab,coat,coat2,o={})=>({name,latin,form:'quad',size,n,hab,coat,coat2,len:1.12,deep:.46,leg:.54,neck:.4,na:.55,head:.32,...o});
 const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o});
 const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
@@ -467,13 +470,13 @@ export const FAUNA={
  crownedcrane:Wd('Grey crowned crane','Balearica regulorum',1.05,[2,6],G(.42,.42,.46),{col2:G(.9,.88,.8),legc:G(.1,.1,.1),bustle:1,crown:G(.9,.72,.2),hab:'shore',two:'wing',face:G(.92,.9,.88),bill:G(.12,.12,.12)}),
  whitestork:Wd('White stork','Ciconia ciconia',1.05,[2,5],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.85,.25,.1),hab:'shore',two:'flight',bill:G(.85,.22,.1)}),
  /* birds on the water */
- muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{neck:.8,bill:G(.9,.4,.08)}),
- whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{neck:.85,straight:1,bill:G(.9,.75,.1)}),
- trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{neck:.85,straight:1,bill:G(.05,.05,.05)}),
- loon:Sw('Black-throated loon','Gavia arctica',.75,[1,3],G(.06,.06,.07),{neck:.3,col2:G(.6,.6,.62),groups:[1,2]}),
- mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.7,.36,.1),{neck:.22,col2:G(.9,.85,.7)}),
- eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.92,.92,.9),{neck:.22,col2:G(.05,.05,.05)}),
- mallard:Sw('Mallard','Anas platyrhynchos',.55,[3,9],G(.4,.33,.26),{neck:.22,col2:G(.05,.25,.1)}),
+ muteswan:Sw('Mute swan','Cygnus olor',1.5,[2,6],G(.95,.95,.93),{bill:G(.88,.38,.08),knob:G(.03,.03,.03),feet:G(.08,.08,.08)}),
+ whooper:Sw('Whooper swan','Cygnus cygnus',1.5,[2,7],G(.95,.95,.93),{straight:1,bill:G(.92,.78,.12),tip:G(.04,.04,.04),feet:G(.08,.08,.08)}),
+ trumpeter:Sw('Trumpeter swan','Cygnus buccinator',1.6,[2,6],G(.95,.95,.93),{straight:1,bill:G(.05,.05,.05),feet:G(.08,.08,.08)}),
+ loon:Sw('Black-throated loon','Gavia arctica',.75,[1,3],G(.06,.06,.07),{col2:G(.42,.44,.48),breast:G(.12,.12,.13),back:G(.05,.05,.06),throat:G(.04,.04,.05),check:G(.9,.9,.9),bill:G(.08,.08,.08),eye:G(.5,.05,.05),groups:[1,2]}),
+ mandarin:Sw('Mandarin duck','Aix galericulata',.45,[3,8],G(.75,.55,.32),{col2:G(.8,.45,.15),crown:G(.12,.2,.14),brow:G(.95,.93,.88),breast:G(.32,.12,.22),back:G(.2,.16,.13),sail:G(.88,.45,.1),stern:G(.25,.2,.17),crest:G(.75,.35,.12),bill:G(.8,.15,.12),fem:G(.42,.4,.38),femh:G(.45,.44,.44),femb:G(.4,.32,.3),feet:G(.85,.6,.3)}),
+ eider:Sw('Common eider','Somateria mollissima',.6,[5,12],G(.05,.05,.05),{col2:G(.92,.92,.9),back:G(.92,.92,.9),breast:G(.92,.88,.8),crown:G(.05,.05,.05),cheek:G(.62,.78,.52),stern:G(.05,.05,.05),bill:G(.6,.66,.45),fem:G(.42,.28,.15),femb:G(.4,.38,.3),feet:G(.5,.5,.3)}),
+ mallard:Sw('Mallard','Anas platyrhynchos',.55,[3,9],G(.66,.65,.62),{col2:G(.05,.28,.12),ring:G(.95,.95,.93),breast:G(.36,.16,.09),back:G(.42,.38,.32),stern:G(.04,.04,.04),tail:G(.85,.85,.83),spec:G(.12,.18,.62),bill:G(.86,.78,.22),fem:G(.42,.31,.2),femh:G(.5,.4,.28),femb:G(.62,.42,.15),feet:G(.95,.5,.1)}),
  /* in the sea */
  humpback:{name:'Humpback whale',latin:'Megaptera novaeangliae',form:'whale',hab:'sea',n:[1,3],size:13,col:G(.035,.04,.05)},
  graywhale:{name:'Gray whale',latin:'Eschrichtius robustus',form:'whale',hab:'sea',n:[1,3],size:12,col:G(.12,.13,.14)},
@@ -603,22 +606,22 @@ Object.assign(FAUNA,{
  openbill:Wd('Asian openbill','Anastomus oscitans',.8,[3,9],G(.86,.86,.84),{col2:G(.06,.06,.06),legc:G(.6,.4,.4),two:'flight',bill:G(.45,.42,.38)}),
  purpleheron:Wd('Purple heron','Ardea purpurea',.85,[1,2],G(.34,.3,.36),{col2:G(.56,.3,.2),bustle:1,legc:G(.4,.36,.2),groups:[1,3],two:'neck',plume:G(.05,.05,.06),bill:G(.8,.65,.3)}),
  /* more birds on the water */
- goldeneye:Sw('Common goldeneye','Bucephala clangula',.45,[3,9],G(.92,.92,.9),{neck:.2,col2:G(.04,.1,.07)}),
- grebe:Sw('Great crested grebe','Podiceps cristatus',.5,[1,3],G(.36,.3,.26),{neck:.45,col2:G(.9,.88,.84),straight:1,groups:[1,2]}),
- tuftedduck:Sw('Tufted duck','Aythya fuligula',.43,[4,12],G(.8,.8,.8),{neck:.2,col2:G(.04,.04,.07)}),
- coot:Sw('Eurasian coot','Fulica atra',.4,[4,12],G(.05,.05,.06),{neck:.2}),
- egyptiangoose:Sw('Egyptian goose','Alopochen aegyptiaca',.7,[2,7],G(.6,.48,.34),{neck:.4,col2:G(.7,.6,.5)}),
- whitepelican:Sw('Great white pelican','Pelecanus onocrotalus',1.5,[4,12],G(.96,.94,.92),{neck:.5,col2:G(.95,.8,.5)}),
- tundraswan:Sw('Tundra swan','Cygnus columbianus',1.3,[2,7],G(.95,.95,.93),{neck:.85,straight:1}),
- kingeider:Sw('King eider','Somateria spectabilis',.58,[4,12],G(.08,.08,.08),{neck:.24,col2:G(.7,.8,.86)}),
- longtail:Sw('Long-tailed duck','Clangula hyemalis',.45,[5,14],G(.9,.9,.88),{neck:.2,col2:G(.25,.2,.17)}),
- redthroated:Sw('Red-throated loon','Gavia stellata',.65,[1,3],G(.3,.3,.32),{neck:.3,col2:G(.6,.6,.62),groups:[1,2]}),
- spotbill:Sw('Eastern spot-billed duck','Anas zonorhyncha',.58,[3,9],G(.36,.3,.24),{neck:.22,col2:G(.6,.54,.46)}),
- ampelican:Sw('American white pelican','Pelecanus erythrorhynchos',1.5,[4,12],G(.96,.95,.93),{neck:.5,col2:G(.95,.7,.3)}),
- teal:Sw('Blue-winged teal','Spatula discors',.4,[4,12],G(.42,.33,.26),{neck:.2,col2:G(.3,.34,.42)}),
- pintail:Sw('Northern pintail','Anas acuta',.58,[4,12],G(.6,.6,.6),{neck:.34,col2:G(.3,.2,.14)}),
- whistlingduck:Sw('Lesser whistling duck','Dendrocygna javanica',.42,[6,16],G(.5,.34,.2),{neck:.3,col2:G(.56,.46,.36)}),
- spotpelican:Sw('Spot-billed pelican','Pelecanus philippensis',1.3,[3,9],G(.86,.85,.84),{neck:.5,col2:G(.9,.75,.6)}),
+ goldeneye:Sw('Common goldeneye','Bucephala clangula',.45,[3,9],G(.94,.94,.92),{col2:G(.04,.1,.07),back:G(.05,.05,.05),cheek:G(.96,.96,.94),stern:G(.12,.12,.12),bill:G(.06,.06,.06),eye:G(.9,.75,.1),fem:G(.55,.55,.56),femh:G(.38,.22,.12),femb:G(.12,.12,.12),feet:G(.9,.6,.2)}),
+ grebe:Sw('Great crested grebe','Podiceps cristatus',.5,[1,3],G(.48,.33,.22),{col2:G(.92,.9,.86),back:G(.24,.2,.17),breast:G(.92,.9,.86),crown:G(.08,.07,.07),crest:G(.08,.07,.07),ruff:G(.72,.34,.12),bill:G(.82,.48,.42),eye:G(.8,.15,.1),groups:[1,2]}),
+ tuftedduck:Sw('Tufted duck','Aythya fuligula',.43,[4,12],G(.94,.94,.93),{col2:G(.06,.05,.08),back:G(.05,.05,.06),breast:G(.05,.05,.06),stern:G(.05,.05,.06),crest:G(.06,.05,.08),bill:G(.45,.5,.6),tip:G(.04,.04,.04),eye:G(.95,.8,.1),fem:G(.26,.19,.13),femh:G(.22,.16,.11),femb:G(.35,.38,.45),feet:G(.4,.42,.45)}),
+ coot:Sw('Eurasian coot','Fulica atra',.4,[4,12],G(.06,.06,.07),{col2:G(.03,.03,.035),bill:G(.95,.93,.9),shield:G(.95,.95,.93),eye:G(.7,.06,.05),feet:G(.45,.5,.3)}),
+ egyptiangoose:Sw('Egyptian goose','Alopochen aegyptiaca',.7,[2,7],G(.62,.52,.42),{col2:G(.76,.7,.62),neckc:G(.68,.58,.48),cheek:G(.48,.22,.12),ring:G(.48,.25,.14),breast:G(.66,.56,.46),back:G(.42,.28,.18),spec:G(.92,.92,.9),tail:G(.08,.07,.07),bill:G(.88,.55,.5),feet:G(.9,.55,.45)}),
+ whitepelican:Sw('Great white pelican','Pelecanus onocrotalus',1.5,[4,12],G(.97,.92,.9),{col2:G(.97,.93,.9),back:G(.95,.92,.9),prim:G(.06,.06,.06),bill:G(.65,.68,.75),pouch:G(.96,.82,.4),cheek:G(.96,.72,.6),crest:G(.97,.93,.9),feet:G(.95,.6,.5)}),
+ tundraswan:Sw('Tundra swan','Cygnus columbianus',1.3,[2,7],G(.95,.95,.93),{straight:1,bill:G(.05,.05,.05),feet:G(.08,.08,.08)}),
+ kingeider:Sw('King eider','Somateria spectabilis',.58,[4,12],G(.06,.06,.06),{col2:G(.62,.72,.85),back:G(.08,.08,.08),breast:G(.92,.78,.62),cheek:G(.55,.75,.6),shield:G(.95,.55,.1),patch:G(.92,.92,.9),sail:G(.06,.06,.06),bill:G(.85,.2,.1),fem:G(.48,.32,.18),femb:G(.35,.32,.28),feet:G(.6,.5,.3)}),
+ longtail:Sw('Long-tailed duck','Clangula hyemalis',.45,[5,14],G(.92,.92,.9),{cheek:G(.25,.2,.17),breast:G(.22,.16,.13),back:G(.6,.58,.55),stern:G(.92,.92,.9),pin:G(.05,.05,.05),bill:G(.1,.1,.1),fem:G(.5,.42,.34),femh:G(.82,.8,.76),feet:G(.5,.5,.5)}),
+ redthroated:Sw('Red-throated loon','Gavia stellata',.65,[1,3],G(.3,.3,.32),{col2:G(.55,.56,.6),back:G(.24,.23,.22),throat:G(.45,.12,.1),bill:G(.12,.12,.12),eye:G(.5,.05,.05),upbill:1,groups:[1,2]}),
+ spotbill:Sw('Eastern spot-billed duck','Anas zonorhyncha',.58,[3,9],G(.3,.25,.2),{col2:G(.62,.58,.5),crown:G(.2,.16,.13),back:G(.25,.2,.16),breast:G(.45,.38,.3),spec:G(.15,.25,.6),bill:G(.08,.08,.08),tip:G(.92,.78,.12),feet:G(.9,.5,.15)}),
+ ampelican:Sw('American white pelican','Pelecanus erythrorhynchos',1.5,[4,12],G(.97,.96,.94),{prim:G(.06,.06,.06),bill:G(.95,.6,.22),pouch:G(.96,.62,.25),cheek:G(.95,.7,.4),crest:G(.94,.9,.8),feet:G(.95,.55,.2)}),
+ teal:Sw('Blue-winged teal','Spatula discors',.4,[4,12],G(.5,.38,.27),{col2:G(.36,.42,.52),cheek:G(.95,.95,.92),patch:G(.95,.95,.92),stern:G(.06,.06,.06),back:G(.32,.27,.22),spec:G(.35,.5,.65),bill:G(.12,.12,.12),fem:G(.45,.36,.26),feet:G(.9,.6,.2)}),
+ pintail:Sw('Northern pintail','Anas acuta',.58,[4,12],G(.62,.62,.6),{col2:G(.32,.22,.15),breast:G(.94,.93,.9),back:G(.5,.5,.5),patch:G(.88,.82,.65),stern:G(.04,.04,.04),pin:G(.05,.05,.05),bill:G(.42,.48,.55),tip:G(.05,.05,.05),fem:G(.48,.38,.27),femb:G(.3,.3,.32),fr:{nl:.19,up:[.06,.23]},feet:G(.4,.42,.45)}),
+ whistlingduck:Sw('Lesser whistling duck','Dendrocygna javanica',.42,[6,16],G(.55,.32,.17),{col2:G(.62,.5,.38),crown:G(.35,.24,.16),back:G(.26,.17,.1),breast:G(.6,.42,.28),bill:G(.2,.2,.22),feet:G(.25,.25,.27)}),
+ spotpelican:Sw('Spot-billed pelican','Pelecanus philippensis',1.3,[3,9],G(.84,.82,.8),{col2:G(.86,.85,.84),back:G(.7,.68,.66),prim:G(.15,.14,.14),bill:G(.82,.68,.58),pouch:G(.72,.55,.6),crest:G(.8,.78,.76),feet:G(.5,.45,.4)}),
  /* more in the sea, seen from above */
  porpoise:{name:'Harbour porpoise',latin:'Phocoena phocoena',form:'dolphin',hab:'sea',n:[2,5],size:1.7,col:G(.16,.17,.19)},
  minke:{name:'Common minke whale',latin:'Balaenoptera acutorostrata',form:'whale',hab:'sea',n:[1,2],size:8,col:G(.1,.11,.13)},
