@@ -40,6 +40,10 @@ W, A, S and D are meant by their place on the keyboard: on a French one they are
 
 The seed is in the address after `#`, so a world can be kept or passed on as a link. The last world opens again next time.
 
+A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
+visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `storm`, `snow` or `night`; `night:half` also names the moon
+(`crescent`, `half`, `gibbous`, `full`).
+
 ## What there is
 
 Fourteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic
@@ -86,6 +90,14 @@ the one ahead of it turned; fish that hover over a coral swim to a place, hang t
 Barracuda, jacks, batfish, bannerfish, blacksmith, halfmoon and opaleye slow to a drift when the eye comes near, as they do round a
 diver, and go on again once it has gone.
 
+A world also has a sky, from its seed, its region and its season. The sun may stand low before the eye, so that the land is dark against it,
+or low behind it, or high at noon over short shadows and heaped clouds. The sky may be closed and grey, with a soft light and hardly a shadow;
+mist may lie in the low ground, the crowns of the trees standing out of it; rain may fall far off, in veils under a bank of cloud; a dark bank
+may stand over land that is still in the sun, before a storm; and where snow lies, snow may fall. Or it is night: a moon in one of four shapes,
+stars that do not twinkle, a path of light on the water, the land in the moon's silver-blue. No snow falls in the tropics; the sun stays low
+over the tundra, which has no night in its summer and a long one in its winter. Under water the sky shows as the light that comes through the
+surface: the slanting gold of a low sun, the even light of a grey day, a moon's.
+
 A world also has a shape, and a region has the shapes that suit it:
 
 | Shape | What it is |
@@ -104,10 +116,10 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | --- | --- |
 | `index.html`, `main.js` | The page, the keys, and how the eye looks closer at a herd |
 | `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back |
-| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins |
-| `nature.js` | The regions, the shapes their worlds can have, and their plants and animals |
+| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
+| `nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
 | `brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `paint.js` | Sky, land, water, light, and the picture as a whole |
+| `paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `flora.js`, `fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
 | `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |

@@ -40,7 +40,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 23 | What grows under water | look | 16 |
 | 18 | The eye begins at the world's best place | busy | |
 | 19 | An eye that goes where it is steered | look | |
-| 20 | More skies: weather, the height of the sun, night | to do | |
+| 20 | More skies: weather, the height of the sun, night | look | |
 | 21 | Two lists, and a click takes the eye there | to do | 19 |
 
 ## The budget
@@ -1080,6 +1080,56 @@ the dark belongs to step 10.
 Done when: each new sky has been looked at by the owner, in two regions; over 100 land worlds no one look takes more than
 a quarter of them; the picture scan stays under 4 in every sky; a frame costs no more than 0.5 ms more.
 
+2026-12-15, built while the owner was away. A world has a sky now (`W.sky`, from `skyOf` in `world.js`): its weather, where its sun stands, or a night. It comes from dice of its own, thrown after
+everything else, so the land, the kinds, their places and the eye's loop are what the seed gave before (300 seeds compared: the same; where the eye begins does not hang on the light). The light itself
+is another one for most seeds. How often each sky comes is a table (`SKIES`), which a region and a season bend (`sky` in `nature.js`): no noon over the tundra, where the sun stays under 15 degrees, no
+night in its summer and twice as many in its winter; rain and storms after the rains on the savanna and in the monsoon; mist in Japan, the Alps and the taiga; clear nights over the desert; snow only
+where it lies. Over 1225 land worlds: fair 20%, rain 12, before 11, night 11, behind 10, noon 10, mist 9, grey 7, storm 7, snow 2.
+
+What there is. **Before** and **behind**: a low sun set by where the eye looks as the world opens, a little ahead of where its gaze turns, and before the eye low enough to stand in the picture.
+**Noon**: a look of its own, the sun at 57 to 71 degrees, short shadows, heaped clouds. **Grey**: a look of its own, the closed sky as the lamp, hardly a shadow, no disc but a brightness in the cloud.
+**Mist**: in the air of the brush (`hazed`), thickest at the level of the water and thinner upward, in drifts; an eye above it sees down through little and across it through much, and crowns stand out of it.
+**Rain**: a bank of heavy cloud on one side of the sky (`uBank`) and under it veils of long soft strokes that lean, painted once from the cloud down, then still. **Storm**: a look of its own, the
+bank round most of the sky and the sun behind the eye, on the land. **Snow**: 12,500 flakes in two boxes that repeat round the eye, soft touches that fall at half a metre to a metre a second and
+sway, under an even sky in thick air. **Night**: a look of its own with the moon for its sun; a sickle, a half, a waxing or a full moon, in strokes, more often than not before the eye, a path of light
+under it on the water; some 700 to 1600 stars, soft round lights that stay as they were painted, a third of them along one band, hidden where a cloud drifts before them. **Under water** a low sun, a grey sky
+and a night show as the light through the surface. The six looks are as they were; `fair` is the light the seed had. `NIGHT` in `world.js` is the one switch for nights, switched on in a commit of its own.
+`?sky=night` in the address, `PW.sky('mist')` and `PW.another(seed,{sky})` give any sky to any world, and show nowhere on the page.
+
+| | Before | After | Goal |
+| --- | --- | --- | --- |
+| The look that most of the first 100 land worlds have | silver 29, golden 26 | golden 17, silver 15, moon 13, ember 12, rose 11, jade 11, grey 8, storm 7, noon 5, azure 1 | no more than 25 |
+| Picture scan looking at the sun, worlds 29, 57, 114, 11, 88, 60, 117, 168, 272: picture, mirror | 3.84 and 4.13 on 29; up to 4.84 | 3.70 and 3.70 on all nine | under 4 |
+| Picture scan under each sky (coast 34 and prairie 28: 40 views round the loop, 32 at the sun or the moon) | | night 1.8, noon 1.8, grey 1.8, snow 1.6, 3.7 where the sun's disc shows; nothing below zero | under 4, not below 0 |
+| A frame in Firefox at the pixels of a 1920x1080 screen, back to back, two measures each: palm shore 168 | 13.1 and 13.6 ms | fair 12.9 and 13.3; mist 13.6 and 13.6; rain far off 13.6 and 13.4; night 13.2 and 13.3 | 0.5 ms more at most |
+| The same, mangrove 29 | 14.2 and 14.1 | fair 14.2 and 14.2; mist 14.5 and 14.5; night 14.2 and 14.4 | |
+| The same, prairie in winter 28 | 11.1 and 11.2 | fair 11.0 and 11.2; falling snow 11.4 and 11.6 | |
+
+So: fair weather costs what it did, mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. A first version cost 0.3 ms more in every world, fair ones too, mist 0.55 on 29 and snow 0.8:
+the mist was reckoned by every shader whether a world had any or not, and twice for a stroke, once for each of its pigments. Now a stroke asks once for what lies between it and the eye (`hazeOf`), and mist is compiled
+into the shaders of a world that has it (`MIST`, `weather` in `brush.js`). The figures are higher than those of earlier steps (168 gave 11.3) and count only against each other: the owner's own Firefox was open, and the
+laptop had been on its battery for a while, where the same frame took 43 ms; what was measured then was thrown away. `makeWorld` takes 103 ms in node (96 in step 18).
+
+The sun in the mirror: the disc of the sun is paint with body, and the body of the paint lifted it over 4. The brush now stops every stroke at 3.7 and keeps its hue (its own commit); the sky's own sums stay under 3.
+
+Every colour of light: looked for with a light that is black (`/check` has it), in 22 worlds of 13 regions, with every stroke of every layer read at 30 to 40 moments each. What shone: flower heads, seed heads and
+blades of grass (a plain number added to a lit colour), a jellyfish's rim, a bannerfish's fin, a fish's pale lip, a sperm whale's jaw (mixed toward a plain white), a turtle's flipper (mixed with an unlit
+colour), the eye of a bird in the air and of a turtle (a share of an unlit colour), the wet glint of fresh paint in the brush, and a lagoon's own water colour. Each takes `GLINT` now, the white of the
+world's light, or the light on its part; after that all 22 were black. By day they look as they did.
+
+Flicker, the same view under two skies, pixels of 1.23 million that go up and down by 4 levels or more (the eye moved a centimetre a frame / turned as it pans / still): prairie 8, fair 2571 / 9190 / 296,
+night 2547 / 9468 / 257, rain 3303 / 11947 / 402, storm 2979 / 11903 / 402, noon 2919 / 10413 / 354, grey and mist less. Fronds, palms and grass against the sky from 7 units up (168): fair 19911 / 11310 / 347,
+night 12179 / 10496 / 322, storm 11609 / 13100 / 498, noon 18405 / 9543 / 571, grey 15767 / 9329 / 650, mist 17936 / 9454 / 194. A sky with dark cloud on light has up to a third more grain when the eye turns, and a storm's wind sways
+the fronds more; no sky pops. Stars: none of the pixels that count lies on a star, with the eye still the night sky has 25, toward the moon while turning 3570 against 3439 toward a golden sun. Falling snow adds 10 to 40.
+
+Looked at: every sky as its world opens and a minute on, in two regions each (the sheets), the four moons through a lens, the stars away from the moon, the moon over the sea. Not looked at in motion: that is yours.
+To look for: whether a night is light enough to read on your screen and dark enough to be a night; whether falling snow is calm (the near flakes cross the picture in some ten seconds); the rain's veils, which
+stand still; the storm's wind in the trees (a third stronger, 1.5 at most); mist as the eye sinks into it and rises; the stars as the eye turns; and whether one world in nine at night is the share you want
+(`NIGHT` in `world.js`, 0 for none). The weakest: a grey sky and a low sun under water differ little from a fair day; a night under water is a dim blue reef; flakes do not show on snow; a storm over a wood
+seen from above (11) lacks the lit land that makes the picture; the band of light under the stars reads as smudges. Which animals are about at night belongs to step 10: under "Later, perhaps".
+Pictures, in `%TEMP%\painted-world-shots`: `sheet-step20-skies-1.jpg` and `sheet-step20-skies-2.jpg` (each sky with its name and seed, as the world opens), and the same a minute on
+(`sheet-step20-skies-1-a-minute-on.jpg`, `sheet-step20-skies-2-a-minute-on.jpg`).
+
 ## 21. Two lists, and a click takes the eye there
 
 The owner asked for two things. The button and the list "Who lives here" become two: "Who lives here" for the animals and
@@ -1169,8 +1219,26 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Sea grass | Separate shoots with sand between them, no meadow that closes; bright green in green water | 23 | `seabed.js` |
 | Coralline crust, strawberry anemones | Scattered pink patches and dots, not a skin over the rock | 23 | `seabed.js` |
 | Yellow fields in the deep | The ground under the cluster anemones is painted bright yellow far past them | 23 | `paint.js` (`FIELDS`) |
+| A grey sky and a low sun, under water | Differ little from a fair day there: a little duller, a little warmer | 20 | `paint.js` (`seaSky`) |
+| A night under water | A dim blue reef more than a picture of its own; the moon's window overhead hardly shows | 20 | `paint.js` (`seaSky`) |
+| Falling snow | Shows against the sky and the trees only: on snow that lies a flake is white on white | 20 | `paint.js` (`FLAKES`) |
+| The snow sky | Bands of cream and slate, where it would be one even grey | 20 | `brush.js` (`skyCol`, `uBank`) |
+| The band of light under the stars | Reads as grey smudges more than as the Milky Way | 20 | `paint.js` (`paintStars`) |
+| A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
 
 ## Later, perhaps
+
+- **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
+  What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
+  `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
+  waders roost, and the kinds of the night are added by `/kind` (an owl, a nightjar, bats; under water the parrotfish sleep and squirrelfish come out). `begin` then reckons with who shows.
+  The same for weather: no bird soars under a closed sky or before a storm.
+- The sun has no path on the water as the moon has (`uMist.w` in `brush.js` draws the moon's light out downward in the mirror); it would suit a low sun before the eye (step 20).
+- A rainbow, opposite a low sun where rain falls far off. Lightning stays out: nothing may flash (step 20).
+- Snow falls but does not settle on what it falls on, far rain never comes nearer, and the ground is not wet after it. Under water, rain would show as rings on the surface from below (step 20).
+- The shadows of clouds on the land know nothing of a bank: under a storm's wall the far land is as sunlit as the near (step 20).
+- The stars are placed by dice, not as they stand in the sky, and the moon's shape is not tied to where the sun went down: a waxing moon may stand anywhere (step 20).
+- A valley never has the sun set before or behind the eye: it opens toward its sun, which the land needs before the eye's loop is known (step 20).
 
 - The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not.
   `between` and `high` in `eye.js` could serve the loop too (found 2026-12-15, in step 19).
@@ -1222,9 +1290,9 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - A key to keep the eye from looking closer, for those who want the wide view only.
 - A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
 - The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
-  painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
+  painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24). Mended in step 20: the brush stops every stroke at 3.7.
 - The sun in the mirror of a tundra lake (seed 114) reaches 4.16 in the picture scan, with the old painting as with the new (found
-  2026-12-15, in step 11).
+  2026-12-15, in step 11). Mended in step 20, with the one above.
 - Under water the eye seldom looks closer at a turtle or a ray: in 350 seconds of reef 14 it did not once. Its reach there is a fifth
   of how far one sees (65 m), and what it looks at must be off its gaze by less than 0.5 and far enough off to follow calmly (31 m for
   a turtle, 50 for a manta); few are both (step 7). Found 2026-12-15, in step 14.
