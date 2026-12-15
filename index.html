@@ -19,6 +19,7 @@ body.awake .ui.live{pointer-events:auto}
 #name h1{font:400 34px/1.05 Hand,cursive;margin:0 0 6px;letter-spacing:.5px}
 #name p{margin:0;opacity:.92}
 #name small{opacity:.6;font-size:13px}
+#keys{display:block}
 #bar{right:24px;bottom:22px;display:flex;gap:10px}
 button{font:inherit;color:#f3e9d6;background:rgba(43,30,20,.55);border:1px solid rgba(243,233,214,.4);border-radius:18px;padding:6px 15px;cursor:pointer;backdrop-filter:blur(3px)}
 button:hover,button:focus-visible{background:rgba(70,48,30,.75);border-color:rgba(243,233,214,.8);outline:none}
@@ -34,7 +35,7 @@ button:hover,button:focus-visible{background:rgba(70,48,30,.75);border-color:rgb
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div id="name" class="ui"><h1 id="title"></h1><p id="sub"></p><small id="seed"></small></div>
+<div id="name" class="ui"><h1 id="title"></h1><p id="sub"></p><small id="seed"></small><small id="keys">W A S D go there &middot; arrows look round &middot; space holds still</small></div>
 <div id="who" class="ui live"><h2>What grows here</h2><ul id="flora"></ul><h2>Who lives here</h2><ul id="fauna"></ul></div>
 <div id="bar" class="ui live"><button id="bwho" title="The plants and animals of this world (L)">Who lives here</button><button id="bnew" title="Paint another world (N)">New world</button><button id="bfps" title="Thirty frames a second, or sixty for a machine with power to spare (R)">30 fps</button></div>
 <div id="err">This picture needs WebGL 2, and it has to be opened through a web server (python tools/serve.py), not as a file.</div>
