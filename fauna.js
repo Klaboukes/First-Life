@@ -10,6 +10,7 @@ import {amble,beast,feed,mouth} from './beasts.js';
 import {wade,wader} from './waders.js';
 import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
+import {school,swim,fish,fishSpeed} from './fishes.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
 const bodyMat=strokeMat(COMMON,['WORLD','FORM']),softMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -21,6 +22,8 @@ const SL=layer(1500),WL=layer(800),sM=hang(strokeMesh(SL,strokeMat(COMMON,['WORL
 const JL=layer(1500),jM=hang(strokeMesh(JL,strokeMat(COMMON,['WORLD','FORM'],{blend:true,minPx:2}),6),7.25);
 /* turtles and rays: large on the picture through the lens, so their strokes are drawn in finer pieces */
 const GL=layer(600),gM=hang(strokeMesh(GL,bodyMat,10),7.2);
+/* fish: their bodies bend as they swim, so their strokes too are drawn in finer pieces */
+const XL=layer(3000),xM=hang(strokeMesh(XL,bodyMat,12),7.2);
 const rnd=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
 const UP=[0,.85,0];
@@ -206,43 +209,13 @@ function dolphins(G,d,time,dt,cv){const riv=d.hab==='channel',sz=d.size*SC,R=riv
   /* near by: the fin on its back */
   if(ND>0){const yb=Math.max(lo,y+sz*.1);N([x+dx*sz*.05,yb,z+dz*sz*.05],[x-dx*sz*.02,yb+sz*.1,z-dz*sz*.02],[x-dx*sz*.12,yb+sz*.17,z-dz*sz*.12],sz*.09,c,c,1,.3)}}}
 
-/* UNDER WATER. A FISH: a body pointed at both ends, a tail fin that beats, and what its kind has besides: the fin of a shark, the flat
-   flukes of a whale or a seal, a blunt head */
-function fish(x,y,z,h,S,d,c1,c2,ct,wag,far){const dx=Math.cos(h),dz=Math.sin(h),D=S*(d.deep||.3),pt=(fw,up,sd)=>[x+dx*fw-dz*sd,y+up,z+dz*fw+dx*sd];
- if(d.blunt)P(pt(S*.5,0,0),pt(S*.1,0,0),pt(-S*.42,0,wag*.4),D*1.1,c1,c2,1,.3);
- else P(pt(-S*.4,0,wag*.4),pt(0,0,0),pt(S*.5,0,0),D*(d.deep>.6?1.25:1.15),c1,c2,d.deep>.6?3:2,.3);
- if(d.fluke){if(!far)for(let s=-1;s<=1;s+=2)P(pt(-S*.38,0,wag*.4),pt(-S*.46,0,wag*.7+s*S*.06),pt(-S*.5,0,wag+s*S*.15),S*.06,c1,c1,1,.3)}
- else P(pt(-S*.6,0,wag*1.2),pt(-S*.48,0,wag*.8),pt(-S*.34,0,wag*.35),D*.8,ct,ct,1,.35);
- if(far)return;
- /* near by: the paler belly of the kinds that have one, and the fin on a shark's back */
- if(d.col2&&(d.deep||.3)<.45)P(pt(-S*.3,-D*.26,wag*.3),pt(0,-D*.34,0),pt(S*.38,-D*.2,0),D*.42,c2,c2,2,.4);
- if(d.shark)P(pt(S*.06,D*.4,0),pt(0,D*.75,0),pt(-S*.1,D*1.15,0),S*.13,c1,c1,1,.3);
- if(ND<=0)return;
- /* closer still: the fins on the back and under the belly, the fin at its side, an eye; on a deep fish of two colours its band. Only on a
-    fish seen from the side: head-on its body is a sliver, and fins that stand up from it would make a cross */
- ND*=smooth(.25,.6,Math.abs(dx*(z-cam.z)-dz*(x-cam.x))/Math.max(Math.hypot(x-cam.x,z-cam.z),.01));
- const cf=mul(ct,.9),ce=mul(c1,.22);
- if(!d.shark&&!d.fluke){N(pt(S*.2,D*.42,0),pt(S*.02,D*.68,0),pt(-S*.22,D*.4,wag*.2),D*.3,cf,cf,2,.35);N(pt(S*.02,-D*.42,0),pt(-S*.1,-D*.62,0),pt(-S*.24,-D*.38,wag*.2),D*.24,cf,cf,2,.35)}
- N(pt(S*.22,-D*.1,D*.12),pt(S*.14,-D*.3,D*.3),pt(S*.04,-D*.42,D*.42),S*.05,cf,cf,1,.35);
- if(d.col2&&(d.deep||.3)>=.55)N(pt(S*.15,D*.5,0),pt(S*.12,0,0),pt(S*.15,-D*.5,0),S*.09,c2,c2,0,.3);
- N(pt(S*.35,D*.12,0),pt(S*.37,D*.12,0),pt(S*.39,D*.12,0),S*.045,ce,ce,3,.3)}
-/* the floor under a swimmer, looked up now and then: it keeps clear of the reef without asking at every frame */
-function floorAt(a,x,z,dt){a.t-=dt;if(a.t<=0||a.gy===undefined){a.t=.7+a.r;a.gy=H(x,z)}return a.gy}
-/* A SCHOOL goes round its own stretch of water as one, long and loose; the kinds that hover hang over one place, each fish drifting about on its own */
-function schools(G,d,time,dt,cv){const g=G.g,S=d.size,n=G.list.length,sp=d.speed||1.5,th=g.ph+g.dir*time*sp/g.rad;
- if(d.hover){P0[0]=g.cx;P0[1]=g.cz}else path(g,th,P0);
- const cx=P0[0],cz=P0[1],gy=Math.min(H(cx,cz)+g.alt,SURF-1.5-S*.5);G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.3);
- const len=Math.cbrt(n)*S*2.6+S*2,wid=Math.cbrt(n)*S*1.2+S*.5;
- if(!vis(cx,G.y,cz,SIGHT+len+g.rad*(d.hover?1:0),cv-.45))return;
- G.seen=NOW;const c1=cap(lit(d.col,UP,1,G.y)),c2=d.col2?cap(lit(d.col2,UP,1,G.y)):mul(c1,1.15),ct=d.tail?cap(lit(d.tail,UP,1,G.y)):mul(c1,.85),wq=clamp(2.6/Math.sqrt(S),1.2,4.5),low=g.alt<8;
- for(const a of G.list){let x,y,z,h;const s=S*a.s;
-  if(d.hover){const an=a.ph+Math.sin(time*.05*(.5+a.r)+a.ph*3)*1.2,rr=g.rad*Math.sqrt(a.r2)*(.75+.25*Math.sin(time*.07+a.ph*5));
-   x=cx+Math.cos(an)*rr;z=cz+Math.sin(an)*rr;y=G.y+(a.sd-.5)*g.alt*.8+Math.sin(time*.11+a.ph*2)*.4;h=an+(a.male?1:-1)*Math.PI/2+Math.sin(time*.13+a.ph)*.8}
-  else{const lag=(a.r-.5)*len,thi=th-g.dir*lag/g.rad;path(g,thi,P1);path(g,thi+g.dir*.012,P2);h=Math.atan2(P2[1]-P1[1],P2[0]-P1[0]);
-   const lat=(a.r2-.5)*wid*2+Math.sin(time*.17+a.ph)*s*.8;x=P1[0]-Math.sin(h)*lat;z=P1[1]+Math.cos(h)*lat;y=G.y+(a.sd-.5)*wid*1.2+Math.sin(time*.23+a.ph*3)*s*.5;h+=Math.sin(time*.3+a.ph*2)*.12}
-  if(low){const want=Math.max(y,floorAt(a,x,z,dt)+s*.8);a.y=a.y?a.y+(want-a.y)*Math.min(1,dt*1.5):want;y=a.y}
-  a.px=x;a.py=y;a.pz=z;const dist=Math.hypot(x-cam.x,y-cam.y,z-cam.z);if(dist>SIGHT)continue;
-  mark(x,y,z,s,s*Math.max(d.deep||.3,.3)*1.6);SD=a.sd;sk=0;fish(x,y,z,h,s,d,c1,c2,ct,Math.sin(time*wq*(.8+.4*a.r)+a.ph*7)*s*.07,dist>40+s*30)}}
+/* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it
+   is painted is in fishes.js. A school that is out of sight is not moved; when it comes back each fish is put where it is by then */
+const SC3=[0,0,0];
+function schools(G,d,time,dt,cv){school(G,d,time,dt,SC3);if(!G.show&&!vis(SC3[0],G.y,SC3[1],SIGHT+SC3[2],cv-.45))return;
+ const fresh=G.seen===undefined||NOW-G.seen>1;G.seen=NOW;
+ for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s;if(Math.hypot(a.x-cam.x,a.y-cam.y,a.z-cam.z)>SIGHT)continue;
+  mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);fish(XL,OP,BT,a,d,time)}}
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){glide(G,a,d,dt,time,G.show);a.px=a.x;a.py=a.y;a.pz=a.z;
   if(!vis(a.x,a.y,a.z,SIGHT,cv))continue;const S=d.span*a.s;mark(a.x,a.y,a.z,S,S*.5);glider(GL,OP,BT,a,d,time)}}
@@ -251,12 +224,12 @@ function jellies(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){const near=a.
   if(!near)continue;mark(a.x,a.y,a.z,d.size*a.s);jelly(JL,OP,BT,a,d,time)}}
 
 const DRAW={quad:quads,flock,soar,wader:waders,swim:swims,whale:whales,dolphin:dolphins,school:schools,glide:glides,jelly:jellies};
-hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
+hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.n=0;GL.n=0;XL.n=0;SEEN.fill(0);CV=cv;ZM=.4663/Math.tan(cam.fov*Math.PI/360);if(!W)return;dt=Math.min(dt||0,.1);
  /* the animals come last, when the land has been painted */
  OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
  if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  if(OP>0)for(const G of ALL){GR=G.g.air?0:2;DRAW[G.d.form](G,G.d,time,dt,cv)}
- aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync()};
+ aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels. With a
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
@@ -268,7 +241,7 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
   for(let i=0;i<L.length;i+=st){const a=L[i];let c=0;for(const b of L)if(Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)c++;if(c>best){best=c;m=a}}
   const a=m;m=L.filter(b=>Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)}
  let x=0,y=0,z=0,r=0;const n=m.length;for(const a of m){x+=X(a);y+=Y(a);z+=Z(a)}x/=n;y/=n;z/=n;for(const a of m)r=Math.max(r,Math.hypot(X(a)-x,Z(a)-z));
- o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):d.hover?.1:d.speed||1.5,far:sea?SIGHT*.2:1e9,stale,name:d.name})}return o}
+ o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d),far:sea?SIGHT*.2:1e9,stale,name:d.name})}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
 census.seen=SEEN;
 /* for measuring step 4 (and the waders of step 6): of the four-legged animals and waders with the head down (more than half) once they are painted, how many have their mouth where snow lies, how many of
@@ -280,7 +253,7 @@ census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
  return o};
 /* for looking at how the kinds are painted: the named four-legged kinds and waders in a row from (x, z), nose to tail along x, instead of the
    animals of this world. o: walk (they walk on), graze (heads down), live (each rests, feeds and walks about within rad), h (which way they
-   face), male, s (how large), gap; up: how high over the floor turtles, rays and jellyfish hang; wet: a wader is moved a little along z, or else on along x, until it stands in water of that depth (a share of its size, -.17 if true; not a bird of the dry plains).
+   face), male, s (how large), gap; up: how high over the floor fish, turtles, rays and jellyfish hang; wet: a wader is moved a little along z, or else on along x, until it stands in water of that depth (a share of its size, -.17 if true; not a bird of the dry plains).
    A bird on the water is always moved so, until it floats where its kind may swim.
    It gives the animals back */
 census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
@@ -290,6 +263,10 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
   if(d.form==='glide'||d.form==='jelly'){const gl=d.form==='glide',half=gl?d.span*.55:d.size*.9,up=o.up!==undefined?o.up:gl?1.5+d.span*.6:1+d.size*4;x+=half;
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:true,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;a.hx=x;a.hz=z;a.hy=a.y;
    ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true},list:[a],x,z,rad:1,t:1e9,y:null,show:gl&&o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
+  /* fish hang at a depth too, side by side along x, and swim where they are (o.walk: straight on) */
+  if(d.form==='school'){const half=d.size*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
+   const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;
+   ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
   if(d.form!=='quad'&&d.form!=='wader'&&d.form!=='swim')continue;const wd=d.form==='wader',sw=d.form==='swim',half=wd?d.size*.35:sw?d.size*.5:d.size*d.len*.6;x+=half;let zz=z;
   if(sw){let i=0;for(;i<=200;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(fits(d,x,t)){zz=t;break}}if(i>200)for(let j=0;j<=400;j++){const t=x+j*.1;if(fits(d,t,z)){x=t;break}}}
   if(wd&&o.wet&&d.hab!=='meadow'){const want=o.wet===true?-.17:o.wet,ok=(u,v)=>Math.abs((H(u,v)-SEA)/d.size-want)<.09;let i=0;

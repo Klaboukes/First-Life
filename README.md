@@ -50,6 +50,10 @@ under and come up a little way on, pelicans scoop; a soft wake opens behind them
 turtle rows with its front flippers and steers with its hind ones, and where the floor is near one now and then settles on it to
 rest, a green turtle grazing in the sea grass; rays fly on wings that rise and fall in a wave, sail between beats and lean into
 their turns; a jellyfish's bell closes quickly and opens slowly, lifting it a little each time, and its arms and threads trail after.
+Each fish is built on the frame of its family, with its own fins, tail and marks, and bends where its family bends: a tuna at the
+tail alone, a jack in its rear half, a shark along most of its body; wrasses, damselfish and tangs row with their breast fins, a sea
+lion flies with its fore flippers, a whale and a dolphin beat their flukes up and down. A school weaves as one, each fish turning where
+the one ahead of it turned; fish that hover over a coral swim to a place, hang there a while with their fins working, and go on.
 
 A world also has a shape, and a region has the shapes that suit it:
 
@@ -77,4 +81,5 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
+| `fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks |
 | `vendor/` | three.js and two fonts |
