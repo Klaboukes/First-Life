@@ -147,6 +147,21 @@ function plant(W,R){const B=W.biomeDef,byReg=W.plantsIn=Array.from({length:NR},(
  /* boulders, where the land has them */
  if(B.boulders){const n=Math.floor(B.boulders*(.6+.8*R()));W.boulders=[];for(let i=0;i<n*4&&W.boulders.length<n;i++){const x=(R()-.5)*WS*.86,z=(R()-.5)*WS*.86,e=hAt(W,x,z)-SEA;if(e<-.3||e>60)continue;W.boulders.push({x,z,y:hAt(W,x,z),s:lerp(.6,2.4,R()*R()),r:R()})}}}
 
+/* WHAT GROWS WHERE, for the animals that eat it. grownAt: how fully this world's grass grows at a place, 0 to 1, against the fullest it grows
+   in this world (a desert's sparse grass counts as full where it is as thick as it gets there): none on the sand along the water, none where
+   the ground is steep enough for rock, little on the stone above the trees, less in a wood. The same sums as the ground in paint.js (groundAlb)
+   and the grass in flora.js (grassAt): change those and this must follow. Snow is left out: what grows is under it, and the herds scrape it
+   open (fauna.js). browseAt: how many trees and shrubs stand within r */
+export function grownAt(W,x,z){const B=W.biomeDef,e=groundAt(W,x,z)-SEA;if(e<.9)return 0;const ny=nrm(W,x,z)[1],sl=1-ny;if(ny<.86)return 0;
+ const X=x+W.nx,Z=z+W.nz,n1=fbm(X*.11,Z*.11,3),sand=1-smooth(.5,2.3,e+(n1-.5)*2),rock=smooth(.16,.4,sl+(vn(X*.9,Z*.9)-.5)*.12);
+ const stone=e>W.treeline?.75*smooth(W.treeline,W.treeline+45,e+(vn(X*.035+3,Z*.035)-.5)*24):0,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
+ return(1-sand)*(1-rock)*(1-stone)*(1-.6*wood)*smooth(.9,2,e)}
+export function browseAt(W,x,z,r){let n=0;const i0=clamp(Math.floor((x-r+AH)/RS),0,RG-1),i1=clamp(Math.floor((x+r+AH)/RS),0,RG-1),j0=clamp(Math.floor((z-r+AH)/RS),0,RG-1),j1=clamp(Math.floor((z+r+AH)/RS),0,RG-1);
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)for(const p of W.plantsIn[j*RG+i])if((p.x-x)**2+(p.z-z)**2<r*r)n++;return n}
+/* what an animal on the ground eats: grass (the grazers), browse (the leaves and twigs of trees and shrubs), wood (what lies on the floor of a
+   wood: roots, mast); null for the hunters and for those that eat a little of everything */
+export const diet=d=>d.form!=='quad'||d.hunt?null:d.eats||(d.nograze?null:'grass');
+
 /* THE ANIMALS. Groups with a home: a meadow, a wood, a shore, shallows, open water, a channel, the sea beyond the land, the crags, the
    air; under water all of them swim. A world takes the kinds of its part of the Earth one after another, and keeps those that find a
    home in it: no whales on a meadow, no herds on a reef. A group looks for its home first in the band the eye looks across from near by
@@ -158,6 +173,8 @@ function plant(W,R){const B=W.biomeDef,byReg=W.plantsIn=Array.from({length:NR},(
 function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:R()}}
 export function trackAt(W,th){const e=W.eye,r=W.ring+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2);return[W.mid[0]+Math.cos(th)*r,W.mid[1]+Math.sin(th)*r,r]}
 const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=2800;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
+/* how far a group may move from where the dice put it, to stand where its food is */
+const NEAR=60;
 /* fish are painted at their true size, and a small fish alone is not seen: of the kinds that school, the smaller the fish the larger the school */
 /* few large animals: the larger a kind that walks, the fewer of it a world holds. Crowds are for the small */
 const few=d=>d.form!=='quad'?1e9:d.size>=1.8?8:d.size>=1?24:d.size>=.7?40:1e9;
@@ -167,25 +184,30 @@ function more(d){const s=d.size||d.span||1,one=d.groups?d.groups[1]===1:d.n[1]<=
  return f==='whale'?[0,0]:f==='dolphin'||f==='soar'||f==='flock'?[1,1]:f==='glide'?(s>=3?[0,1]:[1,1]):f==='jelly'?[1,2]:f==='school'?(s>3?[0,0]:s>=.6?[1,1]:[1,2])
   /* on the ground and on the water */
   :s>=1.8?[0,one?0:1]:s>=.7?(one?[0,1]:[2,4]):one?[1,2]:[3,5]}
-function animals(W,R){const G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
+function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
  /* what the land feeds: where little grows, and under snow, there are fewer herds on it, and smaller ones */
  const lean=W.snow?1:B.lean||0;
  /* hunters and herds stand apart: no bear lies among the caribou */
  const apart=(x,z,h)=>{let m=1e9;for(const o of G)if(!o.air&&o.sp.def.form==='quad'&&!!o.sp.def.hunt!==h)m=Math.min(m,Math.hypot(o.x-x,o.z-z));return m};
  /* open land: outside the woods, and where the woods are thin (a savanna, a desert, the tundra) among their trees as well */
  const open=(x,z)=>B.cover<=.6||woodAt(W,x,z)<B.woodAt+.04;
- const find=(hab)=>{for(let t=0;t<340;t++){let x,z;
-   if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
+ /* the food it stands on (diet): a herd of grazers where the grass grows over most of its ground, a browser among trees or shrubs, what forages
+    in a wood among its trees */
+ const fed=(d,hab,x,z,rr)=>{const f=diet(d);
+  if(f==='grass'){if(grownAt(W,x,z)<.6)return false;let s=0;for(let k=0;k<6;k++){const a=k*TAU/6;s+=grownAt(W,x+Math.cos(a)*rr*.6,z+Math.sin(a)*rr*.6)}return s/6>=.6}
+  if(f==='browse')return browseAt(W,x,z,rr+6)>=3;
+  if(f==='wood')return browseAt(W,x,z,rr+4)>=5;
+  return true};
+ /* how far a place is from the loop of the eye */
+ const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
+ const find=(hab,d,rr,R=RW,near=null)=>{for(let t=0;t<340;t++){let x,z;
+   if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
+   else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
    else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
    const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
-   if(hab==='meadow'&&e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z))return[x,z];
-   if(hab==='wood'&&e>1.5&&e<W.treeline&&n[1]>.95)return[x,z];
-   if(hab==='crag'&&e>16&&n[1]>.78&&n[1]<.95)return[x,z];
-   if(hab==='shore'&&e>.5&&e<2.6&&n[1]>.97)return[x,z];
-   if(hab==='shallows'&&e<-.12&&e>-.55)return[x,z];
-   if(hab==='water'&&e<-1.1&&e>-9&&Math.hypot(x,z)<200)return[x,z];
-   if(hab==='channel'&&e<-3.4)return[x,z];
-   if(hab==='sea'&&e<-9)return[x,z]}
+   const ok=hab==='meadow'?e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z):hab==='wood'?e>1.5&&e<W.treeline&&n[1]>.95:hab==='crag'?e>16&&n[1]>.78&&n[1]<.95
+    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9:false;
+   if(ok&&(!d||fed(d,hab,x,z,rr)))return[x,z]}
   return null};
  const has={},can=hab=>hab in has?has[hab]:(has[hab]=!!find(hab));
  const gone=(B.season[W.season]||{}).away||[];   /* the birds that leave for the winter */
@@ -203,7 +225,14 @@ function animals(W,R){const G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring
     G.push({sp:a,n,air:true,cx,cz,rad,ph:a0,alt:d.alt?lerp(d.alt[0],d.alt[1],R()):lerp(18,40,R()),dir:R()<.5?1:-1,r:R()});placed++;continue}
    /* of some places the one furthest from the other sort; a group that finds none clear of it is not there */
    let at=null,far=-1;for(let t=0;t<16;t++){const c=find(d.hab)||(d.hab==='crag'?find('meadow'):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>far){far=m;at=c}if(m>80)break}
-   if(!at||far<(d.hunt?80:60))break;all+=n;mine+=n;
+   const clear=d.hunt?80:60;if(!at||far<clear)break;all+=n;mine+=n;
+   /* then where its food is, if there is such a place near by (NEAR), no further from the loop of the eye than it stood, not on another group
+      of its kind, and no nearer the other sort: found with dice of their own (F), so that how many there are and the rest of the world stay
+      as they were */
+   const rr=Math.max(5,Math.sqrt(n)*4.45*(d.spread||1)),near=[at[0],at[1],NEAR,loopD(at[0],at[1])+15,a];
+   if(!fed(d,d.hab,at[0],at[1],rr))for(const k of [1,2]){let bf=null,bfar=-1;near[2]=NEAR*k;   /* and if there is none, a little further */
+    for(let t=0;t<16;t++){const c=find(d.hab,d,rr,F,near)||(d.hab==='crag'?find('meadow',d,rr,F,near):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>bfar){bfar=m;bf=c}if(m>80)break}
+    if(bf&&bfar>=Math.min(far,80)){at=bf;break}}
    G.push({sp:a,n,x:at[0],z:at[1],rad:d.form==='whale'?40:Math.max(5,Math.sqrt(n)*lerp(3.4,5.5,R())*(d.spread||1)),r:R()});placed++}
   if(placed)W.fauna.push(a)}}
 

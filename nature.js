@@ -399,6 +399,8 @@ Object.assign(LOW,{
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
    of a male).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
+   eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
+   keora trees) or wood (what lies on the floor of a wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds.
    A wader: size is its height as it stands (a small one's: its length, bill to tail); its frame is in waders.js, by its genus. two: where
    col2 is (neck, head, wing, flight: the long feathers, belly, back, bustle, tail, thigh); bill, face (bare skin), crown, plume (a crest), prim (the long feathers
    of the wing), feet: colours of its own.
@@ -411,7 +413,7 @@ const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,..
 const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:'shallows',...o});
 const Sw=(name,latin,size,n,col,o={})=>({name,latin,form:'swim',size,n,col,hab:'water',...o});
 export const FAUNA={
- moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2]}),
+ moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2],eats:'browse'}),
  reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,lichen:1,groups:[1,2]}),
  caribou:Q('Caribou','Rangifer tarandus',1.25,[10,28],'meadow',G(.2,.16,.13),G(.52,.48,.42),{antler:'branch',pale:1,lichen:1,groups:[1,3],spread:1.4}),
  reddeer:Q('Red deer','Cervus elaphus',1.3,[4,10],'meadow',G(.3,.15,.07),G(.36,.2,.1),{antler:'branch',groups:[1,2]}),
@@ -420,7 +422,7 @@ export const FAUNA={
  pony:Q('Exmoor pony','Equus ferus caballus',1.3,[4,9],'meadow',G(.2,.1,.05),G(.3,.17,.08),{len:1.3,deep:.52,neck:.5,na:.75,head:.42,mane:G(.05,.04,.04),tail:1,groups:[1,1]}),
  camargue:Q('Camargue horse','Equus ferus caballus',1.4,[4,9],'shore',G(.8,.78,.72),G(.66,.64,.6),{len:1.3,deep:.5,neck:.5,na:.75,head:.42,mane:G(.7,.68,.62),tail:1,groups:[1,1]}),
  elephant:Q('African elephant','Loxodonta africana',3.1,[3,7],'meadow',G(.19,.17,.16),G(.26,.23,.21),{len:1.15,deep:.66,leg:.44,neck:.1,na:.15,head:.42,trunk:1,ears:1,thick:1,groups:[1,2]}),
- giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,mark:'patch',groups:[1,2]}),
+ giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,mark:'patch',groups:[1,2],eats:'browse'}),
  zebra:Q('Plains zebra','Equus quagga',1.35,[6,14],'meadow',G(.78,.76,.72),G(.05,.05,.05),{len:1.1,deep:.5,neck:.5,na:.7,head:.42,mane:G(.08,.08,.08),tail:1,mark:'stripe',groups:[1,2]}),
  wildebeest:Q('Blue wildebeest','Connochaetes taurinus',1.35,[9,22],'meadow',G(.14,.13,.14),G(.08,.07,.07),{deep:.5,neck:.3,na:.25,head:.36,hump:.1,horn:1,tail:1,groups:[1,2],spread:1.3}),
  gazelle:Q('Thomson\'s gazelle','Eudorcas thomsonii',.7,[6,14],'meadow',G(.6,.38,.17),G(.86,.8,.7),{horn:1,pale:1,groups:[1,2]}),
@@ -433,7 +435,7 @@ export const FAUNA={
  arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,groups:[1,2]}),
  coyote:Q('Coyote','Canis latrans',.62,[1,3],'meadow',G(.42,.33,.22),G(.56,.47,.34),{len:1.45,deep:.4,leg:.56,neck:.32,na:.35,head:.36,brush:1,groups:[1,1]}),
  bighorn:Q('Desert bighorn sheep','Ovis canadensis nelsoni',1.0,[3,8],'meadow',G(.4,.29,.2),G(.56,.45,.34),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
- muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1]}),
+ muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1],eats:'browse'}),
  krikri:Q('Wild goat','Capra aegagrus',.8,[3,8],'meadow',G(.4,.3,.2),G(.2,.14,.1),{deep:.5,neck:.3,na:.6,horn:2,groups:[1,2]}),
  /* birds on the wing, in flocks: span is the wing span, vee: they fly in a line or a V, glide: how much of the time they sail */
  gull:F('Herring gull','Larus argentatus',1.4,[8,20],G(.86,.86,.86),{tip:G(.4,.42,.46),glide:.55,groups:[1,2]}),
@@ -506,8 +508,8 @@ Object.assign(FAUNA,{
  redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,groups:[1,3]}),
  lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.35,leg:.6,tail:0}),
- roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3]}),
- boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,groups:[1,2]}),
+ roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3],eats:'browse'}),
+ boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,groups:[1,2],eats:'wood'}),
  brownhare:Q('European hare','Lepus europaeus',.32,[1,3],'meadow',G(.5,.38,.24),G(.6,.5,.36),{...hare,groups:[1,3]}),
  lion:Q('Lion','Panthera leo',1.1,[2,5],'meadow',G(.62,.46,.26),G(.7,.55,.34),{...cat,ruff:G(.3,.17,.07),groups:[1,1]}),
  impala:Q('Impala','Aepyceros melampus',.9,[8,20],'meadow',G(.6,.34,.14),G(.84,.76,.62),{horn:1,pale:1,groups:[1,2]}),
@@ -521,24 +523,24 @@ Object.assign(FAUNA,{
  jackal:Q('Black-backed jackal','Lupulella mesomelas',.42,[1,2],'meadow',G(.56,.36,.18),G(.2,.19,.18),{...dog,groups:[1,2]}),
  mouflon:Q('Mouflon','Ovis gmelini',.72,[4,10],'meadow',G(.42,.26,.14),G(.8,.76,.68),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
  goldenjackal:Q('Golden jackal','Canis aureus',.48,[1,3],'meadow',G(.56,.44,.26),G(.36,.3,.22),{...dog,groups:[1,1]}),
- javelina:Q('Collared peccary','Dicotyles tajacu',.5,[4,10],'meadow',G(.22,.2,.18),G(.34,.31,.28),{...pig,groups:[1,2]}),
+ javelina:Q('Collared peccary','Dicotyles tajacu',.5,[4,10],'meadow',G(.22,.2,.18),G(.34,.31,.28),{...pig,groups:[1,2],eats:'browse'}),
  kitfox:Q('Kit fox','Vulpes macrotis',.3,[1,2],'meadow',G(.6,.5,.36),G(.72,.64,.5),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  jackrabbit:Q('Black-tailed jackrabbit','Lepus californicus',.32,[1,3],'meadow',G(.46,.4,.3),G(.58,.52,.4),{...hare,groups:[1,3]}),
  bobcat:Q('Bobcat','Lynx rufus',.5,[1,1],'meadow',G(.52,.4,.28),G(.62,.52,.4),{...cat,len:1.35,leg:.58,tail:0}),
  arctichare:Q('Arctic hare','Lepus arcticus',.34,[4,14],'meadow',G(.9,.9,.88),G(.8,.8,.78),{...hare,groups:[1,2]}),
  arcticwolf:Q('Arctic wolf','Canis lupus arctos',.8,[2,5],'meadow',G(.86,.85,.8),G(.74,.73,.68),{...dog,groups:[1,1]}),
  macaque:Q('Japanese macaque','Macaca fuscata',.5,[5,12],'wood',G(.42,.36,.3),G(.52,.46,.4),{...monkey,tail:0,groups:[1,1]}),
- serow:Q('Japanese serow','Capricornis crispus',.75,[1,2],'wood',G(.2,.19,.2),G(.34,.33,.33),{deep:.54,neck:.3,na:.5,horn:1,groups:[1,2]}),
+ serow:Q('Japanese serow','Capricornis crispus',.75,[1,2],'wood',G(.2,.19,.2),G(.34,.33,.33),{deep:.54,neck:.3,na:.5,horn:1,groups:[1,2],eats:'browse'}),
  moonbear:Q('Asian black bear','Ursus thibetanus',1.0,[1,1],'wood',G(.045,.04,.04),G(.09,.08,.08),bear),
- tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.36,.3,.24),G(.16,.13,.11),{len:1.4,deep:.56,leg:.36,neck:.2,na:.2,head:.4,brush:1,groups:[1,2]}),
- whitetail:Q('White-tailed deer','Odocoileus virginianus',1.0,[2,7],'meadow',G(.5,.32,.17),G(.6,.42,.26),{antler:'branch',groups:[1,2]}),
+ tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.36,.3,.24),G(.16,.13,.11),{len:1.4,deep:.56,leg:.36,neck:.2,na:.2,head:.4,brush:1,groups:[1,2],eats:'wood'}),
+ whitetail:Q('White-tailed deer','Odocoileus virginianus',1.0,[2,7],'meadow',G(.5,.32,.17),G(.6,.42,.26),{antler:'branch',groups:[1,2],eats:'browse'}),
  swiftfox:Q('Swift fox','Vulpes velox',.3,[1,2],'meadow',G(.6,.46,.3),G(.72,.62,.46),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  blackbear:Q('American black bear','Ursus americanus',.95,[1,2],'wood',G(.05,.04,.04),G(.1,.08,.07),{...bear,groups:[1,1]}),
  ibex:Q('Alpine ibex','Capra ibex',.9,[4,10],'crag',G(.4,.31,.22),G(.52,.43,.32),{deep:.54,neck:.3,na:.6,horn:2,groups:[1,2]}),
  chamois:Q('Chamois','Rupicapra rupicapra',.78,[4,10],'crag',G(.3,.2,.12),G(.56,.46,.34),{neck:.34,na:.7,horn:1,groups:[1,2]}),
  marmot:Q('Alpine marmot','Marmota marmota',.28,[3,9],'meadow',G(.44,.33,.2),G(.56,.45,.3),{len:1.4,deep:.7,leg:.3,neck:.16,na:.6,head:.44,thick:1,groups:[1,3]}),
  tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55,mark:'stripe'}),
- chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2]}),
+ chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2],eats:'browse'}),
  rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,groups:[1,1]}),
  /* more birds on the wing */
  starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,fast:1.6,swirl:1,alt:[12,34]}),

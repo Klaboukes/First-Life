@@ -2,7 +2,7 @@
 // birds cross the sky in lines or sail on the air, waders stand in the shallows, swans and ducks paddle on the water, and far out a whale shows
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish drift.
 // Nobody is in a hurry.
-import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng} from './world.js';
+import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from './world.js';
 import {layer,put,lie,strokeMesh,strokeMat,U} from './brush.js';
 import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON} from './paint.js';
 import {FAUNA} from './nature.js';
@@ -58,8 +58,11 @@ function fits(d,x,z){if(Math.abs(x)>WS*.47||Math.abs(z)>WS*.47)return false;cons
 let ALL=[];
 hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
  for(const g of w.groups){const d=g.sp.def,G={d,g,list:[],x:g.x,z:g.z,rad:g.rad,t:60+R()*120,y:null,pat:[]};
+  /* a herd that grazes keeps to the grass (world.js, grownAt): it walks and moves on only where it grows. Not one that the world could put
+     nowhere else, or it would stand still */
+  G.fit=!g.air&&diet(d)==='grass'&&grownAt(w,g.x,g.z)>=.5?(d,x,z)=>fits(d,x,z)&&grownAt(w,x,z)>=.5:fits;
   for(let i=0;i<g.n;i++){const a={s:g.n>4&&R()<.18?.64:lerp(.88,1.12,R()),sd:R(),r:R(),r2:R(),male:R()<.4,h:R()*TAU,t:R()*20,st:0,gz:R()<.7?1:0,g:0,walk:0,ph:R()*TAU,x:0,z:0,y:0,tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
-   if(!g.air){let ok=false;for(let k=0;k<14&&!ok;k++){const an=R()*TAU,rr=Math.sqrt(R())*g.rad;a.x=g.x+Math.cos(an)*rr;a.z=g.z+Math.sin(an)*rr;ok=fits(d,a.x,a.z)}
+   if(!g.air){let ok=false;for(let k=0;k<14&&!ok;k++){const an=R()*TAU,rr=Math.sqrt(R())*g.rad;a.x=g.x+Math.cos(an)*rr;a.z=g.z+Math.sin(an)*rr;ok=G.fit(d,a.x,a.z)}
     if(!ok){a.x=g.x+(R()-.5)*3;a.z=g.z+(R()-.5)*3}a.y=H(a.x,a.z);a.g=d.nograze?0:a.gz}
    G.list.push(a)}
   ALL.push(G)}
@@ -71,7 +74,7 @@ hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
   if(d.form!=='quad'||d.nograze)continue;if(d.bare)bare(G,R,T0+4.5);
   for(const a of G.list){if(!a.gz)continue;const S=d.size*a.s;
    /* a muskox that grazes stands on such ground from the first */
-   if(d.bare){const p=FOOD.bare(G),m=mouth(d,S);if(p){const an=R()*TAU,rr=Math.sqrt(R())*Math.max(0,p.r*.7-m-.35*S),x=p.x+Math.cos(an)*rr,z=p.z+Math.sin(an)*rr;if(fits(d,x,z)){a.x=x;a.z=z;a.y=H(x,z)}}}
+   if(d.bare){const p=FOOD.bare(G),m=mouth(d,S);if(p){const an=R()*TAU,rr=Math.sqrt(R())*Math.max(0,p.r*.7-m-.35*S),x=p.x+Math.cos(an)*rr,z=p.z+Math.sin(an)*rr;if(G.fit(d,x,z)){a.x=x;a.z=z;a.y=H(x,z)}}}
    feed(G,a,d,S,FOOD);a.g=a.gz}
   /* what is there from the first is painted on after the land */
   for(const p of G.pat)p.from=Math.max(p.from,T0+4.5)}};
@@ -94,7 +97,7 @@ const FOOD={on:false,snow:(x,z)=>snowAt(x,z),
 function bare(G,R,from){const d=G.d,n=Math.ceil(G.list.length/2)+1;let k=G.pat.filter(p=>p.bare&&p.want&&Math.hypot(p.x-G.x,p.z-G.z)<G.rad).length;
  for(let t=0;t<12&&k<n;t++){let best=null,bs=-1e9;
   for(let c=0;c<5;c++){const an=R()*TAU,rr=Math.sqrt(R())*G.rad*.8,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr,r=(2.2+1.4*R())*d.size;
-   if(!fits(d,x,z)||snowAt(x,z)<.3||G.pat.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+r))continue;
+   if(!G.fit(d,x,z)||snowAt(x,z)<.3||G.pat.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+r))continue;
    const rise=H(x,z)-(H(x+8,z)+H(x-8,z)+H(x,z+8)+H(x,z-8))/4;if(rise>bs){bs=rise;best=[x,z,r]}}
   if(best){const p=patch(best[0],best[1],best[2],true,false);p.from=from;G.pat.push(p);k++}}}
 /* a new patch, and the strokes it is painted with, lying on the ground. A hollow scraped in the snow: its floor of sedge and dry grass (of
@@ -140,8 +143,8 @@ function quads(G,d,time,dt,cv){
  /* the herd moves on now and then, to a place nearby */
  G.t-=dt;if(G.t<=0){G.t=80+rnd()*160;for(let k=0;k<8;k++){const an=rnd()*TAU,rr=20+rnd()*35,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr;
    /* not toward the hunters, and a hunter not in among a herd */
-   if(fits(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
- for(const a of G.list){const S=d.size*a.s*SC;amble(G,a,d,dt,G.show?ANY:fits,G.show?null:FOOD);   /* how it walks and how it is painted: beasts.js */
+   if((G.fit||fits)(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
+ for(const a of G.list){const S=d.size*a.s*SC;amble(G,a,d,dt,G.show?ANY:G.fit||fits,G.show?null:FOOD);   /* how it walks and how it is painted: beasts.js */
   if(!vis(a.x,a.y+S*.6,a.z,330,cv))continue;
   a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
 const ANY=()=>true;
@@ -247,6 +250,9 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
  o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
 census.seen=SEEN;
+/* for measuring step 9: of the grazers on the ground, how many stand where the grass grows (grownAt half or more), by kind [on it, all] */
+census.grown=()=>{const o={on:0,all:0,kinds:{}};for(const G of ALL){if(G.show||G.g.air||diet(G.d)!=='grass')continue;const k=o.kinds[G.d.name]||(o.kinds[G.d.name]=[0,0]);
+ for(const a of G.list){const on=grownAt(W,a.x,a.z)>=.5;o.all++;k[1]++;if(on){o.on++;k[0]++}}}return o};
 /* for measuring step 4 (and the waders of step 6): of the four-legged animals and waders with the head down (more than half) once they are painted, how many have their mouth where snow lies, how many of
    those at a patch that is more than half open (list: which, and where their mouths are), and the others; the patches (open: each, o is how far it is open) */
 census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
