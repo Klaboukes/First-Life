@@ -31,7 +31,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 13 | Fish, family by family | look | 5 |
 | 7 | A sea that is not empty at true size | look | 1, 2, 13 |
 | 9 | Herds stand where their food grows | look | 4 |
-| 10 | Every region's kinds in their season | to do | 3 |
+| 10 | Every region's kinds in their season | look | 3 |
 | 12 | Birds in the air worth a closer look | to do | 11 |
 | 15 | Whales and dolphins | to do | 13 |
 | 16 | Trees with a crown | to do | 5 |
@@ -587,6 +587,53 @@ sleep the winter (bears, marmots).
 
 Done when: every region has been gone through, and no kind is listed in a season it is not there.
 
+2026-12-15, built while the owner was away. Each region's list was read against its seasons; a kind that is not there in a season goes on
+that season's `away` in `nature.js` (the list step 3 began for the tundra's winter; a kind's own `when` stays for those whose season is the
+same everywhere: the swallow, the bee-eater, the Alpine swift, the Arctic tern, Steller's sea eagle, the white-naped crane). Where it was not
+sure, the kind was taken away (the cautious choice), in a commit of its own: marked "less sure" below.
+
+- Boreal: in deep winter the brown bear sleeps; the whooper swan, black-throated loon, common crane, bean goose, mallard and goldeneye
+  have left the frozen lakes, the osprey is in Africa, the minke whale gone south. The osprey is away in autumn too (less sure: it leaves
+  by mid-September). Moose, reindeer, wolf, fox, hare, lynx, raven and white-tailed eagle stay.
+- Temperate: in winter the spoonbill is in West Africa or Iberia, and the gannet (less sure: most go to Biscay and West Africa, some stay
+  offshore). The rest are there in winter, many more so (tufted duck, lapwing, curlew).
+- Savanna: all live there in the dry season and the wet; flamingos move between the lakes. No change.
+- Coral island: one season, the trade winds, when the humpbacks come to calve and the golden plover is there (August to May). No change.
+- Mediterranean: in autumn the common swift, white stork, black kite and black-winged stilt have gone to Africa. Eleonora's falcon breeds
+  then, Scopoli's shearwater stays into October, the fin whale lives in the Ligurian Sea all year.
+- Desert: in summer the gray whale has gone back to the Arctic (it is in the Gulf of California from December to April), and Heermann's
+  gull has gone north after breeding on Isla Rasa (less sure). The white-winged dove comes with the saguaro's flowers in spring: kept.
+- Tundra: step 3 sent eight birds away in winter. Now also the common and king eider, long-tailed duck and glaucous gull (on open sea
+  further south), the snow bunting (on the steppes and prairies), and the beluga, bowhead and narwhal (at the ice edge and in the open
+  leads). The long-tailed jaeger is gone in autumn (less sure: it leaves in August). Caribou, muskox, polar bear, Arctic fox, hare and
+  wolf, raven, snowy owl and gyrfalcon stay.
+- Japan: in summer the whooper swan, white-fronted and bean goose have gone north (in spring they still pass through Hokkaido, till April
+  and May). In winter the Asian black bear sleeps, and the raccoon dog (less sure: in snow country it lies up through the cold).
+- Prairie: in summer the snow goose and the whooping crane are in the far north (they pass in spring and fall). In winter the sandhill and
+  whooping crane, snow goose, American white pelican, great blue heron, avocet, Franklin's gull, blue-winged teal, pintail, red-winged
+  blackbird, Swainson's hawk and turkey vulture have gone south, and the black bear sleeps. Bison, pronghorn, elk, deer, moose, wolf,
+  coyote, swift fox, the eagles, the red-tailed hawk, Canada goose, trumpeter swan and mallard stay.
+- Alps: in winter the marmot and the brown bear sleep; griffon vultures summer in the Alps from France and Spain, June to September, and are
+  away in winter and spring (spring less sure). Mallard, tufted duck, mute swan and grey heron stay, on lakes and rivers that keep open.
+- Sundarbans: in the monsoon the osprey, spot-billed pelican and brown-headed gull are away (they come from October to April).
+- Reef, kelp forest, the deep: one season each, and all are there then (the kelp's late summer is when the giant sea bass and the sea
+  nettles come). The fin whale passes the Azores mostly in spring and early summer, some all year: kept.
+
+Measured, 30 seeds for each region and season, groups in a world on average and the fewest, before and after: boreal winter 24.1 and 14.3
+(fewest 12, 11), tundra winter 23.7 and 15.8 (14, 14), prairie winter 26.5 and 20.3 (17, 12), Alpine winter 26.5 and 26.7 (17, 14),
+Japan winter 27.6 and 31.2, Alpine spring 33.4 and 37.7 (the dice fall otherwise once a kind is gone); the other pairs changed by under
+3. No world is without animals: the fewest groups in any of seeds 1 to 300 is 13 (a boreal winter, 295, and the deep, 239; before, 12 in
+295). Over seeds 1 to 300, 8857 groups and 8812, 122961 animals and 122091; 65 seeds give other
+animals than before (all in a season with an `away`: among them 140, 33, 274, 129 and 926299). In world 140 (taiga, winter) moose,
+reindeer, fox, hare, lynx, raven and eagle; before, also whooper swans, goldeneyes, 30 cranes, an osprey and a brown bear. In 33 (Alps,
+winter) no marmots, bear or griffons; in 274 (prairie, winter) no sandhill cranes, Swainson's hawks or herons. Step 3 still holds: world
+926299 has 12 caribou, 10 muskoxen and one polar bear (12, 12, 1); over 250 land worlds no hunter stands within 61.6 units of a herd (66.9
+before; the placing keeps 60). Grazer herds on grown ground over 100 land worlds 95.3% (95.1%). Picture scan, 80 views each: taiga 140
+winter 3.9, prairie 274 winter 3.43, Alps 33 winter 3.61, nothing over 4 or below zero; no errors in the console.
+
+To look for: whether the winter worlds of the taiga, the tundra and the prairie now look too empty (a boreal winter has 6 to 8 kinds and
+11 to 17 groups), and whether the cautious choices are wanted.
+
 ## 12. Birds in the air worth a closer look
 
 By `/kind`. Flocks (40 kinds) and the large birds that soar (26). The lens never looks at them, and many are the same kinds
@@ -751,10 +798,7 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - Herds that lift their heads, or move off, when a hunter comes near.
 - A dark blob with white marks in the owner's picture of the tundra (world 926299) was never explained. Likely a boulder
   with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
-- In winter a brown bear walks the taiga (140) and marmots graze the Alps (33), where both would sleep (step 10).
 - A key to keep the eye from looking closer, for those who want the wide view only.
-- Common cranes winter in the boreal taiga (140) and sandhill cranes in the snow of the prairie (274), where they would have gone
-  south (step 10). Found 2026-12-15, in step 6.
 - A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
 - The mirror image of a mangrove (seed 29), looking toward the sun, reaches 3.4 to 4.1 in the picture scan, with the old
   painting of the trees as well as the new one: the check skill's limit is 4 (found 2026-12-15, in step 24).
@@ -769,5 +813,8 @@ times the lens stays under 8 °/s; the list goes away when the mouse rests, as n
 - A look that lets go half-way when a tree comes between the eye and the herd (on savanna 30 up to 6 of 16 tries; the old eye 10 of 20): the
   head turns most of the way and back. Found 2026-12-15, in step 8.
 - Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
-  water only swim. Birds on the water stay on open water in winter, where much of it would be frozen, and the American white pelican
-  winters on the prairie (step 10). Found 2026-12-15, in step 11.
+  water only swim. Birds on the water stay on open water in winter, where much of it would be frozen. Found 2026-12-15, in step 11 (the
+  American white pelican no longer winters on the prairie: step 10). The water itself does not freeze in winter: in the taiga, the tundra
+  and a high Alpine valley the lakes would be ice, with mallards and swans only where a river keeps them open (found in step 10).
+- The coral island mixes the Caribbean (American flamingo, brown pelican, magnificent frigatebird) with the Pacific (Pacific reef heron,
+  golden plover, white tern, red-footed booby): each lives in the trade-wind seas, but not all on one island. Found 2026-12-15, in step 10.
