@@ -228,7 +228,7 @@ hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.
  aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync();kM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
-   that lingers, at its pace of the moment), and under water which way they go together (vx, vz). With a
+   that lingers, at its pace of the moment; on land and on the water: how fast those animals go together at this moment, nothing while they stand and feed), and which way they go together (vx, vz). With a
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
 const SEAF={school:1,glide:1,jelly:1},LANDF={quad:1,wader:1,swim:1,croc:1};
 export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.form,sea=SEAF[f];if(!G.list.length||(only&&G!==only)||!(sea?UNDER:LANDF[f]&&!G.g.air))continue;
@@ -245,8 +245,8 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
  if(!m){const L=sea?G.list.filter(a=>a.px!==undefined):G.list,st=Math.max(1,Math.floor(L.length/24));if(!L.length)continue;let best=-1;
   for(let i=0;i<L.length;i+=st){const a=L[i];let c=0;for(const b of L)if(Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)c++;if(c>best){best=c;m=a}}
   const a=m;m=L.filter(b=>Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)}
- let x=0,y=0,z=0,r=0,vx=0,vz=0;const n=m.length;for(const a of m){x+=X(a);y+=Y(a);z+=Z(a);if(sea&&a.v){vx+=Math.cos(a.h)*a.v;vz+=Math.sin(a.h)*a.v}}x/=n;y/=n;z/=n;vx/=n;vz/=n;for(const a of m)r=Math.max(r,Math.hypot(X(a)-x,Z(a)-z));
- o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:f==='croc'?size*.1:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
+ let x=0,y=0,z=0,r=0,vx=0,vz=0;const n=m.length;for(const a of m){x+=X(a);y+=Y(a);z+=Z(a);if(a.v){vx+=Math.cos(a.h)*a.v;vz+=Math.sin(a.h)*a.v}}x/=n;y/=n;z/=n;vx/=n;vz/=n;for(const a of m)r=Math.max(r,Math.hypot(X(a)-x,Z(a)-z));
+ o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:f==='croc'?size*.1:size*.7,spd:!sea?Math.hypot(vx,vz):f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
 /* every group with its animals, and the height a group in the air will fly at in the seconds to come, from now on, one every st seconds (flock and soar, above): for the eye that is sent to one (visit.js) */
 export const groups=()=>ALL;
 export function aloft(G,t0,n,st){const d=G.d,g=G.g,o=[];let y=G.y;if(d.form==='soar'){if(y===null)y=Math.max(H(g.cx,g.cz),SEA)*.7+g.alt;for(let i=0;i<n;i++)o.push(y);return o}

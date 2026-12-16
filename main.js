@@ -41,10 +41,10 @@ const TURN=1.9,follow=o=>W.under?Math.min(1.1,o+.6):Math.max(.6,Math.min(2.4,o+.
    the other way; and past how far the head follows, as it lets go, it follows ever less (soft), so that it does not turn round after a herd */
 const soft=(x,L)=>{const a=Math.abs(x);return a<=L?x:Math.sign(x)*(L+.4*Math.tanh((a-L)/.4))};
 /* how much the lens draws in on animals of this size at this distance: one of them a sixth of the picture high, those that stand together not cut
-   off, eight times at most, and less on fish that travel: the lens enlarges the turn that follows them. And how far off a herd may be to be
+   off, eight times at most, and less on fish that travel and on animals that walk on: the lens enlarges the turn that follows them (on land a little less still, where an animal walks at 1.5 m/s as the real one does). And how far off a herd may be to be
    looked at: where eight times still shows it well (a bird on the water shows little more than half its height), and under water no further
    than can be seen */
-const lens=(h,d)=>clamp(Math.min(d*2*TAN25/(h.size*6),cloud(h)?99:d*TAN25/Math.max(h.r*.6,h.size*2),h.spd?.175*d/(h.spd+CRAWL):99),1,8);
+const lens=(h,d)=>clamp(Math.min(d*2*TAN25/(h.size*6),cloud(h)?99:d*TAN25/Math.max(h.r*.6,h.size*2),h.spd?(W.under?.175:.13)*d/(h.spd+CRAWL):99),1,8);
 const reach=h=>h.far<1e8?Math.min(h.far,h.size*(cloud(h)?200:160)):Math.min(125,h.size*(h.G.d.form==='swim'?60:100));
 /* under water: a cloud of fish that hover over the reef (chromis, anthias) may fill the picture and run past its edges, and its fish, each
    a few centimetres long, need stand only some 33 px high through the lens (.04 of the picture) where others stand at .055. The eye
@@ -79,8 +79,9 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
  if(n.G&&n.loose){if(n.c<.01&&n.a<.01){n.last=n.G;n.rest=W.scene?10:140;n.G=null;n.loose=false;n.a=n.b=n.c=0}}
  else if(n.G){const h=herds(n.G,n.mem)[0];
   if(!h){n.G=null;n.on=n.a=n.b=n.c=0}
-  else{/* the place it looks at goes after the animals softly, and learns their pace, so that it does not fall behind one that walks on */
-   const k=Math.min(1,dt/1.2),w=.6,q=Math.min(dt,.1);n.x1+=(h.x-n.x1)*k;n.y1+=(h.y+h.up-n.y1)*k;n.z1+=(h.z-n.z1)*k;
+  else{/* the place it looks at goes after the animals softly, and learns their pace, so that it does not fall behind one that walks on. Once it lets go it no longer goes after them:
+      an animal that walks off at its pace is not followed by a head that is on its way back (it comes to rest where it was, as softly) */
+   const k=n.on?Math.min(1,dt/1.2):0,w=.6,q=Math.min(dt,.1);n.x1+=(h.x-n.x1)*k;n.y1+=(h.y+h.up-n.y1)*k;n.z1+=(h.z-n.z1)*k;
    {const ex=n.x1-n.x,ey=n.y1-n.y,ez=n.z1-n.z;n.vx+=w*w*ex*q;n.vy+=w*w*ey*q;n.vz+=w*w*ez*q;n.x+=(n.vx+2*w*ex)*q;n.y+=(n.vy+2*w*ey)*q;n.z+=(n.vz+2*w*ez)*q}
    const dx=n.x-cam.x,dz=n.z-cam.z,d=Math.hypot(dx,dz),off=n.ou+wrap(Math.atan2(dx,-dz)-yb-n.ou),oe=W.under?off:soft(off,follow(n.o0));n.ou=off;n.Z+=(lens(h,d)-n.Z)*Math.min(1,dt/3);
    const dp=Math.atan2(n.y-cam.y,d)-pb;
