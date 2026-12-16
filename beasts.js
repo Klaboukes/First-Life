@@ -17,31 +17,31 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    hdd: how deep the head is at the brow, as a share of its length; mz: a blunt muzzle, as a share of that depth;
    nk: how thick the neck is at its base, as a share of the chest, nl: how long (times the kind's own), up: how steeply it is carried; arm, gask, can: the width of the forearm, the gaskin and the cannon;
    fh: how high the fetlock stands; lat: how far from the middle the feet stand; lift: how high a foot is lifted;
-   pace: how fast it walks (times the root of its height), turn: how fast it turns; ear: how long its ears are, earup: they stand up; hs: a larger head than the kind's own number says;
+   pace: how fast it walks (times 1.15 times the root of its height, in m/s: the pace the real one walks at when it goes somewhere, a bison 1.5 m/s, an elephant 1.3, a wolf 1.3), turn: how fast it turns (rad/s); ear: how long its ears are, earup: they stand up; hs: a larger head than the kind's own number says;
    hq, sq: how heavy the haunch and the shoulder are; col: how far its legs are columns, straight under it (an elephant's), not folded (a deer's);
    swn, swt, swf: one that swims: how steeply it holds its neck, how far its forehand rides up, and where its face points (a wildebeest: head clear of the water, rump awash) */
-const BASE={croup:1.02,dip:.03,tuck:.78,nbf:.4,nbu:.8,face:-.55,graze:-1.35,hdd:.5,mz:0,nk:.62,nl:1.3,up:.95,arm:.13,gask:.17,can:.05,fh:.07,lat:.085,lift:.075,pace:.6,turn:.45,
+const BASE={croup:1.02,dip:.03,tuck:.78,nbf:.4,nbu:.8,face:-.55,graze:-1.35,hdd:.5,mz:0,nk:.62,nl:1.3,up:.95,arm:.13,gask:.17,can:.05,fh:.07,lat:.085,lift:.075,pace:1.05,turn:.8,
  tail:'flag',ear:1,earup:1,hq:1,sq:1,foot:'hoof'};
 const BUILD={deer:{},
- antelope:{up:1.05,arm:.11,gask:.15,can:.042,nk:.5,tuck:.74},
- goat:{up:.75,nl:1.1,croup:1,dip:.01,tuck:.92,hdd:.55,arm:.14,can:.055,ear:.8,nk:.66},
- horse:{up:.8,nl:1.15,croup:1,dip:.05,tuck:.9,nbu:.83,face:-.95,hdd:.44,mz:.62,nk:.7,arm:.15,gask:.2,can:.06,tail:'hair',ear:.55},
- bison:{up:-.15,nl:1,stf:.05,hk:.45,croup:.8,dip:0,tuck:.62,nbu:.66,face:-1.15,hdd:.78,mz:.6,nk:.95,arm:.2,gask:.24,can:.07,lat:.11,tail:'tuft',ear:.5,earup:0,pace:.5,hq:.86,sq:1.15},
- ox:{up:.15,nl:1,croup:.97,dip:.02,tuck:.92,nbu:.72,face:-.8,hdd:.6,mz:.62,nk:.78,arm:.18,gask:.2,can:.075,lat:.11,tail:'tuft',ear:1.1,earup:0,pace:.52},
- gnu:{up:.2,nl:1.05,croup:.8,dip:0,tuck:.66,nbu:.72,face:-1.02,hdd:.46,mz:.66,nk:.68,arm:.12,gask:.15,can:.045,tail:'switch',earup:0,ear:.7,hq:.8,sq:1.15,swn:1.3,swt:.13,swf:-.6},
- muskox:{up:-.1,nl:1,croup:.92,dip:0,tuck:1,nbu:.62,face:-1.1,hdd:.75,mz:.6,nk:.95,arm:.26,gask:.26,can:.11,lat:.11,tail:'none',ear:.4,earup:0,pace:.45},
- moose:{up:.5,nl:1.2,croup:.93,dip:.02,tuck:.8,nbu:.74,face:-.75,hdd:.5,mz:.85,nk:.6,arm:.13,gask:.17,can:.06,ear:1.1},
- elephant:{up:.25,nl:1,croup:.93,dip:.035,tuck:1,nbu:.86,face:-1.3,hdd:.8,nk:1,arm:.25,gask:.27,can:.17,fh:.05,lat:.13,lift:.05,tail:'thin',pace:.5,turn:.3,foot:'pad',dk:.86,col:.9},
- giraffe:{up:1.25,nl:1.05,croup:.8,dip:0,tuck:.7,nbu:.9,face:-.45,hdd:.5,nk:.75,arm:.12,gask:.15,can:.055,tail:'tuft',ear:.8,pace:.55},
- cat:{up:.3,nl:.85,hs:1.2,croup:.98,dip:.03,tuck:.74,face:-.25,hdd:.8,mz:.75,nk:.72,arm:.17,gask:.2,can:.1,fh:.05,lift:.06,tail:'long',ear:.6,foot:'paw'},
- dog:{up:.55,nl:1.1,croup:.97,dip:.02,tuck:.66,nbu:.82,face:-.2,hdd:.6,mz:.45,nk:.66,arm:.12,gask:.16,can:.07,fh:.05,tail:'brush',ear:.9,foot:'paw'},
- hyena:{up:.55,nl:1.1,croup:.8,dip:0,tuck:.7,nbu:.8,face:-.3,hdd:.7,mz:.6,nk:.8,arm:.14,gask:.16,can:.08,fh:.05,tail:'tuft',ear:.6,foot:'paw'},
- bear:{up:.1,nl:1,croup:.98,dip:-.02,tuck:.95,nbu:.74,face:-.35,hdd:.75,mz:.55,nk:.9,arm:.27,gask:.28,can:.16,fh:.04,lat:.1,lift:.05,tail:'none',ear:.5,pace:.5,foot:'pad',col:.35},
- pig:{up:-.1,nl:1,croup:.95,dip:-.02,tuck:1,nbu:.66,face:-.6,hdd:.62,mz:.5,nk:.9,arm:.17,gask:.2,can:.08,tail:'thin',ear:.8},
- hippo:{up:-.05,nl:1,croup:.98,dip:-.02,tuck:1.02,nbu:.7,face:-.5,hdd:.85,mz:1,nk:1,arm:.28,gask:.28,can:.2,fh:.04,lat:.13,lift:.04,tail:'thin',ear:.4,pace:.4,turn:.3,foot:'pad',col:.7},
- hare:{up:.9,nl:1,croup:1.15,dip:-.06,tuck:1,face:-.3,hdd:.7,mz:.6,nk:.8,arm:.12,gask:.2,can:.08,fh:.04,tail:'stub',foot:'paw'},
- marmot:{up:.6,nl:1,croup:1.05,dip:-.05,tuck:1.03,nbu:.7,face:-.2,hdd:.75,mz:.6,nk:.95,arm:.2,gask:.24,can:.14,fh:.04,tail:'brush',ear:.3,foot:'paw'},
- monkey:{up:.6,nl:1,croup:.9,dip:0,tuck:.8,nbu:.82,face:-.35,hdd:.85,mz:.6,nk:.8,arm:.14,gask:.17,can:.1,fh:.04,tail:'long',ear:.4,foot:'paw'}};
+ antelope:{pace:1.15,up:1.05,arm:.11,gask:.15,can:.042,nk:.5,tuck:.74},
+ goat:{pace:0.97,up:.75,nl:1.1,croup:1,dip:.01,tuck:.92,hdd:.55,arm:.14,can:.055,ear:.8,nk:.66},
+ horse:{pace:1.1,up:.8,nl:1.15,croup:1,dip:.05,tuck:.9,nbu:.83,face:-.95,hdd:.44,mz:.62,nk:.7,arm:.15,gask:.2,can:.06,tail:'hair',ear:.55},
+ bison:{up:-.15,nl:1,stf:.05,hk:.45,croup:.8,dip:0,tuck:.62,nbu:.66,face:-1.15,hdd:.78,mz:.6,nk:.95,arm:.2,gask:.24,can:.07,lat:.11,tail:'tuft',ear:.5,earup:0,pace:0.97,hq:.86,sq:1.15},
+ ox:{up:.15,nl:1,croup:.97,dip:.02,tuck:.92,nbu:.72,face:-.8,hdd:.6,mz:.62,nk:.78,arm:.18,gask:.2,can:.075,lat:.11,tail:'tuft',ear:1.1,earup:0,pace:0.93},
+ gnu:{pace:1.12,up:.2,nl:1.05,croup:.8,dip:0,tuck:.66,nbu:.72,face:-1.02,hdd:.46,mz:.66,nk:.68,arm:.12,gask:.15,can:.045,tail:'switch',earup:0,ear:.7,hq:.8,sq:1.15,swn:1.3,swt:.13,swf:-.6},
+ muskox:{up:-.1,nl:1,croup:.92,dip:0,tuck:1,nbu:.62,face:-1.1,hdd:.75,mz:.6,nk:.95,arm:.26,gask:.26,can:.11,lat:.11,tail:'none',ear:.4,earup:0,pace:0.84},
+ moose:{pace:0.95,up:.5,nl:1.2,croup:.93,dip:.02,tuck:.8,nbu:.74,face:-.75,hdd:.5,mz:.85,nk:.6,arm:.13,gask:.17,can:.06,ear:1.1},
+ elephant:{up:.25,nl:1,croup:.93,dip:.035,tuck:1,nbu:.86,face:-1.3,hdd:.8,nk:1,arm:.25,gask:.27,can:.17,fh:.05,lat:.13,lift:.05,tail:'thin',pace:0.63,turn:.45,foot:'pad',dk:.86,col:.9},
+ giraffe:{up:1.25,nl:1.05,croup:.8,dip:0,tuck:.7,nbu:.9,face:-.45,hdd:.5,nk:.75,arm:.12,gask:.15,can:.055,tail:'tuft',ear:.8,pace:0.66},
+ cat:{pace:1,up:.3,nl:.85,hs:1.2,croup:.98,dip:.03,tuck:.74,face:-.25,hdd:.8,mz:.75,nk:.72,arm:.17,gask:.2,can:.1,fh:.05,lift:.06,tail:'long',ear:.6,foot:'paw'},
+ dog:{pace:1.3,up:.55,nl:1.1,croup:.97,dip:.02,tuck:.66,nbu:.82,face:-.2,hdd:.6,mz:.45,nk:.66,arm:.12,gask:.16,can:.07,fh:.05,tail:'brush',ear:.9,foot:'paw'},
+ hyena:{pace:1.17,up:.55,nl:1.1,croup:.8,dip:0,tuck:.7,nbu:.8,face:-.3,hdd:.7,mz:.6,nk:.8,arm:.14,gask:.16,can:.08,fh:.05,tail:'tuft',ear:.6,foot:'paw'},
+ bear:{up:.1,nl:1,croup:.98,dip:-.02,tuck:.95,nbu:.74,face:-.35,hdd:.75,mz:.55,nk:.9,arm:.27,gask:.28,can:.16,fh:.04,lat:.1,lift:.05,tail:'none',ear:.5,pace:1.02,foot:'pad',col:.35},
+ pig:{pace:1.08,up:-.1,nl:1,croup:.95,dip:-.02,tuck:1,nbu:.66,face:-.6,hdd:.62,mz:.5,nk:.9,arm:.17,gask:.2,can:.08,tail:'thin',ear:.8},
+ hippo:{up:-.05,nl:1,croup:.98,dip:-.02,tuck:1.02,nbu:.7,face:-.5,hdd:.85,mz:1,nk:1,arm:.28,gask:.28,can:.2,fh:.04,lat:.13,lift:.04,tail:'thin',ear:.4,pace:0.71,turn:.45,foot:'pad',col:.7},
+ hare:{pace:1.1,up:.9,nl:1,croup:1.15,dip:-.06,tuck:1,face:-.3,hdd:.7,mz:.6,nk:.8,arm:.12,gask:.2,can:.08,fh:.04,tail:'stub',foot:'paw'},
+ marmot:{pace:0.82,up:.6,nl:1,croup:1.05,dip:-.05,tuck:1.03,nbu:.7,face:-.2,hdd:.75,mz:.6,nk:.95,arm:.2,gask:.24,can:.14,fh:.04,tail:'brush',ear:.3,foot:'paw'},
+ monkey:{pace:1.05,up:.6,nl:1,croup:.9,dip:0,tuck:.8,nbu:.82,face:-.35,hdd:.85,mz:.6,nk:.8,arm:.14,gask:.17,can:.1,fh:.04,tail:'long',ear:.4,foot:'paw'}};
 /* which frame a kind is built on, by its genus */
 const KIND={Bison:'bison',Ovibos:'muskox',Syncerus:'ox',Taurotragus:'ox',Connochaetes:'gnu',Alces:'moose',Equus:'horse',Loxodonta:'elephant',Giraffa:'giraffe',
  Eudorcas:'antelope',Aepyceros:'antelope',Antilocapra:'antelope',Ovis:'goat',Capra:'goat',Rupicapra:'goat',Capricornis:'goat',Ursus:'bear',Vulpes:'dog',Canis:'dog',Lupulella:'dog',
@@ -90,9 +90,9 @@ function stand(a,d,S,B){const ft=a.ft=new Float32Array(36);a.cl=rnd()*8;a.v=a.v1
    feet land, down on the fore feet, and highest when it is in the air (gy, gp: what the gallop adds to its height and its lean). fl: a floor under its feet
    where the ground is deeper than that: an animal that swims paddles on it. */
 const GAL=[.3,.7,.42,.82];let FL=-1e9;const HF=(x,z)=>Math.max(H(x,z),FL);
-export const strideOf=(v,vn,Lc)=>v>vn?Lc*(1+.16*(v/vn-1)):Lc*(.55+.45*v/vn);
-function step(a,d,S,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),r=a.v/vn,fast=r>1,k=Math.min(1,r),gal=a.gal=fast?smooth(2.5,6.5,r):0,Ls=strideOf(a.v,vn,Lc),
-  Tsw=fast?Ls/a.v*lerp(.27,.7,smooth(1,9,r)):.27*Lc/vn,A=(Ls-a.v*Tsw)*.5*smooth(0,.3,k);let sy=0,sf=0;FL=a.fl===undefined?-1e9:a.fl;
+export const strideOf=(v,vn,Lc)=>v>vn?Lc*(1+.33*(v/vn-1)):Lc*(.55+.45*v/vn);
+function step(a,d,S,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),r=a.v/vn,fast=r>1,k=Math.min(1,r),gal=a.gal=fast?smooth(1.3,3.4,r):0,Ls=strideOf(a.v,vn,Lc),
+  Tsw=fast?Ls/a.v*lerp(.27,.7,smooth(1,4.7,r)):.27*Lc/vn,A=(Ls-a.v*Tsw)*.5*smooth(0,.3,k);let sy=0,sf=0;FL=a.fl===undefined?-1e9:a.fl;
  for(let i=0;i<4;i++){const o=i*9;
   /* scraping snow away: a fore hoof is lifted, strikes forward and is drawn back, again and again from where it stood (pw: how many times) */
   if(a.pw>0&&i===a.pl){const q=a.pw%1,f=.16*S*Math.sin(PI*q);ft[o]=ft[o+3]+c*f;ft[o+1]=ft[o+4]+n*f;ft[o+2]=ft[o+5];ft[o+6]=q;sy+=ft[o+2];sf+=(i&1?1:-1)*ft[o+2];continue}
@@ -114,7 +114,7 @@ export function travel(a,d,dt,tx,tz,want,acc,up){const S=d.size*a.s,B=frame(d);i
  const wm=B.turn+a.v*.3;a.w+=(clamp(dh*1.6,-wm,wm)-a.w)*Math.min(1,dt*3);a.h+=a.w*dt;
  a.v1+=(want*smooth(-.2,.7,Math.cos(dh))-a.v1)*Math.min(1,dt*acc);a.v+=(a.v1-a.v)*Math.min(1,dt*acc*1.6);
  const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;a.cl+=(ds+Math.abs(a.w)*dt*.3*d.len*S)/strideOf(a.v,vn,Lc);
- const kg=Math.min(1,dt*1.3);a.g1+=(0-a.g1)*kg;a.g+=(a.g1-a.g)*kg;a.hu=(a.hu||0)+((up||0)-(a.hu||0))*Math.min(1,dt*1.6);a.st=1;a.walk+=(1-a.walk)*Math.min(1,dt*1.2);
+ const kg=Math.min(1,dt*3.2);a.g1+=(0-a.g1)*kg;a.g+=(a.g1-a.g)*kg;a.hu=(a.hu||0)+((up||0)-(a.hu||0))*Math.min(1,dt*1.6);a.st=1;a.walk+=(1-a.walk)*Math.min(1,dt*1.2);
  step(a,d,S,B,dt,vn,Lc)}
 
 /* WHAT IT DOES: it rests, and grazes if its kind does, moving on a step or two with its head down; then it walks to another place on its
@@ -125,7 +125,7 @@ export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft
   if(dd<.3*S||a.t<-90){if(a.st===1){a.gz=d.nograze?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
   else{let dh=Math.atan2(ez,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
    a.w+=(clamp(dh*1.2,-B.turn,B.turn)-a.w)*Math.min(1,dt*2);
-   want=vn*(a.st===2?.45:1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
+   want=vn*(a.st===2?.25:1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
    /* it looks ahead now and then, and stops in good time where it may not go */
    if((a.lk-=dt)<=0){a.lk=.4;const q=a.v*1.8+.3*S;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q)){a.st=0;a.t=3+rnd()*6;want=0;if(snow)wait(a,food)}}}}
  else if(a.t<=0){
@@ -148,7 +148,7 @@ export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft
  if(a.fd&&a.st===0&&a.v<.03*S&&Math.abs(a.w)<.03){a.fd=0;feed(G,a,d,S,food)}
  /* the head goes down to graze; in snow only where it stands still at a patch that is open */
  const down=a.st!==1&&a.gz&&!d.nograze&&(!snow||a.st===0&&(!a.snw||a.pat&&a.pat.o>=.7));
- const kg=Math.min(1,dt*1.3);a.g1+=((down?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ const kg=Math.min(1,dt*3.2);a.g1+=((down?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
  /* it scrapes with a fore hoof while the patch is opening, and ends the stroke it is in when that is done */
  if(snow){const dig=a.st===0&&a.pat&&!a.pat.bare&&a.pat.o<.7;
   if(dig&&!a.pw){const l=a.sd<.5?1:3,o=l*9;if(a.ft[o+6]>=1){a.pl=l;a.ft[o+3]=a.ft[o];a.ft[o+4]=a.ft[o+1];a.ft[o+5]=a.ft[o+2];a.pw=1e-3}}
