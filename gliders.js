@@ -27,20 +27,20 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    lagC: how far the wave falls behind from root to tip, and from the leading edge to the trailing one.
    Both: pace, how fast it cruises (m/s, times the root of how large it is); stride: how far it goes on one beat (in spans); turn: how fast
    it may turn at that pace; glide: what share of the time it sails between beats.
-   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat; arms, al, aw: its oral arms, their length and width;
+   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat (a moon jelly a hand and a half wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw: its oral arms, their length and width;
    frill: they are frilled; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings: the four
    rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
 const TURTLE={type:'turtle',sl:.56,sw:.21,sh:.1,sb:.05,taper:.1,nf:.27,hl:.12,hw:.055,ff:.17,fs:.1,fl:.37,fc:.1,e0:-.12,amp:.7,back:-.8,hf:-.22,hs:.08,hlen:.11,
  pace:.55,stride:1.1,turn:.2,glide:.2};
 const RAY={type:'ray',dl:.42,le:.42,tf:-.06,bulge:1.3,hollow:.7,hp:.02,hw:.16,hup:0,ceph:.1,tl:.22,tw:.02,th:.055,amp:.13,lagS:1.1,lagC:1,
  pace:.9,stride:1.3,turn:.22,glide:.35};
-const JELLY={type:'jelly',bh:.26,sq:.16,per:3.2,arms:4,al:.36,aw:.18,frill:0,tent:0,tl:0,fringe:1,rings:1,stripes:0,warts:0};
+const JELLY={type:'jelly',bh:.26,sq:.16,per:2.5,arms:4,al:.36,aw:.18,frill:0,tent:0,tl:0,fringe:1,rings:1,stripes:0,warts:0};
 const BUILD={turtle:{},manta:{},
  eagle:{dl:.56,tf:-.1,bulge:1.1,hollow:.65,hp:.12,hw:.07,hup:.012,ceph:0,tl:1.6,tw:.012,th:.07,amp:.14,glide:.25,stride:1,pace:.85},
  batray:{dl:.58,tf:-.03,bulge:1.6,hollow:.8,hp:.07,hw:.1,hup:.04,ceph:0,tl:.9,tw:.014,th:.075,amp:.12,glide:.15,stride:.9,pace:.7},
  moon:{},
  nettle:{bh:.5,sq:.2,per:2.6,al:2.4,aw:.14,frill:1,tent:16,tl:2.8,fringe:0,rings:0,stripes:16},
- pelagia:{bh:.62,sq:.2,per:2.1,al:1.6,aw:.12,frill:1,tent:8,tl:4,fringe:0,rings:0,warts:1}};
+ pelagia:{bh:.62,sq:.2,per:1.2,al:1.6,aw:.12,frill:1,tent:8,tl:4,fringe:0,rings:0,warts:1}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Chelonia:'turtle',Caretta:'turtle',Mobula:'manta',Aetobatus:'eagle',Myliobatis:'batray',Aurelia:'moon',Chrysaora:'nettle',Pelagia:'pelagia'};
 const GEN={Caretta:{hl:.155,hw:.085,taper:.35,sh:.11,sw:.2}};
