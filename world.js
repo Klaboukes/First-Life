@@ -78,7 +78,7 @@ function land(W,R){const h=W.h=new Float32Array(HN*HN),ox=R()*900,oz=R()*900,lay
   else if(lay==='delta'){const s=wx-dS,u0=wx-headS;m=Math.max(s/95,(1-Math.hypot(s/lobeR,wz/lobeW))*.55);
    if(u0>0)cut=(Math.abs(wz-rA2*Math.sin(u0/rL2+rP2)*smooth(0,50,u0))-rW)/30;
    for(const[ca,sa,ph,am]of arms){const u=wz*sa-u0*ca,w=u0*sa+wz*ca;if(u>0)cut=Math.min(cut,(Math.abs(w-am*Math.sin(u/26+ph)*smooth(0,40,u))-lerp(rW*.75,rW*.45,smooth(0,130,u)))/30)}}
-  else if(lay==='river'){m=1;cut=(river(wx,wz)-rW)/34}
+  else if(lay==='river'){m=1;cut=(river(wx,wz)-(W.scene?10.5+rW*.45:rW))/34}   /* the river of a crossing is a wide one */
   else if(lay==='plain'){m=.8;cut=(pondK-fbm(x*.0095+ox*3,z*.0095+oz*3,2))*2+.05;if(brook)cut=Math.min(cut,(river(wx,wz)-3.4)/34)}
   else if(lay==='hills'){m=1;cut=(pondK+.02-fbm(x*.0095+ox*3,z*.0095+oz*3,2))*2+.05}
   /* a valley: a lake on its floor, or a river that leaves through the pass; neither cuts into the mountains */
@@ -111,6 +111,43 @@ function middle(W){const h=W.h,c=WS/(HN-1);let sx=0,sz=0,n=0,s2=0;
  let cx=n?sx/n:0,cz=n?sz/n:0;if(LAYOUTS[W.layout].out){cx=clamp(cx,-45,45);cz=clamp(cz,-45,45)}
  for(let j=0;j<HN;j+=4)for(let i=0;i<HN;i+=4)if(h[j*HN+i]>SEA+.5)s2+=(i*c-HALF-cx)**2+(j*c-HALF-cz)**2;
  W.mid=[cx,cz];W.ring=Math.min(clamp((n?Math.sqrt(s2/n):100)*1.02+18,80,165),W.reach)}
+
+/* A SCENE: something that happens in a world. THE CROSSING: in the dry season the wildebeest and zebras of the Serengeti come north to the Mara, and cross
+   its rivers in their thousands, where crocodiles wait for them. The world is a river in the savanna; here is found where the herd crosses: the narrowest way
+   over the water near the middle of the map that has open, gentle ground behind both banks, room on the near bank for the herd to gather, and a dry way to it
+   from far off and on from the other side. pts: that way, six places: where the herd comes from, the back of the ground where it gathers, the water's edge,
+   the far edge, the top of the far bank, where it goes. From dice of its own. The eye goes round the ford (mid, ring). */
+/* the ground a herd has trodden bare where it gathers, goes down to the water and comes out of it, and the trail it wore on the plain: 0 (as it grew) to 1 (bare earth).
+   The meadow is sown thinner by it (flora.js), no tree, shrub or stone stands in it, and the ground shows its earth (groundAlb in paint.js) */
+export function wornAt(W,x,z){const sc=W.scene;if(!sc||!sc.worn)return 0;let m=0;
+ for(const [ax,az,bx,bz,w,k] of sc.worn){const vx=bx-ax,vz=bz-az,t=clamp(((x-ax)*vx+(z-az)*vz)/(vx*vx+vz*vz),0,1),d=Math.hypot(x-ax-vx*t,z-az-vz*t);if(d<w+5)m=Math.max(m,k*smooth(w+5,w-2,d))}return m}
+function ford(W){const S=mkRng(W.seed*5273+41),dry=(x,z)=>groundAt(W,x,z)-SEA;let best=null;
+ const leg=(ex,ez,dx,dz)=>{let bl=null;
+  for(const tw of [0,.3,-.3,.6,-.6]){const c=Math.cos(tw),s=Math.sin(tw),vx=dx*c-dz*s,vz=dz*c+dx*s;let bad=0;
+   for(let d=3;d<=222;d+=4){const px=d<38?ex+dx*d:ex+dx*38+vx*(d-38),pz=d<38?ez+dz*d:ez+dz*38+vz*(d-38),e=dry(px,pz);
+    if(e<.45)bad+=d<38?9:5;if(e>14)bad+=2;if(nrm(W,px,pz)[1]<.93)bad+=1.5;bad+=browseAt(W,px,pz,3.5)*.4}
+   /* room to gather: the ground behind the edge, to both sides */
+   for(let k=0;k<14;k++){const a=k*2.4,r=6+k*1.4,px=ex+dx*24+Math.cos(a)*r,pz=ez+dz*24+Math.sin(a)*r;if(dry(px,pz)<.3)bad+=3;bad+=browseAt(W,px,pz,3)*.25}
+   if(!bl||bad<bl[0])bl=[bad,vx,vz]}return bl};
+ for(let t=0;t<320;t++){const a=S()*TAU,r=80*Math.sqrt(S()),x=Math.cos(a)*r,z=Math.sin(a)*r;if(dry(x,z)>-2.5)continue;
+  let bw=1e9,bu=0,b0=0,b1=0;
+  for(let k=0;k<16;k++){const u=k/16*Math.PI,cx=Math.cos(u),cz=Math.sin(u);let p=0,q=0;while(p<70&&dry(x+cx*p,z+cz*p)<0)p++;while(q<70&&dry(x-cx*q,z-cz*q)<0)q++;if(p+q<bw){bw=p+q;bu=u;b0=-q;b1=p}}
+  if(bw<18||bw>48)continue;
+  const ux=Math.cos(bu),uz=Math.sin(bu),ax=x+ux*b0,az=z+uz*b0,bx=x+ux*b1,bz=z+uz*b1,A=leg(ax,az,-ux,-uz),B=leg(bx,bz,ux,uz),sc=A[0]+B[0]+r*.05+Math.abs(bw-32)*.15;
+  if(!best||sc<best.sc)best={sc,ax,az,bx,bz,ux,uz,A,B,bw}}
+ if(!best)return null;
+ /* which bank it comes from, which way the river runs, and how many there are */
+ const flip=S()<.5,b=best,E0=flip?[b.bx,b.bz]:[b.ax,b.az],E1=flip?[b.ax,b.az]:[b.bx,b.bz],u=flip?[-b.ux,-b.uz]:[b.ux,b.uz],L0=flip?b.B:b.A,L1=flip?b.A:b.B,fl=S()<.5?1:-1;
+ const K0=[E0[0]-u[0]*38,E0[1]-u[1]*38],K1=[E1[0]+u[0]*38,E1[1]+u[1]*38];
+ const sc={kind:'crossing',pts:[[K0[0]+L0[1]*184,K0[1]+L0[2]*184],K0,E0,E1,K1,[K1[0]+L1[1]*184,K1[1]+L1[2]*184]],x:(E0[0]+E1[0])/2,z:(E0[1]+E1[1])/2,u,flow:[-u[1]*fl,u[0]*fl],wide:b.bw,
+  n:280+Math.floor(S()*61),zebra:16+Math.floor(S()*15),crocs:4+Math.floor(S()*3),fit:b.sc};
+ /* the eye keeps close: its loop lies over the two banks, and it goes lower than elsewhere (highAt) */
+ W.mid=[sc.x,sc.z];W.ring=clamp(b.bw*.5+lerp(19,27,S()),30,46);
+ /* where it treads (wornAt): [from, to, half as wide, how bare]; what grew there is gone */
+ {const p=sc.pts,E=(q,k)=>[q[0]+u[0]*k,q[1]+u[1]*k],e0=E(p[2],3),e1=E(p[3],-3),k1=E(p[4],22);
+  sc.worn=[[p[0][0],p[0][1],p[1][0],p[1][1],4,.55],[p[1][0],p[1][1],e0[0],e0[1],18,1],[e1[0],e1[1],p[4][0],p[4][1],11,1],[p[4][0],p[4][1],k1[0],k1[1],9,.8],[k1[0],k1[1],p[5][0],p[5][1],4,.55]];
+  const scn=W.scene;W.scene=sc;const keep=q=>wornAt(W,q.x,q.z)<.3;W.plants=W.plants.filter(keep);W.plantsIn=W.plantsIn.map(L=>L.filter(keep));W.boulders=W.boulders.filter(keep);W.scene=scn}
+ return sc}
 
 /* the way the ground faces */
 export function nrm(W,x,z){const e=1.6,dx=groundAt(W,x-e,z)-groundAt(W,x+e,z),dz=groundAt(W,x,z-e)-groundAt(W,x,z+e),l=Math.hypot(dx,2*e,dz);return[dx/l,2*e/l,dz/l]}
@@ -180,7 +217,7 @@ export function highAt(W,x,z,sw,sw2){const ground=(x,z)=>Math.max(groundAt(W,x,z
  /* and over the trees where a wood stands, here or close by */
  const B=W.biomeDef;let wd=0;for(let k=0;k<17;k++){const a=k*TAU/8,rr=k<8?14:k<16?27:0,px=x+Math.cos(a)*rr,pz=z+Math.sin(a)*rr;wd=Math.max(wd,smooth(B.woodAt-.05,B.woodAt+.06,woodAt(W,px,pz))*smooth(-.7,.6,groundAt(W,px,pz)-SEA))}   /* it comes in softly at the water's edge: a wood that began at once was a jolt */
  wd*=Math.min(1,B.cover*1.5)*W.treeH*1.2;
- const deep=W.under&&W.surf-g>55;return[deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+9+8*sw+6*sw2,deep]}
+ const deep=W.under&&W.surf-g>55;return[deep?g+8+8*sw+6*sw2:W.under?Math.min(g+3+4*sw+3*sw2,W.surf-3.5):g+wd+(9+8*sw+6*sw2)*(W.scene?.62:1),deep]}
 /* where it looks at th of its loop: across the land, to a place that goes ahead of it on a smaller loop */
 export function gazeAt(W,th){const e=W.eye,out=LAYOUTS[W.layout].out,la=th+e.dir*((out?2.2:.95)+.3*Math.sin(th*3+e.p4)),lr=W.ring*((out?.45:.3)+.14*Math.sin(th*2+e.p2));return[W.mid[0]+Math.cos(la)*lr,W.mid[1]+Math.sin(la)*lr]}
 /* where the eye is at th of its loop, how high it would be, and the place it looks at: [x, z, height, look x, look z, look height] */
@@ -207,7 +244,8 @@ function seaOf(W){if(LAYOUTS[W.layout].out===1)return null;const h=W.h,o=W.out,c
  const rim=(i,j)=>{if((i*c-HALF)*o.dx+(j*c-HALF)*o.dz<o.off)at(i,j)};for(let i=0;i<HN;i++){rim(i,0);rim(i,HN-1);rim(0,i);rim(HN-1,i)}
  while(q.length){const k=q.pop(),i=k%HN,j=k/HN|0;at(i+1,j);at(i-1,j);at(i,j+1);at(i,j-1)}
  return(x,z)=>m[clamp(Math.round((z+HALF)/c),0,HN-1)*HN+clamp(Math.round((x+HALF)/c),0,HN-1)]===1}
-function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.ring,lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
+function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeDef,[mx,mz]=W.mid,ring=W.scene?Math.max(W.ring,95):W.ring,   /* round a scene the others stand wider than the eye goes */
+  lim=WS*.42,most=W.under?MOSTSEA:MOST;W.fauna=[];let all=0;
  /* what the land feeds: where little grows, and under snow, there are fewer herds on it, and smaller ones */
  const lean=W.snow?1:B.lean||0;
  /* hunters and herds stand apart: no bear lies among the caribou */
@@ -227,10 +265,16 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
  /* how far a place is from the loop of the eye */
  const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
  const toSea=seaOf(W);
+ /* a world with a scene: its herd is there before the dice are thrown for the others, and those keep out of its way */
+ const sc=W.scene,taken=sc?(hab,x,z)=>{const p=sc.pts;if(Math.hypot(x-sc.x,z-sc.z)<(hab==='water'||hab==='channel'||hab==='shallows'?85:0))return true;
+   for(let i=0;i<p.length-1;i++){const ax=p[i][0],az=p[i][1],bx=p[i+1][0]-ax,bz=p[i+1][1]-az,t=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1);if(Math.hypot(x-ax-bx*t,z-az-bz*t)<(i===1||i===3?46:20))return true}return false}:null;
+ if(sc)for(const[key,n,cross]of[['wildebeest',sc.n,1],['zebra',sc.zebra,1],['crocodile',sc.crocs,2]]){const a={key,def:FAUNA[key]};W.fauna.push(a);all+=n;
+  G.push({sp:a,n,x:cross===1?sc.pts[1][0]:sc.x,z:cross===1?sc.pts[1][1]:sc.z,rad:cross===1?24:sc.wide,r:.5,cross})}
  const find=(hab,d,rr,R=RW,near=null)=>{if(hab==='sea'&&!toSea)return null;for(let t=0;t<340;t++){let x,z;
    if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
    else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
    else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
+   if(taken&&taken(hab,x,z))continue;
    const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
    const ok=hab==='meadow'?e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z):hab==='wood'?e>1.5&&e<W.treeline&&n[1]>.95:hab==='crag'?e>16&&n[1]>.78&&n[1]<.95
     :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9&&toSea(x,z):false;
@@ -238,7 +282,7 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
   return null};
  const has={},can=hab=>hab==='sea'?!!toSea:hab in has?has[hab]:(has[hab]=!!find(hab));   /* the sea may lie just off the map, and its birds come over the land all the same */
  const gone=(B.season[W.season]||{}).away||[];   /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
- const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
+ const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999).filter(k=>!sc||!W.fauna.some(f=>f.key===k)),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
   if(d.needs&&!can(d.needs))continue;
   const walks=d.form==='quad',thin=walks?lean:0,ng=(d.groups?draw(R,d.groups):1)+Math.round(draw(R,more(d))*(1-.8*thin)),big=(d.size||d.span||1)>=1.8,spread=Math.min(80,W.ring*.7),cr=W.under?crowd(d):1;let placed=0,mine=0;
@@ -395,11 +439,17 @@ function hour(W){const s=W.sky,h=HOUR[W.light.a]||W.light.a,m=s.moon?{crescent:'
  if(W.under)return h+(s.kind==='low'?', a low sun':s.kind==='grey'?', a grey sky above':s.kind==='night'?', '+m+' above':'');
  return s.kind==='night'?'night, '+m+(s.mist?', mist':''):s.kind==='snow'?'falling snow':s.kind==='rain'?h+', rain far off':s.kind==='mist'?h+', mist in the low ground':h+(s.mist?', mist':'')}
 
+/* how many of the savannas hold the crossing */
+export const SCENES=.3;
 /* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a sky (SKIES): for looking at a kind of world */
 export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*9973+7),W={seed,nx:R()*900,nz:R()*900};
- W.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])W.biome=opt.biome;const B=W.biomeDef=BIOMES[W.biome];
- W.season=pick(R,B.seasons);if(opt.season in B.seasons)W.season=opt.season;const S=B.season[W.season]||{};
- W.layout=pick(R,B.layouts);if(LAYOUTS[opt.layout])W.layout=opt.layout;const L=LAYOUTS[W.layout],lay=W.layout;W.hill=lerp(B.hill[0],B.hill[1],R());
+ W.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])W.biome=opt.biome;
+ /* a scene (ford, above): asked for by name, or what one savanna in seven holds, from a die of its own; it has the region, the shape and the season it happens in.
+    Not in a world that was asked to be of some shape or season: that is for looking at one kind */
+ const scene=opt.scene==='crossing'||(opt.scene===undefined&&!opt.layout&&!opt.season&&W.biome==='savanna'&&mkRng(seed*6151+11)()<SCENES);if(scene)W.biome='savanna';
+ const B=W.biomeDef=BIOMES[W.biome];
+ W.season=pick(R,B.seasons);if(opt.season in B.seasons)W.season=opt.season;if(scene)W.season='dry';const S=B.season[W.season]||{};
+ W.layout=pick(R,B.layouts);if(LAYOUTS[opt.layout])W.layout=opt.layout;if(scene){W.layout='river';W.scene=true}const L=LAYOUTS[W.layout],lay=W.layout;W.hill=lerp(B.hill[0],B.hill[1],R());
  W.under=!!L.under;W.reach=L.reach||165;
  /* the light: one look with some of a second in it, a sun of its own height and bearing, more or less cloud */
  const lw={...B.looks,...(S.looks||{})},la=pick(R,lw),lw2={...lw};delete lw2[la];
@@ -420,6 +470,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  const base=[...some(R,lows.filter(k=>LOW[k].kind==='grass'),2),...some(R,lows.filter(k=>LOW[k].kind==='reed'),1)];
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
  W.treeH=0;for(const f of W.flora)if(!f.def.small&&!f.def.solo)W.treeH=Math.max(W.treeH,f.def.h[1]*.9);
- plant(W,R);animals(W,R);begin(W);skyOf(W,opt.sky);
- W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
+ plant(W,R);if(W.scene){W.scene=ford(W);track(W)}   /* the ford is found once the trees stand, and the eye's loop is laid round it */
+ animals(W,R);begin(W);skyOf(W,opt.sky);
+ W.title=W.scene?'The river crossing':B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
  return W}

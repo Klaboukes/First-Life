@@ -36,13 +36,13 @@ export function post(p){const D=W.flora[p.sp].def,kp=W.under&&stand(D);if(kp){co
    grass, and the line to the middle of each pass the plants by. A plant is a post of its height and crown, as for a picture (portrait in main.js) */
 export function hidden(h,ex,ey,ez,list=W.plants){const A=h.size*1.15,posts=[];
  for(const p of list)if(Math.hypot(p.x-h.x,p.z-h.z)<=h.r+14&&W.flora[p.sp])posts.push(post(p));
- const swim=h.G.d.form==='swim',at=(ax,az,ay)=>{if(!W.under&&!swim&&through(ax,az,ay+A*.4,ex,ey,ez)<.55)return true;
+ const swim=h.G.d.form==='swim'||h.G.d.form==='croc',at=(ax,az,ay)=>{if(!W.under&&!swim&&through(ax,az,ay+A*.4,ex,ey,ez)<.55)return true;
   const y=ay+A*.5,dx=ex-ax,dz=ez-az,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d,sl=(ey-y)/d;
   for(const [px,pz,py,ph,pr,lo,tr] of posts){const s=(px-ax)*ux+(pz-az)*uz;if(s<0||s>16)continue;const ly=y+sl*s;if(ly<py-.2||ly>py+ph)continue;
    if(Math.abs((px-ax)*uz-(pz-az)*ux)<(ly<lo?tr:pr)+h.size*.3)return true}
   return false};
  /* each animal where it stands, and one that walks also where it is going (no further than a few of its lengths) */
- for(let i=0;i<h.mem.length&&i<24;i++){const a=h.mem[i];if(at(a.x,a.z,swim?SEA:a.y))return true;
+ for(let i=0;i<h.mem.length&&i<24;i++){const a=h.mem[i];if(at(a.x,a.z,swim?SEA:Math.max(a.y,SEA)))return true;   /* one that wades or swims: from the water up */
   if(a.st>0&&a.tx!==undefined){const gx=a.tx-a.x,gz=a.tz-a.z,g=Math.hypot(gx,gz),k=Math.min(1,h.size*4/(g||1)),x=a.x+gx*k,z=a.z+gz*k;if(g>.5&&at(x,z,swim?SEA:ground(x,z)))return true}}
  return false}
 

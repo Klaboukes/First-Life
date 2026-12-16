@@ -10,7 +10,7 @@
 //
 // Painting uses Math.random or its own seeded generators, and never changes the world it paints.
 import * as THREE from 'three';
-import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from './world.js';
+import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,wornAt,LAYOUTS} from './world.js';
 import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
 
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
@@ -167,6 +167,7 @@ export function groundAlb(x,z,h,ny){const g=W.ground,B=W.biomeDef,e=h-SEA,sl=1-n
   if(e>W.treeline)c=mix3(c,rock,.75*smooth(W.treeline,W.treeline+45,e+(n2-.5)*24))}
  {const band=vn(h*.3+n1*3+W.nx,n2*4),k=1+(band-.5)*.5*smooth(.1,.3,sl);c=mix3(c,[rock[0]*k*(1+(n2-.5)*.24),rock[1]*k,rock[2]*k*(1-(n2-.5)*.3)],smooth(.16,.4,sl+(n3-.5)*.12))}
  c=e>0?mix3(g.sand,c,smooth(.5,2.3,e+(n1-.5)*2)):mix3(g.sand,mix3(g.sand,g.bed||BEDC,.62),smooth(1,20,-e+(n1-.5)*8));
+ if(W.scene&&e>0){const wn=wornAt(W,x,z);if(wn>0)c=mix3(c,mul(g.sand,.74+.2*n1),wn*(.5+.3*n4))}   /* trodden bare by a herd: the earth shows */
  {const sn=snowOf(e,sl,n1,n2,n3,n4);if(sn>0)c=mix3(c,SNOW,sn*.96)}
  if(e>0){const wet=1-smooth(.05,.8,e);if(wet>0)c=mix3(c,[c[0]*.55,c[1]*.57,c[2]*.64],wet)}
  return c}

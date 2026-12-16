@@ -24,7 +24,7 @@ function facts(W,e){const d=e.defs[0],out=[];
  return out}
 
 /* THE LISTS, under the headings a walker would give them. A kind has a dot of its own two colours before its name */
-const BEASTS=[['On the land',d=>d.form==='quad'||d.form==='wader'&&d.hab==='meadow'],['At the water’s edge',d=>d.form==='wader'],['On the water',d=>d.form==='swim'],['In the air',d=>d.form==='flock'||d.form==='soar'],
+const BEASTS=[['On the land',d=>d.form==='quad'||d.form==='wader'&&d.hab==='meadow'],['At the water’s edge',d=>d.form==='wader'],['On the water',d=>d.form==='swim'],['In the water',d=>d.form==='croc'],['In the air',d=>d.form==='flock'||d.form==='soar'],
  ['At sea',d=>d.form==='whale'||d.form==='dolphin'],['Whales and seals',mammal],['Turtles and rays',d=>d.form==='glide'],['Jellyfish',d=>d.form==='jelly'],['Fish',()=>true]];
 const low=d=>!!d.kind,PLANTS=[['Trees',d=>!low(d)&&!d.small&&d.form!=='cactus'],['Cacti',d=>d.form==='cactus'],['Shrubs',d=>!low(d)],['Grasses and reeds',d=>d.kind!=='flower'&&d.kind!=='cushion'],['Flowers and low plants',()=>true]];
 const SEABED=[['Kelp',d=>d.form==='kelp'],['Corals and sponges',d=>!low(d)],['Sea grass',d=>d.kind==='grass'],['Small life on the floor',()=>true]];

@@ -83,6 +83,9 @@ A world's sky comes from its seed. To look at one sky on any world, `?sky=night`
 visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `storm`, `snow` or `night`; `night:half` also names the moon
 (`crescent`, `half`, `gibbous`, `full`).
 
+Now and then a world holds a scene: a place where something happens, over and over, and the eye keeps close to it. There is one so far, the river crossing (below): about one savanna in
+three has it (world 113 is one), and `?scene=crossing` in the address gives it to every world of that visit.
+
 ## What there is
 
 Fourteen regions: boreal lake country, temperate woodland, savanna, coral island, Mediterranean shore, desert shore, Arctic
@@ -149,6 +152,13 @@ A world also has a shape, and a region has the shapes that suit it:
 
 In all but the first row the land goes on past what the eye visits, to the horizon.
 
+**The river crossing.** In the dry season the wildebeest of the Serengeti and the Mara go north after the rain, and the river lies across their way. In a world that holds this scene some three
+hundred blue wildebeest and a few plains zebras come over the plain in a column, at a walk, on a trail they have worn. On the bank, which they have trodden bare, they gather and wait: none wants to
+be the first. Then one goes, the others after it as the wave reaches them, at a gallop down the bank in their own dust, into the shallows in a sheet of thrown-up water, and they swim, heads high,
+each behind the one before it, and the river carries them a little down. On the far side they come out at a run, slow to a walk and go on over the plain; those that come after them gather again. Nile
+crocodiles lie in the deep water beside the ford, no more of them showing than the eyes, the nostrils and the ridges of the back. When the herd swims, one closes in under water and lunges; most
+often it misses and the animal bolts; now and then it holds one, the two thrash, and it drags it under. All of them move as fast as they really do, and the eye that watches stays as calm as anywhere.
+
 ## The files
 
 | File | What it holds |
@@ -167,7 +177,9 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
 | `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
 | `seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
-| `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, how it is painted |
+| `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
+| `crossing.js` | The scene of the river crossing: the herd's way, how it gathers, when it goes, how each runs, swims and comes out, how the crocodiles hunt, and the dust, the thrown-up water and the foam |
+| `crocs.js` | The crocodile: its frame, how it lies and swims in the water and lifts its head to strike, how it is painted where the water cuts it |
 | `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
