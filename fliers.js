@@ -119,6 +119,8 @@ function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'small',B={...BASE
  B.form=B.form||(d.swirl?'swirl':d.vee?'vee':'crowd');
  /* how often it beats: a larger bird as the real one does, a small one never more than 3 times a second */
  B.small=!!SMALL[kind];B.hz=B.fq/Math.sqrt(d.span);if(B.small)B.hz=Math.min(3,B.hz);
+ /* the small birds that wheel as one cloud (place) */
+ B.cloud=B.form==='swirl'&&kind==='small';
  return B}
 const frame=d=>d._f||(d._f=build(d));
 export const flyFrame=frame;
@@ -127,7 +129,10 @@ export const flyFrame=frame;
    each bird keeps its place in the flock's shape: lag metres behind the leader along the loop, lat to the side of it, up above it.
    A V: the leader in front, the others in two arms behind it, a second V behind the first when there are many; a line: one behind the
    other, a little to one side; a crowd: loosely, each drifting slowly in its place; birds that wheel: the place they wheel about goes slowly round the loop, and each
-   flies its own circle about it at the pace of its kind, no tighter than that pace lets it bank. A bird that soars circles on its own, slowly drifting, higher than the one before it */
+   flies its own circle about it at the pace of its kind, no tighter than that pace lets it bank (swifts, swallows, bee-eaters, choughs).
+   Starlings, queleas, blackbirds and buntings fly as one cloud: all of them round one wheel some 40 m in radius, at their pace, each in its
+   own place in the cloud (behind or ahead, in or out, above or below); the places shift slowly and the wheel grows and shrinks, so the
+   cloud changes its shape as it turns. A bird that soars circles on its own, slowly drifting, higher than the one before it */
 const PT=[0,0];
 function path(g,th,o){const R=g.round?g.rad:g.rad*(1+.12*Math.sin(th*2+g.r*6)+.05*Math.cos(th*3+g.r*9));o[0]=g.cx+Math.cos(th)*R;o[1]=g.cz+Math.sin(th)*R}
 function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v;
@@ -140,6 +145,9 @@ function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.
  else if(f==='swirl'){
   /* the middle of the cloud goes slowly round the loop; each bird circles it at its pace, in a circle it can bank into at that pace (some 35 degrees at the tightest) */
   const th=g.ph+g.dir*t*v*.2/g.rad;if(G.show===1){o[0]=g.cx;o[2]=g.cz}else{path(g,th,PT);o[0]=PT[0];o[2]=PT[1]}
+  if(B.cloud&&(n>1||!G.show)){const Rc=Math.cbrt(n)*1.5+2,Rw=38+8*g.r,
+    lag=(a.r-.5)*2.8*Rc+Math.sin(t*.13+a.ph*2)*Rc*.35,rr=Rw*(1+.08*Math.sin(t*.043+g.r*9))+(a.r2-.5)*.8*Rc+Math.sin(t*.17+a.ph)*Rc*.15,be=g.ph*3+g.dir*(t*v-lag)/Rw;
+   o[0]+=Math.cos(be)*rr;o[2]+=Math.sin(be)*rr;o[1]=G.y+(a.sd-.5)*1.4*Rc+Math.sin(t*.21+a.ph*3)*Rc*.2;return}
   if(n>1||!G.show){const r0=Math.max(18,v*v/6.7)*(1+1.45*a.r),rr=r0*(1+.1*Math.sin(t*.05+a.ph)),dir=a.male?1:-1,be=a.ph+dir*t*v/r0;o[0]+=Math.cos(be)*rr;o[2]+=Math.sin(be)*rr;
    o[1]=G.y+(a.r2-.5)*16+Math.sin(t*.25+a.ph)*2.5}else o[1]=G.y;return}
  else if(n>1){lag=(a.r-.5)*n*S*.9+Math.sin(t*.07+a.ph)*S*1.5;lat=(a.r2-.5)*Math.sqrt(n)*S*3+Math.sin(t*.21+a.ph)*S;up=(a.sd-.5)*Math.sqrt(n)*S*1.2+Math.sin(t*.3+a.ph*3)*S*.6}
