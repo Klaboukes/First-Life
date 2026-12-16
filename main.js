@@ -76,7 +76,7 @@ function sees(h,yb,pb){const e=eye,dx=h.x-cam.x,dz=h.z-cam.z,d=Math.hypot(dx,dz)
 /* someone steers: the head stays where it was turned to, and only the lens opens, as fast as is calm */
 function letGo(){const n=near;n.q=[];n.dy=n.dp=0;n.wait=Math.max(n.wait,12);if(n.G){n.on=0;n.loose=true;n.why='hand';n.tauT=Math.max(1,Math.log(n.Z)/.9)*1.6}}
 function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
- if(n.G&&n.loose){if(n.c<.01&&n.a<.01){n.last=n.G;n.rest=140;n.G=null;n.loose=false;n.a=n.b=n.c=0}}
+ if(n.G&&n.loose){if(n.c<.01&&n.a<.01){n.last=n.G;n.rest=W.scene?10:140;n.G=null;n.loose=false;n.a=n.b=n.c=0}}
  else if(n.G){const h=herds(n.G,n.mem)[0];
   if(!h){n.G=null;n.on=n.a=n.b=n.c=0}
   else{/* the place it looks at goes after the animals softly, and learns their pace, so that it does not fall behind one that walks on */
@@ -90,7 +90,7 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
     if(late&&n.chk<=0){n.chk=1;n.blk=clear(n.x,n.y,n.z,n.Z*1.6)?0:n.blk+1;n.gh=!W.under&&n.c>.9&&hidden(h,cam.x,cam.y,cam.z)?n.gh+1:0}
     n.why=n.hold<=0?'time':Math.abs(off)>follow(n.o0)?'off':d<(W.under?4:14)?'near':late&&d>n.far*(W.under?1.25:1.5)?'far':e.held||e.keys||n.off?'hand':h.stale||h.spd/d>.026?'fast':n.blk>5?'hid':n.gh>1?'grass':'';
     if(n.why){n.on=0;n.tauT=turn(off,dp,n.Z)}}   /* why: for measuring */
-   else if(n.c*Math.max(.6,Math.abs(oe))<6e-5&&n.b<1e-4){n.last=n.G;n.rest=140;n.G=null;n.a=n.b=n.c=0;n.wait=35+Math.random()*35}
+   else if(n.c*Math.max(.6,Math.abs(oe))<6e-5&&n.b<1e-4){n.last=n.G;n.rest=W.scene?10:140;n.G=null;n.a=n.b=n.c=0;n.wait=(35+Math.random()*35)*(W.scene?.3:1)}   /* where a scene plays it looks closer more often, and at the same herd again */
    n.dy=oe*n.c;n.dp=dp*n.c}}
  else if(home()&&!n.off&&(n.wait-=dt)<=0){
   /* now and then the herds that may be looked at, best first by how near the gaze, how low, how near and how many; then one of them a frame,
@@ -101,7 +101,7 @@ function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
     /* under water all is nearer; and fish that would cross the picture faster than the head may turn are let go by. On land a herd may still be
        further off than it is looked at from: the eye comes nearer while the head turns (sees) */
     if(d<(W.under?7:26)||d>far*(W.under?1:1.4)||off>OFF||sl>(W.under?.42:.6)||sl<-.5||h.spd/d>.018||W.under&&h.size*lens(h,d)/d<(cloud(h)?.04:.055)||(h.size<.5&&h.n<3)||(h.G===n.last&&n.rest>0))continue;
-    c.push([(1-off/OFF)*.5+(1-Math.max(sl,0)/.4)*.7+(1-d/far)*.3+Math.min(h.n,8)*.1,h])}
+    c.push([(1-off/OFF)*.5+(1-Math.max(sl,0)/.4)*.7+(1-d/far)*.3+Math.min(h.n,8)*.1+(h.G.g.cross===1?1.5:0),h])}   /* where a scene plays, that first */
    n.q=c.sort((p,q)=>q[0]-p[0]).slice(0,8).map(v=>v[1])}}
   else if(n.chk<-1)n.q=[];   /* a list grown old is let go */
   else{const best=n.q.shift();
@@ -122,8 +122,8 @@ function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · 
 function lists(){const pick=e=>{if(!next)send(e);list();awake(6000)};fill('fauna',names.who,W,pick);fill('flora',names.grows,W,pick)}
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
-const askSky=new URLSearchParams(location.search).get('sky');
-function open(seed){W=makeWorld(seed,askSky&&!nextOpt.sky?{...nextOpt,sky:askSky}:nextOpt);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
+const askSky=new URLSearchParams(location.search).get('sky'),askScene=new URLSearchParams(location.search).get('scene');   /* ?scene=crossing: every world of this visit holds that scene (ford in world.js) */
+function open(seed){const o={...nextOpt};if(askSky&&!o.sky)o.sky=askSky;if(askScene&&!o.scene&&!o.biome&&!o.layout)o.scene=askScene;W=makeWorld(seed,o);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
  paint.setWorld(W,now);setEye();words();tone(U.uSky.value)}
 const fresh=()=>1+Math.floor(Math.random()*999983);
 /* opt may name a biome, a layout or a season to have in that world, for looking at one kind: PW.another(7,{biome:'reef',layout:'bank'}) */
@@ -180,7 +180,7 @@ function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
- place(dt);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);hold()}
+ place(dt);if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);hold()}
 setFps(fps,false);
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
@@ -207,6 +207,6 @@ function portrait(name,o={}){const all=herds(),hs=all.filter(h=>h.name.toLowerCa
  /* o.k a herd by its number; else the herd that is seen best */
  const v=o.k!==undefined?view(hs[o.k]):hs.map(view).sort((p,q)=>q.sc-p.sc)[0],{h,d,ty}=v,b=v.c[o.pick||0],bx=h.x-b.x,bz=h.z-b.z,fov=o.fov||clamp(2*Math.atan((h.r*1.15+h.size*1.6)/d)*57.3,9,34);
  PW.look(b.x,b.y,b.z,Math.atan2(bx,-bz),Math.atan2(ty-b.y,Math.hypot(bx,bz)),fov);PW.run(.4);return{name:h.name,k:hs.indexOf(h),of:hs.length,n:h.n,far:Math.round(d),fov:Math.round(fov),hidden:b.block,among:v.among}}
-/* for the console: PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.live(seconds) the eye and the animals, without painting, PW.send('Moose') is a click on a name, PW.another(n) opens world n,
+/* for the console: PW.chase=cam=>{...} sets the eye anew before every frame, to keep beside an animal that runs (with PW.look first, which holds the eye); PW.run(seconds) paints that much time at once, PW.drift(seconds) only moves the eye (for measuring it), PW.live(seconds) the eye and the animals, without painting, PW.send('Moose') is a click on a name, PW.another(n) opens world n,
    PW.another(n,{biome,layout,season,sky}) that world as another kind, PW.sky(kind) this world under another sky */
-window.PW={visit,names:()=>names,send:n=>send([...names.who,...names.grows].find(e=>e.name===n)),census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)},live(sec,fps=10){for(let i=0;i<sec*fps;i++){now+=1/fps;place(1/fps);paint.look();paint.hooks.step(1/fps,now,.5)}}};
+window.PW={chase:null,visit,names:()=>names,send:n=>send([...names.who,...names.grows].find(e=>e.name===n)),census,herds,lineup,near,shot,portrait,sky(kind){another(W.seed,{biome:W.biome,layout:W.layout,season:W.season,sky:kind||'fair'})},seeing:{through,hidden,sees,spot,clear,lens,reach,turn},look(x,y,z,yaw,pitch,fov){eye.fixed=true;cam.x=x;cam.y=y;cam.z=z;cam.yaw=yaw;cam.pitch=pitch;if(fov)cam.fov=fov},free(){eye.fixed=false;cam.fov=50},paint,eye,cam,get W(){return W},get now(){return now},another,run(sec,fps=15){for(let i=0;i<sec*fps;i++)step(1/fps)},drift(sec,fps=10){for(let i=0;i<sec*fps;i++)place(1/fps)},live(sec,fps=10){for(let i=0;i<sec*fps;i++){now+=1/fps;place(1/fps);paint.look();paint.hooks.step(1/fps,now,.5)}}};

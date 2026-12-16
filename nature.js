@@ -425,7 +425,7 @@ export const FAUNA={
  elephant:Q('African elephant','Loxodonta africana',3.1,[3,7],'meadow',G(.19,.17,.16),G(.26,.23,.21),{len:1.15,deep:.66,leg:.44,neck:.1,na:.15,head:.42,trunk:1,ears:1,thick:1,groups:[1,2]}),
  giraffe:Q('Masai giraffe','Giraffa tippelskirchi',2.9,[2,5],'meadow',G(.62,.44,.22),G(.26,.13,.06),{len:.85,deep:.42,leg:.64,neck:.95,na:1.15,head:.2,nograze:1,mark:'patch',groups:[1,2],eats:'browse'}),
  zebra:Q('Plains zebra','Equus quagga',1.35,[6,14],'meadow',G(.78,.76,.72),G(.05,.05,.05),{len:1.1,deep:.5,neck:.5,na:.7,head:.42,mane:G(.08,.08,.08),tail:1,mark:'stripe',groups:[1,2]}),
- wildebeest:Q('Blue wildebeest','Connochaetes taurinus',1.35,[9,22],'meadow',G(.14,.13,.14),G(.08,.07,.07),{deep:.5,neck:.3,na:.25,head:.36,hump:.1,horn:1,tail:1,groups:[1,2],spread:1.3}),
+ wildebeest:Q('Blue wildebeest','Connochaetes taurinus',1.35,[9,22],'meadow',G(.2,.19,.19),G(.13,.12,.12),{deep:.5,neck:.3,na:.25,head:.42,hump:.2,horn:1,tail:1,mane:G(.035,.032,.03),beard:G(.4,.38,.33),groups:[1,2],spread:1.3}),
  gazelle:Q('Thomson\'s gazelle','Eudorcas thomsonii',.7,[6,14],'meadow',G(.6,.38,.17),G(.86,.8,.7),{horn:1,pale:1,groups:[1,2]}),
  bison:Q('American bison','Bison bison',1.85,[6,16],'meadow',G(.09,.055,.035),G(.17,.1,.06),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.15,head:.4,hump:.3,horn:1,groups:[1,2],spread:1.3}),
  pronghorn:Q('Pronghorn','Antilocapra americana',.95,[4,10],'meadow',G(.56,.36,.17),G(.88,.82,.72),{horn:1,pale:1,groups:[1,2]}),
@@ -699,6 +699,9 @@ Object.assign(FAUNA,{
  loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.4,.26,.14),{shell:G(.42,.24,.11),belly:G(.82,.68,.4),mark:G(.3,.15,.07),pale:G(.76,.6,.34),alt:[20,40]}),
  mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{wart:G(.92,.66,.86),tent:G(.72,.36,.62),arm:G(.86,.52,.76),alt:[10,35],long:1}),
 });
+/* A crocodile: size is its length, snout to tail; its frame is in crocs.js. col its back, col2 its flanks and belly, band the dark bars over its tail.
+   It lives at the crossing (a scene, world.js) and not yet in the other waters of the savanna */
+FAUNA.crocodile={name:'Nile crocodile',latin:'Crocodylus niloticus',form:'croc',size:4.2,n:[4,6],hab:'water',col:G(.055,.058,.038),col2:G(.21,.19,.105),band:G(.024,.024,.017),hunt:1};
 /* birds of the air that keep to the water */
 for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frigatebird:'sea',flamingoflight:'water',eagle:'water'}))FAUNA[k].needs=n;
 

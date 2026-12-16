@@ -21,6 +21,8 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
+- **Scenes where something happens** (asked for on 2026-12-16; the first is the wildebeest crossing a river with crocodiles, `crossing.js`). There the
+  animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on
