@@ -24,33 +24,37 @@ const hh=(sd,i)=>{const v=Math.sin((sd*91+i)*12.9898)*43758.5453;return v-Math.f
    hl, hd: the head's length and depth; bk, bkw: the bill's length and its width at the base; bc: how far the bill curves down (less than
    0: up); bill: its form; face, feed: which way the head points when it is up, and when it feeds;
    fth: how far down the leg the feathers go; tw: the leg's width; toe: how long the toes are; lat: how far from the middle the feet stand;
-   lift: how high a foot is lifted; pace: how fast it walks (times the root of its size); turn: how fast it turns; bob: how far its head
-   keeps still while the body walks on; mode: how it feeds (stalk, peck, probe, sweep, run); tail: short, bustle, long or plume */
+   lift: how high a foot is lifted; pace: how fast it walks (times the root of its size, in m/s: a crane 0.65 m/s and an ostrich 1.0 at some two steps a
+   second, a heron that hunts 0.3, a secretarybird 0.7); turn: how fast it turns; bob: how far its head keeps still while the body walks on (1: it
+   stands still in the air for the first part of every step and is then thrust forward, as a heron's, a crane's and an ibis's does); hk: how fast
+   the head goes down and up (a heron strikes at more than twice that); pr: how often it probes; mode: how it feeds (stalk, peck, probe, sweep,
+   run); tail: short, bustle, long or plume. The small waders and the roadrunner keep the slow pace they had: at their true one their legs would
+   go fifteen steps a second, which is a blur (the owner, 2026-12-16: the true pace is meant for the larger animals) */
 const BASE={tib:.21,tar:.2,kh:.95,kx:.05,bl:.42,bd:.17,bw:.07,tilt:.45,lean:.5,drop:.05,nbf:.42,nbu:.2,nl:.5,nw:.05,nt:.032,up:[.06,.3],rest:[.02,.1],bow:.75,kink:.12,
- hl:.07,hd:.04,bk:.13,bkw:.02,bc:0,bill:'spear',face:-.1,feed:-1.3,fth:.35,tw:.016,toe:.075,lat:.04,lift:.05,pace:.24,turn:.4,bob:.5,mode:'stalk',tail:'short'};
+ hl:.07,hd:.04,bk:.13,bkw:.02,bc:0,bill:'spear',face:-.1,feed:-1.3,fth:.35,tw:.016,toe:.075,lat:.04,lift:.05,pace:.32,turn:.8,bob:.9,hk:4,pr:2.2,mode:'stalk',tail:'short'};
 const BUILD={heron:{},
  crane:{tib:.25,tar:.25,bl:.44,bd:.2,bw:.085,tilt:.12,lean:.35,nbf:.44,nbu:.3,nl:.42,nw:.06,nt:.035,up:[.03,.34],rest:[.06,.22],bow:-.25,kink:.04,hl:.075,hd:.045,bk:.1,bkw:.024,face:-.18,feed:-1.25,
-  fth:.3,tw:.018,toe:.07,pace:.3,bob:.3,mode:'peck',tail:'bustle'},
+  fth:.3,tw:.018,toe:.07,pace:.6,bob:.8,mode:'peck',tail:'bustle'},
  stork:{tib:.22,tar:.23,bl:.47,bd:.22,bw:.1,tilt:.22,lean:.4,nbf:.42,nbu:.3,nl:.3,nw:.075,nt:.05,up:[.07,.22],rest:[.08,.13],bow:-.2,kink:.05,hl:.075,hd:.055,bk:.2,bkw:.045,bill:'heavy',face:-.5,feed:-1.35,
-  fth:.25,tw:.024,toe:.07,pace:.28,bob:.2,mode:'peck'},
+  fth:.25,tw:.024,toe:.07,pace:.55,bob:.7,mode:'peck'},
  flamingo:{tib:.3,tar:.28,bl:.36,bd:.18,bw:.085,tilt:.05,lean:.2,drop:.03,nbf:.44,nbu:.3,nl:.6,nw:.036,nt:.03,up:[.07,.3],rest:[-.04,.12],bow:.9,kink:.2,hl:.055,hd:.042,bk:.085,bkw:.034,bc:.5,bill:'bent',face:-.55,feed:-2.3,
-  fth:.12,tw:.014,toe:.05,pace:.22,bob:0,mode:'sweep'},
+  fth:.12,tw:.014,toe:.05,pace:.4,bob:0,mode:'sweep'},
  ibis:{tib:.17,tar:.16,bl:.44,bd:.2,bw:.09,tilt:.18,lean:.5,nbf:.42,nbu:.25,nl:.36,nw:.055,nt:.04,up:[.1,.24],rest:[.06,.14],bow:.5,kink:.08,hl:.07,hd:.045,bk:.24,bkw:.022,bc:.7,bill:'curve',face:-.35,feed:-1.3,
-  fth:.35,tw:.018,toe:.07,pace:.26,bob:.35,mode:'probe'},
+  fth:.35,tw:.018,toe:.07,pace:.4,bob:.8,pr:6,mode:'probe'},
  small:{tib:.12,tar:.15,kx:.02,bl:.52,bd:.25,bw:.11,tilt:.12,lean:.35,drop:.04,nbf:.42,nbu:.22,nl:.13,nw:.12,nt:.085,up:[.07,.1],rest:[.04,.03],bow:-.2,kink:.02,hl:.1,hd:.075,bk:.1,bkw:.02,face:-.1,feed:-1.05,
-  fth:.45,tw:.02,toe:.065,lat:.045,lift:.04,pace:.36,bob:.2,mode:'probe'},
+  fth:.45,tw:.02,toe:.065,lat:.045,lift:.04,pace:.36,turn:.4,bob:.14,hk:1.4,mode:'probe'},
  ostrich:{tib:.24,tar:.24,kx:.02,bl:.42,bd:.24,bw:.13,tilt:.12,lean:.25,nbf:.42,nbu:.3,nl:.42,nw:.04,nt:.03,up:[.06,.34],rest:[.06,.24],bow:-.4,kink:.06,hl:.055,hd:.04,bk:.045,bkw:.03,face:-.1,feed:-1.2,
-  fth:.45,tw:.035,toe:.06,lat:.05,pace:.3,bob:.2,mode:'peck',tail:'plume'},
+  fth:.45,tw:.035,toe:.06,lat:.05,pace:.66,bob:.14,mode:'peck',tail:'plume'},
  secretary:{tib:.25,tar:.27,bl:.4,bd:.17,bw:.08,tilt:.25,lean:.3,nbf:.42,nbu:.28,nl:.26,nw:.05,nt:.04,up:[.06,.2],rest:[.05,.14],bow:-.3,kink:.04,hl:.08,hd:.055,bk:.05,bkw:.03,bc:.4,face:-.15,feed:-1.2,
-  fth:.75,tw:.017,toe:.05,pace:.32,bob:.3,mode:'peck',tail:'long'},
+  fth:.75,tw:.017,toe:.05,pace:.62,bob:.5,mode:'peck',tail:'long'},
  roadrunner:{tib:.2,tar:.22,kx:.02,bl:.5,bd:.2,bw:.08,tilt:.08,lean:.25,nbf:.42,nbu:.25,nl:.18,nw:.08,nt:.06,up:[.08,.16],rest:[.05,.1],bow:-.3,kink:.03,hl:.12,hd:.08,bk:.12,bkw:.03,face:-.05,feed:-1,
-  fth:.4,tw:.025,toe:.06,lat:.045,lift:.05,pace:.4,bob:.2,mode:'run',tail:'long'}};
+  fth:.4,tw:.025,toe:.06,lat:.045,lift:.05,pace:.4,turn:.4,bob:.14,hk:1.4,mode:'run',tail:'long'}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Ardea:'heron',Egretta:'heron',Grus:'crane',Antigone:'crane',Balearica:'crane',Ciconia:'stork',Leptoptilos:'stork',Anastomus:'stork',Phoenicopterus:'flamingo',Phoeniconaias:'flamingo',
  Threskiornis:'ibis',Plegadis:'ibis',Nipponia:'ibis',Platalea:'ibis',Numenius:'small',Haematopus:'small',Pluvialis:'small',Himantopus:'small',Recurvirostra:'small',Calidris:'small',
  Struthio:'ostrich',Sagittarius:'secretary',Geococcyx:'roadrunner'};
 export const genusOf=d=>KIND[d.latin.split(' ')[0]];   /* the name of that frame: a 'small' wader's size is its length */
-const GEN={Egretta:{bd:.15,bw:.06,nw:.042,nt:.028,bk:.12,bkw:.016},
+const GEN={Egretta:{bd:.15,bw:.06,nw:.042,nt:.028,bk:.12,bkw:.016,pace:.5},
  Balearica:{bk:.065,bkw:.025,crest:'crown'},
  Leptoptilos:{bk:.28,bkw:.075,bd:.24,tilt:.35,nl:.24,nw:.07,up:[.06,.14],rest:[.06,.08],face:-.7,bald:1},
  Anastomus:{bk:.17},
@@ -112,7 +116,7 @@ function step(a,T,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),Tsw=
  a.by+=(sy/2-a.by)*Math.min(1,dt*3);a.y=a.by}
 
 /* WHAT IT DOES: it stands and looks about, or rests; it feeds, as its kind does: a heron stands still over the water with its neck drawn
-   forward and now and then reaches down slowly; a crane or a stork pecks, an ibis or a small wader probes, a flamingo or a spoonbill sweeps
+   forward and now and then strikes; a crane or a stork pecks, an ibis or a small wader probes, a flamingo or a spoonbill sweeps
    its bill through the water; between, it walks on a few steps. Then it stalks to another place on its group's ground. It starts and stops
    slowly, and turns no faster than it walks. fits(d, x, z) says whether its kind may stand there. In snow (food) a bird that feeds on the
    land feeds only where the ground is bare: food (fauna.js) holds those stretches */
@@ -151,17 +155,18 @@ export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!
   /* a heron watches the water for a long while and then reaches down; a crane pecks with its head down and looks up now and then; a plover
      runs a little way with its head up, stops and pecks; an ibis probes, a flamingo sweeps */
   const turn=(t0,t1)=>{if(a.k<=0){a.rch=!a.rch;a.k=a.rch?t0[0]+rnd()*t0[1]:t1[0]+rnd()*t1[1]}return a.rch};
-  if(m==='stalk')gt=a.st?.3:turn([2.5,1],[5,12])?1:.42;
+  if(m==='stalk')gt=a.st?.3:turn([1.2,.8],[5,12])?1:.42;
   else if(m==='peck')gt=a.st?(snow?0:.6):turn([4,6],[1.6,.5])?1:.25;
   else if(m==='run')gt=a.st?0:turn([1.4,.4],[2,3])?1:.05;
-  else if(m==='probe')gt=a.st?.85:.88+.12*Math.sin(time*2.2+a.ph*5);
+  else if(m==='probe')gt=a.st?.85:.88+.12*Math.sin(time*B.pr+a.ph*5);
   else gt=1}
  if(snow&&a.st)gt=0;
- const kg=Math.min(1,dt*1.4);a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ /* the head goes down and up as fast as its kind's does; a heron's strike is the fastest thing it does */
+ const kg=Math.min(1,dt*(B.mode==='stalk'&&gt>.9?B.hk*2.2:B.hk));a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
  const ka=Math.min(1,dt*.6);a.al1+=((a.al||a.st||feeding?1:0)-a.al1)*ka;a.alr=(a.alr===undefined?1:a.alr)+(a.al1-(a.alr===undefined?1:a.alr))*ka;
  step(a,T,B,dt,vn,Lc);
- /* the pose: the head keeps still while the body walks on, then catches up with it, slowly (bob); where the bill comes down: the water, or the ground */
- const u=(a.cl*2)%1,q=clamp((u-.2)/.8,0,1),bob=B.bob*.7*Lc*.5*(q*q*q*(q*(q*6-15)+10)-u+.4)*Math.min(1,a.v/vn)*(1-a.g)/T;
+ /* the pose: the head keeps still in the air while the body walks on, for the first four tenths of a step, and is then thrust forward to where it belongs (bob); where the bill comes down: the water, or the ground */
+ const u=(a.cl*2)%1,q=clamp((u-.4)/.6,0,1),bob=B.bob*Lc*.5*(q*q*q*(q*(q*6-15)+10)-u+.3)*Math.min(1,a.v/vn)*(1-a.g)/T;
  const sh=Math.max(H(a.mx,a.mz),SEA)-a.by-(H(a.mx,a.mz)<SEA?.012*T:0);a.tu+=(sh/T-a.tu)*Math.min(1,dt*2);
  solve(a.ps,B,1,a.g,a.alr,a.tu,bob,1);const mf=a.ps[14]*T;a.mx=a.x+Math.cos(a.h)*mf;a.mz=a.z+Math.sin(a.h)*mf}
 
