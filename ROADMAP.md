@@ -13,7 +13,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 18 | The eye begins at the world's best place | busy | |
 | 21 | Two lists, and a click takes the eye there | busy | 19 |
 | | **The sweep** | | |
-| 25 | Every animal at its true pace | to do | |
+| 25 | Every animal at its true pace | busy | |
 | 26 | The eye finds its own look the way a click does | to do | 21 |
 | 27 | The weakest four-legged animals | to do | |
 | 28 | The weakest birds | to do | 25 |
@@ -245,8 +245,12 @@ down or up, how quickly it turns, against what is known of the kind.
 
 A limit that is real: at 30 frames a second a wing that beats more than some ten times a second cannot be shown beat by beat, and would flicker. Such a wing is painted as what one sees of it, a blur.
 
-Done when: a table here gives for every kind that moves its pace and its beat beside the true one, none under three quarters of it without a reason; the flicker by the `check` skill is no more than
-before; the eye keeps to its limits when it follows them.
+**Narrowed by the owner on 2026-12-16**, while the step was being built: "I read in the roadmap that each bird should flap their wings like in reality with the limit of 30 fps. That might be
+a bit overdone, my request was mainly aimed at larger animals." So: the true pace is for the larger animals (the four-legged ones, the crocodiles, the large birds whose beat and gait one sees, whales,
+dolphins, seals, large fish, rays, turtles). The small birds keep the beat they had (three times a second at the most), and no blurred wing is built; how fast they travel is still made true.
+
+Done when (reworded on 2026-12-16 after the owner's word above): a table here gives for every kind that moves its pace and its beat beside the true one, none of the larger animals under three quarters
+of it without a reason, the small birds' beat left as it was with the owner's word as the reason; the flicker by the `check` skill is no more than before; the eye keeps to its limits when it follows them.
 
 ## 26. The eye finds its own look the way a click does
 

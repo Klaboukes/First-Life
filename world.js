@@ -1,7 +1,7 @@
 // The world: everything that a number decides. makeWorld(seed) gives the same land, the same light, the same
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
-import {BIOMES,FLORA,LOW,FAUNA} from './nature.js';
+import {BIOMES,FLORA,LOW,FAUNA,flightPace} from './nature.js';
 
 /* the map is WS wide and has its heights on a grid; the ground that is painted (AREA, in regions of RS) reaches past it on every side,
    for the worlds whose land goes on beyond the map */
@@ -358,9 +358,9 @@ function holds(W,th,size){const [x,z,y,lx,lz,ly]=eyeAt(W,th),dx=lx-x,dz=lz-z,dl=
  return{x,y,z,fx,fz,worth,sees,some,wall:U?.6*smooth(.1,.3,wall):smooth(.05,.13,wall)}}
 /* how well a group shows there, 0 to 1: by how large one of it stands on the picture (less than half at some 10 px of 768, in full from 35), or, of a crowd, the crowd */
 const shows=(g,v)=>{const d=g.sp.def,k=v*(d.size||d.span||1)*clamp(Math.sqrt(g.n)/2.5,1,6);return .4*smooth(.0085,.014,k)+.6*smooth(.014,.045,k)};
-/* the way a flock on the wing (path in fliers.js, at some 9 m/s) or a school goes: where it is t seconds after the world opens */
+/* the way a flock on the wing (path in fliers.js, at the pace its kind flies; birds that wheel: the place they wheel about) or a school goes: where it is t seconds after the world opens */
 const there=(g,t)=>{const d=g.sp.def;if(d.form==='school'){way(g,weave(g,d,g.n),g.ph+g.dir*t*(d.speed||1.5)/g.rad);return[WY[0],WY[1]]}
- const a=g.ph+g.dir*t*(d.swirl?1.8:9)/g.rad,R=g.rad*(1+.12*Math.sin(a*2+g.r*6)+.05*Math.cos(a*3+g.r*9));return[g.cx+Math.cos(a)*R,g.cz+Math.sin(a)*R]};
+ const a=g.ph+g.dir*t*flightPace(d)*(d.swirl?.2:1)/g.rad,R=g.rad*(1+.12*Math.sin(a*2+g.r*6)+.05*Math.cos(a*3+g.r*9));return[g.cx+Math.cos(a)*R,g.cz+Math.sin(a)*R]};
 const COUNT={whale:.2,dolphin:.5,glide:.5,soar:.22,flock:.22,school:.7};   /* a whale is under water most of the time, a ray somewhere on its round, and birds in the sky are soon gone */
 function begin(W){const U=W.under,size=W.flora.map(f=>[f.def.h[0],f.def.h[1],f.def.w||.3]),at=[],dir=W.eye.dir,still=[],go=[];
  for(const g of W.groups){const d=g.sp.def;(g.air&&!d.hover&&(d.form==='school'||d.form==='flock')?go:still).push(g)}

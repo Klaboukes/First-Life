@@ -413,6 +413,15 @@ const F=(name,latin,span,n,col,o={})=>({name,latin,form:'flock',span,n,col,...o}
 const S=(name,latin,span,col,o={})=>({name,latin,form:'soar',span,n:[1,3],col,...o});
 const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:'shallows',...o});
 const Sw=(name,latin,size,n,col,o={})=>({name,latin,form:'swim',size,n,col,hab:'water',...o});
+/* HOW FAST A BIRD FLIES, metres a second through the air, by its genus: the pace it travels at, or at which it circles on warm air. Geese, pigeons and cormorants
+   fly at 15 to 20, gulls, terns, herons, songbirds, swifts and the birds of prey at 9 to 13 (radar tracks of 138 kinds: Alerstam and others, PLoS Biology 2007;
+   the rest from what is known of each kind). A genus not named flies at 12. Here and not in fliers.js, because the world needs it too: where a flock is as
+   the world opens (begin in world.js) */
+const AIR={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:15,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,
+ Larus:12,Tachymarptis:12,Vanellus:12,Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,
+ Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,
+ Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
+export const flightPace=d=>AIR[d.latin.split(' ')[0]]||12;
 export const FAUNA={
  moose:Q('Moose','Alces alces',2.0,[1,2],'shore',G(.065,.045,.035),G(.1,.075,.055),{len:1.2,deep:.52,leg:.6,neck:.36,na:.3,head:.44,hump:.14,antler:'palm',legc:G(.28,.25,.22),groups:[1,2],eats:'browse'}),
  reindeer:Q('Reindeer','Rangifer tarandus',1.2,[6,16],'meadow',G(.2,.16,.13),G(.5,.46,.4),{antler:'branch',pale:1,lichen:1,groups:[1,2]}),
@@ -439,7 +448,7 @@ export const FAUNA={
  muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1],eats:'browse'}),
  krikri:Q('Wild goat','Capra aegagrus',.8,[3,8],'meadow',G(.4,.3,.2),G(.2,.14,.1),{deep:.5,neck:.3,na:.6,horn:2,groups:[1,2]}),
  /* birds on the wing, in flocks (F), and the large birds that soar (S): span is the wing span; vee: they fly in a V, swirl: they wheel in
-    a cloud, else a loose crowd; glide: how much of the time they sail; fast: how fast. Their frame (fliers.js, by genus) says how they are
+    a cloud, else a loose crowd; glide: how much of the time they sail. How fast each flies is in AIR above. Their frame (fliers.js, by genus) says how they are
     built and fly. Their plumage: col the back and the upper wing, under the belly and the lining of the wing below, fore the upper wing
     along its front edge, flight the long feathers of the wing (flightu: from below, where they differ), tip the tips of the long feathers
     of the hand, head and tailc (or pale for both), face (bare skin of the head), bill, billtip, legc, carpal (a dark patch at the wrist below) */
@@ -447,7 +456,7 @@ export const FAUNA={
  yellowgull:F('Yellow-legged gull','Larus michahellis',1.4,[8,18],G(.55,.58,.62),{under:G(.93,.93,.92),head:G(.94,.94,.93),tailc:G(.94,.94,.93),flightu:G(.8,.81,.82),bill:G(.92,.8,.15),tip:G(.36,.38,.42),glide:.55,groups:[1,2]}),
  tern:F('Arctic tern','Sterna paradisaea',.8,[10,24],G(.9,.9,.9),{tip:G(.6,.62,.66),glide:.3,groups:[1,2],when:['summer','autumn']}),
  whitetern:F('White tern','Gygis alba',.75,[8,20],G(.95,.95,.95),{glide:.3,groups:[1,2]}),
- swift:F('Common swift','Apus apus',.44,[16,40],G(.05,.045,.045),{glide:.5,fast:1.7,swirl:1,alt:[10,30]}),
+ swift:F('Common swift','Apus apus',.44,[16,40],G(.05,.045,.045),{glide:.5,swirl:1,alt:[10,30]}),
  greylag:F('Greylag goose','Anser anser',1.6,[9,21],G(.4,.36,.32),{fore:G(.54,.55,.56),under:G(.6,.57,.52),flight:G(.22,.2,.19),flightu:G(.42,.42,.42),head:G(.44,.4,.35),bill:G(.92,.55,.4),tip:G(.14,.12,.11),vee:1,alt:[26,48]}),
  beangoose:F('Taiga bean goose','Anser fabalis',1.6,[9,21],G(.34,.29,.24),{under:G(.55,.5,.44),flight:G(.18,.16,.14),flightu:G(.32,.3,.28),head:G(.3,.26,.22),bill:G(.3,.18,.08),tip:G(.12,.1,.09),vee:1,alt:[26,48]}),
  canadagoose:F('Canada goose','Branta canadensis',1.7,[9,23],G(.36,.3,.24),{under:G(.62,.57,.5),flight:G(.15,.12,.1),flightu:G(.3,.27,.24),head:G(.05,.05,.05),tailc:G(.08,.07,.07),bill:G(.06,.06,.06),tip:G(.06,.05,.05),vee:1,alt:[26,48]}),
@@ -552,34 +561,34 @@ Object.assign(FAUNA,{
  chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2],eats:'browse'}),
  rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,groups:[1,1]}),
  /* more birds on the wing */
- starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,fast:1.6,swirl:1,alt:[12,34]}),
+ starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,swirl:1,alt:[12,34]}),
  rook:F('Rook','Corvus frugilegus',.9,[8,20],G(.04,.04,.05),{glide:.3,alt:[14,30]}),
  lapwing:F('Northern lapwing','Vanellus vanellus',.85,[10,26],G(.1,.14,.12),{under:G(.9,.9,.88),head:G(.1,.12,.1),flightu:G(.08,.08,.08),tip:G(.06,.08,.07),glide:.2,alt:[10,26]}),
- swallow:F('Barn swallow','Hirundo rustica',.33,[12,30],G(.06,.08,.2),{glide:.5,fast:1.5,swirl:1,alt:[6,20],when:['spring','summer']}),
+ swallow:F('Barn swallow','Hirundo rustica',.33,[12,30],G(.06,.08,.2),{glide:.5,swirl:1,alt:[6,20],when:['spring','summer']}),
  gannet:F('Northern gannet','Morus bassanus',1.8,[6,14],G(.94,.94,.92),{tip:G(.05,.05,.05),glide:.6,alt:[10,24],needs:'sea'}),
- quelea:F('Red-billed quelea','Quelea quelea',.3,[40,90],G(.5,.38,.24),{glide:.1,fast:1.4,swirl:1,alt:[8,22]}),
+ quelea:F('Red-billed quelea','Quelea quelea',.3,[40,90],G(.5,.38,.24),{glide:.1,swirl:1,alt:[8,22]}),
  cattleegret:F('Western cattle egret','Bubulcus ibis',.9,[8,20],G(.95,.95,.93),{glide:.3,alt:[8,20]}),
  booby:F('Red-footed booby','Sula sula',1.5,[5,12],G(.92,.92,.9),{tip:G(.08,.07,.07),glide:.6,alt:[8,22],needs:'sea'}),
  tropicbird:F('Red-tailed tropicbird','Phaethon rubricauda',1.05,[3,8],G(.97,.96,.95),{glide:.3,alt:[14,34],needs:'sea'}),
  sootytern:F('Sooty tern','Onychoprion fuscatus',.85,[24,60],G(.08,.08,.09),{under:G(.94,.94,.93),head:G(.08,.08,.09),flightu:G(.3,.3,.32),tip:G(.06,.06,.07),glide:.3,alt:[10,30],needs:'sea'}),
  noddy:F('Brown noddy','Anous stolidus',.8,[10,26],G(.16,.12,.1),{glide:.4,alt:[5,16],needs:'sea'}),
- beeeater:F('European bee-eater','Merops apiaster',.45,[10,24],G(.1,.5,.45),{tip:G(.7,.4,.1),glide:.5,fast:1.3,swirl:1,alt:[8,22],when:['spring','summer']}),
+ beeeater:F('European bee-eater','Merops apiaster',.45,[10,24],G(.1,.5,.45),{tip:G(.7,.4,.1),glide:.5,swirl:1,alt:[8,22],when:['spring','summer']}),
  shearwater:F("Scopoli's shearwater",'Calonectris diomedea',1.2,[8,20],G(.36,.3,.26),{under:G(.92,.92,.9),flightu:G(.5,.47,.44),bill:G(.85,.75,.4),glide:.8,alt:[3,8],needs:'sea'}),
  cormorant:F('Great cormorant','Phalacrocorax carbo',1.4,[6,16],G(.05,.05,.055),{vee:1,alt:[8,22],needs:'water'}),
- whitewingeddove:F('White-winged dove','Zenaida asiatica',.5,[8,20],G(.5,.44,.38),{tip:G(.9,.9,.88),fast:1.3,alt:[8,20]}),
+ whitewingeddove:F('White-winged dove','Zenaida asiatica',.5,[8,20],G(.5,.44,.38),{tip:G(.9,.9,.88),alt:[8,20]}),
  heermann:F("Heermann's gull",'Larus heermanni',1.2,[8,18],G(.32,.32,.34),{under:G(.42,.42,.44),head:G(.85,.85,.85),tailc:G(.1,.1,.11),bill:G(.85,.2,.15),tip:G(.1,.1,.11),glide:.55,needs:'sea'}),
  bluefooted:F('Blue-footed booby','Sula nebouxii',1.5,[5,12],G(.9,.9,.88),{tip:G(.2,.15,.12),glide:.6,alt:[8,22],needs:'sea'}),
- snowbunting:F('Snow bunting','Plectrophenax nivalis',.33,[20,50],G(.93,.93,.92),{tip:G(.08,.08,.08),swirl:1,fast:1.3,alt:[5,16]}),
+ snowbunting:F('Snow bunting','Plectrophenax nivalis',.33,[20,50],G(.93,.93,.92),{tip:G(.08,.08,.08),swirl:1,alt:[5,16]}),
  brant:F('Brant goose','Branta bernicla',1.15,[10,26],G(.12,.11,.1),{head:G(.06,.06,.06),under:G(.34,.32,.31),flight:G(.1,.1,.1),bill:G(.06,.06,.06),tip:G(.05,.05,.05),vee:1,alt:[16,36]}),
  glaucous:F('Glaucous gull','Larus hyperboreus',1.5,[6,14],G(.8,.82,.85),{under:G(.94,.94,.94),head:G(.95,.95,.95),tailc:G(.95,.95,.95),bill:G(.9,.8,.3),tip:G(.94,.94,.95),glide:.55,needs:'sea'}),
  whitefront:F('Greater white-fronted goose','Anser albifrons',1.45,[10,24],G(.34,.3,.26),{under:G(.52,.46,.4),flight:G(.2,.18,.16),flightu:G(.36,.34,.32),bill:G(.9,.55,.5),tip:G(.12,.1,.09),vee:1,alt:[24,46]}),
  blacktailedgull:F('Black-tailed gull','Larus crassirostris',1.25,[8,20],G(.36,.37,.4),{under:G(.93,.93,.92),head:G(.94,.94,.93),tailc:G(.94,.94,.93),flightu:G(.6,.6,.62),bill:G(.9,.8,.2),tip:G(.12,.12,.13),glide:.55,needs:'sea'}),
  jcrow:F('Large-billed crow','Corvus macrorhynchos',1.0,[5,12],G(.03,.03,.035),{glide:.3,alt:[12,28]}),
- redwing:F('Red-winged blackbird','Agelaius phoeniceus',.36,[30,70],G(.04,.04,.04),{swirl:1,fast:1.4,alt:[6,18]}),
+ redwing:F('Red-winged blackbird','Agelaius phoeniceus',.36,[30,70],G(.04,.04,.04),{swirl:1,alt:[6,18]}),
  franklin:F("Franklin's gull",'Leucophaeus pipixcan',.9,[10,26],G(.52,.54,.58),{under:G(.92,.92,.92),head:G(.08,.08,.08),tailc:G(.92,.92,.92),flightu:G(.78,.78,.8),bill:G(.75,.15,.12),tip:G(.1,.1,.1),glide:.4}),
- chough:F('Alpine chough','Pyrrhocorax graculus',.8,[10,26],G(.03,.03,.035),{glide:.5,swirl:1,fast:.9,alt:[20,50]}),
- alpineswift:F('Alpine swift','Tachymarptis melba',.55,[10,24],G(.22,.17,.13),{glide:.5,fast:1.7,swirl:1,alt:[20,45],when:['spring','summer']}),
- parakeet:F('Rose-ringed parakeet','Psittacula krameri',.45,[10,24],G(.25,.6,.15),{fast:1.5,alt:[10,24]}),
+ chough:F('Alpine chough','Pyrrhocorax graculus',.8,[10,26],G(.03,.03,.035),{glide:.5,swirl:1,alt:[20,50]}),
+ alpineswift:F('Alpine swift','Tachymarptis melba',.55,[10,24],G(.22,.17,.13),{glide:.5,swirl:1,alt:[20,45],when:['spring','summer']}),
+ parakeet:F('Rose-ringed parakeet','Psittacula krameri',.45,[10,24],G(.25,.6,.15),{alt:[10,24]}),
  brownheadedgull:F('Brown-headed gull','Chroicocephalus brunnicephalus',1.0,[8,20],G(.68,.7,.74),{under:G(.93,.93,.92),head:G(.45,.34,.25),tailc:G(.93,.93,.92),flightu:G(.8,.8,.82),bill:G(.75,.15,.12),tip:G(.1,.1,.1),glide:.5,needs:'water'}),
  /* more birds that sail */
  osprey:S('Osprey','Pandion haliaetus',1.6,G(.2,.15,.11),{under:G(.92,.92,.9),head:G(.92,.92,.9),carpal:G(.15,.12,.1),flightu:G(.62,.6,.58),tailc:G(.5,.45,.4),n:[1,2],pale:G(.9,.9,.88),needs:'water'}),
