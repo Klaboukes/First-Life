@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Landskip: the logo</title>
-<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each. logo.png and favicon.png are pictures of this page at 1024 x 1024,
+<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each. pictures/logo.png and pictures/favicon.png are pictures of this page at 1024 x 1024,
      made smaller: to change the logo, change STROKES, take the picture again on a clear ground and cut the icon closer. -->
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
 <style>html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block}</style>
@@ -11,7 +11,7 @@
 <body>
 <script type="module">
 import * as THREE from 'three';
-import {NF,layer,put,lie,U,commonGLSL,strokeMesh,strokeMat} from '../brush.js';
+import {NF,layer,put,lie,U,commonGLSL,strokeMesh,strokeMat} from '../src/paint/brush.js';
 /* on a canvas of 100 x 100, y up: start, middle, end, width, pigment one and two, shape (brush.js), dryness, seed.
    The sun is one stroke that goes round: middle of the sun, how far out the brush goes, from and to which angle, width, pigments, seed. Its bristles run round with it, so that
    its paint has a body of its own and does not look like the glow under it; its yellow is deep enough for the light on that body to show */

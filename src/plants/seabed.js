@@ -5,9 +5,9 @@
 // What has a body is built of touches that lie on its skin (hide), so that it is round from wherever the eye comes; what is thin faces the eye.
 // `rooted` paints what stands (FLORA in nature.js), `floor` what is low (LOW): that at two levels, as herbs.js does: 0 from where the eye
 // drifts, 1 the fine touches, only where the lens comes near.
-import {TAU,lerp,clamp,mul,mix3,mkRng} from './world.js';
-import {W,SURF,lit,SUN,SUNH,norm,GLINT} from './paint.js';
-import {leafage} from './brush.js';
+import {TAU,lerp,clamp,mul,mix3,mkRng} from '../world/world.js';
+import {W,SURF,lit,SUN,SUNH,norm,GLINT} from '../paint/paint.js';
+import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, of b, light through, glow, n: the way the
    surface faces that it lies on, none: it faces the eye, how far it covers). R: the dice of this plant */

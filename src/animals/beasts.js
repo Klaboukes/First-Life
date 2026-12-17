@@ -4,9 +4,9 @@
 // the ground: a foot that is down stays where it was put, and the body travels on over it until that leg's turn comes to step.
 // The paint follows the masses of the animal, as a painter blocks one in: a barrel, a haunch and a shoulder on each side, a neck, a
 // head, legs in two parts; what only shows from near by comes on top of that, the larger the animal stands on the picture.
-import {TAU,lerp,smooth,mul,mix3} from './world.js';
-import {put} from './brush.js';
-import {H,lit,SUNH,cam,W} from './paint.js';
+import {TAU,lerp,smooth,mul,mix3} from '../world/world.js';
+import {put} from '../paint/brush.js';
+import {H,lit,SUNH,cam,W} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};

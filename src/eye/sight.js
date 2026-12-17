@@ -1,11 +1,11 @@
 // What the eye can see from where: whether the land, a tree, a kelp, a coral or the grass stands between it and a thing. Nothing here moves or paints. main.js asks it
 // when the eye looks closer at a herd, visit.js when it looks for a place to look from. The world is only read, never changed.
-import {groundAt,SEA,TAU,RS,RG,AH,clamp,lerp} from './world.js';
-import {cam} from './paint.js';
-import {grassAt} from './flora.js';
-import {crownFoot} from './trees.js';
-import {stand} from './seabed.js';
-import {tallNow} from './beasts.js';
+import {groundAt,SEA,TAU,RS,RG,AH,clamp,lerp} from '../world/world.js';
+import {cam} from '../paint/paint.js';
+import {grassAt} from '../plants/flora.js';
+import {crownFoot} from '../plants/trees.js';
+import {stand} from '../plants/seabed.js';
+import {tallNow} from '../animals/beasts.js';
 
 let W=null;
 export function sightOf(w){W=w;POSTS=new Map()}

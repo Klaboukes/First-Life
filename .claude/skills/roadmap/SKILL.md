@@ -6,19 +6,19 @@ argument-hint: "[nothing for the next one | a number | status | add <idea> | dro
 
 # Roadmap
 
-There is no roadmap until the owner asks for one. If `ROADMAP.md` is not in the repo root, do not make one unasked and do not fill one with ideas of your own: ask what they want on it, or offer a few steps for them to choose from, and write down only what they chose.
+There is no roadmap until the owner asks for one. If there is no `docs/ROADMAP.md`, do not make one unasked and do not fill one with ideas of your own: ask what they want on it, or offer a few steps for them to choose from, and write down only what they chose.
 
 The roadmap of the old game is not a source. It is in git history and stays there.
 
 ## The file
 
-`ROADMAP.md` in the repo root, when there is one:
+`docs/ROADMAP.md`, when there is one:
 
 - One table at the top: number, name, status (`to do`, `busy`, `look`, `done`), and what it comes after. The status column is the only record of where things stand.
 - Below it one short section per step: what the owner will notice, and "Done when" with a measure where one exists.
 - At the end "Later, perhaps", for what turns up on the way.
 
-`ROADMAP-ARCHIVE.md` has the steps that are built (`look` and `done`), in the same form: a table and a section each. A step moves there, its row and its section, once it is built and on record; it keeps its number. A `busy` step stays in `ROADMAP.md`. A complaint about a step brings it back.
+`docs/ROADMAP-ARCHIVE.md` has the steps that are built (`look` and `done`), in the same form: a table and a section each. A step moves there, its row and its section, once it is built and on record; it keeps its number. A `busy` step stays in `ROADMAP.md`. A complaint about a step brings it back.
 
 ## What the owner typed
 

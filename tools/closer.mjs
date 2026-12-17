@@ -6,7 +6,7 @@
 // A look counts in "fewest in 400 s" only if the lens was in for five seconds or more. roam=90, far=1.5, every=40,80 ...: with that value in OWN (visit.js), to try one.
 const PW=globalThis.PW,c=PW.cam,E=PW.eye,D=180/Math.PI,arg={},seeds=[];for(const a of process.argv.slice(2)){const [k,v]=a.split('=');if(v!==undefined&&!a.includes(':'))arg[k]=v;else seeds.push(a)}
 const secs=+(arg.secs||900),fps=+(arg.fps||10),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));let dice=+(arg.dice||3);Math.random=()=>{dice=dice*16807%2147483647;return dice/2147483647};
-if(Object.keys(arg).some(k=>!['secs','fps','looks','dice'].includes(k))){const {OWN}=await import('../visit.js');for(const k in arg)if(k in OWN)OWN[k]=arg[k].includes(',')?arg[k].split(',').map(Number):+arg[k]}
+if(Object.keys(arg).some(k=>!['secs','fps','looks','dice'].includes(k))){const {OWN}=await import('../src/eye/visit.js');for(const k in arg)if(k in OWN)OWN[k]=arg[k].includes(',')?arg[k].split(',').map(Number):+arg[k]}
 PW.run(1.3,10);
 for(const s of seeds){const [sd,o]=s.split(':');PW.another(+sd,o?Object.fromEntries(o.split('/').map(k=>k.split('='))):null);PW.run(1.2,10);PW.free();PW.near.off=false;
  let p=null,v=null,pan0=null,z0=null,on=false,looks=0,time=0,cur=null;const m={v:0,a:0,pan:0,tilt:0,wz:0,dpan:0,lens:0,zoom:1},at={},list=[],kinds=new Set();

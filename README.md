@@ -1,4 +1,4 @@
-<img src="logo.png" width="180" alt="The logo: sky, evening glow, a low sun and land, one brush stroke each">
+<img src="pictures/logo.png" width="180" alt="The logo: sky, evening glow, a low sun and land, one brush stroke each">
 
 # Landskip
 
@@ -94,7 +94,7 @@ tundra, the hills of Japan, prairie, the Alps, the mangroves of the Sundarbans, 
 Coral Triangle, a kelp forest off California, and the blue deep over a seamount of the Azores. Each has its seasons, its own
 trees, shrubs, grasses and flowers, and its own animals: herds that graze, birds in flight, waders in the shallows, swans and
 ducks on the water, whales and dolphins out at sea; under water corals, sea fans and kelp, schools of fish, rays, turtles and
-jellyfish. All of them are real species; `nature.js` is the list. A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
+jellyfish. All of them are real species; `src/world/nature.js` is the list. A tree grows as its kind does: an oak's broad crown on crooked limbs, a beech's tall
 egg, a birch's white trunk under leaf that hangs, a Scots pine's clouds of needles high on a bare trunk, a stone pine's dome, a spruce's
 cone, an umbrella thorn's flat layers, a baobab's bottle; each crown a few masses of leaf, lit on the side the sun is on, and in winter its
 limbs and twigs. A coconut palm leans and bows up to a head of feathers that hang, a fan palm wears a skirt of its dead
@@ -168,30 +168,30 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page and its style, the keys, and when the eye looks closer by itself |
-| `ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
-| `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
-| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves. The eye's own closer look goes by the same finding, calmly: `OWN` says how far and how often |
-| `sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
-| `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
-| `nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
-| `brush.js` | The brush: every mark is one stroke, drawn by one shader |
-| `paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
-| `flora.js`, `fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
-| `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
-| `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
-| `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock, the turf it stands in (two marks of leafage, so that a meadow closes) and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
-| `seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
-| `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
-| `crossing.js` | The scene of the river crossing: the herd's way, how it gathers, when it goes, how each runs, swims and comes out, how the crocodiles hunt, and the dust, the thrown-up water and the foam |
-| `crocs.js` | The crocodile: its frame, how it lies and swims in the water and lifts its head to strike, how it is painted where the water cuts it |
-| `waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
-| `swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
-| `fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
-| `gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
-| `whales.js` | Whales and dolphins: the frame of each kind (its back, its fin, its head, its flukes), how it comes up to breathe, rolls, blows, leaps and dives along a way in the water that its whole body follows, and how it is painted above the water and under it |
-| `fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks (whales and dolphins in `whales.js`) |
-| `logo.png`, `favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
+| `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
+| `src/ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
+| `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
+| `src/eye/visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves. The eye's own closer look goes by the same finding, calmly: `OWN` says how far and how often |
+| `src/eye/sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
+| `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
+| `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
+| `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
+| `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
+| `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
+| `src/plants/trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
+| `src/plants/shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
+| `src/plants/herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock, the turf it stands in (two marks of leafage, so that a meadow closes) and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
+| `src/plants/seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
+| `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
+| `src/animals/crossing.js` | The scene of the river crossing: the herd's way, how it gathers, when it goes, how each runs, swims and comes out, how the crocodiles hunt, and the dust, the thrown-up water and the foam |
+| `src/animals/crocs.js` | The crocodile: its frame, how it lies and swims in the water and lifts its head to strike, how it is painted where the water cuts it |
+| `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
+| `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
+| `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |
+| `src/animals/gliders.js` | Turtles, rays and jellyfish: the frame of each kind, how a turtle rows, a ray flies and a jellyfish pulses, how each is painted |
+| `src/animals/whales.js` | Whales and dolphins: the frame of each kind (its back, its fin, its head, its flukes), how it comes up to breathe, rolls, blows, leaps and dives along a way in the water that its whole body follows, and how it is painted above the water and under it |
+| `src/animals/fishes.js` | Fish, and the seals, sea lions, whales and dolphins that swim under water: the frame of each family, where it bends as it swims, how a school weaves and a hovering fish keeps its place, how each is painted with its marks (whales and dolphins in `whales.js`) |
+| `pictures/logo.png`, `pictures/favicon.png` | The logo, and the same cut closer for the browser tab; `tools/logo.html` paints it with the project's own brush |
 | `pictures/` | The pictures in this file, and `preview.jpg`, which a shared link shows (`index.html` names it) |
 | `vendor/` | three.js and two fonts |
 

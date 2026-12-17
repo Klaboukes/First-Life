@@ -2,10 +2,10 @@
 // birds cross the sky in lines or sail on the air, waders stand in the shallows, swans and ducks paddle on the water, and far out a whale shows
 // its back now and then. Under water fish go round in schools or hang over a coral, rays and turtles glide, jellyfish drift.
 // Nobody is in a hurry, but for the herd of a scene (crossing.js).
-import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from './world.js';
-import {layer,put,lie,strokeMesh,strokeMat,U} from './brush.js';
-import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT} from './paint.js';
-import {FAUNA} from './nature.js';
+import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from '../world/world.js';
+import {layer,put,lie,strokeMesh,strokeMat,U} from '../paint/brush.js';
+import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT} from '../paint/paint.js';
+import {FAUNA} from '../world/nature.js';
 import {amble,beast,feed,mouth,travel} from './beasts.js';
 import {wade,wader} from './waders.js';
 import {paddle,swimmer} from './swimmers.js';

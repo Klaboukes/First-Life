@@ -4,9 +4,9 @@
 // its tail alone, legs laid back, and when it strikes the head and shoulders come out of the water with the jaws open.
 // It is painted whole, as masses along its spine, in a layer that the water cuts (FLOAT in brush.js): what is under the surface is not seen.
 // What it hunts and when is the scene's (crossing.js); here is only how it moves to what it is told (drift) and its paint (croc).
-import {TAU,SEA,lerp,smooth,mul,mix3} from './world.js';
-import {put,lie} from './brush.js';
-import {lit,SUNH,LIGHT,cam} from './paint.js';
+import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
+import {put,lie} from '../paint/brush.js';
+import {lit,SUNH,LIGHT,cam} from '../paint/paint.js';
 
 const clamp=(x,a,b)=>x<a?a:x>b?b:x,UPN=[0,1,0];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};

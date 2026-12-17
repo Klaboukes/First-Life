@@ -17,7 +17,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
 | `index.html`, `ui.js` | Page |
 
-Always first: `node --check` on every `.js` file in the root.
+Always first: `node --check` on every `.js` file under `src/` (`git ls-files "src/*.js"`).
 
 ## The browser
 
@@ -41,7 +41,7 @@ The same seed must give the same world twice, and worlds must differ.
 
 ```bash
 node --input-type=module -e "
-import('./world.js').then(m=>{const seen=new Set();
+import('./src/world/world.js').then(m=>{const seen=new Set();
 for(const s of [1,2,3,5,17,20,23,27,41,112]){const a=m.makeWorld(s),b=m.makeWorld(s);
  if(a.biome!==b.biome||a.plants.length!==b.plants.length||a.groups.length!==b.groups.length||a.plants[0].x!==b.plants[0].x)throw new Error('seed '+s+' is not fixed');
  seen.add(a.biome+'/'+a.season);console.log(s,a.biome,a.season,a.layout,'plants',a.plants.length,'groups',a.groups.length)}
@@ -131,7 +131,7 @@ A phone has three pixels of the screen to one of the page and the picture has on
 (`FINE`: `fine` in `brush.js`, `resize` in `paint.js`). No phone is needed to see it: the pane at 360x640, then in the console
 
 ```js
-Object.defineProperty(window,'devicePixelRatio',{value:3});PW.paint.resize();const B=await import('./brush.js');B.fine(false)   // as it was; B.fine(true): as a phone has it
+Object.defineProperty(window,'devicePixelRatio',{value:3});PW.paint.resize();const B=await import('/src/paint/brush.js');B.fine(false)   // as it was; B.fine(true): as a phone has it
 ```
 
 and enlarge a screenshot: without it the rims and bristles of strokes have teeth two pixels of the picture wide (`dFdx` gives one slope to every two by two pixels), and crowns far off are bare diamonds

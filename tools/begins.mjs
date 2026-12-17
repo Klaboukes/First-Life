@@ -5,9 +5,9 @@
 // In a picture of 16 by 9 through the lens the eye has by then: three or more trees, shrubs or corals within 70 units (30 under water); a group whose middle is in the picture
 // with nothing before it (the middle shows, or half of its animals do: a shrub among a herd may stand on its very middle) and whose animals stand 8 px or more on a screen 768 high
 // (under water a cloud of forty or more small fish: 2 px; whales do not count); at most 40% water and 50% sky, under water at most two thirds open water. A line for each world, the clause it fails marked with !, and how many meet all of it.
-import {makeWorld,groundAt,SEA,TAU} from '../world.js';
-import {groups} from '../fauna.js';
-import {shown,around} from '../sight.js';
+import {makeWorld,groundAt,SEA,TAU} from '../src/world/world.js';
+import {groups} from '../src/animals/fauna.js';
+import {shown,around} from '../src/eye/sight.js';
 const PW=globalThis.PW,c=PW.cam,arg={},seeds=[];for(const a of process.argv.slice(2)){const [k,v]=a.split('=');if(v!==undefined)arg[k]=v;else seeds.push(+a)}
 if(!seeds.length){let land=0,sea=0;for(let s=1;land<35||sea<15;s++){const u=makeWorld(s).under;if(u?sea<15:land<35){seeds.push(s);u?sea++:land++}}}
 const at=+(arg.at||12);let dice=3;Math.random=()=>{dice=dice*16807%2147483647;return dice/2147483647};

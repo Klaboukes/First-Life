@@ -116,7 +116,7 @@ Say what was measured and what was only looked at.
 ## 8. Tell the owner
 
 Open it in Firefox on a world where the family lives, and send the sheet before and after. Say what changed, what was
-measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put it on record in `ROADMAP.md` with
+measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put it on record in `docs/ROADMAP.md` with
 status `look`; it is done when the owner says so, kind by kind.
 
 ## Adding a kind
@@ -136,7 +136,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
    - No build fits (an okapi, a kangaroo, a rhinoceros): a **new build**. Work out the few traits of its outline (section 1),
      give it a row in `BUILD`, and whatever it has besides in `extras`. A kangaroo does not walk on four legs: a new way of
      moving is a new family, with a file of its own (section 3).
-4. **A family that has not been reworked yet** (see `ROADMAP-ARCHIVE.md` for which are done): add the kind with what the old painter
+4. **A family that has not been reworked yet** (see `docs/ROADMAP-ARCHIVE.md` for which are done): add the kind with what the old painter
    offers, look at it on a sheet all the same, and say to the owner that it will only meet the standard when its family's
    step is done. Do not start that step unasked.
 5. **A new family** (an animal or plant that fits no painter: a snake, a seal on a beach, a fern, a climbing plant): all of
@@ -146,7 +146,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
 7. **Check** as `/check` says for `nature.js`: World (the same seed gives the same world; say that seeds now give other worlds
    where they do), Picture, and Speed if a painter changed. Find a seed where it lives (the World check prints them) and show
    that world in Firefox.
-8. **On record**: `README.md` where it counts the kinds or names the families; `ROADMAP.md` if it was a step. Tell the owner
+8. **On record**: `README.md` where it counts the kinds or names the families; `docs/ROADMAP.md` if it was a step. Tell the owner
    the seed, and what is weak.
 
 ## No picture of every kind

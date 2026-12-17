@@ -1,14 +1,14 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,SEA,TAU,clamp,lerp,smooth} from './world.js';
-import {eye,spot,enter,ride,head,drag,home,back,park} from './eye.js';
-import * as paint from './paint.js';
-import {lineup} from './flora.js';
-import {stand} from './seabed.js';
-import {TAN25,clear,through,hidden,sightOf} from './sight.js';
-import {census,herds,groups} from './fauna.js';
-import {visit,visitOf,names,send,tend,space,OWN,ponder,pondering,drop} from './visit.js';
+import {makeWorld,SEA,TAU,clamp,lerp,smooth} from './world/world.js';
+import {eye,spot,enter,ride,head,drag,home,back,park} from './eye/eye.js';
+import * as paint from './paint/paint.js';
+import {lineup} from './plants/flora.js';
+import {stand} from './plants/seabed.js';
+import {TAN25,clear,through,hidden,sightOf} from './eye/sight.js';
+import {census,herds,groups} from './animals/fauna.js';
+import {visit,visitOf,names,send,tend,space,OWN,ponder,pondering,drop} from './eye/visit.js';
 import {fill,mark,rest,tone} from './ui.js';
-import {U} from './brush.js';
+import {U} from './paint/brush.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
 let W=null,now=0,last=0,veil=1,next=0;   /* next: the number of the world that waits for the canvas to be bare */

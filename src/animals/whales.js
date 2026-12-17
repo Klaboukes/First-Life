@@ -9,9 +9,9 @@
 // follows the head along it, as a train its rails: so the back rolls through the surface from the head to the tail, and on a deep dive the
 // back arches and the tail stock, and a humpback's flukes, lift out as it goes down. What is under the water is not seen (FLOAT in
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
-import {TAU,SEA,lerp,smooth,mul,mix3} from './world.js';
-import {put,lie,U as UNI} from './brush.js';
-import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from './paint.js';
+import {TAU,SEA,lerp,smooth,mul,mix3} from '../world/world.js';
+import {put,lie,U as UNI} from '../paint/brush.js';
+import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from '../paint/paint.js';
 import {fishFrame} from './fishes.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],N=10;

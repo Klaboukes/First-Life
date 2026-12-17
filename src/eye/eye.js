@@ -9,7 +9,7 @@
 // Everything that is steered goes by one rule: what is wanted moves a carrot, at a speed that is held down, and the eye goes after the carrot
 // like a weight on a damped spring (follow). So its acceleration never jumps, however the keys are hammered; it is never faster than the carrot was;
 // and where the carrot stands is exactly where the eye will come to rest, which is how it knows beforehand what it would run into.
-import {eyeAt,trackAt,gazeAt,highAt,swellAt,groundAt,SEA,TAU,RS,RG,AH,clamp,lerp,smooth} from './world.js';
+import {eyeAt,trackAt,gazeAt,highAt,swellAt,groundAt,SEA,TAU,RS,RG,AH,clamp,lerp,smooth} from '../world/world.js';
 
 /* how fast: steered over land and under water (nearer the floor, in water one sees less far through), on the way back (the loop's own 2.8 comes to it), and up
    or down; units a second (faster to a place it is sent to, in ride: never more than 8 with its speed over the ground). RUNSEA: beside fish that go faster than it does itself. TAUP: how slowly it gathers and loses speed: .74 of the top speed over this is the most it accelerates, with keys hammered at the worst

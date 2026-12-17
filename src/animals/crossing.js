@@ -4,9 +4,9 @@
 // comes from: it has no end. Crocodiles lie in the river: when the herd swims they close in under water, lunge, and now and then one takes
 // an animal and drags it under.
 // Here is who does what and when; how a wildebeest gallops and is painted is in beasts.js, a crocodile in crocs.js. Nothing here changes the world.
-import {TAU,SEA,clamp,lerp,smooth,mix3,mul} from './world.js';
-import {put,lie} from './brush.js';
-import {H,nrm,lit,shadeAt,groundAlb,SUNH,LIGHT,cam} from './paint.js';
+import {TAU,SEA,clamp,lerp,smooth,mix3,mul} from '../world/world.js';
+import {put,lie} from '../paint/brush.js';
+import {H,nrm,lit,shadeAt,groundAlb,SUNH,LIGHT,cam} from '../paint/paint.js';
 import {amble,travel} from './beasts.js';
 import {drift,snout} from './crocs.js';
 
