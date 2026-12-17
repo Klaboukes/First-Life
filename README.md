@@ -103,7 +103,12 @@ leaves, a doum palm forks; bamboo stands in clumps with its leaf in sprays; a sa
 prickly pear sprawls in pads; and a shrub has the habit of its kind: a dense dome, a cushion on the ground, arching canes, a thorn's open
 layers, a broom's green rods, a mangrove on its roots. Near the eye, and through its lens, the meadow comes apart into its plants: tussocks with their seed
 heads, poppies and daisies on their stems, spikes of lupine and foxglove, beds of reeds and papyrus. Herds stand where their food grows: grazers on the grass, not on
-the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs.
+the sand or the rock, browsers among the trees and shrubs, boars in the wood, and waders in still shallows where no surf runs. No herd stands on top of another of its kind.
+A moose or a deer stands at a shrub with its mouth in the leaves, a giraffe reaches up into a tree. A fox stands still, listening, then leaps and comes down
+nose first on a mouse. When a lion or a wolf comes near, the heads of a herd come up, and if it comes nearer the herd walks off. Swans and Egyptian geese graze
+on the grass by the water, and a V of geese or cranes now and then comes down, grazes for a few minutes, and goes up again. A flamingo sleeps on one leg, its head on its back.
+In a hard winter the lakes are ice, with snow on it; on the prairie and in the Alps the middle of a deep lake or a river stays open. A coral island has the birds of one ocean:
+the Caribbean, or the South Seas.
 A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
 sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.

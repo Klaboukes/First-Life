@@ -4,14 +4,15 @@
 // Nobody is in a hurry.
 import {TAU,SEA,WS,lerp,smooth,mul,mix3,mkRng,grownAt,diet} from '../world/world.js';
 import {layer,put,lie,strokeMesh,strokeMat,U} from '../paint/brush.js';
+import {crownFoot} from '../plants/trees.js';
 import {W,T0,H,nrm,lit,shadeAt,groundAlb,snowAt,SUNH,SHL,UNDER,SURF,cam,cF,hooks,hang,COMMON,LIGHT} from '../paint/paint.js';
-import {FAUNA} from '../world/nature.js';
-import {amble,beast,feed,mouth,travel} from './beasts.js';
+import {FAUNA,ashore} from '../world/nature.js';
+import {amble,beast,feed,mouth,reachTop,travel} from './beasts.js';
 import {wade,wader} from './waders.js';
 import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed} from './fishes.js';
-import {fly,flier,lead} from './fliers.js';
+import {fly,flier,heading,lead,stops} from './fliers.js';
 import {surface,cetacean,blows,water,splash,shade,SHOWS,underSpine,isWhale,whaleFrame} from './whales.js';
 
 const SC=1,BS=1;   /* animals and birds are painted at their true size: far off they are small, or hidden, and the eye looks closer now and then (main.js) */
@@ -58,11 +59,11 @@ function fits(d,x,z){if(Math.abs(x)>WS*.47||Math.abs(z)>WS*.47)return false;cons
  if(f==='quad')return(d.hab==='shore'?e>.35&&e<4.5:d.hab==='crag'?e>8:e>.9)&&nrm(x,z)[1]>(d.hab==='crag'?.7:.92);
  /* a wader in the shallows stands where the water is no deeper than its legs carry it clear; a small one also on the wet shore */
  if(f==='wader')return d.hab==='shore'?e>.3&&e<3:d.hab==='meadow'?e>.9&&nrm(x,z)[1]>.92:e<(d.size<.5?.25:-.03)&&e>-Math.min(.7,.36*d.size);
- if(f==='swim')return e<-.9;
+ if(f==='swim')return e<-Math.max(.9,W.ice?W.ice+.35:0);
  return e<-5}
 
 let ALL=[];
-hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
+hooks.world=w=>{ALL=[];census.wary.length=census.went.length=0;const R=mkRng(w.seed*31+5);
  for(const g of w.groups){const d=g.sp.def,G={d,g,list:[],x:g.x,z:g.z,rad:g.rad,t:60+R()*120,y:null,pat:[]};
   /* a herd that grazes keeps to the grass (world.js, grownAt): it walks and moves on only where it grows. Not one that the world could put
      nowhere else, or it would stand still */
@@ -71,10 +72,12 @@ hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
    if(!g.air){let ok=false;for(let k=0;k<14&&!ok;k++){const an=R()*TAU,rr=Math.sqrt(R())*g.rad;a.x=g.x+Math.cos(an)*rr;a.z=g.z+Math.sin(an)*rr;ok=G.fit(d,a.x,a.z)}
     if(!ok){a.x=g.x+(R()-.5)*3;a.z=g.z+(R()-.5)*3}a.y=H(a.x,a.z);a.g=d.nograze?0:a.gz}
    G.list.push(a)}
-  ALL.push(G)}
+  ALL.push(G);if(diet(d)==='browse')G.twigs=twigs(w,G);
+  /* a flock that comes down: the birds it is while it stands on the grass, a group of its own that is empty as long as they fly (land, below) */
+  if(g.land){const wd=ashore(d);G.down={d:wd,g:{sp:{key:g.sp.key,def:wd},air:false,x:g.cx,z:g.cz,rad:8,n:g.n},of:G,list:[],x:g.cx,z:g.cz,rad:8,t:1e9,y:null,op:0,pat:[],fit:fits};ALL.push(G.down)}}
  /* in snow: the ground the wind has blown bare where the muskoxen are, and the patches that those of a herd that graze stand at */
  FOOD.on=!w.under&&(!!w.snow||w.snowline<1e8);
- if(FOOD.on)for(const G of ALL){const d=G.d;
+ if(FOOD.on)for(const G of ALL){const d=G.d;if(G.of)continue;
   /* a wader that feeds on the land finds its food where the wind has blown the ground bare, as a muskox does (waders.js) */
   if(d.form==='wader'&&d.hab!=='shallows'){bare(G,R,T0+4.5);for(const a of G.list)a.gz=0;continue}
   if(d.form!=='quad'||d.nograze)continue;if(d.bare)bare(G,R,T0+4.5);
@@ -84,6 +87,12 @@ hooks.world=w=>{ALL=[];const R=mkRng(w.seed*31+5);
    feed(G,a,d,S,FOOD);a.g=a.gz}
   /* what is there from the first is painted on after the land */
   for(const p of G.pat)p.from=Math.max(p.from,T0+4.5)}};
+/* what a herd of browsers has to eat on its ground: the shrubs, and the trees that hang low enough for it (beasts.js, twig): each [x, z, its foot, how high its leaf begins, how high it goes, half its width] */
+function twigs(w,G){const o=[],r=G.rad+16,top=reachTop(G.d,G.d.size*1.1);
+ for(const p of w.plants){if(Math.abs(p.x-G.x)>r+55||Math.abs(p.z-G.z)>r+55)continue;const D=w.flora[p.sp].def;if(D.form==='cactus'||w.season==='winter'&&0)continue;
+  const h=lerp(D.h[0],D.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0),cf=D.small?null:crownFoot(D),lo=D.small||D.low?.1*h:cf?cf[0]*h:.4*h;
+  if(h<G.d.size*.35||lo>top)continue;o.push([p.x,p.z,p.y,lo,h,Math.max(.3,h*(D.w||.3)*.5)])}
+ return o}
 hooks.mirror=on=>{cM.visible=!on;fM.visible=!on;wM.visible=!on;jM.visible=!on};
 
 /* WHAT THE HERDS EAT IN WINTER. Where a herd grazes in snow, the snow is scraped away in patches and the lichen and the sedge under it show;
@@ -147,12 +156,31 @@ function shadow(a,L,S){if(a.sv<.4)return;
 /* THE FOUR-LEGGED ANIMALS: the herd here; how each walks and how it is painted is in beasts.js */
 function quads(G,d,time,dt,cv){if(G.g.cross)return herd(G,d,time,cv);
  /* the herd moves on now and then, to a place nearby */
- G.t-=dt;if(G.t<=0){G.t=80+rnd()*160;for(let k=0;k<8;k++){const an=rnd()*TAU,rr=20+rnd()*35,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr;
+ G.t-=dt;if(G.t<=0){G.t=80+rnd()*160;
+  /* a hunter goes toward a herd as often as not, though never nearer than 70 */
+  let to=null;if(d.hunt&&rnd()<.6){let b=170;for(const o of ALL)if(prey(o,d)){const q=Math.hypot(o.x-G.x,o.z-G.z);if(q<b){b=q;to=o}}}
+  for(let k=0;k<8;k++){const an=to?Math.atan2(to.z-G.z,to.x-G.x)+(rnd()-.5)*1.6:rnd()*TAU,rr=20+rnd()*35,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr;
    /* not toward the hunters, and a hunter not in among a herd */
-   if((G.fit||fits)(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){G.x=x;G.z=z;if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
+   if((G.fit||fits)(d,x,z)&&!ALL.some(o=>o!==G&&o.d.form==='quad'&&!o.d.hunt!==!d.hunt&&Math.hypot(o.x-x,o.z-z)<70)){if(d.hunt!==1&&ALL.some(o=>o!==G&&o.d===d&&Math.hypot(o.x-x,o.z-z)<o.rad+G.rad))continue;   /* nor on top of another herd of its kind */
+   G.x=x;G.z=z;if(G.twigs)G.twigs=twigs(W,G);if(FOOD.on&&d.bare)bare(G,rnd,NOW);break}}}
+ watch(G,d,dt);
  for(const a of G.list){const S=d.size*a.s*SC;if(G.show&&G.g.v)travel(a,d,dt,a.x+Math.cos(G.g.h)*50,a.z+Math.sin(G.g.h)*50,G.g.v,.7,0);else amble(G,a,d,dt,G.show?ANY:G.fit||fits,G.show?null:FOOD);   /* how it walks, or in a line-up at a pace, and how it is painted: beasts.js */
   if(!vis(a.x,a.y+S*.6,a.z,330,cv))continue;
   mark(a.x,a.y,a.z,S);a.sv=shadeAt(a.x,a.z);const dist=DIST;beast(AL,OP,BT,a,d,time);if(dist<200)shadow(a,d.len*S,S)}}
+/* A HERD AND ITS HUNTERS. Twice a second a herd looks for a hunter that could take one of it. One that is within WARY of its edge is watched: heads go up (G.wary: for how long now; beasts.js). Within
+   CLOSE the herd moves off, all of it, at a quick walk, to ground further from the hunter; it does not run: nothing hunts in earnest here */
+const WARY=62,CLOSE=50,prey=(G,h)=>G.d.form==='quad'&&!G.d.hunt&&!G.show&&G.d.size<h.size*2.7&&G.d.size>h.size*.35;
+function watch(G,d,dt){if(G.show||d.hunt)return;G.look=(G.look===undefined?rnd()*.5:G.look)-dt;G.calm=Math.max(0,(G.calm||0)-dt);if(G.look>0){if(G.wary>0)G.wary+=dt;return}G.look=.5;
+ let best=1e9,hx=0,hz=0;for(const o of ALL){if(!o.d.hunt||!prey(G,o.d))continue;for(const b of o.list){const q=Math.hypot(b.x-G.x,b.z-G.z);if(q<best){best=q;hx=b.x;hz=b.z}}}
+ best-=G.rad;
+ /* it is watched until it has gone well off, or until they have got used to it */
+ if(!(G.wary>0)){if(best<WARY&&!G.calm){G.wary=.01;census.wary.push([NOW-T0,d.name,best])}}else if(best>WARY*1.2||G.wary>38){G.wary=0;G.calm=50}
+ if(G.wary>6&&best<CLOSE&&!G.went){const aw=Math.atan2(G.z-hz,G.x-hx);
+  for(let k=0;k<14;k++){const an=aw+(rnd()-.5)*(1+k*.15),rr=30+rnd()*25,x=G.x+Math.cos(an)*rr,z=G.z+Math.sin(an)*rr;
+   if(!(G.fit||fits)(d,x,z)||ALL.some(o=>o!==G&&o.d.form==='quad'&&(!!o.d.hunt!==!!d.hunt?Math.hypot(o.x-x,o.z-z)<80:o.d===d&&Math.hypot(o.x-x,o.z-z)<o.rad+G.rad)))continue;
+   G.x=x;G.z=z;G.went=60;G.t=Math.max(G.t,90);if(G.twigs)G.twigs=twigs(W,G);if(FOOD.on&&d.bare)bare(G,rnd,NOW);census.went.push([NOW-T0,d.name,best]);for(const a of G.list){a.cr=0;a.up=0;a.hy=1;a.go1=1;if(!a.st)a.t=Math.min(a.t,rnd()*5)}break}
+  if(!G.went)G.went=15}
+ if(G.went){G.went-=.5;if(G.went<=0)G.went=0}}
 const ANY=()=>true;
 /* ONE OF A GREAT HERD THAT STANDS SMALL: its body, its neck and head, and its legs as two touches that swing as it goes; one that swims (a.fl: how high the water is) lies in it to its back,
    its head held up (the layer the water cuts takes the rest away). In the colours of its coat under this light. Made for the thousand wildebeest of the river crossing (tag river-crossing-2026-12-17), and kept for the
@@ -169,7 +197,8 @@ export function mote(Ly,op,a,d,S,ks){const L=(d.len||1.2)*S,fx=Math.cos(a.h),fz=
 /* BIRDS IN THE AIR: a flock goes round its loop in its own shape, a bird that soars circles; where each is, how its wings go and how it is
    painted is in fliers.js. A flock holds its height over the ground below its loop, eased; a soaring bird circles over the ground where
    its group is */
-function flock(G,d,time,dt,cv){const g=G.g;if(G.y===null&&G.show)G.y=g.alt;
+function flock(G,d,time,dt,cv){const g=G.g;if(G.y===null&&G.show)G.y=g.alt;let was=OP;if(G.down){const k=landed(G,d,time);if(k>=1)return;OP*=1-k}flock1(G,d,time,dt,cv);OP=was}
+function flock1(G,d,time,dt,cv){const g=G.g;
  if(!G.show){lead(G,d,time,P0);const gy=Math.max(H(P0[0],P0[1]),SEA)*.8+g.alt;G.y=G.y===null?gy:G.y+(gy-G.y)*Math.min(1,dt*.25);
   if(!vis(P0[0],G.y,P0[1],520+g.rad*.5,cv-.3))return}
  birds(G,d,time,cv)}
@@ -177,6 +206,22 @@ function soar(G,d,time,dt,cv){const g=G.g;if(G.y===null)G.y=G.show?g.alt:Math.ma
 function birds(G,d,time,cv){fly(G,d,time);const S=d.span*BS;
  for(const a of G.list){if(!vis(a.x,a.y,a.z,520,cv))continue;mark(a.x,a.y,a.z,S,S*.45);flier(AL,FWL,OP,BT,a,d,time)}}
 const P0=[0,0];
+/* IT COMES DOWN, stands on the grass for some minutes, and goes up again (g.land; fliers.js has the way). On the ground each bird is painted and moved as one that walks (waders.js), in the group
+   G.down, put where the flying bird came down; over FADE seconds the one is laid over the other. Before they leave they turn and walk the way they will fly, and where each has got to by then is
+   where it flies up from (ox, oz: from its place in the V). Gives how far the birds that walk have taken over, 0 to 1 */
+const FADE=.9;
+function landed(G,d,time){const D=G.down,s=stops(G,d,time),to=s[0],off=s[1],k=s[2],stay=G.g.land.stay,on=to===0&&off===0,in1=s[3];
+ if(on&&G.stop!==k){G.stop=k;lead(G,d,time,P0);for(const a of G.list)a.ox=a.oz=0;if(G.y===null)G.y=Math.max(H(P0[0],P0[1]),SEA)*.8+G.g.alt;fly(G,d,time);let x=0,z=0,r=0;
+  D.list=G.list.map((a,i)=>({s:a.s,sd:a.sd,r:a.r,r2:a.r2,male:a.male,h:a.h,ph:a.ph,x:a.x,z:a.z,y:H(a.x,a.z),t:2+a.r*6,st:0,gz:a.r2<.8?1:0,g:0,walk:0,tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1,fl:a}));
+  for(const a of D.list){x+=a.x;z+=a.z}x/=D.list.length;z/=D.list.length;for(const a of D.list)r=Math.max(r,Math.hypot(a.x-x,a.z-z));D.x=x;D.z=z;D.rad=Math.max(7,r*.9);G.gone=-1}
+ if(!D.list.length)return 0;
+ D.left=on?stay-in1:0;
+ if(on){if(D.left<9){const h=heading(G,d,time);for(const a of D.list){a.st=1;a.t=0;a.gz=0;a.cr=0;a.tx=a.x+Math.cos(h)*30;a.tz=a.z+Math.sin(h)*30}}
+  return D.op=smooth(0,FADE,in1)}
+ /* they are off: each from where it stood */
+ if(G.gone!==k){G.gone=k;const t0=time-off;for(const a of D.list)a.fl.ox=a.fl.oz=0;fly(G,d,t0);for(const a of D.list){a.fl.ox=a.x-a.fl.x;a.fl.oz=a.z-a.fl.z}}
+ if(off>=FADE&&off<1e8||to<1e8&&to>0){D.list=[];D.op=0;return 0}
+ return D.op=1-smooth(0,FADE,off)}
 
 /* THE WADERS: the group here; how each walks and feeds and how it is painted is in waders.js */
 function waders(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;wade(G,a,d,dt,G.show?ANY:fits,G.show?null:FOOD,time);
@@ -226,14 +271,14 @@ hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.
  OP=smooth(T0+9.5,T0+13.5,time);BT=time-60;SIGHT=UNDER?3.2/U.uHaze.value:1e9;
  if(FOOD.on&&!census.food.off)for(const G of ALL)upkeep(G,dt,cv);   /* off: to measure what the patches cost */
  /* their own time runs from the moment the world opened, so that flocks and schools too are where the seed has them, whatever was looked at before */
- if(OP>0){for(const G of ALL){GR=G.g.air?0:2;DRAW[G.d.form](G,G.d,time-T0,dt,cv)}}
+ if(OP>0){for(const G of ALL){GR=G.g.air?0:2;if(G.of){const o=OP;OP*=G.op;if(G.op>0)DRAW[G.d.form](G,G.d,time-T0,dt,cv);OP=o}else DRAW[G.d.form](G,G.d,time-T0,dt,cv)}}
  aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync();kM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
    that lingers, at its pace of the moment; on land and on the water: how fast those animals go together at this moment, nothing while they stand and feed), and which way they go together (vx, vz). With a
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
 const SEAF={school:1,glide:1,jelly:1},LANDF={quad:1,wader:1,swim:1};
-export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.form,sea=SEAF[f];if(!G.list.length||(only&&G!==only)||!(sea?UNDER:LANDF[f]&&!G.g.air))continue;
+export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.form,sea=SEAF[f];if(!G.list.length||G.of&&!only&&G.left<70||(only&&G!==only)||!(sea?UNDER:LANDF[f]&&!G.g.air))continue;
  const stale=sea&&G.seen!==NOW;if(stale&&!mem)continue;
  const size=(d.size||d.span)*(sea?1:SC),rc=Math.max(size*5,sea?1.5:3.5),X=a=>sea?a.px:a.x,Y=a=>sea?a.py:f==='swim'?SEA:a.y,Z=a=>sea?a.pz:a.z;let m=mem;
  if(!m){const L=sea?G.list.filter(a=>a.px!==undefined):G.list,st=Math.max(1,Math.floor(L.length/24));if(!L.length)continue;let best=-1;
@@ -246,6 +291,8 @@ export const groups=()=>ALL;
 export function aloft(G,t0,n,st){const d=G.d,g=G.g,o=[];let y=G.y;if(d.form==='soar'){if(y===null)y=Math.max(H(g.cx,g.cz),SEA)*.7+g.alt;for(let i=0;i<n;i++)o.push(y);return o}
  for(let i=0;i<n;i++){lead(G,d,t0+i*st,P0);const gy=Math.max(H(P0[0],P0[1]),SEA)*.8+g.alt;y=y===null?gy:y+(gy-y)*(1-Math.exp(-.25*(i?st:0)));o.push(y)}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
+/* for measuring step 35: when a herd saw a hunter, and when it moved off: [second, kind, how far the hunter was from its edge] */
+census.wary=[];census.went=[];
 census.seen=SEEN;census.kinds=FAUNA;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
 census.air=()=>ALL.filter(G=>G.d.form==='flock'||G.d.form==='soar');

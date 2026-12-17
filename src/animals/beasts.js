@@ -116,7 +116,7 @@ function plant(ch,q,rf,ru,tf,tu){const L1=ch.th,L2=ch.sh,Lf=ch.ft,mx=(L1+L2)*.98
    The legs take turns by a clock that runs with the ground covered: left hind, left fore, right hind, right fore, a quarter apart. */
 const ORD=[0,.25,.5,.75];let HX=0,HZ=0;
 function home(a,S,B,Lq,i){const f=B.hf[i&1]*S,s=(i<2?-1:1)*B.lat*(i&1?1:1.08)*S,c=Math.cos(a.h),n=Math.sin(a.h);HX=a.x+c*f-n*s;HZ=a.z+n*f+c*s}
-function stand(a,d,S,B){const ft=a.ft=new Float32Array(36);a.cl=rnd()*8;a.v=a.v1=0;a.w=0;a.lk=0;a.cr=0;a.g1=a.g;a.pt=0;a.gy=a.gp=a.gal=0;a.si=a.si1=0;if(a.up===undefined)a.up=0;const O=B.ord||ORD;FL=a.fl===undefined?-1e9:a.fl;let sy=0;
+function stand(a,d,S,B){const ft=a.ft=new Float32Array(36);a.cl=rnd()*8;a.v=a.v1=0;a.w=0;a.lk=0;a.cr=0;a.g1=a.g;a.pt=0;a.gy=a.gp=a.gal=0;a.si=a.si1=0;a.b=a.b1=0;a.bu=1;a.tw=null;a.pn=0;a.hy=0;if(a.up===undefined)a.up=0;const O=B.ord||ORD;FL=a.fl===undefined?-1e9:a.fl;let sy=0;
  for(let i=0;i<4;i++){const o=i*9,k=(hh(a.sd,i+70)-.5)*.2*S;home(a,S,B,d.len,i);HX+=Math.cos(a.h)*k;HZ+=Math.sin(a.h)*k;ft[o]=HX;ft[o+1]=HZ;ft[o+2]=HF(HX,HZ);ft[o+6]=1;ft[o+7]=Math.floor(a.cl-O[i]);sy+=ft[o+2]}
  a.by=a.y=sy/4}
 /* FASTER THAN A WALK. Up to its walking pace (vn) all is as above. Beyond it the stride grows longer (strideOf), the feet are on the ground for less of it (a
@@ -167,25 +167,31 @@ export function tallNow(a,d){const B=d._b;if(!B)return 1;const on4=Math.max(B.to
 export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,S,B);
  const vn=B.pace*1.15*Math.sqrt(S),Lc=B.str*S,snow=food&&food.on;let want=0;a.t-=dt;
  if(a.st){const ex=a.tx-a.x,ez=a.tz-a.z,dd=Math.hypot(ex,ez);
-  if(dd<.3*S||a.t<-90){if(a.st===1){/* one that sits up does so at some of its rests, a grazer at fewer; the others it grazes at, three in four */
-   a.up=B.sit&&!snow&&rnd()<B.sit*(d.nograze?1:.45)?1:0;a.gz=d.nograze||a.up?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
+  if(dd<.3*S||a.t<-90){a.hy=0;if(a.st===1&&a.tw){/* at its shrub or tree: it eats there, its head at the leaves */
+   a.up=0;a.gz=0;a.cr=0;a.t=12+rnd()*22;a.st=0;if(snow)food.done(a)}
+   else if(a.st===1){/* one that sits up does so at some of its rests, a grazer at fewer; the others it grazes at, three in four */
+   a.up=B.sit&&!snow&&rnd()<B.sit*(d.nograze?1:.45)?1:0;a.gz=d.nograze||a.up||d.eats==='browse'&&d.size>1.6?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
   else{let dh=Math.atan2(ez,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
    a.w+=(clamp(dh*1.2,-B.turn,B.turn)-a.w)*Math.min(1,dt*2);
-   want=vn*(a.st===2?.25:1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
+   want=vn*(a.st===2?.25:1+.35*a.hy)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
    /* it looks ahead now and then, and stops in good time where it may not go */
    if((a.lk-=dt)<=0){a.lk=.4;const q=a.v*1.8+.3*S;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q)){a.st=0;a.t=3+rnd()*6;want=0;if(snow)wait(a,food)}}}}
  else if(a.t<=0){
   /* one that sits up comes down on its four feet before it moves on; in snow it lifts its head first, so that its mouth never leaves the patch while it is down */
   if(a.si>.03){a.up=0;a.t=.2}
+  else if(a.b>.12){a.tw=null;a.t=.3}   /* it lets go of the branch before it walks on */
   else if(snow&&(a.fd||a.pat||a.g>.2)){if(!a.fd){food.done(a);a.gz=0}a.t=.3}
-  else{a.t=3;
-  if(a.cr>0){a.cr--;const an=a.h+(rnd()-.5)*1.1,rr=(.6+rnd())*S,x=a.x+Math.cos(an)*rr,z=a.z+Math.sin(an)*rr;if(fits(d,x,z)){a.tx=x;a.tz=z;a.st=2;a.t=0}}
+  else{a.t=3;a.tw=null;
+  if(d.mouse&&!snow1(a)&&rnd()<.4&&fits(d,a.x+Math.cos(a.h)*3.2*S,a.z+Math.sin(a.h)*3.2*S)){a.pn=1e-4;a.t=9}   /* a fox has heard something (pounce) */
+  else if(twig(G,a,d,S,B,fits));
+  else if(a.cr>0){a.cr--;const an=a.h+(rnd()-.5)*1.1,rr=(.6+rnd())*S,x=a.x+Math.cos(an)*rr,z=a.z+Math.sin(an)*rr;if(fits(d,x,z)){a.tx=x;a.tz=z;a.st=2;a.t=0}}
   else{/* a muskox in snow goes to ground that the wind has blown bare, and stands so that its mouth comes down on it */
    const pb=snow&&d.bare&&rnd()<.8?food.bare(G):null,rb=pb?Math.max(0,pb.r*.7-mouth(d,S)-.35*S):0;
    for(let k=0;k<6;k++){const an=rnd()*TAU,rr=Math.sqrt(rnd())*(pb?rb:G.rad),x=(pb?pb.x:G.x)+Math.cos(an)*rr,z=(pb?pb.z:G.z)+Math.sin(an)*rr,keep=d.len*S*1.3;let ok=fits(d,x,z);
    /* not where another of the herd stands or is going */
    if(ok)for(const b of G.list)if(b!==a&&(Math.hypot(b.x-x,b.z-z)<keep||(b.st&&Math.hypot(b.tx-x,b.tz-z)<keep))){ok=false;break}
    if(ok){a.tx=x;a.tz=z;a.st=1;a.t=0;break}}}}}
+ if(a.pn>0&&pounce(a,S,dt))return;
  if(!a.st)a.w-=a.w*Math.min(1,dt*2.5);
  a.h+=a.w*dt;a.v1+=(want-a.v1)*Math.min(1,dt*2);a.v+=(a.v1-a.v)*Math.min(1,dt*2);
  const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;
@@ -195,13 +201,42 @@ export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft
  /* in snow it looks for its food once it has come to a stand, where its mouth will be */
  if(a.fd&&a.st===0&&a.v<.03*S&&Math.abs(a.w)<.03){a.fd=0;feed(G,a,d,S,food)}
  /* the head goes down to graze; in snow only where it stands still at a patch that is open */
- const down=a.st!==1&&a.gz&&!d.nograze&&(!snow||a.st===0&&(!a.snw||a.pat&&a.pat.o>=.7));
- const kg=Math.min(1,dt*3.2);a.g1+=((down?1:0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ /* a hunter near by (G.wary): the head comes up, not all at the same moment, and stays up; a few go on grazing */
+ const wary=G.wary>a.sd*3&&a.r<.85,down=!wary&&a.st!==1&&a.gz&&!d.nograze&&(!snow||a.st===0&&(!a.snw||a.pat&&a.pat.o>=.7));
+ const kg=Math.min(1,dt*3.2);a.g1+=((down?1:a.pn>0?listen(a):0)-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ {const kb=Math.min(1,dt*1.8);a.b1+=((a.tw&&a.st===0&&!wary&&a.v<.1*S?1:0)-a.b1)*kb;a.b+=(a.b1-a.b)*kb}
  /* it scrapes with a fore hoof while the patch is opening, and ends the stroke it is in when that is done */
  if(snow){const dig=a.st===0&&a.pat&&!a.pat.bare&&a.pat.o<.7;
   if(dig&&!a.pw){const l=a.sd<.5?1:3,o=l*9;if(a.ft[o+6]>=1){a.pl=l;a.ft[o+3]=a.ft[o];a.ft[o+4]=a.ft[o+1];a.ft[o+5]=a.ft[o+2];a.pw=1e-3}}
   else if(a.pw>0){const was=a.pw;a.pw+=dt/.75;if(!dig&&Math.floor(a.pw)>Math.floor(was)){const o=a.pl*9;a.pw=0;a.ft[o]=a.ft[o+3];a.ft[o+1]=a.ft[o+4];a.ft[o+2]=a.ft[o+5];a.ft[o+6]=1}}}
  step(a,d,S,B,dt,vn,Lc)}
+
+/* A BROWSER EATS LEAVES AND TWIGS (eats: browse, nature.js): it goes to a shrub, or to a tree whose boughs hang low enough, and stands before it with its mouth at the leaves: a
+   giraffe looks up into a crown, a moose or a deer takes what is level with its face or lower. G.twigs (fauna.js): what stands within its ground, each [x, z, its foot, how high its leaf
+   begins, how high it goes, half its width]. It walks straight up to the side that is nearest to it. reachUp: the neck and the face for a mouth that high (in shares of its
+   height): NT, NP, and how far before it the mouth is then, NM */
+let NT=0,NP=0,NM=0;
+function reachUp(d,B,u){const nk=d.neck*B.nl,hl=d.head*(B.hs||1),u0=B.nbu+nk*Math.sin(B.up)+hl*Math.sin(B.face);NP=clamp(B.face+(u-u0)*(u>u0?1.6:.9),B.graze*.75,.75);
+ NT=Math.asin(clamp((u-B.nbu-hl*Math.sin(NP))/nk,-.95,.985));NM=B.nbf*d.len+nk*Math.cos(NT)+hl*Math.cos(NP)}
+export const reachTop=(d,S)=>{const B=frame(d);return(B.nbu+d.neck*B.nl*.985+d.head*(B.hs||1)*.6)*S};
+function twig(G,a,d,S,B,fits){const L=G.twigs;if(!L||!L.length||rnd()>(d.size>1.6?.97:.72))return false;const top=reachTop(d,S);
+ for(let k=0;k<24;k++){const p=L[rnd()*L.length|0],dx=p[0]-a.x,dz=p[1]-a.z,D=Math.hypot(dx,dz)||1;if(p===a.lt||p[2]+p[3]>a.y+top*.94||k<18&&d.neck>.7&&p[4]<1.3*S||D>G.rad*2+30||Math.hypot(p[0]-G.x,p[1]-G.z)>G.rad+16)continue;
+  const lo=p[2]+p[3]-a.y,hi=Math.min(top,p[2]+p[4]*.9-a.y);if(hi<.25*S)continue;const y=lerp(Math.max(lo,.3*S),hi,top>hi+.2*S?.7:.45+.5*rnd());reachUp(d,B,y/S);
+  /* how far from its middle the leaf is at that height: a crown is widest in its middle */
+  const q=clamp((y-lo)/Math.max(.1,p[4]-p[3]),0,1),w=p[5]*Math.sqrt(Math.max(.25,1-(2*q-1)**2))*.85,off=w+NM*S,x=p[0]-dx/D*off,z=p[1]-dz/D*off;if(!fits(d,x,z))continue;
+  let ok=true;for(const b of G.list)if(b!==a&&(Math.hypot(b.x-x,b.z-z)<d.len*S*1.2||b.st&&Math.hypot(b.tx-x,b.tz-z)<d.len*S*1.2)){ok=false;break}if(!ok)continue;
+  a.tx=x;a.tz=z;a.st=1;a.t=0;a.tw=a.lt=p;a.bu=y/S;a.gz=0;return true}
+ return false}
+/* A FOX HUNTS MICE BY EAR. It stands still, its head low and its ears on one place, for some seconds; then it leaps, in a high bow, and comes down nose first on what it heard; it noses there for a while.
+   a.pn: how long that has gone on. While it is in the air its feet go with it */
+const HEAR=4,LEAP=.62,NOSE=2.6,snow1=a=>a.pn>0;
+const listen=a=>a.pn<HEAR?.45:a.pn<HEAR+LEAP*.4?.2:1;
+function pounce(a,S,dt){const was=a.pn;a.pn+=dt;a.t=2;if(a.pn<HEAR){a.st=0;return false}
+ const s=(a.pn-HEAR)/LEAP,s0=Math.max(0,(was-HEAR)/LEAP),ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h);
+ if(s0<1){const q=Math.min(1,s),ds=(q-s0)*2.6*S,y0=a.by;a.v=a.v1=a.w=0;a.x+=c*ds;a.z+=n*ds;a.by+=(H(a.x,a.z)-a.by)*Math.min(1,dt*8);a.y=a.by;a.gy=S*1.15*4*q*(1-q);a.gp=q>=1?0:.5*Math.cos(PI*q)*Math.sin(PI*q)*1.6;
+  for(let i=0;i<4;i++){const o=i*9;ft[o]+=c*ds;ft[o+1]+=n*ds;ft[o+2]=H(ft[o],ft[o+1])+a.gy*.86;ft[o+6]=1}
+  a.g1+=(listen(a)-a.g1)*Math.min(1,dt*9);a.g+=(a.g1-a.g)*Math.min(1,dt*9);if(q>=1)a.gy=a.gp=0;return true}
+ if(a.pn>HEAR+LEAP+NOSE)a.pn=0;return false}
 
 /* where its mouth comes down when it grazes: how far ahead of where it stands, as the head and neck are painted (beast) */
 export function mouth(d,S){const B=frame(d),nk=d.neck*B.nl,hl=d.head*(B.hs||1),thg=Math.asin(clamp((.05-B.nbu-hl*Math.sin(B.graze))/nk,-1,Math.sin(B.up)));
@@ -210,7 +245,7 @@ export function mouth(d,S){const B=frame(d),nk=d.neck*B.nl,hl=d.head*(B.hs||1),t
    patch: one its herd has scraped open before, or else it scrapes a new one, and lowers its head when that is open. A muskox (bare) only grazes
    on ground the wind has blown bare. A hunter does not nose in the snow. food (fauna.js) holds the patches */
 function wait(a,food){food.done(a);a.fd=1;a.snw=1}
-export function feed(G,a,d,S,food){food.done(a);a.snw=0;if(!a.gz||d.nograze)return;
+export function feed(G,a,d,S,food){food.done(a);a.snw=0;if(!a.gz||d.nograze||a.tw)return;
  const m=mouth(d,S),mx=a.x+Math.cos(a.h)*m,mz=a.z+Math.sin(a.h)*m;if(food.snow(mx,mz)<.3)return;
  a.snw=1;const p=d.hunt?null:food.at(G,a,mx,mz)||(d.bare?null:food.dig(G,mx,mz,S));
  if(!p){a.gz=0;a.cr=0;return}
@@ -267,7 +302,7 @@ export function beast(Ly,op,bt,a,d,time){if(d.wint&&W.season==='winter')d=d._wd|
  /* THE NECK AND THE HEAD: up when it looks about, down in the grass when it grazes */
  const g=a.g,nk=d.neck*B.nl,hl=d.head*(B.hs||1),hd=B.hdd*hl,nbF=B.nbf*Lq,nbU=B.nbu,tha=B.up,thg=Math.asin(clamp((.05-nbU-hl*Math.sin(B.graze))/nk,-1,Math.sin(tha)));
  /* it nods as it walks, twice a stride; at a gallop once, the head going down as the fore feet land; a head carried high (hu: one that swims) */
- const hu=a.hu||0,nod=Math.sin(a.cl*2*TAU+1)*.03*Math.min(1,a.v*3/S)*(1-gal)-Math.cos(a.cl*TAU-.05*TAU)*.09*gal*(1-hu),sa=sit?B.sita*si:0,th=lerp(tha,thg,g)+nod+hu*(Math.max(tha,B.swn||.92)-tha)-sa*B.sitn,ph=lerp(B.face,B.graze,g)+hu*((B.swf||-.12)-B.face)-sa,cf=Math.cos(ph),sf=Math.sin(ph);
+ const hu=a.hu||0,nod=Math.sin(a.cl*2*TAU+1)*.03*Math.min(1,a.v*3/S)*(1-gal)-Math.cos(a.cl*TAU-.05*TAU)*.09*gal*(1-hu),sa=sit?B.sita*si:0,br=a.b||0,nib=br>.01?(reachUp(d,B,a.bu+.035*Math.sin(time*1.7+a.ph)*(1+Math.sin(time*.43+a.ph*3))),1):0,tha2=nib?lerp(tha,NT,br):tha,fa2=nib?lerp(B.face,NP,br):B.face,th=lerp(tha2,thg,g)+nod*(1-br)+hu*(Math.max(tha,B.swn||.92)-tha)-sa*B.sitn,ph=lerp(fa2,B.graze,g)+hu*((B.swf||-.12)-B.face)-sa,cf=Math.cos(ph),sf=Math.sin(ph);
  const pf=(nbF+nk*Math.cos(th))*S,pu=(nbU+nk*Math.sin(th))*S,HL=hl*S,HD=hd*S,c0f=pf+sf*HD*.3,c0u=pu-cf*HD*.3;   /* the poll, and the middle of the head below it */
  ID=4;{const sf0=(nbF-.09)*S,su0=(nbU-.04)*S,tf=c0f+cf*HL*.1,tu=c0u+sf*HL*.1,ax=tf-sf0,au=tu-su0,al=Math.hypot(ax,au)||1,ar=nk*S*.07*(1-g);
   K(sf0,su0,0,sf0+ax*.65-au/al*ar,su0+au*.65+ax/al*ar,0,sf0+ax*1.3,su0+au*1.3,0,B.nk*D,cc1,ch1,1,.25,0,1);

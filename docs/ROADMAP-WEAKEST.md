@@ -88,3 +88,5 @@ round ears, the polar bear's head longer and without a stop. Every frame keeps t
 from four sides through a long lens: at most 2.08, none below 0) and the black light (0 in the same 48). Speed, in the pane only (1024x768, in the background, the row of these kinds in the picture, old and
 new in turn): 4.95 and 4.7 to 5.3 ms wide, 6.3 and 6.1 to 6.6 through a long lens, so no difference that the pane can show; a head near by is 2 to 4 strokes more than the tube, far off as many. **The Firefox
 figure is owed**: the owner's Firefox held a quarter of the GPU. One sheet before and after, with the lynx untouched on it. The hoofed kinds keep the old head: on a long face it reads less as a tube.
+| Geese and swans on the land, a V that lands | Built in step 35 on the frame of a wader (`goose`, `swan` in `waders.js`) without a `/kind` sheet; webbed feet are toes; the flight into landing is a glide of the V as a whole | 35 | `waders.js`, `fliers.js` |
+| Ice on the lakes | Flat paint, drifts of snow from noise; no cracks, no edge of open water darker than the rest | 35 | `brush.js`, `paint.js` |

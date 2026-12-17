@@ -18,7 +18,7 @@ import {U} from '../paint/brush.js';
 import {eye,take,FAST,FASTSEA,WAIT,lowest,CALM} from './eye.js';
 import {plots} from '../plants/flora.js';
 import {groups,aloft} from '../animals/fauna.js';
-import {birdAt} from '../animals/fliers.js';
+import {birdAt,lands} from '../animals/fliers.js';
 import {breaths,sails} from '../animals/whales.js';
 import {tallNow} from '../animals/beasts.js';
 import {fishSpeed} from '../animals/fishes.js';
@@ -83,7 +83,7 @@ export function space(){if(V.ph==='stay'){quit('space');eye.idle=WAIT-1;return}V
    group a world that begins off its loop begins at (main.js): that one before all others */
 function* fancy(first){const c=[],R=UNDER?OWN.roamSea+25:OWN.roam+90;OX=eye.x;OZ=eye.z;
  for(const e of names.who){if(e.go===false)continue;let best=1e9;
-  for(const G of groups()){const f=G.d.form;if(G.show||G.g.cross||!G.list.length||AIRF[f]||CETF[f]||!e.defs.includes(G.d))continue;
+  for(const G of groups()){const f=G.d.form;if(G.show||G.g.cross||!G.list.length||AIRF[f]||CETF[f]||!mine(e,G))continue;
    const a=G.list[0],sea=SEAF[f],x=sea?a.px!==undefined?a.px:G.g.cx:a.x,z=sea?a.pz!==undefined?a.pz:G.g.cz:a.z,d=Math.hypot(x-eye.x,z-eye.z),off=Math.abs(wrap(Math.atan2(x-eye.x,-(z-eye.z))-eye.yaw));
    if(G!==first&&d>R)continue;best=Math.min(best,d*.012+off*.2-(G===first?99:0))}
   if(best<1e9){const t=seenAt.get(e);if(t!==undefined&&now-t<OWN.again&&best>-50)continue;c.push([best+(t===undefined?-.6:Math.max(0,2.5-(now-t)/150))+(e===lastOwn?3:0),e])}}
@@ -172,7 +172,9 @@ const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water through the reeds (1: all of that line comes through) */
 const legs=(t,x,y,z)=>UNDER||!(t.grass||t.reed)?1:through(t.x,t.z,t.y+t.h*.2,x,y,z);
 const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s*tallNow(a,d),w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};   /* (one that beasts.js moves: as high as it is in the posture it has now) */
-function* beasts(e){let all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
+/* is this a group of that name: also a flock that has come down and walks (G.of, fauna.js), for as long as it will stay */
+const mine=(e,G)=>G.of?e.defs.includes(G.of.d)&&G.left>80:e.defs.includes(G.d);
+function* beasts(e){let all=groups().filter(G=>!G.show&&G.list.length&&mine(e,G)&&!(G.down&&G.down.list.length));
  if(past.length&&!own){const o=all.filter(G=>!past.some(p=>p.G===G));if(o.length)all=o}   /* clicked once more: another group first, or another animal of this one (still) */
  /* one name may stand for two: lesser flamingos that wade and lesser flamingos in the air. Those on the ground first */
  for(const f of [...new Set(all.map(G=>G.d.form))].sort((a,b)=>(AIRF[a]||0)-(AIRF[b]||0))){const p=yield* beast(all.filter(G=>G.d.form===f),f);if(p)return p}return null}
@@ -233,7 +235,7 @@ function* whales(Gs){let best=null;const tick=slow();
    stays in a picture that turns evenly, no faster than the lens allows, and large enough. The longest, soonest one is taken. SPAN: how many seconds of it are enough */
 const SPAN=4,ST=.5,NS=260;
 function* birds(Gs){let best=null;const tick=slow(),t0=now-T0,P=[0,0,0];
- for(const G of Gs){const d=G.d,n=G.list.length,own=d.form==='soar'||d.swirl,m=Math.min(n,own?d.swirl?14:6:3),fish=d.form==='school',ys=fish?null:aloft(G,t0,NS,ST);if(tick())yield;if(fish&&G.th===undefined)continue;
+ for(const G of Gs){const d=G.d,n=G.list.length,own=d.form==='soar'||d.swirl,m=Math.min(n,own?d.swirl?14:6:3),fish=d.form==='school',ys=fish?null:aloft(G,t0,NS,ST);if(tick())yield;if(fish&&G.th===undefined||G.down&&lands(G,d,t0,NS*ST))continue;   /* (nor a flock that comes down meanwhile) */
   for(let q=0;q<m;q++){let i=own?Math.floor(q*n/m):Math.floor(n*(.15+.35*q));for(let j=0;j<6&&(G.list[i].s||1)<.9;j++)i=(i+1)%n;const S=(d.span||d.size*.7)*(G.list[i].s||1),X=new Float64Array(NS*3);
    if(fish)swimsTo(G,G.list[i],X);else for(let k=0;k<NS;k++){birdAt(G,d,i,t0+k*ST,ys[k],P);X.set(P,k*3)}if(tick())yield;
    for(let k=24;k<NS-24;k+=4){const o=k*3,vx=X[o+3]-X[o-3],vz=X[o+5]-X[o-1],ul=Math.hypot(vx,vz)||1,v=ul/ST/2;if(tick())yield;
@@ -290,7 +292,7 @@ export function tend(dt,time){now=time;
  {const q=smooth(0,.8,V.quick),zr=lerp(V.own?OWN.zrate:ZRATE,1.6,q),c=clamp((want-L.c)*lerp(1.2,5,q),-zr,zr)*dt,w=lerp(1.2,5,q);L.c+=c;const h=Math.min(dt,.1),n=L.v+w*(L.d-L.c),k=Math.exp(-w*h),e=L.d-L.c;L.d=L.c+(e+n*h)*k;L.v=(L.v-w*n*h)*k;V.zoom=L.d<1e-5?1:Math.exp(L.d)}
  return V.zoom}
 /* looks after the eye on its way and as it looks: where to, what at, and how far the lens may draw in. Gives ln of the lens */
-function attend(p,dt){const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.turn[1];V.hand=hand?2.5:Math.max(0,V.hand-dt);
+function attend(p,dt){if(p.G&&p.G.of&&p.G.left<6&&V.ph!=='out')out('time');const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.turn[1];V.hand=hand?2.5:Math.max(0,V.hand-dt);
  const air=p.mode==='air';if(!air)p.aim(A);if(!air&&!Number.isFinite(A[0]+A[1]+A[2]))return out('lost');
  /* what it looks at, smoothed, and how fast that moves; another one of the herd is taken up without a jump */
  if(!air){const k=Math.min(1,dt/.5);if(M.a!==p){M.a=p;M.x=A[0];M.y=A[1];M.z=A[2];M.vx=M.vy=M.vz=M.ry=M.rp=0;M.mem=p.a}

@@ -24,7 +24,6 @@ step's "Done when" and is not written out again here; a step says only what is i
 | | **The sweep** (what is left of it) | | |
 | 33 | The weakest skies | to do | |
 | 34 | Who is about at night, and in bad weather | to do | |
-| 35 | Animals that do what they really do | to do | 25 |
 | | **Out into the world**: sections in `ROADMAP-PUBLIC.md` | | |
 | 37 | It runs on a real phone | to do | |
 | 38 | Clips | to do | |
@@ -82,13 +81,6 @@ A night has the day's animals: vultures circle on warm air that is not there. Wh
 before a storm. What it takes is in `ROADMAP-LATER.md`.
 
 Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
-
-## 35. Animals that do what they really do
-
-Moose and giraffes reach up into shrubs and trees instead of grazing; the Arctic fox hunts and does not graze; herds lift their heads or move off when a hunter comes near; geese and swans graze on land; birds come down from the air now and then, and go up; blacksmiths hang in clouds in the
-kelp; a flamingo rests on one leg. And two faults in what lives where: lakes that would be ice in winter lie open, and the coral island mixes birds of the Caribbean and the Pacific.
-
-Done when: each of these is seen in a named world, and no herd is put on top of another of its kind; the hunters keep the distances of step 10.
 
 ## 53. The ground close to the eye
 

@@ -111,6 +111,7 @@ function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=
  /* the water: its own colour (the look's, or the world's where it has one, seen by this light: GLINT), and the light that is in it over the shallows */
  const w=W.ground.water?mix3(L.water,mulc(W.ground.water,GLINT),.7):L.water,K=L.sky,m=Math.max(w[0],w[1],w[2]),ab=w.map(v=>.22+.78*v/m);
  const sk=mulc(add(mul(K[4],.5),add(mul(K[2],.2),add(mul(K[3],.12),add(mul(K[1],.06),mul(K[0],.12))))),ab),lt=mad(mul(w,4),sk,1.2),l=lum(lt),q=1.4+.6*(1-smooth(.3,.75,1-Math.min(...lt)/Math.max(...lt)));
+ {const up=[0,1,0],s=lit(SNOW,up,1,SEA+.1,.97),b=lit([.36,.44,.5],up,1,SEA);U.uIce.value=UNDER?0:W.ice||0;U.uIceS.value.set(s[0],s[1],s[2]);U.uIceB.value.set(b[0],b[1],b[2])}
  U.uWaterC.value.set(w[0],w[1],w[2]);U.uLit.value.set(...lt.map(v=>Math.max(.004,l+(v-l)*q)));}
 /* how much of the sun a place gets past the hills between */
 const shade=new Float32Array(HN*HN);
@@ -318,7 +319,10 @@ const seaM=hang(new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Mat
   vec4 nf=texture(tNoise,vW.xz*.06+vec2(uTime*.002,0.));
   float lap=.5+.5*sin(uTime*.45+vW.x*.21+vW.z*.17+nz.r*5.),reach=.1+.22*lap+(nz.g-.5)*.3;
   float foam=smoothstep(reach+.2,reach-.05,depth)*smoothstep(.44,.64,nf.r*.65+nf.b*.35);
+  float ic=iceAt(vW.xz,depth);foam*=1.-ic;
   c=mix(c,uPale*(.85+.3*nf.g),foam*.5);a=max(a,foam*.6);
+  /* a frozen lake: the ice over all of it, nothing of the mirror */
+  c=mix(c,iceCol(vW.xz)*(.96+.08*nz.b),ic);a=mix(a,1.,ic);
   /* the water's edge follows the height of the ground and runs out softly, so it never shows where two surfaces cut each other */
   a*=smoothstep(0.,.1,depth);
   c=hazed(c,vW);float w=smoothstep(0.,.25,uWash*1.25-texture(tNoise,vW.xz*.0031).g);oCol=vec4(wash(c,w)*a,a);}`,
