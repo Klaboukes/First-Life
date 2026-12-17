@@ -11,7 +11,7 @@ There is no test suite. These are the measures that have caught real faults. Run
 | Touched | Run |
 | --- | --- |
 | `world.js`, `nature.js` | World, Picture |
-| `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `seabed.js`, `fauna.js` and the animals' files | Picture, Speed |
+| `brush.js`, `paint.js`, `flora.js`, `trees.js`, `shrubs.js`, `herbs.js`, `sward.js`, `seabed.js`, `fauna.js` and the animals' files | Picture, Speed |
 | The sky or the light (`skyOf` in `world.js`, `LOOKS`, `setLight`), or the colours a family is painted with | Picture with its Skies, Speed |
 | `main.js`, `eye.js` | Eye, Page |
 | `visit.js`, `sight.js`, or how any animal moves (`PW.census`, `way`, `path`, `bout`) | Eye: Sent to a name |
