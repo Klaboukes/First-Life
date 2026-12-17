@@ -373,4 +373,4 @@ export function shade(Wl,op,bt,a,d,time){const B=frame(d),S=d.size,D=S*B.deep,P=
  {const w=Math.max(D*hd(B,B.mx)*2.6,.9)*fa;W(0,0,3,0,6,0,w,ct,1);W(1,0,5,0,9,0,w*.8,ct,.8);W(4,0,7,0,N,0,w*.62,ct,.9)}
  {const sp=B.span*S*.5;W(N,-sp,N-1,0,N,sp,B.tl*S*fc,ct,.85)}
  /* a humpback's long flippers are pale: under the water they show first */
- if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*fc,c,.6)}}
+ if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*Math.min(fc,2),c,.45)}}
