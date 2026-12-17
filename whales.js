@@ -32,7 +32,7 @@ const hash=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
 const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',beak:0,ns:0,mel:0,rag:0,knob:0,dor:null,hump:0,knuck:0,ridge:0,tusk:0,pec:[.27,.1,0],
  blow:'',bh:0,hole:.2,v:1.6,a:15,show:.3,nb:[3,5],ib:14,dive:[50,80],dang:35,fl:0,leap:0,lh:0,spin:0};
 const BUILD={
- humpback:{deep:.24,mx:.36,h0:.1,knob:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
+ humpback:{deep:.24,mx:.36,h0:.1,knob:1,rag:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
  rorqual:{deep:.16,mx:.33,h0:.07,dor:[.7,.75,.22,.05],span:.24,blow:'column',bh:6,v:2.6,a:12,show:.25,nb:[3,5],ib:13,dive:[50,75],dang:30},
  minke:{deep:.19,dor:[.64,.69,.26,.05],blow:'low',bh:2,v:2.2,a:16,show:.27,nb:[2,4],ib:9,dive:[35,55]},
  gray:{deep:.21,mx:.38,h0:.1,head:'narrow',hump:.1,knuck:8,span:.26,blow:'heart',bh:3.5,v:1.9,a:15,show:.3,ib:14,dive:[45,70],dang:50,fl:.65},
@@ -278,7 +278,10 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,ns=B.ns,dark=mul(cs,.5
 /* THE FLUKES, flat, from the notch out to their tips and swept back; from below (a humpback's) pale */
 function tail(B,S,D,cs,cfu,o){const e=1-B.tl,sp=B.span*S*.5,under=nw(e+B.tl*.5,0,1,0)<0,c=under?cfu:cs;
  for(let k=0;k<2;k++){const s=k?1:-1;ID=70+k;flat(K(e-.01,0,s*sp*.08,e+B.tl*.45,0,s*sp*.6,1,0,s*sp,B.tl*S*.55,c,mix3(c,cs,.3),1,.3,.001,o),e+B.tl*.5)}
- ID=72;side(K(e-.08,0,0,e-.03,0,0,e+.02,0,0,D*B.ped*1.6,cs,cs,2,.3,0,o),e)}
+ ID=72;side(K(e-.08,0,0,e-.03,0,0,e+.02,0,0,D*B.ped*1.6,cs,cs,2,.3,0,o),e);
+ /* a humpback's: broad, and their trailing edge ragged: teeth of unequal length that point back from it, longest near the notch */
+ if(B.rag&&n1>0)for(let k=0;k<2;k++){const s=k?1:-1;for(let j=0;j<4;j++){const t=(j+.6)/4.5,u=lerp(e+B.tl*.4,1-B.tl*.1,t),w=s*sp*lerp(.13,.84,t),l=B.tl*(.17-.02*j)*(1+.3*Math.sin(j*2.4+k*1.3));ID=61+k*4+j;
+  flat(K(u-l*.6,0,w*.96,u+l*.2,0,w,u+l,0,w*1.02,B.tl*S*.17,c,mix3(c,cs,.3),1,.3,.0012,o*n1),u)}}}
 /* THE FLIPPERS: a humpback's long and pale */
 function flippers(d,B,S,D,cs,cb,sg,Ls){const[u0,len,pale]=B.pec;if(len<=0)return;const L=len*S,c=pale&&d.flip?C(d.flip,Ls):mix3(cs,cb,.2);
  for(let k=0;k<2;k++){const s=k?sg:-sg,w0=s*hw(B,u0,D)*.8;ID=75+k;const i=K(u0,-.3,w0,u0+len*.35,-.45,w0+s*L*.45,u0+len*.75,-.55,w0+s*L*.75,L*(pale?.2:.4),k?c:mul(c,.85),c,2,.3,k?.006:-.002,n1);lay(i,u0+len*.3,0,1,s*.5,.3)}}
@@ -303,8 +306,10 @@ export function blows(Bl,op,bt,a,d,time,wind){const B=frame(d);if(!a.blows||!a.b
   if(fade<=.004)continue;const k=.4+.6*g+.1*age,H=hb*(.25+.75*g)+age*.1,rx=-o.fz,rz=o.fx,sd=(a.sd*7.3+b*.37)%1;let id=0;
   const S=(x0,y0,z0,x1,y1,z1,x2,y2,z2,w,o2)=>put(Bl,x0,y0,z0,x1,y1,z1,x2,y2,z2,w,c1,c2,4,bt,.3,op*fade*o2,(sd+(id++)*.113)%1);
   if(B.blow==='column'){S(x,y,z,x+dx*.3,y+H*.5,z+dz*.3,x+dx*.6,y+H*.85,z+dz*.6,H*.16*k,.85);S(x+dx*.5,y+H*.55,z+dz*.5,x+dx*.8,y+H*.85,z+dz*.8,x+dx,y+H*1.05,z+dz,H*.28*k,.7)}
-  else if(B.blow==='bush'){S(x,y,z,x+dx*.3,y+H*.4,z+dz*.3,x+dx*.55,y+H*.75,z+dz*.55,H*.3*k,.7);for(let i=0;i<3;i++){const a1=i*2.1+sd*6,ox=Math.cos(a1)*H*.12,oz=Math.sin(a1)*H*.12;
-   S(x+dx*.5+ox,y+H*(.5+i*.05),z+dz*.5+oz,x+dx*.7+ox*.6,y+H*(.72+i*.04),z+dz*.7+oz*.6,x+dx*.85,y+H*(.95+i*.04),z+dz*.85,H*.5*k,.5)}}
+  else if(B.blow==='bush'){/* a humpback's: low and broad, a bush of spray: streaks that fan out and up from the blowholes to unequal heights, thin enough for the sky to show through
+     them, with no stem and no ball on it (that read as a lamp). It spreads as it hangs */
+   for(let i=0;i<6;i++){const h1=hash(sd*91+i*7.3),a1=i*1.2566+sd*6.28,r=i<5?H*(.3+.07*age)*(.7+.5*h1):0,hh=H*(i<5?.62+.34*h1:.8),ax=Math.cos(a1)*r,az=Math.sin(a1)*r;
+    S(x+ax*.1,y,z+az*.1,x+ax*.5+dx*.4,y+hh*.62,z+az*.5+dz*.4,x+ax+dx,y+hh,z+az+dz,H*(i<5?.24:.3)*k,i<5?.36:.3)}}
   else if(B.blow==='heart'||B.blow==='v'){const sp=B.blow==='v'?.32:.22,hh=B.blow==='v'?1:.8;for(let s=-1;s<=1;s+=2){const tx=x+dx+rx*s*H*sp,tz=z+dz+rz*s*H*sp;
    S(x+rx*s*.15,y,z+rz*s*.15,lerp(x,tx,.5),y+H*hh*.5,lerp(z,tz,.5),tx,y+H*hh,tz,H*.2*k,.8);S(lerp(x,tx,.6),y+H*hh*.7,lerp(z,tz,.6),lerp(x,tx,.85),y+H*hh*.9,lerp(z,tz,.85),tx+rx*s*.2,y+H*hh*1.05,tz+rz*s*.2,H*.3*k,.6)}}
   else if(B.blow==='slant'){const fx=o.fx*.7-rx*.5,fz=o.fz*.7-rz*.5;S(x,y,z,x+fx*H*.35+dx*.3,y+H*.35,z+fz*H*.35+dz*.3,x+fx*H*.7+dx*.6,y+H*.7,z+fz*H*.7+dz*.6,H*.25*k,.8)}
@@ -364,4 +369,4 @@ export function shade(Wl,op,bt,a,d,time){const B=frame(d),S=d.size,D=S*B.deep,P=
  {const w=Math.max(D*hd(B,B.mx)*2.6,.9)*fa;W(0,0,3,0,6,0,w,ct,1);W(1,0,5,0,9,0,w*.8,ct,.8);W(4,0,7,0,N,0,w*.62,ct,.9)}
  {const sp=B.span*S*.5;W(N,-sp,N-1,0,N,sp,B.tl*S*fc,ct,.85)}
  /* a humpback's long flippers are pale: under the water they show first */
- if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*fc,c,1.1)}}
+ if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*fc,c,.6)}}

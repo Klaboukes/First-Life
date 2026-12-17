@@ -70,8 +70,9 @@ export async function watch(name,k,x,z,o={}){const F=await import('/nature.js'),
  /* on to the moment, keeping the last frames before it */
  let air=false,down=0,t0=-1;for(let i=0;i<fps*400&&t0<0;i++){PW.run(1/fps,fps);if(pre){ring.push(snap());if(ring.length>keep)ring.shift()}
   if(o.on==='rise'){if(a.top<SEA-.3)down+=1/fps;else if(a.top>SEA+.02){if(down>(o.down||6))t0=i;down=0}}
+  else if(o.on==='dive'){if(a.P[31]>SEA+L*.04&&a.P[1]<SEA-L*.05)t0=i}   /* the tips of the flukes are out and the snout is well under: a deep dive */
   else{if(a.P[16]>SEA+L*.12)air=true;if(air&&a.P[1]<SEA+.02&&a.P[4]<a.P[1]+1&&a.F[1]<0)t0=i}}
- held=true;if(!fix)snap();
+ if(!fix)snap();held=true;
  const shots=[];for(const t of at)if(t<=0)shots.push([t,ring[Math.max(0,ring.length-1+Math.round(t*fps))]||snap()]);let now=0;
  for(const t of at)if(t>0){const n=Math.round((t-now)*fps);for(let j=0;j<n;j++)PW.run(1/fps,fps);now+=n/fps;shots.push([t,snap()])}
  shots.forEach(([t,s],i)=>{const X=(i%cols)*cw,Y=(i/cols|0)*ch;g.drawImage(s,X,Y);label(g,(t>0?'+':'')+t.toFixed(1)+' s',X+4,Y+ch-20)});
