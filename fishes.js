@@ -29,15 +29,16 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    thread off the back of a butterflyfish's fin; fins: finlets (a tuna's); scute: the hard scales of a jack's tail stalk; gill: a shark's
    gill slits; pec: the breast fins [where, how long, how far they row; form: sickle, wing, flip]; swing: the fins on the back and the belly
    beat from side to side (a sunfish); web: the fins on the back and the belly are a membrane that runs out of the body all along it (the
-   round fish of the reef), and a band across the body ends in a point inside its outline.
+   round fish of the reef), and a band across the body ends in a point inside its outline; round: the body is one round mass (how deep, in
+   shares of its depth); jowl: a grouper's heavy lower jaw, lip and gill cover; muz: a sea lion's long muzzle.
    How it swims: amp, how far the tail goes to the side (in shares of the length); bp, how much of the body bends (more: only the tail);
    h0, how far the head goes along; kw, how far the wave falls behind from head to tail (radians); stride, how far it goes on one beat (in
    lengths); idle, how fast its fins go on when it hangs still; row, how far the breast fins row (they swim, and the tail is held).
    Of the frames whale and dolphin only how they swim counts here: whales and dolphins are painted in whales.js. */
 const FISH={plane:0,eye:.05,wd:.45,mx:.36,tl:.2,ped:.12,hd:'',sn:0,hu:0,tail:'fork',tsp:.55,tw:.32,dor:[[.28,.72,.25,0]],anal:[[.58,.76,.22,0]],pen:0,fil:0,thr:0,fins:0,scute:0,gill:0,
- pec:[.25,.15,0,''],swing:0,web:0,amp:.07,bp:2,h0:.05,kw:3.5,stride:.8,idle:.3,row:0};
+ pec:[.25,.15,0,''],swing:0,web:0,round:0,jowl:0,muz:0,amp:.07,bp:2,h0:.05,kw:3.5,stride:.8,idle:.3,row:0};
 const damsel={mx:.38,wd:.38,dor:[[.26,.76,.32,.04]],anal:[[.58,.78,.32,.04]],tail:'fork',tsp:.5,row:.8,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.26,.17,1,'']};
-const disc={mx:.45,wd:.26,hd:'point',sn:.04,tl:.15,web:1,row:.75,amp:.04,bp:2.5,stride:.6,idle:.5,pec:[.3,.15,1,'']};
+const disc={mx:.45,wd:.26,hd:'point',sn:.04,tl:.15,web:1,round:1,row:.75,amp:.04,bp:2.5,stride:.6,idle:.5,pec:[.3,.15,1,'']};
 const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],tl:.22,tsp:.62,amp:.08,bp:2.2},
  damsel,
  anthias:{...damsel,mx:.37,tail:'lyre',tl:.25,tsp:.55,tw:.26,fil:1},
@@ -48,7 +49,7 @@ const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],t
  tuna:{eye:.035,mx:.42,wd:.72,ped:.05,dor:[[.26,.4,.16,0],[.45,.53,.32,.05]],anal:[[.52,.6,.3,.05]],fins:7,tail:'lunate',tl:.22,tsp:1.02,tw:.17,amp:.06,bp:6,h0:.02,kw:1.6,stride:.7,pec:[.27,.16,0,'sickle']},
  barracuda:{eye:.035,mx:.45,wd:.75,hd:'jaw',dor:[[.36,.43,.45,.01],[.66,.73,.45,.02]],anal:[[.68,.75,.4,.02]],tl:.15,tsp:.62,amp:.06,bp:1.8,pec:[.22,.1,0,'']},
  wrasse:{mx:.36,wd:.45,dor:[[.24,.84,.18,0]],anal:[[.56,.84,.18,0]],tail:'round',tl:.17,tsp:.4,row:1,amp:.02,bp:3,stride:.55,idle:.5,pec:[.26,.14,1,'']},
- batfish:{mx:.4,wd:.2,tl:.17,web:1,tail:'trunc',dor:[[.24,.66,.45,.1]],anal:[[.42,.72,.42,.08]],row:.6,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.3,.12,1,'']},
+ batfish:{mx:.4,wd:.2,tl:.17,web:1,round:1,tail:'trunc',dor:[[.24,.66,.45,.1]],anal:[[.42,.72,.42,.08]],row:.6,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.3,.12,1,'']},
  bass:{mx:.33,wd:.5,hd:'mouth',dor:[[.27,.8,.26,.01]],anal:[[.62,.78,.28,.01]],tail:'round',tl:.18,amp:.08,bp:2,pec:[.3,.15,.2,'']},
  chub:{mx:.42,wd:.4,dor:[[.26,.8,.2,0]],anal:[[.58,.8,.2,0]],tsp:.45,amp:.06},
  herring:{mx:.4,wd:.5,dor:[[.4,.52,.28,.01]],anal:[[.68,.78,.12,0]],tsp:.6,amp:.07},
@@ -75,8 +76,8 @@ const GEN={Zanclus:{sn:.13,tail:'lunate',tsp:.75,tw:.22},
  Bodianus:{hd:'big',tail:'trunc',hu:.06},
  Oxyjulis:{wd:.55,mx:.4},
  Medialuna:{tail:'lunate',tsp:.8,tw:.22},
- Epinephelus:{hu:.04},
- Stereolepis:{tail:'trunc'},
+ Epinephelus:{hu:.04,jowl:1,dor:[[.27,.58,.18,0],[.58,.82,.28,.02]],anal:[[.62,.8,.28,.02]]},
+ Stereolepis:{tail:'trunc',jowl:1,hu:.1,dor:[[.28,.56,.13,0],[.58,.82,.26,.02]],anal:[[.62,.8,.26,.02]]},
  Paralabrax:{tail:'trunc'},
  Rhincodon:{hd:'flat',wd:1.1,dor:[[.38,.5,.6,.04],[.7,.74,.2,.01]],anal:[[.72,.75,.18,.01]],amp:.06,bp:2,stride:.45,pec:[.27,.18,0,'wing'],lo:.7},
  Prionace:{pec:[.27,.32,0,'wing'],dor:[[.38,.48,.7,.05],[.7,.74,.25,.01]]},
@@ -209,8 +210,9 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
  {const u0=.1,u1=(mx+e)/2,u2=e-.03,h0=hd(u0),h1=hd(u1),h2=hd(u2);ID=4;side(K(u0,h0*.5+hu*.4,0,u1,h1*.5+hu*.2,0,u2,h2*.4,0,D*hd(mx)*.95,ct,cu,2,.3,.002,nb),u1);
   ID=5;side(K(u0+.04,-hd(u0+.04)*.5,0,u1,-h1*.52,0,u2,-h2*.4,0,D*hd(mx)*.95,cb,mix3(cb,cs,.2),2,.3,.003,nb),u1)}
  /* a deep fish is round: a stroke across it */
- /* a round fish of the reef is a disc: one round mass that fills its outline from the gill to the tail stalk, so that its fins and its bands lie against it */
- if(B.web){ID=6;side(K(.01,0,0,(e+.02)/2,0,0,e+.01,0,0,D*hd(mx)*2.2,cs,cu,3,.25,.001,nb),mx)}
+ /* a round fish of the reef is a disc: one round mass that fills its outline from the gill to the tail stalk, so that its fins and its bands lie against it; a sunfish too, where strokes
+    along it and one across it showed as a cross */
+ if(B.round){ID=6;side(K(.01,0,0,(e+.02)/2,0,0,e+.01,0,0,D*hd(mx)*2.2*B.round,cs,cu,3,.25,.001,nb),mx)}
  else if(d.deep>=.5){const r=Math.min(d.deep*.62,.66)*S,h=hd(mx)*.95;ID=6;side(K(mx+.02,-h,0,mx+.04,0,0,mx+.06,h,0,r,cs,cu,2,.25,.001,nb),mx)}
  /* from above its back, as broad as it is thick; head-on its depth, across */
  {const lo=eU<0;ID=7;flat(K(.02,0,0,mx,.06,0,e,0,0,wd,lo?cb:ct,lo?cb:mix3(ct,cs,.3),2,.3,.004,nb*smooth(.3,.65,aU)*end),mx);
@@ -251,7 +253,12 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.5
   ID=15;side(K(-.004,-.05,sg*wd*.2,.03,-.058,sg*wd*.4,.07,-.035,sg*wd*.48,D*.03,dark,dark,1,.4,.007,n1*so),.03)}
  else if(h==='beak'){ID=18;side(K(-.01,-.02,0,.01,-.03,0,.04,-.04,0,D*.2,mix3(cb,[.9*GLINT[0],.95*GLINT[1],.9*GLINT[2]],.3),cb,3,.3,.004,nb),.02)}
  else if(h==='mouth'||h==='big'){ID=18;side(K(.01,-.06,sg*wd*.3,.08,-.13,sg*wd*.45,.15,-.18,sg*wd*.45,D*.04,dark,dark,1,.4,.006,n1*smooth(.25,.55,aR)),.08);
-  if(h==='big'){ID=19;side(K(.04,-.3,0,.1,-.36,0,.18,-.34,0,D*.22,cb,cb,2,.3,.004,nb),.1)}}
+  if(h==='big'){ID=19;side(K(.04,-.3,0,.1,-.36,0,.18,-.34,0,D*.22,cb,cb,2,.3,.004,nb),.1)}
+  /* a grouper's and a giant sea bass's head, a third of the fish: the lower jaw heavy and longer than the upper, the thick lip over the mouth, the edge of the gill cover behind */
+  if(B.jowl){const so=smooth(.25,.55,aR),lip=mix3(cs,cb,.45);
+   ID=19;side(K(-.014,-.17,0,.06,-.27,0,.2,-.3,0,D*.2,lip,mix3(lip,cs,.4),2,.3,.003,nb),.06);
+   ID=17;side(K(-.004,-.03,0,.03,-.06,0,.1,-.1,0,D*.1,mix3(cs,cb,.25),cs,1,.3,.004,nb*n1),.03);
+   ID=16;side(K(.27,.3,sg*wd*.4,.315,.0,sg*wd*.5,.26,-.33,sg*wd*.4,S*.014,dark,dark,1,.4,.006,n1*so),.29)}}
  else if(h==='flat'){ID=18;flat(K(-.01,.05,0,.06,.1,0,.2,.1,0,wd*1.15,ct,cu,0,.3,.006,nb*smooth(.25,.6,Math.abs(nw(0,1,0)))),.1);
   ID=19;side(K(-.008,-.1,-wd*.4,-.012,-.1,0,-.008,-.1,wd*.4,D*.06,mul(cs,.35),mul(cs,.35),1,.4,.006,n1*smooth(.5,.8,Math.abs(nw(1,0,0)))),0)}
  else if(h==='seal'){ID=18;side(K(-.02,.03,0,.07,.08,0,.2,.06,0,D*.8,cs,cu,2,.3,.002,nb),.06);ID=19;side(K(-.035,-.02,0,-.02,-.03,0,.01,-.03,0,D*.32,mix3(cs,cb,.4),cs,3,.3,.004,nb),0)}
