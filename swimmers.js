@@ -38,7 +38,9 @@ const BUILD={dabbler:{},
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Cygnus:'swan',Alopochen:'goose',Dendrocygna:'goose',Anas:'dabbler',Spatula:'dabbler',Aix:'dabbler',Aythya:'diver',Bucephala:'diver',Clangula:'diver',
  Somateria:'eider',Gavia:'loon',Podiceps:'grebe',Fulica:'coot',Pelecanus:'pelican'};
-const GEN={Dendrocygna:{nl:.3,up:[.06,.27],bh:.17,stern:.3,tl:.04,hd:.065,bk:.075,bill:'duck',face:-.1},
+/* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an Egyptian goose: a thick neck of middle length, a small head, the stern high */
+const GEN={Dendrocygna:{bl:.58,nl:.24,nw:.09,nt:.07,up:[.05,.215],rest:[.03,.12],bow:.12,kink:.03,bh:.18,stern:.3,tl:.04,hl:.12,hd:.085,bk:.085,bkw:.034,bill:'duck',face:-.1},
+ Alopochen:{nl:.25,nw:.09,nt:.062,up:[.05,.235],rest:[.02,.12],bow:.2,kink:.04,bh:.2,stern:.6,hl:.1,hd:.07,bk:.065,bkw:.036},
  Aix:{hd:.09,stern:.6},
  Spatula:{bk:.11,bkw:.03},
  Bucephala:{hd:.13,hl:.14,bk:.07},
@@ -263,14 +265,15 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
  const dab=(x0,y0,x1,y1,x2,y2,w,col,shape,lift,o=n1,s=ss)=>{const p0=up(x0,y0),p1=up(x1,y1),p2=up(x2,y2);K(p0[0],p0[1],s,p1[0],p1[1],s,p2[0],p2[1],s,w,col,col,shape,.3,lift,o)};
  /* what tells a kind from far: a dark patch round the eye and a dark spot on the breast (an Egyptian goose), white along the folded wing */
  if(P.mask!==null){ID=40;dab(.2,.1,.47,.17,.74,.08,HD*.5,C(P.mask,kn),2,.03,nb)}
- if(P.spot!==null){const cs=C(P.spot,kn);ID=41;K(X(.4,r*.5),Y(.4,r*.5),ns*.55,X(.43,r*.32),Y(.43,r*.32),ns*.6,X(.4,r*.14),Y(.4,r*.14),ns*.55,bh*.42,cs,cs,2,.3,.014,nb)}
+ if(P.spot!==null){const cs=C(P.spot,kn);ID=41;K(X(.36,r*.66),Y(.36,r*.66),ns*.6,X(.4,r*.5),Y(.4,r*.5),ns*.62,X(.38,r*.34),Y(.38,r*.34),ns*.6,bh*.3,cs,cs,2,.3,.014,nb)}
  if(P.wingbar!==null){const cw=C(P.wingbar,kn),s2=(sd<0?-1:1)*bw*.5+ns*.3;ID=42;K(X(.12,r*.5),Y(.12,r*.5),s2,X(-.1,r*.55),Y(-.1,r*.55),s2*1.05,X(-.34,r*(.56+st*.2)),Y(-.34,r*(.56+st*.2)),s2,bh*.3,cw,cw,2,.3,.022,nb*smooth(.15,.5,Math.abs(sd)))}
  if(n1<=0)return;
  /* NEAR BY. The dark middles of the feathers of the flank and the back (a hen's mottling), the pale edges of those of the back; a cap, a line through the eye, a patch on the cheek,
     a pale stripe over the eye, the throat; a crest, a grebe's ear tufts and ruff, a tufted duck's tuft */
  if(P.mott!==null||P.scal!==null){const cm=P.mott!==null?C(P.mott,kn):null,cs=P.scal!==null?C(P.scal,kn):null,sw=(sd<0?-1:1)*bw*.5+ns*.3,ms=n1*smooth(.15,.5,Math.abs(sd));ID=44;
   if(cm!==null)for(let k=0;k<7;k++){const j=hh(a.sd,k),x=.3-k*.1+(j-.5)*.06,yy=r*((k%2?.13:.33)+(hh(a.sd,k+9)-.5)*.1),w=bh*(.15+.1*j);K(X(x,yy),Y(x,yy),ns*1.04,X(x-.03,yy-r*.03),Y(x-.03,yy-r*.03),ns*1.04,X(x-.065,yy-r*.1),Y(x-.065,yy-r*.1),ns*1.02,w,cm,cm,1,.35,.013,ms)}
-  ID=52;for(let k=0;k<4;k++){const x=.1-k*.14+(hh(a.sd,k+20)-.5)*.06,yy=r*(.74+st*.1*k),col=cs!==null?cs:cm;K(X(x,yy),Y(x,yy),sw,X(x-.035,yy-r*.02),Y(x-.035,yy-r*.02),sw,X(x-.075,yy-r*.08),Y(x-.075,yy-r*.08),sw,bh*.17,col,col,1,.35,.024,ms)}}
+  if(cs!==null){ID=52;for(let k=0;k<7;k++){const x=.16-k*.085+(hh(a.sd,k+20)-.5)*.04,yy=r*((k%2?.58:.8)+st*.06*k);K(X(x+.03,yy+r*.07),Y(x+.03,yy+r*.07),sw,X(x-.03,yy),Y(x-.03,yy),sw,X(x+.02,yy-r*.1),Y(x+.02,yy-r*.1),sw,bh*.085,cs,cs,0,.35,.024,ms)}}
+  else{ID=52;for(let k=0;k<4;k++){const x=.1-k*.14+(hh(a.sd,k+20)-.5)*.06,yy=r*(.74+st*.1*k);K(X(x,yy),Y(x,yy),sw,X(x-.035,yy-r*.02),Y(x-.035,yy-r*.02),sw,X(x-.075,yy-r*.08),Y(x-.075,yy-r*.08),sw,bh*.17,cm,cm,1,.35,.024,ms)}}}
  ID=20;
  if(P.crown)dab(-.15,.35,.3,.45,.8,.3,HD*.45,C(P.crown,kn),2,.03);
  if(P.cheek)dab(.35,-.05,.5,-.08,.65,-.1,HD*.55,C(P.cheek,kn),3,.034);
