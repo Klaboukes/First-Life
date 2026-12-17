@@ -12,7 +12,7 @@ import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed} from './fishes.js';
 import {fly,flier,lead} from './fliers.js';
-import {surface,cetacean,blows,water,underSpine,isWhale,whaleFrame} from './whales.js';
+import {surface,cetacean,blows,water,splash,shade,SHOWS,underSpine,isWhale,whaleFrame} from './whales.js';
 import {open as openScene,move as moveScene,marks as sceneMarks,scene} from './crossing.js';
 import {croc,drift} from './crocs.js';
 
@@ -192,14 +192,18 @@ function swims(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;padd
 
 /* WHALES AND DOLPHINS at the surface: how each comes up to breathe, blows and dives, and how it is painted, is in whales.js. The body is cut
    where it meets the water (FLOAT); its blow hangs in the air, and the water takes a pale line where it breaks the surface and a smooth
-   patch where its tail went down. Where its ring passes over water too shallow for it (a ring that found no room), it is not seen */
+   patch where its tail went down; where a leaping dolphin falls back there is a splash; and one that swims just under the surface shows through the water as a
+   shape (shade). Where its ring passes over water too shallow for it (a ring that found no room), it is not seen */
 function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFrame(d);
- for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA&&!a.blows.length&&!a.marks.length)continue;
+ for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA-SHOWS&&!a.blows.length&&!a.marks.length&&!a.spl.length)continue;
   const deep=smooth(-1,-G.rt.need,H(x,z)-SEA);if(deep<=0)continue;
   if(a.blows.length&&vis(x,SEA+B.bh*.5,z,600,cv-.1))blows(PL,OP*deep*(1-smooth(520,600,DIST)),BT,a,d,time,W.light.wind||0);
   if(!vis(x,SEA,z,560,cv-.1))continue;const dist=DIST,op=OP*deep*(1-smooth(480,560,dist));
-  if(dist<220){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1);
-   water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6)))}
+  /* what shows of it under the water, out to 330; what the water takes, out to 220; the splash of a leap */
+  if(dist<330)shade(WL,op*(1-smooth(260,330,dist)),BT,a,d,time);
+  if(dist<220||a.spl.length){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1),hor=mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6));
+   if(dist<220)water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,hor);
+   if(a.spl.length)splash(PL,dist<260?WL:null,op,BT,a,d,time,hor)}
   if(a.top<=SEA)continue;mark(x,SEA,z,L,L*B.deep*2);cetacean(KL,op,BT,a,d,time)}}
 
 /* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it

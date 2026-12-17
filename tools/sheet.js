@@ -65,11 +65,13 @@ export async function sheet(name,keys,x,z,o={}){const back=clear(o),lens=o.lens|
    back into the water (give leap:1), 'rise' a whale's back comes out after a dive; px: how long the animal is on the picture (160), up: how steeply the eye looks down (.2), cols */
 export async function watch(name,k,x,z,o={}){const F=await import('/nature.js'),d=F.FAUNA[k],at=o.at||[-.3,.1,.5,1.1,1.8],px=o.px||160,lens=o.lens||8,cw=o.cw||420,ch=o.ch||300,cols=o.cols||at.length,c=document.createElement('canvas'),fps=30;
  c.width=cw*cols;c.height=ch*Math.ceil(at.length/cols);const g=c.getContext('2d'),a=one(k,x,z,{...o,sec:.1}),L=d.size,pre=Math.max(0,-Math.min(...at)),ring=[],keep=Math.ceil(pre*fps)+2;
- const snap=()=>{aim(a,d,o.az===undefined?Math.PI/2:o.az,o.up===undefined?.2:o.up,px,lens,o.hi||0);PW.paint.render(PW.now,0);const s=document.createElement('canvas');s.width=cw;s.height=ch;const cn=cv();s.getContext('2d').drawImage(cn,(cn.width-cw)/2,(cn.height-ch)/2,cw,ch,0,0,cw,ch);return s};
+ let fix=null,held=false;   /* the eye goes with the animal until the moment, and stays where it stood then (o.follow: it goes on with it) */
+ const snap=()=>{if(!held||o.follow){aim(a,d,o.az===undefined?Math.PI/2:o.az,o.up===undefined?.2:o.up,px,lens,o.hi||0);fix={...PW.cam}}else PW.look(fix.x,fix.y,fix.z,fix.yaw,fix.pitch,fix.fov);PW.paint.render(PW.now,0);const s=document.createElement('canvas');s.width=cw;s.height=ch;const cn=cv();s.getContext('2d').drawImage(cn,(cn.width-cw)/2,(cn.height-ch)/2,cw,ch,0,0,cw,ch);return s};
  /* on to the moment, keeping the last frames before it */
  let air=false,down=0,t0=-1;for(let i=0;i<fps*400&&t0<0;i++){PW.run(1/fps,fps);if(pre){ring.push(snap());if(ring.length>keep)ring.shift()}
   if(o.on==='rise'){if(a.top<SEA-.3)down+=1/fps;else if(a.top>SEA+.02){if(down>(o.down||6))t0=i;down=0}}
   else{if(a.P[16]>SEA+L*.12)air=true;if(air&&a.P[1]<SEA+.02&&a.P[4]<a.P[1]+1&&a.F[1]<0)t0=i}}
+ held=true;if(!fix)snap();
  const shots=[];for(const t of at)if(t<=0)shots.push([t,ring[Math.max(0,ring.length-1+Math.round(t*fps))]||snap()]);let now=0;
  for(const t of at)if(t>0){const n=Math.round((t-now)*fps);for(let j=0;j<n;j++)PW.run(1/fps,fps);now+=n/fps;shots.push([t,snap()])}
  shots.forEach(([t,s],i)=>{const X=(i%cols)*cw,Y=(i/cols|0)*ch;g.drawImage(s,X,Y);label(g,(t>0?'+':'')+t.toFixed(1)+' s',X+4,Y+ch-20)});
@@ -95,3 +97,9 @@ export async function far(name,keys,x,z,o={}){const F=await import('/nature.js')
   shot(-1.25,50,0,1,'from below, '+dist+' m, the eye\'s own lens');shot(-1.25,50,1,zoom,'the same, '+zoom+' times enlarged');shot(-1.25,long,2,1,'from below, the lens drawn in '+Z+' times');shot(side,long,3,1,'from the side, the lens drawn in '+Z+' times');
   label(g,d.name+', '+d.span+' m: '+Math.round(S*1080/(dist*2*T25))+' px, '+Math.round(S*1080*Z/(dist*2*T25))+' at '+Z+'x',X+2,2,1)});
  return send(c,name)}
+/* the flicker measure of the check skill with the eye where it is and the animals moving: over n frames of a thirtieth of a second, how many of the picture's pixels go up and then down again (or down and
+   up) by T levels of 255 or more from one frame to the next: the mean of a frame and the most. Paint that moves counts too: compare the same view before and after, or with the animals held (G.hold) */
+export function flicker(n=60,T=4){const gl=PW.paint.debug.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,b=new Uint8Array(w*h*4);let L0=null,L1=null,sum=0,most=0,k=0;
+ for(let i=0;i<n;i++){PW.run(1/30,30);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const L=new Int16Array(w*h);for(let p=0;p<w*h;p++)L[p]=(b[p*4]*3+b[p*4+1]*5+b[p*4+2]*2)/10;
+  if(L0){let c=0;for(let p=0;p<w*h;p++){const d1=L1[p]-L0[p],d2=L[p]-L1[p];if((d1>=T&&d2<=-T)||(d1<=-T&&d2>=T))c++}sum+=c;k++;if(c>most)most=c}L0=L1;L1=L}
+ return{mean:Math.round(sum/Math.max(k,1)),most,frames:k,px:w*h}}

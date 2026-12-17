@@ -10,7 +10,7 @@
 // back arches and the tail stock, and a humpback's flukes, lift out as it goes down. What is under the water is not seen (FLOAT in
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
 import {TAU,SEA,lerp,smooth,mul,mix3} from './world.js';
-import {put,lie} from './brush.js';
+import {put,lie,U as UNI} from './brush.js';
 import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from './paint.js';
 import {fishFrame} from './fishes.js';
 
@@ -123,7 +123,7 @@ export function surface(G,d,time,dt){const B=frame(d),L=d.size;
  if(!G.rt){G.rt=G.show?{line:1,cx:G.x,cz:G.z,h:G.list[0].h||0,dir:1,need:2.5}:ring(G,d,B,L);G.keys=[{x:-4*L,y:-(L*.6+5),q0:.5,q1:.5,t:0,yr:-(L*.6+5),id:0}];G.kid=1;G.dv=[];
   G.X=0;bout(G,B,B.deep*L,L,!!G.show);G.X=G.show?G.keys[1].x+2:G.keys[1].x+rnd()*(G.keys[G.keys.length-1].x-G.keys[1].x);
   const gap=L>=5?L*1.7:L*1.4;G.list.forEach((a,i)=>{a.off=G.show?0:i*gap*(.8+.4*rnd())+(L<5?rnd()*6:0);a.lat=G.show?0:(i?(rnd()-.5)*(L>=5?L*.9:7):0);a.lp=G.leap?1:B.leap;
-   a.kp=1;a.dX=L/600;a.tn=0;a.tx0=0;a.ty=new Float32Array(1600);a.tA=new Float64Array(1600);a.P=new Float32Array(3*N+3);a.F=new Float32Array(3*N+3);a.U=new Float32Array(3*N+3);a.R=new Float32Array(3*N+3);a.yb=-9;a.blows=[];a.marks=[];a.top=-9;a.X=G.X-a.off})}
+   a.kp=1;a.dX=L/600;a.tn=0;a.tx0=0;a.ty=new Float32Array(1600);a.tA=new Float64Array(1600);a.P=new Float32Array(3*N+3);a.F=new Float32Array(3*N+3);a.U=new Float32Array(3*N+3);a.R=new Float32Array(3*N+3);a.yb=-9;a.ysn=-9;a.blows=[];a.marks=[];a.spl=[];a.top=-9;a.X=G.X-a.off})}
  /* each goes on at its pace along the way, slower over the ground where it goes down a slope (its pace is along the way). One that has
     leapt is ahead of its place in the pod: it goes a little slower until the others are up with it, and they a little faster */
  let mean=0;for(const a of G.list)mean+=(a.X+a.off)/G.list.length;
@@ -158,7 +158,9 @@ function follow(G,a,d,B,L,time){const X=a.X,dX=a.dX,rt=G.rt;
  for(let i=0;i<=N;i++)top=Math.max(top,P[i*3+1]+Math.abs(U[i*3+1])*hd(B,i/N)*B.deep*L);a.top=top;
  /* the blow: once each time the blowhole comes out of the water; and where the tail goes down after a roll, a smooth patch on the water */
  if(B.blow){const i=Math.round(B.hole*N),yb=P[i*3+1]+U[i*3+1]*hd(B,B.hole)*B.deep*L;if(yb>SEA-.05&&a.yb<=SEA-.05&&U[i*3+1]>.6&&P[1]<SEA+.5){a.blows.push({t:time,x:P[i*3],z:P[i*3+2],fx:F[i*3],fz:F[i*3+2]});if(a.blows.length>3)a.blows.shift()}a.yb=yb}
- const yt=P[N*3+1];if(L>=4&&a.ytl>SEA&&yt<=SEA){a.marks.push({t:time,x:P[N*3],z:P[N*3+2],r:L*.25});if(a.marks.length>3)a.marks.shift()}a.ytl=yt}
+ const yt=P[N*3+1];if(L>=4&&a.ytl>SEA&&yt<=SEA){a.marks.push({t:time,x:P[N*3],z:P[N*3+2],r:L*.25});if(a.marks.length>3)a.marks.shift()}a.ytl=yt;
+ /* a leap ends in a splash: where the snout of one that flew goes back into the water (k: how large, by the animal's size) */
+ const ys=P[1];if(a.ysn>SEA&&ys<=SEA&&F[1]<-.25&&top>SEA+B.deep*L*.7){a.spl.push({t:time,x:P[0],z:P[2],fx:F[0],fz:F[2],k:Math.sqrt(L/2.8)*(.85+.3*hash(a.sd*53.1+time))});if(a.spl.length>2)a.spl.shift()}a.ysn=ys}
 /* forward, up and right at each place of the spine */
 function frames(a,B,L){const P=a.P,F=a.F,U=a.U,R=a.R;
  for(let i=0;i<=N;i++){const p=Math.max(i-1,0)*3,q=Math.min(i+1,N)*3,o=i*3;let fx=P[p]-P[q],fy=P[p+1]-P[q+1],fz=P[p+2]-P[q+2];const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;F[o]=fx;F[o+1]=fy;F[o+2]=fz;
@@ -309,3 +311,48 @@ export function water(Wl,op,bt,a,d,time,hor){const B=frame(d),S=d.size,D=S*B.dee
   if(i0>=0){const im=(i0+i1)>>1,w=hw(B,im/N,D)*2.6+.2;W(P[i0*3],P[i0*3+2],P[im*3],P[im*3+2],P[i1*3],P[i1*3+2],w,pale,.24)}}
  for(const m of a.marks){const age=time-m.t;if(age<0||age>20)continue;const r=m.r*(1+age*.06),o=.13*smooth(0,1,age)*(1-age/20);
   W(m.x-r,m.z,m.x,m.z+r*.2,m.x+r,m.z,r*1.6,mix3(hor,pale,.3),o)}}
+
+/* THE SPLASH where a leaping dolphin falls back: a crown of spray thrown up and out, most of it ahead, each jet a thing thrown (up at its own pace, down again as
+   gravity has it: a metre high at the most and back in the water within a second), and the foam it leaves on the water, which spreads and is gone in two seconds.
+   Nothing of it is there at once: each jet grows out of the water and thins as it falls. Its colour is the light's, on spray (Bl) and on foam (Wl) */
+export function splash(Bl,Wl,op,bt,a,d,time,hor){
+ const lv=lit([.9,.92,.94],[SUNH[0]*.3,.95,SUNH[2]*.3],1,SEA+.5),sh=lit([.8,.83,.88],[-SUNH[0]*.5,.85,-SUNH[2]*.5],1,SEA+.5),sky=mix3(LIGHT.sky[0],LIGHT.sky[2],.5),c1=cap(mix3(lv,sky,.25)),c2=cap(mix3(sh,sky,.35));
+ const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.5));
+ for(let b=0;b<a.spl.length;b++){const s=a.spl[b],age=time-s.t;if(age<=0||age>2.2)continue;const k=s.k,rk=Math.sqrt(k),sd=(a.sd*5.1+s.t*.137)%1,fl=Math.hypot(s.fx,s.fz)||1,fx=s.fx/fl,fz=s.fz/fl,rx=-fz,rz=fx;
+  /* the body goes on in for a moment: the splash follows it a little */
+  const go=1.5*k*smooth(0,.45,age),x=s.x+fx*go,z=s.z+fz*go,rise=smooth(0,.16,age);
+  for(let j=0;j<7;j++){const h1=hash(sd*31.7+j*7.3),h2=hash(sd*17.1+j*3.9),an=j?(j-3.5)*.72+(h1-.5)*.5:0,uo=j?(.8+1.1*h2)*rk:.25,vy=(j?2.7+1.5*h1:4.5)*rk,T=vy/4.9;
+   const dx=fx*Math.cos(an)+rx*Math.sin(an),dz=fz*Math.cos(an)+rz*Math.sin(an),y=vy*age-4.9*age*age,q=uo*age,o=rise*(1-smooth(.45*T,T,age))*(j?.62:.7);
+   if(age<T)put(Bl,x+dx*q*.3,SEA-.05,z+dz*q*.3,x+dx*q*.7,SEA+y*.62,z+dz*q*.7,x+dx*q,SEA+y,z+dz*q,(.2+.55*age)*k,c1,c2,4,bt,.3,op*o,(sd+j*.113)%1);
+   /* and drops flung further than the spray: a thin streak along the way each goes, its head where the drop is and its tail where it was a moment before */
+   if(j){const u2=uo*1.7,v2=vy*1.25,T2=v2/4.9,a0=Math.max(age-.09,0),y1=v2*age-4.9*age*age,y0=v2*a0-4.9*a0*a0,am=(age+a0)/2,ym=v2*am-4.9*am*am,o2=rise*(1-smooth(.6*T2,T2,age))*.55;
+    if(age<T2)put(Bl,x+dx*u2*a0,SEA+y0,z+dz*u2*a0,x+dx*u2*am,SEA+ym,z+dz*u2*am,x+dx*u2*age,SEA+y1,z+dz*u2*age,(.05+.04*h2)*k,c1,c1,2,bt,.5,op*o2,(sd+.5+j*.071)%1)}}
+  const r=(.45+1.15*smooth(0,1.5,age))*k,o=.5*smooth(0,.22,age)*(1-smooth(.7,2.1,age));
+  if(Wl&&o>.004){let i=put(Wl,x-rx*r,SEA+.02,z-rz*r,x+fx*r*.25,SEA+.02,z+fz*r*.25,x+rx*r,SEA+.02,z+rz*r,r*1.5,pale,pale,4,bt,.3,op*o,(sd+.81)%1);lie(Wl,i,UPN);
+   i=put(Wl,x-fx*r*.9,SEA+.02,z-fz*r*.9,x+rx*r*.15,SEA+.02,z+rz*r*.15,x+fx*r*1.3,SEA+.02,z+fz*r*1.3,r*1.15,pale,pale,4,bt,.3,op*o*.8,(sd+.93)%1);lie(Wl,i,UPN)}}}
+
+/* THE SHAPE UNDER THE WATER. A whale or a dolphin that swims just under the surface, between its breaths and before it comes up, shows through clear water as a dark
+   shape (a beluga and a humpback's flippers as a pale one): its body in two soft strokes and its flukes, lying on the water where the eye sees each part through it
+   (the water bends the eye's line down, so it lies a little nearer than the animal). How much shows goes by how deep each part lies, and by how flat the eye looks
+   over the water (flat, the water mirrors the sky and hides what is in it); its colour is the animal's in this light, gone toward the water's own with the depth.
+   So it comes up out of the deep slowly and is never there at once. SHOWS: from how deep on anything of it is to be seen */
+export const SHOWS=6;
+const SQ=[0,0,0,0,0,0,0,0,0],WB=[0,0,0];let YM=0;
+function seen(P,R,i,side,k,ey,h){const o=i*3,px=P[o]+R[o]*side,pz=P[o+2]+R[o+2]*side,py=P[o+1]+R[o+1]*side+h,dp=Math.max(SEA-py,0),ex=cam.x-px,ez=cam.z-pz,he=Math.hypot(ex,ez)||1,sa=he/Math.hypot(he,ey),sw=sa/1.33,tw=sw/Math.sqrt(1-sw*sw),sh=dp*tw/he;
+ SQ[k*3]=px+ex*sh;SQ[k*3+1]=pz+ez*sh;if(py>YM)YM=py;return dp/Math.sqrt(1-sw*sw)}
+export function shade(Wl,op,bt,a,d,time){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,R=a.R,ey=Math.max(cam.y-SEA,.5);if(a.top<SEA-SHOWS)return;
+ const dx=cam.x-P[15],dz=cam.z-P[17],dist=Math.hypot(dx,ey,dz),up=ey/dist,gl=Math.min(.75,1.25*(1-lerp(.34,1,Math.pow(1-up,4)))),wc=UNI.uWaterC.value;WB[0]=wc.x;WB[1]=wc.y;WB[2]=wc.z;
+ const Lt=lit(ONE,UPN,1,SEA-1),ct=C(d.col,Lt),air=D*.5;let id=0;   /* the light as it is under the surface */
+ /* what lies on the water is seen flat from a low eye: a stroke that lies across the eye's line is made broader by as much, so that the shape keeps some height on the picture
+    (fa: one along the body, fc: one across it) */
+ const bx=P[0]-P[N*3],bz=P[2]-P[N*3+2],cr=(bx*dz-bz*dx)/((Math.hypot(bx,bz)||1)*(Math.hypot(dx,dz)||1)),fl=clamp(.5/up,1,4),fa=lerp(1,fl,cr*cr),fc=lerp(fl,1,cr*cr);
+ /* a stroke over three places of the spine (i, to the side by s metres): how much of it shows goes by the way through the water to each */
+ const W=(i0,s0,i1,s1,i2,s2,w,c,k)=>{YM=-1e9;const top=s0||s2?0:1,TC=[0,0,0],z0=seen(P,R,i0,s0,0,ey,top*hd(B,i0/N)*D),z1=seen(P,R,i1,s1,1,ey,top*hd(B,i1/N)*D),z2=seen(P,R,i2,s2,2,ey,top*hd(B,i2/N)*D),zp=(z0+2*z1+z2)*.25,t=Math.exp(-.16*zp),
+   o=Math.min(.9,2.2*k*gl*t)*(1-smooth(air,air*2.2,YM-SEA));id++;if(o<=.004)return;
+  /* the water takes the red out of its colour first */
+  TC[0]=c[0]*Math.exp(-.3*zp);TC[1]=c[1]*Math.exp(-.07*zp);TC[2]=c[2]*Math.exp(-.035*zp);
+  const j=put(Wl,SQ[0],SEA+.012,SQ[1],SQ[3],SEA+.012,SQ[4],SQ[6],SEA+.012,SQ[7],w,mix3(WB,TC,.3+.7*t),mix3(WB,TC,.2+.7*t),4,bt,.3,op*o,(a.sd+.47+id*.0613)%1);lie(Wl,j,UPN)};
+ {const w=Math.max(D*hd(B,B.mx)*2.6,.9)*fa;W(0,0,3,0,6,0,w,ct,1);W(1,0,5,0,9,0,w*.8,ct,.8);W(4,0,7,0,N,0,w*.62,ct,.9)}
+ {const sp=B.span*S*.5;W(N,-sp,N-1,0,N,sp,B.tl*S*fc,ct,.85)}
+ /* a humpback's long flippers are pale: under the water they show first */
+ if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*fc,c,1.1)}}
