@@ -355,6 +355,9 @@ of each, and the old one again in the same hour. **One world to a window** (`see
 (a `+` after the seed). Several pages one after the other in one window cannot be trusted: in step 28 the second and third came out 2 to 4 ms dearer in some runs, for the old code too. On 2026-12-17, still, one to a
 window: the mangrove 29 10.2 ms, the palm shore 168 9.8, the savanna delta 30 6.8, the same to 0.1 ms from run to run.
 
+`&at=330` with `still=1` (since step 32) moves the eye that many seconds along its loop first, without painting, and holds it there (a `>330` after the seed): the cost of a frame at another place than the beginning. On reef 14 the dearest
+place is at 330: 6.4 ms on 2026-12-17 before step 32, against 5.5 where the world begins.
+
 `seeds=28:snow,29:mist` gives a world a sky (the heaviest weather: falling snow, mist, a night with its stars).
 `done nv | 29 1921x880 7.9ms fps 120/8.3 88/33.3 47/25 32/33.3 | ...` is per world: the picture's size, the cost of a frame
 with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.

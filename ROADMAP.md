@@ -20,7 +20,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | busy | 25 |
 | 30 | The weakest trees and shrubs | busy | |
 | 31 | Meadows that close, and flowers that stand out | busy | |
-| 32 | The weakest corals, and who covers the sea floor | to do | |
+| 32 | The weakest corals, and who covers the sea floor | busy | |
 | 33 | The weakest skies | to do | |
 | 34 | Who is about at night, and in bad weather | to do | |
 | 35 | Animals that do what they really do | to do | 25 |
@@ -1018,6 +1018,27 @@ corals and the kelp get their place; this changes what a seed gives. The yellow 
 
 Done when: each kind is told from the others without its name, from the side and from above; the reef's dearest place costs no more than 7.4 ms (7.9 now).
 
+2026-12-17, the lean form, built while the owner was away. Status `busy`: two of the six kinds are reworked, the others are left.
+
+- **Fewer anemones and carnation corals** (`cover:.3` in `nature.js`, for the carnation coral, the giant green anemone and the magnificent sea anemone, the three small kinds that stand everywhere, `solo:0`): three tenths of what there were.
+  Reef 14: 6114 carnation corals of 12531 plants before, 2011 of 8428 now; kelp 5: 7484 green anemones of 15008, now 2429 of 9953. The other kinds keep their numbers and places. **This changes every reef and kelp world**
+  (36 of the first 300 seeds: 5, 10, 14, 38, 40, 41, 45, 51, 58, 75, 83, 89, 103, 139, 141, 142, 151, 152, 169, 186, 187, 190, 197, 205, 209, 212, 222, 238, 241, 245, 252, 256, 275, 278, 280, 291); the deep and all land are as they were. The pictures of 38 in `README.md` may need a look.
+- **The ground of the deep**: under water a field tints its ground as on land since step 31 (`FIELDS` in `paint.js`: cushions .22, the rest .1; .6 and .3 before). Sea grass keeps .55.
+- **Sea grass** stands in turf as the grass on land (`seagrass` in `seabed.js`): two soft upright marks of leafage per tuft, in the grass's colour mixed toward the sand; the dark lying patch at half the tufts is gone.
+- **Table coral** (`plates`): the plate's face is one mat with a loose rim and two rings of small flat scales, paler outward; the 13 petals that met in a dark hole are gone. **Carnation coral** (`posy`): a thick trunk and limbs, on each a bunch
+  that stands and one that lies (so it has breadth from above), closing into one lobed crown; 49 strokes where there were 88.
+- `tools/bench.html` takes `&at=330`: the eye is moved that many seconds along its loop and held there.
+
+Measured. Step 23 took its three places by hand; its dearest was found again in the pane as the dearest of twelve places along the loop of reef 14 (330 s along: 8.5 ms in the pane against 4.0 to 7.2 elsewhere), and measured in Firefox with
+`still=1&at=330&mp=2.07`, one world to a window, on mains, before and after: **reef 14 at its dearest place 6.4 and 5.9 ms** (the goal: 7.4), where it begins 5.5 and 4.8, kelp 5 where it begins 6.6 and 5.2. One run each.
+The same seed gives the same world twice (300 seeds). Picture scan, 80 views: at most 0.82 (reef 14) and 0.46 (kelp 5), nothing below zero; under the black light nothing shines in either. Flicker in a view of sea grass on reef 14 (of 0.79 million pixels,
+moved 4 mm / 2 mm / still), before and after the turf: near 7026 / 1845 / 53 and 7116 / 1839 / 55, from 16 m 1609 / 319 / 13 and 1540 / 294 / 13. `node --check` on every file. Not measured: the eye and its looks (nothing of them was touched), the kelp at another place than its beginning.
+
+Weak. Sea grass closes only from some way off: near by there are too few tufts for any mark to close it (how many are planted is `flora.js`). A carnation coral's bunches are smooth caps with pale beads. The table coral's stalk is as heavy as it was.
+Seen from 4 m straight above, a coral shows what is under it (the struts through the plate, the far side of a brain coral): strokes near the eye are let go; from 9 m they are whole. Left untouched: lobe coral, the puffball sponge, the net of the sea fans, the crusts.
+
+To look for: whether a reef and a kelp forest are the better for having fewer of the small kinds, or now too bare (`cover` in `nature.js`, a commit of its own); the sea grass from afar and near; the floor of the deep without its yellow; the two corals.
+
 ## 33. The weakest skies
 
 Under water a grey day, a low sun and a night each as a picture of their own. Mist that reads as mist in every world that has it (12 hardly does). A snow sky in one even grey, and flakes that show on snow. The band of light under the stars. Lit land before a storm, also over a
@@ -1210,11 +1231,11 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
 | Fields of flowers | Since step 31 the ground keeps its green (a tenth of the flowers' colour, a fifth under cushions): to look at is whether a field still reads as a field from far off, past where its flowers are painted | 17, 31 | `paint.js` (`FIELDS`) |
 | Lobe coral, near by | Flat facets with hard edges more than round lobes | 23 | `seabed.js` |
-| Carnation coral | Its heads are round dabs, a bunch of balls on sticks | 23 | `seabed.js` |
-| Table coral | The stalk is heavy, and the plate with its pale rim reads as a lily pad from above | 23 | `seabed.js` |
+| Carnation coral | Reworked in step 32: a lobed crown on thick limbs. Its bunches are smooth caps with pale beads, more a toadstool than a bush of spiky polyps | 23, 32 | `seabed.js` |
+| Table coral | Reworked in step 32: the plate has grain and small scales. The stalk is still heavy, and the scales are few and broad near by | 23, 32 | `seabed.js` |
 | Orange puffball sponge | A ball of crossed strokes with a few pale dots | 23 | `seabed.js` |
 | Sea fans, near by | The net between the branches is a few smooth see-through discs, no mesh | 23 | `seabed.js` |
-| Sea grass | Separate shoots with sand between them, no meadow that closes; bright green in green water | 23 | `seabed.js` |
+| Sea grass | Since step 32 it stands in soft turf and closes from some way off; near by still separate shoots with sand between them (too few tufts are planted for a mark to close it); bright green in green water | 23, 32 | `seabed.js` |
 | Coralline crust, strawberry anemones | Scattered pink patches and dots, not a skin over the rock | 23 | `seabed.js` |
 | Yellow fields in the deep | The ground under the cluster anemones is painted bright yellow far past them | 23 | `paint.js` (`FIELDS`) |
 | A grey sky and a low sun, under water | Differ little from a fair day there: a little duller, a little warmer | 20 | `paint.js` (`seaSky`) |
