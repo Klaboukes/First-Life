@@ -1094,7 +1094,7 @@ Done when: each is done, or struck out here with the reason.
   it is not in the picture, and has its strokes whole, half or a quarter by its own distance (75 and 180 units, where a region had 85 and 190 from its middle: the same on average, more even). Firefox, `still=1`, `mp=2.07`, one world to a window, on mains,
   one run each: the mangrove 29 **10.7 → 9.8 ms**, the savanna delta 30 **7.1 → 6.8**. In the mangrove's first picture 152 000 strokes drawn became 114 000, in 461 draws for 137. No seed changes. (With the sea floor's own distances, 12 and 45, it was 9.0 ms, by coarser strokes: not taken.)
 - ~~The last sixth of a tree's touches~~: struck out. Tried in one line of `brush.js` (the fade ends at 1 for ranks above .85: `min(a7.x+.15,1.)`): the mangrove 10.7 → 10.8 ms, and near crowns gain touches (a desert date on the savanna stood visibly fuller). Step 30's
-  crowns were made with those touches dry and have not been looked at yet: it waits for that, under "Later, perhaps".
+  crowns were made with those touches dry and have not been looked at yet: it waits for that, under "Later, perhaps". (Built on 2026-12-17, once the owner had found those crowns good: see there.)
 - ~~The eye's loop and the kelp~~: struck out for this run. It moves the loop, so what every seed gives, and needs the whole Eye measure over the worlds under water; no small form was found. It stays under "Later, perhaps".
 
 Weak, and not checked: the frame was measured with the eye held still at the beginning of two worlds, one run each; how the page keeps its pace while a world paints on with sixteen pieces to a region was not measured (each piece is sorted and made by itself,

@@ -236,7 +236,7 @@ void main(){
 #ifdef HERB
   vLens*=smoothstep(a7.x,a7.x+.06,keep);   /* low growth is nearer: a shorter way is as slow */
 #else
-  vLens*=smoothstep(a7.x,a7.x+.15,keep);
+  vLens*=smoothstep(a7.x,max(min(a7.x+.15,1.),a7.x+.001),keep);   /* the fade ends at 1 at the latest: near by (keep 1) the last in rank stand in full too; the max keeps the two edges apart at rank 1 */
 #endif
   w*=1.+uRank.w*far*a7.y;
 #ifdef HERB
