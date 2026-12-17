@@ -415,10 +415,10 @@ const Wd=(name,latin,size,n,col,o={})=>({name,latin,form:'wader',size,n,col,hab:
 const Sw=(name,latin,size,n,col,o={})=>({name,latin,form:'swim',size,n,col,hab:'water',...o});
 /* HOW FAST A BIRD FLIES, metres a second through the air, by its genus: the pace it travels at, or at which it circles on warm air. Geese, pigeons and cormorants
    fly at 15 to 20, gulls, terns, herons, songbirds, swifts and the birds of prey at 9 to 13 (radar tracks of 138 kinds: Alerstam and others, PLoS Biology 2007;
-   the rest from what is known of each kind). A genus not named flies at 12. Here and not in fliers.js, because the world needs it too: where a flock is as
+   the rest from what is known of each kind). A falcon here circles, at 12 (it travels at 15). A genus not named flies at 12. Here and not in fliers.js, because the world needs it too: where a flock is as
    the world opens (begin in world.js) */
-const AIR={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:15,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,
- Larus:12,Tachymarptis:12,Vanellus:12,Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,
+const AIR={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Aquila:13,
+ Larus:12,Falco:12,Stercorarius:12,Tachymarptis:12,Vanellus:11,Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,
  Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,
  Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
 export const flightPace=d=>AIR[d.latin.split(' ')[0]]||12;

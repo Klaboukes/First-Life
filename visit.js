@@ -174,7 +174,7 @@ function* birds(Gs){let best=null;const tick=slow(),t0=now-T0,P=[0,0,0];
    if(fish)swimsTo(G,G.list[i],X);else for(let k=0;k<NS;k++){birdAt(G,d,i,t0+k*ST,ys[k],P);X.set(P,k*3)}if(tick())yield;
    for(let k=24;k<NS-24;k+=4){const o=k*3,vx=X[o+3]-X[o-3],vz=X[o+5]-X[o-1],ul=Math.hypot(vx,vz)||1,v=ul/ST/2;if(tick())yield;
     for(const be of fish?ABEAM:BEARS){const c=Math.cos(be),n=Math.sin(be),ux=(vx*c-vz*n)/ul,uz=(vz*c+vx*n)/ul;
-     for(const D of fish?[22,28,36]:[28,40,56,76,100]){const x=X[o]+ux*D,z=X[o+2]+uz*D;if(!inReach(x,z))continue;const go=Math.hypot(x-eye.x,z-eye.z)/(pace()*.93)+4.5,y=fish?clamp(X[o+1]-D*.06,lowest(W,x,z),SURF-2.2):Math.max(height(x,z)+5,X[o+1]-D*.22);if(k*ST<go)continue;
+     for(const D of fish?[22,28,36]:[28,40,56,76,100,130,165]){const x=X[o]+ux*D,z=X[o+2]+uz*D;if(!inReach(x,z))continue;const go=Math.hypot(x-eye.x,z-eye.z)/(pace()*.93)+4.5,y=fish?clamp(X[o+1]-D*.06,lowest(W,x,z),SURF-2.2):Math.max(height(x,z)+5,X[o+1]-D*Math.max(.05,.22*Math.min(1,(11/v)**3)));if(k*ST<go)continue;
       for(const f of fish?[LEAST*1.15,LEAST*1.5,LEAST*2]:[LEAST*1.45,LEAST*1.9,LEAST*2.7]){const Z=Math.max(1,f*2*TAN25*D/S);if(Z>ZMAX)continue;
        /* not if it goes by faster than the head may turn and the picture is wide, and nothing that could not be better than what there is */
        const hf=TAN25/Z,w0=k*ST*.02-1.9-Math.abs(n)*1.3+Z*.07;if(v*Math.abs(n)/D>5.5*TAU/360/Z+hf*1.9/SPAN||best&&w0>=best.w)continue;
@@ -192,7 +192,7 @@ function swimsTo(G,a,X){const g=G.g,d=G.d,lag=(a.r-.5)*G.len,lat=(a.r2-.5)*G.wid
   for(let j=0;j<5;j++){way(g,G.m,th);y+=(Math.min(groundAt(W,WY[0],WY[1])+g.alt,SURF-1.5-d.size*.5)-y)*.3*ST/5;th+=g.dir*(d.speed||1.5)*ST/5/(Math.hypot(WY[2],WY[3])||1)}}}
 /* from which sides of its way a bird is looked at: from ahead of it, and the more from the side the better it shows; or from behind.
    A fish is thin from before: it is seen from the side or it is not seen */
-const BEARS=[.75,-.75,.4,-.4,0,Math.PI-.6,Math.PI+.6],ABEAM=[1.1,-1.1,.85,-.85,1.5,-1.5,Math.PI-.9,Math.PI+.9];
+const BEARS=[.75,-.75,.4,-.4,.2,-.2,0,Math.PI-.6,Math.PI+.6],ABEAM=[1.1,-1.1,.85,-.85,1.5,-1.5,Math.PI-.9,Math.PI+.9];
 /* is there sky behind what stands at this yaw and pitch, or the land */
 const skyAt=(x,y,z,yaw,pitch)=>{const s=Math.sin(yaw),c=-Math.cos(yaw),t=Math.tan(pitch-.03);for(let d=40;d<900;d*=1.35)if(height(x+s*d,z+c*d)>y+t*d)return false;return pitch>-.02};
 /* the samples from which to which the bird of way X is in an even sweep of the picture, about sample k, seen from (x, y, z) through lens Z; and that sweep: the yaw and pitch at the first, and how fast each changes */

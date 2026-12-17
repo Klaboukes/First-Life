@@ -132,7 +132,8 @@ export const flyFrame=frame;
 const PT=[0,0];
 function path(g,th,o){const R=g.round?g.rad:g.rad*(1+.12*Math.sin(th*2+g.r*6)+.05*Math.cos(th*3+g.r*9));o[0]=g.cx+Math.cos(th)*R;o[1]=g.cz+Math.sin(th)*R}
 function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v,vw=B.small?Math.min(6,v):v;
- if(d.form==='soar'&&!G.show){const rr=Math.max(16,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,be=a.ph+dir*t*v/rr;
+ if(d.form==='soar'&&!G.show){/* no circle tighter than it can bank into at its pace (35 degrees) */
+  const rr=Math.max(16,v*v/6.7,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,be=a.ph+dir*t*v/rr;
   o[0]=g.cx+(a.r2-.5)*50+Math.sin(t*.008+a.ph)*15+Math.cos(be)*rr;o[2]=g.cz+(a.sd-.5)*50+Math.cos(t*.011+a.ph)*15+Math.sin(be)*rr;o[1]=G.y+i*5+Math.sin(t*.07+a.ph)*4;return}
  let lag=0,lat=0,up=0;const f=B.form;
  if(f==='vee'){const ii=i%13,vi=Math.floor(i/13),kk=Math.ceil(ii/2),side=ii%2?1:-1;

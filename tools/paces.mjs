@@ -21,7 +21,7 @@ function ours(k,d){const f=d.form,S=d.size||d.span;
  if(f==='wader'){if(!d._w)try{WA.wade({},{s:1},d,0,()=>true,null,0)}catch{}const B=d._w,v=B.pace*Math.sqrt(S);return{pace:v,beat:2*v/((B.tib+B.tar)*S*1.05),bob:B.hk===undefined?B.bob*.7:B.bob,frame:WA.genusOf(d)}}
  if(f==='swim'){const B=SW.swimFrame(d);return{pace:B.pace*Math.sqrt(S),beat:null}}
  if(f==='flock'||f==='soar'){const B=FL.flyFrame(d),old=B.pace!==undefined;
-  return{pace:old?(d.swirl?Math.min(6,B.pace):B.pace*(f==='flock'?Math.min(d.fast||1,1.4):1)):N.flightPace(d),beat:old?Math.min(3,B.fq/Math.sqrt(d.span)):B.hz,small:old?undefined:B.small,frame:B.kind}}
+  return{pace:old?(d.swirl?Math.min(6,B.pace):B.pace*(f==='flock'?Math.min(d.fast||1,1.4):1)):d.swirl&&B.small?Math.min(6,N.flightPace(d)):N.flightPace(d),beat:old?Math.min(3,B.fq/Math.sqrt(d.span)):B.hz,small:old?undefined:B.small,frame:B.kind}}
  if(f==='school'){const B=FI.fishFrame(d),v=FI.fishSpeed(d);return{pace:v,beat:v/(B.stride*S),hover:!!d.hover,frame:B.kind}}
  if(f==='glide'){const B=GL.glideFrame(d);return{pace:B.pace,beat:B.pace/(B.stride*S)}}
  if(f==='jelly'){const B=GL.glideFrame(d);return{pace:null,beat:1/B.per}}
@@ -41,7 +41,7 @@ const SWM={Cygnus:.7,Gavia:.75,Aix:.45,Somateria:.65,Anas:.5,Bucephala:.5,Podice
 const AIRB={Larus:2.7,Sterna:4,Gygis:4.5,Apus:8,Anser:4,Branta:4.2,Pelecanus:2.5,Phoeniconaias:4,Sturnus:11,Corvus:3.8,Vanellus:3.8,Hirundo:7,Morus:3.5,Quelea:13,Bubulcus:3.8,Sula:3.8,Phaethon:4.5,
  Onychoprion:3.8,Anous:4,Merops:6.5,Calonectris:3.6,Phalacrocorax:4.7,Zenaida:7,Plectrophenax:12,Agelaius:10,Leucophaeus:3.5,Pyrrhocorax:4.5,Tachymarptis:7,Psittacula:8.5,Chroicocephalus:3.4,
  Gyps:2.4,Cathartes:2.6,Haliaeetus:2.6,Buteo:3.5,Milvus:2.9,Fregata:2.4,Ciconia:2.7,Parabuteo:3.6,Pandion:3.3,Terathopius:3,Falco:4.8,Bubo:3,Stercorarius:3.8,Aquila:2.8,Gypaetus:2.3,Haliastur:3.3,Icthyophaga:2.6},
- AIRV={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:15,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
+ AIRV={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:12,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
  Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,
  Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
 const FISH={fusilier:1.2,bluetang:.7,yellowtang:.5,moorishidol:.5,bannerfish:.45,trevally:1.2,barracuda:1,parrotfish:.7,batfish:.5,humphead:.8,blacktip:.9,blacksmith:.5,senorita:.5,sheephead:.6,leopardshark:.6,
@@ -63,6 +63,7 @@ function real(k,d,o){const g=genus(d),f=d.form,S=d.size||d.span;
 /* why a figure may stay under three quarters of the true one */
 function reason(k,d,o,t){const f=d.form,lowP=o.pace!==null&&t.pace&&o.pace<.75*t.pace,lowB=o.beat!==null&&o.beat!==undefined&&t.beat&&o.beat<.75*t.beat;if(!lowP&&!lowB)return'';
  if((f==='flock'||f==='soar')&&o.small&&!lowP)return'beat left as it was: the owner, 2026-12-16';
+ if(f==='flock'&&o.small&&d.swirl)return'wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16)';
  if(f==='wader'&&(o.frame==='small'||o.frame==='roadrunner'))return'left as it was: at its true pace its legs are a blur (the owner, 2026-12-16)';
  if(f==='quad'&&!lowP)return'strides of 0.9 of its height: longer than the real one takes, so fewer';
  if(f==='wader'&&!lowP)return'';
