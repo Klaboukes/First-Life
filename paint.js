@@ -433,7 +433,7 @@ function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
  UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
  for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}const k=UNDER?4:2;if(r.tiles.length!==k*k)r.tiles=tilesOf(r,k)}
- FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='cushion'?.6:l.def.kind==='grass'?.55:.3,low:l}));
+ FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:w.under?(l.def.kind==='cushion'?.6:l.def.kind==='grass'?.55:.3):l.def.kind==='grass'?.55:l.def.kind==='cushion'?.22:.1,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
  setLight();bakeShade();uploadHeights();paintTerrain();
  let base=0;for(const r of reg){r.off=r.rim&&!out;if(r.off){r.land=false;continue}regionShape(r);buildGround(r.k,0,G0,base,true,time);base+=N0}G0.n=base;g0M.sync();
