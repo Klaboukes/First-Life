@@ -156,7 +156,8 @@ function crown(c,L,leaf,sv,B,d,s){const n=Math.max(5,Math.round(B.fronds*q(.85,1
 function bamboo(x,y,z,h,f,sv,den){const d=f.def,leaf=one(f.leaf),n=8+Math.floor(R()*5),r0=h*.1,a0=R()*TAU,sh=sv*(1-.3*den),cul=[];
  for(let i=0;i<n;i++){const a=a0+i*2.4+q(-.3,.3),o=r0*Math.sqrt((i+.5)/n),hh=h*q(.72,1.03),ln=hh*(o/r0*.1+q(.03,.08));
   const b=[x+Math.cos(a)*o,y-.2,z+Math.sin(a)*o],t=[b[0]+Math.cos(a)*ln,y+hh,b[2]+Math.sin(a)*ln],m=[b[0]+Math.cos(a)*ln*.25,y+hh*.52,b[2]+Math.sin(a)*ln*.25];
-  const c=lit(d.trunk,norm([Math.cos(a)*.5+SUNH[0]*.4,.25,Math.sin(a)*.5+SUNH[2]*.4]),sh,m[1],q(.68,.95));
+  /* a culm is a greyer, deeper green than its leaf (the kind's own trunk colour alone stood yellow-green in a grove) */
+  const c=lit(mix3(d.trunk,[.17,.25,.15],.55),norm([Math.cos(a)*.5+SUNH[0]*.4,.25,Math.sin(a)*.5+SUNH[2]*.4]),sh,m[1],q(.68,.95));
   S(i<3?0:1,b,m,t,.07+hh*.007,c,mul(c,1.25),1,.3);
   /* the tip nods over */
   const tp=[t[0]+Math.cos(a)*hh*.06,t[1]-hh*.02,t[2]+Math.sin(a)*hh*.06];S(2,at(m,t,.7),t,tp,.04+hh*.004,c,mul(c,1.2),1,.4);cul.push({b,m,t,a,hh})}
@@ -268,7 +269,8 @@ function bush(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),bloom=one(f.blo
   if(bloom&&i%3){const bc=lit(vary(bloom,.1),[dx*.5,.8,dz*.5],sv,m[1],1.05);S(.7,along(b,m,e,.45),along(b,m,e,.65),along(b,m,e,.95),.05+h*.04,bc,mul(bc,1.1),1,.6,.3,.2)}}
  const lf=leaf&&vary(leaf,.14),lb={core:0,dabs:B.dabs,lights:B.lights,droop:B.droop,fine:B.fine};
  /* what stands in the dark between the low masses, so that no light shows through at the foot */
- if(leaf&&B.core&&!B.rods&&!op&&!B.lift&&!B.stilts){const dk=lit(lf,[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.55,yb+hh*.3,.88);S(.5,[x,yb+hh*.7,z],[x,yb+hh*.3,z],[x,yb-hh*.12,z],R0*1.25,dk,dk,0,.1,.15)}
+ if(leaf&&B.core&&!B.rods&&!op&&!B.lift&&!B.stilts){/* not as dark as it was (.55 of the light, .88 of the tone: the shaded side of a sagebrush or a mountain pine stood black), and round at its foot, not cut square */
+  const dk=lit(lf,[-SUNH[0]*.4,.2,-SUNH[2]*.4],sh*.72,yb+hh*.3,.96);S(.5,[x,yb+hh*.8,z],[x,yb+hh*.3,z],[x,yb-hh*.25,z],R0*1.3,dk,mul(dk,1.1),2,.1,.15)}
  if(B.needle)needles(1);
  if(!B.rods)for(const l of L){const shd=sh*(.75+.25*l.s);
   if(bare){twigs(1,l.c,l.rc*1.1,d.trunk,sv,4);if(bloom)lump(l.c,l.rc*.8,l.ry*.8,l.ne,bloom,shd,{core:0,dabs:3,lights:0,droop:0,fine:0},null,false)}
@@ -331,7 +333,8 @@ function barrel(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf),bloom=one(f.bloom),
    kind (what grows under water) */
 export function plant(brush,rnd,x,y,z,h,f,sv,den){if(W.under)return false;const B=build(f.def);if(!B)return false;R=rnd;
  const k=B.kind,sw=k==='palm'?h*(B.low?.02:.012):k==='bamboo'?h*.014:k==='cactus'||B.cact?0:k==='column'?h*.008:k==='wands'?h*.014:h*.02;
- hand(brush,rnd,x,y,z,h,sw);
+ /* a shrub in leaf has its marks in flecks, as a tree's crown has: smaller sprays (not one of needles, nor a cactus) */
+ hand(brush,rnd,x,y,z,h,sw,0,k==='shrub'&&!B.needle&&!B.cact?.2:0);
  if(k==='palm')palm(x,y,z,h,f,sv,den,B);else if(k==='bamboo')bamboo(x,y,z,h,f,sv,den);else if(k==='cactus')cactus(x,y,z,h,f,sv,B);
  else if(k==='column')column(x,y,z,h,f,sv,den,B);else if(k==='wands')wands(x,y,z,h,f,sv);
  else if(B.cact==='pads')pads(x,y,z,h,f,sv);else if(B.cact==='cholla')cholla(x,y,z,h,f,sv);else if(B.cact==='barrel')barrel(x,y,z,h,f,sv);

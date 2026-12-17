@@ -8,6 +8,7 @@
 // together. flora.js lends the brush (each stroke gets a rank there: the trunk first, what is hidden in a crown last).
 import {TAU,lerp,mul,mix3,clamp} from './world.js';
 import {W,lit,SUN,SUNH,add,norm} from './paint.js';
+import {leafage} from './brush.js';
 
 /* THE FRAMES. In shares of the tree's height h; the crown's half-width is h times the kind's own w (nature.js) times cw.
    stems: how many stems rise from the foot; clear: where the trunk divides (or the first bough leaves the leader); lead: a leader runs on
@@ -80,12 +81,18 @@ const PINE={sylv:{clear:.62,plates:4,plate:.72,thick:.42,reach:.5,crook:.07},
 const PKIND={'Pinus sylvestris':'sylv','Pinus ponderosa':'ponderosa','Pinus thunbergii':'black','Pinus halepensis':'aleppo',
  'Pinus densiflora':'red','Pinus contorta':'lodge','Pinus cembra':'arolla',Casuarina:'shoak'};
 
-/* the spruces, firs, larches and cedars: a cone of boughs tier on tier round one straight leader. foot: where the lowest boughs are; droop: how far a
-   bough's tip hangs (of its length), up: how far it turns up again; bough: how broad a bough is; curtain: twigs that hang under the boughs (a
-   Norway spruce); tuft: the leaf in round tufts at the bough ends (a Japanese cedar); nod: the leader's tip nods (a hinoki) */
-const SBASE={foot:.08,droop:.36,up:0,bough:.7,curtain:0,tuft:0,nod:0,airy:0};
-const SPIRE={spruce:{foot:.06,droop:.45,up:.08,curtain:1},fir:{foot:.1,droop:.12,up:.12,bough:.62},larch:{foot:.16,droop:.25,up:.18,bough:.55,airy:1},
- sugi:{foot:.24,droop:.15,bough:.5,tuft:1},hinoki:{foot:.14,droop:.32,bough:.66,nod:1}};
+/* the spruces, firs, larches and cedars: boughs tier on tier round one straight leader, and the outline is theirs: the dark body inside is narrower than they reach.
+   foot: where the lowest boughs are; cw: how wide the kind stands (of its own w); pw: how the outline narrows upward (1 a straight cone, less: fuller), blunt: how wide it
+   still is at the top, dome: an egg with a round top instead (a Japanese cedar); sag: how far a bough hangs in its middle, tip: how far below its root its tip ends (of its
+   length; a spruce's sweeps down and levels out, a fir's lies level, a hinoki's arches over and hangs at the tip); bough: how broad a bough is; fan: its leaf lies in flat
+   fans (a hinoki); curtain: twigs that hang under the boughs (a Norway spruce); tuft: the leaf stands in round tufts on the skin of the crown (a Japanese cedar); nod: the
+   leader's tip nods; more: tiers more than the kind's own; leaf: how large a spray of its needles is (the flecks of its marks) */
+const SBASE={foot:.08,cw:1,pw:1,blunt:.12,dome:0,sag:.3,tip:.3,bough:.44,fan:0,curtain:0,tuft:0,nod:0,airy:0,more:0,leaf:.2};
+const SPIRE={spruce:{foot:.06,cw:1.12,pw:1.05,blunt:.08,sag:.34,tip:.3,bough:.56,curtain:1,leaf:.2},
+ fir:{foot:.1,cw:.84,pw:.8,blunt:.1,sag:.06,tip:.04,bough:.5,more:2,leaf:.15},
+ larch:{foot:.16,sag:-.07,tip:.07,bough:.55,airy:1,leaf:.22},
+ sugi:{foot:.26,cw:.95,dome:1,tuft:1,leaf:.26},
+ hinoki:{foot:.13,cw:1.1,pw:.7,blunt:.24,sag:-.06,tip:.42,bough:.62,fan:1,nod:1,leaf:.3}};
 const SKIND={Picea:'spruce',Abies:'fir',Larix:'larch',Cryptomeria:'sugi',Chamaecyparis:'hinoki'};
 
 /* the umbrella thorns: stems that fork low into crooked limbs under a flat crown of one to three level layers */
@@ -105,7 +112,9 @@ export function frame(d){let B=frames.get(d);if(B!==undefined)return B;const g=d
 
 /* THE BRUSH, lent by flora.js: ps(rank, start, middle, end, width, pigment, pigment two, shape, dryness, sway at start, at end, light through,
    glow); R its dice for this plant */
-let ps=null,R=Math.random,X0=0,Y0=0,Z0=0,HT=1,SW=0,NEEDLE=0;
+let ps=null,R=Math.random,X0=0,Y0=0,Z0=0,HT=1,SW=0,NEEDLE=0,LEAF=0;
+/* a mark of leaf: its paint in flecks the size of a spray of this tree's leaves (LEAF, in metres; none: a whole mark) */
+const lfy=(sh,w)=>LEAF?leafage(sh,w,LEAF):sh;
 const q=(a,b)=>a+(b-a)*R();
 /* how far a point sways with the wind: nothing at the foot, most at the top */
 const sway=p=>SW*Math.pow(clamp((p[1]-Y0)/HT,0,1.3),1.5);
@@ -136,21 +145,24 @@ function snowOn(c,rx,ry,sv){const sn=lit(SNOWC,[SUNH[0]*.3,.9,SUNH[2]*.3],sv,c[1
 /* one touch of the brush on a mass of leaf at p, where its surface faces u: laid along the curve of the mass from below to above, so the
    mass reads round; or, where the leaf hangs, a pointed stroke that hangs from it */
 function touch(p,u,r,col,col2,droop,rk=1){
- if(droop>0&&R()<droop){const l=r*q(1.4,2.1)*(NEEDLE?1.3:1);S(rk,up(p,r*.35),[p[0]+u[0]*r*.2,p[1]-l*.35,p[2]+u[2]*r*.2],[p[0]+u[0]*r*.32,p[1]-l,p[2]+u[2]*r*.32],r*(NEEDLE?.28:.6),col,col2,2,.45,.4);return}
+ if(droop>0&&R()<droop){const l=r*q(1.4,2.1)*(NEEDLE?1.3:1);S(rk,up(p,r*.35),[p[0]+u[0]*r*.2,p[1]-l*.35,p[2]+u[2]*r*.2],[p[0]+u[0]*r*.32,p[1]-l,p[2]+u[2]*r*.32],r*(NEEDLE?.28:.6),col,col2,NEEDLE?2:lfy(2,r*.6),.45,.4);return}
  let m=[-u[0]*u[1],1-u[1]*u[1],-u[2]*u[1]];const l=Math.hypot(m[0],m[1],m[2]);
  if(l<.3){const a=R()*TAU;m=[Math.cos(a),.3,Math.sin(a)]}m=norm(m);
  /* turned about the way it faces by a chance angle, so that the touches do not all stand one way */
  const g=q(-1,1),cg=Math.cos(g),sg=Math.sin(g),x=[u[1]*m[2]-u[2]*m[1],u[2]*m[0]-u[0]*m[2],u[0]*m[1]-u[1]*m[0]],hh=r*.6;m=[m[0]*cg+x[0]*sg,m[1]*cg+x[1]*sg,m[2]*cg+x[2]*sg];
- S(rk,[p[0]-m[0]*hh,p[1]-m[1]*hh,p[2]-m[2]*hh],[p[0]+u[0]*hh*.2,p[1]+u[1]*hh*.2,p[2]+u[2]*hh*.2],[p[0]+m[0]*hh,p[1]+m[1]*hh,p[2]+m[2]*hh],r*q(.9,1.15)*(NEEDLE?.75:1),col,col2,NEEDLE?2:0,q(.3,.5),.4)}
+ S(rk,[p[0]-m[0]*hh,p[1]-m[1]*hh,p[2]-m[2]*hh],[p[0]+u[0]*hh*.2,p[1]+u[1]*hh*.2,p[2]+u[2]*hh*.2],[p[0]+m[0]*hh,p[1]+m[1]*hh,p[2]+m[2]*hh],r*q(.9,1.15)*(NEEDLE?.75:1),col,col2,NEEDLE?2:lfy(0,r),q(.3,.5),.4)}
 /* a mass of leaf round c, rc wide and ry high, on the side of the crown that faces ne. As a painter blocks it in: the whole of it in the tone of
    its shade, then touches of the lit leaf over the side the sun is on, a broken one or two elsewhere, and the sun on its top. The lit touches lie
    toward the sun, so that they show from where the sun is seen to fall on it and are behind the mass from the other side */
 function lump(c,rc,ry,ne,alb,sv,B,bloom,silver){const r=Math.min(rc*.66,ry*1.05),sun=ne[0]*SUN[0]+ne[1]*SUN[1]+ne[2]*SUN[2];
- if(B.core){const dk=mix3(lit(alb,norm([ne[0]*.4-SUNH[0]*.6,.25,ne[2]*.4-SUNH[2]*.6]),sv*.5,c[1],.95),lit(alb,ne,sv,c[1],.9),.4+.45*clamp(sun,0,1));const a=R()*TAU,tl=q(.1,.45)*Math.min(1,ry/rc)**2,tx=Math.cos(a)*tl*rc,tz=Math.sin(a)*tl*rc;S(.5,[c[0]-tx,c[1]-ry*1.05,c[2]-tz],[c[0]+ne[0]*rc*.08,c[1]-ry*.05,c[2]+ne[2]*rc*.08],[c[0]+tx,c[1]+ry*.95,c[2]+tz],rc*2,dk,vary(mul(dk,1.12),.14),2,.3,.25)}
+ if(B.core){const dk=mix3(lit(alb,norm([ne[0]*.4-SUNH[0]*.6,.25,ne[2]*.4-SUNH[2]*.6]),sv*.5,c[1],.95),lit(alb,ne,sv,c[1],.9),.4+.45*clamp(sun,0,1));const a=R()*TAU,tl=q(.1,.45)*Math.min(1,ry/rc)**2,tx=Math.cos(a)*tl*rc,tz=Math.sin(a)*tl*rc;S(.5,[c[0]-tx,c[1]-ry*1.05,c[2]-tz],[c[0]+ne[0]*rc*.08,c[1]-ry*.05,c[2]+ne[2]*rc*.08],[c[0]+tx,c[1]+ry*.95,c[2]+tz],rc*2.05,dk,vary(mul(dk,1.12),.14),lfy(2,rc*2.05),.3,.25)}
  const nf=B.fine===undefined?3:B.fine;
  for(let i=0;i<B.dabs+nf;i++){const fine=i>=B.dabs,u=norm([ne[0]*1.1+q(-.9,.9)+SUNH[0]*.25,ne[1]*.6+q(-.75,.85),ne[2]*1.1+q(-.9,.9)+SUNH[2]*.25]);
   const k=fine?q(.8,1.05):q(.4,.85),p=[c[0]+u[0]*rc*k,c[1]+u[1]*ry*k,c[2]+u[2]*rc*k],n=norm([u[0]*.35+ne[0]*.8,u[1]*.35+ne[1]*.8+.12,u[2]*.35+ne[2]*.8]),low=n[1]<-.25;
-  const col=lit(alb,n,sv*(low?.6:1),p[1],q(.9,1.1)*(low?.82:1));touch(p,u,r*(fine?q(.4,.6):q(.85,1.15)),col,vary(mul(col,1.14),.16),B.droop,fine?3:1)}
+  const col=lit(alb,n,sv*(low?.6:1),p[1],q(.9,1.1)*(low?.82:1));
+  /* in leafage the two pigments lie fleck by fleck: leaf in the light and leaf in the shade of it (their mean is what a whole mark had) */
+  if(LEAF&&!NEEDLE)touch(p,u,r*(fine?q(.4,.6):q(.85,1.15)),mul(col,1.2),vary(mul(col,.92),.14),B.droop,fine?3:1);
+  else touch(p,u,r*(fine?q(.4,.6):q(.85,1.15)),col,vary(mul(col,1.14),.16),B.droop,fine?3:1)}
  if(sun>-.4)for(let i=0;i<B.lights;i++){const u=norm([SUNH[0]*.8+ne[0]*.4+q(-.35,.35),q(.45,.95),SUNH[2]*.8+ne[2]*.4+q(-.35,.35)]),p=[c[0]+u[0]*rc*q(.65,.92),c[1]+u[1]*ry*q(.65,.92),c[2]+u[2]*rc*q(.65,.92)];
   const col=lit(lighter(alb,silver),SUN,sv,p[1],q(.98,1.1));touch(p,u,r*q(.45,.65),col,mul(col,1.1),B.droop*.5)}
  if(bloom)for(let i=0;i<3;i++){const u=norm([ne[0]+q(-.8,.8),ne[1]+q(-.3,.9),ne[2]+q(-.8,.8)]),p=[c[0]+u[0]*rc*q(.6,.95),c[1]+u[1]*ry*q(.6,.95),c[2]+u[2]*rc*q(.6,.95)];
@@ -187,23 +199,27 @@ function broad(x,y,z,h,f,sv,den,B){NEEDLE=B.needle||0;const d=f.def,leaf=one(f.l
   for(let i=0;i<n;i++){const a=R()*TAU,o=h*q(.1,.2),y0=y+h*B.clear*q(.3,.75),ex=x+Math.cos(a)*o,ez=z+Math.sin(a)*o;
    S(1,[x,y0,z],[x+Math.cos(a)*o*.75,y0-h*.02,z+Math.sin(a)*o*.75],[ex,y-.4,ez],h*.012+.07,bk,mul(bk,1.3),1,.4)}}
  /* the limbs. A leader goes on up the middle and each mass hangs on a bough from it; else the trunk parts into main limbs, each mass on one */
- const hidden=bare||B.airy>.3?1:2.5;
+ const hidden=bare||B.airy>.3?1:2.5,svl=bare?sv:sv*.6;   /* in leaf the limbs stand in the shade of the crown */
+ /* where a bough ends in its mass a twig runs on from it to the leaf: seen near by, where the leaf has gaps (bare, the twigs of winter are painted with the mass) */
+ const sprig=(e,l)=>{if(bare)return;const bk=lit(d.trunk,[0,.4,0],svl,e[1]);{const u=norm([l.ne[0]+q(-.9,.9),q(-.1,.9),l.ne[2]+q(-.9,.9)]),k=q(.55,.85),t=[l.c[0]+u[0]*l.rc*k,l.c[1]+u[1]*l.ry*k,l.c[2]+u[2]*l.rc*k];
+  S(3,e,[(e[0]+t[0])/2,(e[1]+t[1])/2+l.ry*.12,(e[2]+t[2])/2],t,.05+l.rc*.035,bk,mul(bk,1.25),1,.45)}};
  if(B.lead){
   for(const l of L){if(l===L[0])continue;const s=near(l),src=s.lead,base=s.f,yb=clamp(l.c[1]-Math.tan(B.rise)*l.k*R0*.7,base[1],src[1]),tb=(yb-base[1])/Math.max(src[1]-base[1],.1),p=at(base,src,tb);
-   const e=at(p,l.c,.75);wood(l.t<.4?1:hidden,p,[(p[0]+e[0])/2,Math.max(p[1],e[1])+.15*l.rc*(B.droop>.3?1:.3),(p[2]+e[2])/2],e,s.w*.32*(1-tb*.5),d.trunk,sv)}}
+   const e=at(p,l.c,.75);wood(l.t<.4?1:hidden,p,[(p[0]+e[0])/2,Math.max(p[1],e[1])+.15*l.rc*(B.droop>.3?1:.3),(p[2]+e[2])/2],e,s.w*.32*(1-tb*.5),d.trunk,svl);sprig(e,l)}}
  else{const nM=Math.max(Math.min(B.limbs,N-1),B.stems),M=[];
   for(let j=0;j<nM;j++){const s=st[j%st.length],am=a0+(j+.5)*TAU/nM+q(-.3,.3),rr=R0*q(.3,.48),g=B.gnarl*R0*.25;
    const e=[s.f[0]+Math.cos(am)*rr,Math.min(s.f[1]+rr*Math.tan(B.rise),yf+D*.62),s.f[2]+Math.sin(am)*rr],m=[(s.f[0]+e[0])/2+q(-g,g),(s.f[1]+e[1])/2+q(-g,g)*.5,(s.f[2]+e[2])/2+q(-g,g)];
    wood(1,s.f,m,e,s.w*.62,d.trunk,sv);M.push({e,am,w:s.w*.62})}
   for(const l of L){let best=M[0],bd=9;for(const mm of M){const da=Math.abs(Math.atan2(Math.sin(l.a-mm.am),Math.cos(l.a-mm.am)));if(da<bd){bd=da;best=mm}}
-   const e=l===L[0]?at(st[0].f,l.c,.7):at(best.e,l.c,.72),src=l===L[0]?st[0].f:best.e,g=B.gnarl*l.rc*.3;
-   wood(hidden,src,[(src[0]+e[0])/2+q(-g,g),(src[1]+e[1])/2+q(-g,g),(src[2]+e[2])/2+q(-g,g)],e,best.w*.55,d.trunk,sv)}}
+   const e=l===L[0]?at(st[0].f,l.c,.7):at(best.e,l.c,.72),src=l===L[0]?st[0].f:best.e,g=B.gnarl*l.rc*.3,ln=Math.hypot(e[0]-src[0],e[1]-src[1],e[2]-src[2]),b=ln*.13;
+   /* a bough bends: up from its limb and over into its mass, and a little to one side */
+   wood(hidden,src,[(src[0]+e[0])/2+q(-g,g)+q(-b,b),(src[1]+e[1])/2+q(-g,g)+b*q(.4,1.2),(src[2]+e[2])/2+q(-g,g)+q(-b,b)],e,best.w*.5,d.trunk,svl);sprig(e,l)}}
  /* the crown: a dark heart for the whole of it, then mass on mass */
  const shd=k=>sv*(1-.35*den*(1-k));
  /* (three strokes, not one large one: before the lens a stroke fades out at some three times its size, and one the size of the crown would
     be gone from a tree twenty units away) */
  if(core)for(let i=0;i<3;i++){const a=a0+i*2.1+1,t=.28+i*.2,k=env(sh,t)*.3,c=[ax[0]+Math.cos(a)*R0*k,yf+D*t,ax[2]+Math.sin(a)*R0*k],w=R0*env(sh,t)*1.05,hh=D*.24;
-  const dk=lit(leaf,[-SUNH[0]*.5+Math.cos(a)*.3,.2,-SUNH[2]*.5+Math.sin(a)*.3],shd(t)*.6,c[1],.88);S(1,up(c,-hh),up(c,hh*.05),up(c,hh),w*1.6,dk,vary(mul(dk,1.12),.1),2,.35,.15)}
+  const dk=lit(leaf,[-SUNH[0]*.5+Math.cos(a)*.3,.2,-SUNH[2]*.5+Math.sin(a)*.3],shd(t)*.6,c[1],.88);S(1,up(c,-hh),up(c,hh*.05),up(c,hh),w*1.6,dk,vary(mul(dk,1.12),.1),lfy(2,w*1.6),.35,.15)}
  const lf=leaf&&vary(leaf,.14);
  for(const l of L){
   if(bare){twigs(1,at(ax,l.c,.75),l.rc*1.1,d.trunk,sv,5);if(bloom)lump(l.c,l.rc*.8,l.ry*.8,l.ne,bloom,shd(l.t),{...lb,core:0,dabs:3,lights:0,droop:0},null,false)}
@@ -228,28 +244,44 @@ function cloud(c,pr,th,a,alb,sv,B){const o=Math.hypot(c[0]-X0,c[2]-Z0)>.3?.6:.2,
  lump(c,pr,th,ne,vary(alb,.08),sv,{core:1,dabs:B.tufts,lights:1,droop:B.droop},null,false);
  if(W.snow)snowOn(c,pr,th,sv)}
 
-/* A SPRUCE, A FIR, A LARCH, A CEDAR: the dark cone of the whole, then the boughs on it, tier on tier, and the leader at the top */
-function spire(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),top=[x+q(-.015,.015)*h,y+h,z+q(-.015,.015)*h],r0=h*d.w*q(.9,1.15),n=d.tiers+Math.floor(R()*2),a0=R()*TAU;
+/* A SPRUCE, A FIR, A LARCH, A CEDAR: the dark of the whole, narrower than the boughs reach, then the boughs on it, tier on tier, and the leader at the top */
+function spire(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),top=[x+q(-.015,.015)*h,y+h,z+q(-.015,.015)*h],r0=h*d.w*B.cw*q(.9,1.15),n=d.tiers+Math.floor(R()*2)+B.more,a0=R()*TAU;
  wood(0,[x,y-.3,z],[x,y+h*(leaf?.1:.5),z],leaf?[x,y+h*Math.max(.2,B.foot+.06),z]:top,h*.03+.12,d.trunk,sv);
  if(!leaf){/* a larch in winter: bare boughs that climb a little */
   for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(B.foot+.04,.95,t),r=r0*(1-t*.85);for(let i=0;i<2;i++){const a=a0+k*2.4+i*Math.PI+q(-.4,.4),bk=lit(d.trunk,[0,.5,0],sv,yy,1.3);
    S(1,[x,yy,z],[x+Math.cos(a)*r*.5,yy+r*.12,z+Math.sin(a)*r*.5],[x+Math.cos(a)*r,yy-r*.05,z+Math.sin(a)*r],.07+h*.004,bk,mul(bk,1.3),1,.5)}}
   return}
- /* the body: one dark stroke, broad at the foot and pointed at the top */
- {const dk=lit(leaf,[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*(.55-.2*den),y+h*.5,.8);S(0,[x,y+h*B.foot,z],[x,y+h*(.5+B.foot*.4),z],[top[0],y+h*1.02,top[2]],r0*(B.airy?1:2.1),B.airy?lit(d.trunk,[0,.3,0],sv,y+h*.5):dk,vary(mul(dk,1.2),.15),1,B.airy?.7:.3,.15)}
- for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(B.foot+.04,.92,t),r=r0*(1-t*.84)*q(.85,1.12),m=t<.5?4:3,shd=sv*(1-.45*den*(1-t));
+ const lf=(sh,w)=>leafage(sh,w,B.leaf),two=c=>[mul(c,1.18),vary(mul(c,.9),.16)];
+ /* how wide the tree is at t of its crown's height */
+ const pf=t=>B.dome?(t<.22?.72+.28*t/.22:Math.sqrt(Math.max(0,1-((t-.22)/.82)**2))):B.blunt+(1-B.blunt)*Math.pow(1-t,B.pw);
+ /* the body: one dark stroke, broad at the foot and pointed at the top (a dome's is widest above its foot); its rim is broken, as needles are */
+ {const dk=lit(leaf,[-SUNH[0]*.5,.25,-SUNH[2]*.5],sv*(.55-.2*den),y+h*.5,.8),w=r0*(B.airy?1:B.dome?1.75:1.6);
+  S(0,[x,y+h*(B.foot-(B.dome?.06:0)),z],[x,y+h*(.5+B.foot*.4),z],[top[0],y+h*(B.dome?1:1.02),top[2]],w,B.airy?lit(d.trunk,[0,.3,0],sv,y+h*.5):dk,vary(mul(dk,1.2),.15),B.airy?1:lf(B.dome?2:1,w*.5),B.airy?.7:.3,.15)}
+ for(let k=0;k<n;k++){const t=k/(n-1),yy=y+h*lerp(B.foot+.04,.93,t),r=r0*pf(t)*q(.88,1.1),m=B.tuft?5:t<.5?4:3,shd=sv*(1-.45*den*(1-t));
+  /* low boughs hang most; toward the top they stand more and more upward */
+  const hang=lerp(1.15,.35,t),lift=t*.32;
   for(let i=0;i<m;i++){const a=a0+k*1.9+i/m*TAU+q(-.3,.3),dx=Math.cos(a),dz=Math.sin(a),f2=dx*SUNH[0]+dz*SUNH[2],col=lit(leaf,[dx*.75,.5,dz*.75],shd,yy,q(.84,1.16));
-   const s=[x+dx*r*.1,yy+r*.3,z+dz*r*.1],mm=[x+dx*r*.6,yy+r*(.12+B.up*.5),z+dz*r*.6],e=[x+dx*r*.98,yy-r*B.droop+r*B.up,z+dz*r*.98];
-   if(B.tuft){S(1,s,mm,e,r*B.bough,col,vary(mul(col,1.2),.2),2,.55,.25);const tc=lit(leaf,[dx*.6,.7,dz*.6],shd,yy,q(.95,1.15));S(1,up(e,-r*.2),up(e,r*.02),up(e,r*.22),r*.55,tc,mul(tc,1.12),3,.4,.25)}
-   else S(1,s,mm,e,r*B.bough,col,vary(mul(col,1.2),.2),B.airy?2:0,.55,.25);
+   if(B.tuft){/* a tuft on the skin of the crown: a round touch laid up along it, the sun on those that face it, snow on its top */
+    const u=norm([dx*.8,.45,dz*.8]),p=[x+dx*r*.8,yy+r*.1,z+dz*r*.8],rr=r*q(.42,.56),c2=two(col);
+    S(1,[p[0]-dx*rr*.2,p[1]-rr*.55,p[2]-dz*rr*.2],[p[0]+u[0]*rr*.25,p[1],p[2]+u[2]*rr*.25],[p[0]-dx*rr*.3,p[1]+rr*.55,p[2]-dz*rr*.3],rr*1.05,c2[0],c2[1],lf(0,rr),.45,.25);
+    if(f2>.2){const lc=lit(lighter(leaf),[dx*.5,.85,dz*.5],shd,yy,q(1,1.12)),o=rr*.18;S(1,[p[0]+dx*o,p[1]+rr*.05,p[2]+dz*o],[p[0]+dx*o*1.4,p[1]+rr*.3,p[2]+dz*o*1.4],[p[0]-dx*rr*.1,p[1]+rr*.55,p[2]-dz*rr*.1],rr*.5,lc,mul(lc,1.1),lf(0,rr*.5),.5,.3)}
+    if(W.snow&&(i+k)%3){const sn=lit(SNOWC,[dx*.4,.9,dz*.4],shd,yy),sx=-dz*rr*.42,sz=dx*rr*.42,q0=[p[0]-dx*rr*.12,p[1]+rr*.5,p[2]-dz*rr*.12];S(1,[q0[0]-sx,q0[1]-rr*.1,q0[2]-sz],up(q0,rr*.08),[q0[0]+sx,q0[1]-rr*.1,q0[2]+sz],rr*.4,sn,mul(sn,1.1),2,.5)}
+    continue}
+   /* a bough: from the leader out, through where it hangs lowest, to its tip */
+   const s=[x+dx*r*.06,yy+r*(.2+lift*.3),z+dz*r*.06],mm=[x+dx*r*.58,yy+r*(.14-B.sag*hang+lift*.8),z+dz*r*.58],e=[x+dx*r*1.02,yy+r*(lift*1.5-B.tip*hang),z+dz*r*1.02],bw=r*B.bough,c2=two(col);
+   const on=u=>{const v=1-u;return[s[0]*v*v+mm[0]*2*u*v+e[0]*u*u,s[1]*v*v+mm[1]*2*u*v+e[1]*u*u,s[2]*v*v+mm[2]*2*u*v+e[2]*u*u]};
+   S(1,s,mm,e,bw,B.airy?col:c2[0],B.airy?vary(mul(col,1.2),.2):c2[1],lf(B.fan?0:2,bw),.55,.25);
    /* the sun along the top of a bough that faces it */
-   if(f2>.25){const lc=lit(lighter(leaf),[dx*.5,.85,dz*.5],shd,yy,q(1,1.12));S(1,[x+dx*r*.35,yy+r*(.28+B.up*.3),z+dz*r*.35],[x+dx*r*.65,yy+r*(.18+B.up*.6),z+dz*r*.65],[x+dx*r*.9,yy-r*B.droop*.7+r*B.up+r*.06,z+dz*r*.9],r*B.bough*.4,lc,mul(lc,1.1),2,.5,.3)}
+   if(f2>.25){const lc=lit(lighter(leaf),[dx*.5,.85,dz*.5],shd,yy,q(1,1.12));S(1,up(on(.3),r*.07),up(on(.62),r*.09),up(on(.94),r*.04),bw*.42,lc,mul(lc,1.1),lf(2,bw*.42),.5,.3)}
    /* a Norway spruce's twigs hang in curtains under its boughs */
-   if(B.curtain&&t<.75&&i%2===0){const cc=lit(leaf,[dx*.6,.1,dz*.6],shd*.8,yy,.85),p=[x+dx*r*.62,yy+r*.02,z+dz*r*.62];S(2,p,up(p,-r*.28),up(p,-r*.58),r*.24,cc,mul(cc,1.15),2,.5,.3)}
-   if(W.snow&&i%2===0){const sn=lit(SNOWC,[dx*.4,.9,dz*.4],shd,yy);S(1,[x+dx*r*.1,yy+r*.44,z+dz*r*.1],[x+dx*r*.5,yy+r*(.32+B.up*.5),z+dz*r*.5],[x+dx*r*.85,yy-r*B.droop*.25+r*B.up,z+dz*r*.85],r*.4,sn,mul(sn,1.1),2,.5)}}}
- /* the leader: a hinoki's nods */
- const col=lit(leaf,[SUNH[0]*.5,.7,SUNH[2]*.5],sv,y+h),na=R()*TAU,tip=B.nod?[top[0]+Math.cos(na)*h*.04,y+h*.99,top[2]+Math.sin(na)*h*.04]:[top[0],y+h*1.03,top[2]];
- S(0,[x,y+h*.84,z],[top[0],y+h*.94,top[2]],tip,r0*.3,col,mul(col,1.2),2,.4)}
+   if(B.curtain&&t<.75&&i%2===0){const cc=lit(leaf,[dx*.6,.1,dz*.6],shd*.8,yy,.85),p=on(.62);S(2,p,up(p,-r*.24),up(p,-r*.5),r*.2,cc,mul(cc,1.15),lf(2,r*.2),.5,.3)}
+   /* snow lies along the boughs of a tier: a band across them, round the tree, so that it is a line from every side and not a dot on a bough that points at the eye */
+   if(W.snow&&(i+k)%3){const sn=lit(SNOWC,[dx*.4,.9,dz*.4],shd,yy),c=on(.6),g=.6,ys=c[1]+r*.12,o=r*.62;
+    S(1,[x+Math.cos(a-g)*o,ys,z+Math.sin(a-g)*o],[x+dx*r*.95,ys-r*(B.tip-B.sag)*.2,z+dz*r*.95],[x+Math.cos(a+g)*o,ys,z+Math.sin(a+g)*o],r*.2+.05,sn,mul(sn,1.1),2,.5)}}}
+ /* the leader: a slim spike (a dome has none: its top is tufts); a hinoki's nods */
+ const col=lit(leaf,[SUNH[0]*.5,.7,SUNH[2]*.5],sv,y+h),na=R()*TAU,tip=B.nod?[top[0]+Math.cos(na)*h*.045,y+h*.985,top[2]+Math.sin(na)*h*.045]:[top[0],y+h*1.03,top[2]];
+ if(B.dome){const rr=r0*.36,c2=two(col);S(0,[top[0]-rr*.5,y+h*.95,top[2]],[top[0],y+h*1.01,top[2]],[top[0]+rr*.5,y+h*.95,top[2]],rr*1.1,c2[0],c2[1],lf(0,rr),.4)}
+ else S(0,[x,y+h*.8,z],[top[0],y+h*.93,top[2]],tip,r0*(B.nod?.26:.2),col,mul(col,1.2),1,.4)}
 
 /* AN UMBRELLA THORN: stems that fork into crooked limbs, and over them one flat crown, or a few level layers */
 function umbrella(x,y,z,h,f,sv,den,B){const d=f.def,leaf=one(f.leaf),R0=h*d.w*B.cw*q(.85,1.1),la=R()*TAU,ln=q(.05,.18)*h,cx=x+Math.cos(la)*ln,cz=z+Math.sin(la)*ln,tw=h*.045+.14;
@@ -293,12 +325,12 @@ export function crownFoot(d){const B=frame(d);if(!B)return null;
  if(B.kind==='baobab')return[.55,.34];if(B.kind==='umbrella')return[.62,.06];if(B.kind==='pine')return[B.clear,.04];if(B.kind==='spire')return[B.foot,.03];
  return[Math.max(.04,1-B.deep*1.04),.045*B.tw*(B.stems>1?1.6:1)]}
 /* the same hand lent on to shrubs.js, for the plants that carry no crown on a trunk: the brush and dice of flora.js, the plant's foot and
-   height, how far its top sways, and whether its leaf is needles */
-export function hand(brush,rnd,x,y,z,h,sw,needle=0){ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;SW=sw;NEEDLE=needle}
+   height, how far its top sways, whether its leaf is needles, and how large a spray of its leaves is (none: its marks are whole) */
+export function hand(brush,rnd,x,y,z,h,sw,needle=0,leaf=0){ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;SW=sw;NEEDLE=needle;LEAF=leaf}
 export const needles=v=>{NEEDLE=v};
 export {S,wood,twigs,snowOn,lump,touch,lighter};
 /* paint a tree with a crown at (x, y, z), h high, with the brush of flora.js. Gives false where this file does not paint that kind */
-export function tree(brush,rnd,x,y,z,h,f,sv,den){const B=frame(f.def);if(!B)return false;ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;NEEDLE=0;
+export function tree(brush,rnd,x,y,z,h,f,sv,den){const B=frame(f.def);if(!B)return false;ps=brush;R=rnd;X0=x;Y0=y;Z0=z;HT=h;NEEDLE=0;LEAF=B.kind==='pine'||B.kind==='spire'?0:B.leaf||.32;
  SW=h*(B.kind==='spire'?.01:B.kind==='pine'?.01:B.kind==='umbrella'?.008:B.kind==='baobab'?.004:.012);
  if(B.kind==='pine')pine(x,y,z,h,f,sv,den,B);else if(B.kind==='spire')spire(x,y,z,h,f,sv,den,B);else if(B.kind==='umbrella')umbrella(x,y,z,h,f,sv,den,B);
  else if(B.kind==='baobab')baobab(x,y,z,h,f,sv);else broad(x,y,z,h,f,sv,den,B);
