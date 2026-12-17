@@ -37,7 +37,7 @@ carried below the back, heavy front and light quarters). Those few traits are th
 
 ## 2. A line-up before anything else
 
-Nothing can be judged one animal at a time in tall grass. `PW.census.parade(keys, x, z, {walk, graze, live, rad, gap})` in
+Nothing can be judged one animal at a time in tall grass. `PW.census.parade(keys, x, z, {walk, graze, sit, live, rad, gap})` in
 `fauna.js` stands named kinds in a row in place of the world's animals. It knows the four-legged ones only: **extend it to the
 family you are about to rework first**, with what that family needs (waders in shallow water, fish at a depth, birds on a
 circle, trees in a row). Use a world where nothing hides them: a tundra plain in summer for the ground
@@ -45,6 +45,17 @@ circle, trees in a row). Use a world where nothing hides them: a tundra plain in
 
 Look at every build: from the side, three-quarters, the front and above; standing, moving (several frames across one stride or
 beat) and feeding; and at three sizes, since most of the time it is small: through the lens, at 45 units, at 130.
+
+`tools/sheet.js` makes that into labelled sheets, in the pane (since step 27, 2026-12-17): `const S=await import('/tools/sheet.js')`, then
+`S.sheet(name, keys, x, z, {h})` gives for each kind a row: from the side and from before at 250 px, both at 60 px, and three-quarters at 120,
+each kind standing alone; `{sit:1, sec:5}` for the kinds that sit up; `S.strip(name, key, x, z, {n})` the frames of one stride; `S.poses(name, key, x, z)`
+one kind from six sides. Take the same sheets before the first change and after the last: that pair is what the owner gets. **Put a kind that
+was not touched on every sheet** (a lion beside the lynx): a fault in what all builds share shows there first (step 27 lost every head that way for
+one commit, and saw it only when a muskox had none).
+
+What the sheets of step 27 taught about a head: a stroke faces the eye, so one that lies across the head is a sliver from beside it and a disc
+from before it, and a soft dab wider than long reads as a ring (the "tube snout"). A head is a skull and a muzzle along it, and what lies
+across (`HEAD` in `beasts.js`) is lifted and faded in by how far the eye is before it (`FRN`).
 
 ## 3. A file for the family, a frame for each build
 

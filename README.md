@@ -107,7 +107,8 @@ A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
 sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.
 The herds that stay graze where they have scraped the snow away with a
-hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. Waders stalk through the
+hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. A hare crouches over its long hind legs, hops, and sits up to look about, the mountain hare white in winter; a marmot sits bolt upright on
+its haunches; macaques and baboons sit down where they rest, hands on their knees. Waders stalk through the
 shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
 their kind does and steer like boats: swans and dabbling ducks tip up, their tails in the air, divers, loons, grebes and coots go
