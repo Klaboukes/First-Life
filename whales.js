@@ -257,7 +257,11 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,ns=B.ns,dark=mul(cs,.5
   if(d.chin){const c=C(d.chin,Ls);ID=52;side(K(.02,-.3,0,.07,-.38,0,.14,-.34,0,D*.28,c,mul(c,.95),2,.3,.006,nb),.07)}}
  else if(h==='box'){/* the sperm whale's box: square from the side, a flat face from ahead, the narrow jaw under it with its pale lips */
   ID=50;side(K(-.005,.04,0,.15,.06,0,.32,.05,0,D*1.02,cs,cu,0,.25,.002,nb),.15);
-  {const o=nb*smooth(.3,.7,Math.abs(nw(0,1,0,0))),ww=hw(B,.2,D)*2.1;ID=51;across(K(.004,-.46,0,0,.01,0,.004,.48,0,ww,cu,cs,0,.25,.004,o),0);ID=58;across(K(.004,.46,0,0,0,0,.004,-.44,0,ww*.9,cs,cu,0,.25,.005,o),0)}
+  {const o=nb*smooth(.3,.7,Math.abs(nw(0,1,0,0))),ww=hw(B,.2,D)*2.1;ID=51;across(K(.004,-.46,0,0,.01,0,.004,.48,0,ww,cu,cs,0,.25,.004,o),0);ID=58;across(K(.004,.46,0,0,0,0,.004,-.44,0,ww*.9,cs,cu,0,.25,.005,o),0);
+   /* its corners: the crown and the underside of the box each a firm mass across the face, where the ends of the strokes down it frayed */
+   ID=59;across(K(.004,.37,-ww*.36,0,.41,0,.004,.37,ww*.36,D*.24,cu,ct,2,.25,.0055,o),0);ID=61;across(K(.004,-.36,-ww*.33,0,-.39,0,.004,-.36,ww*.33,D*.2,cs,cs,2,.25,.0055,o),0)}
+  /* and from the side the face is flat: one stroke down it */
+  ID=62;side(K(.014,-.37,0,.008,.03,0,.014,.43,0,S*.05,cs,cu,0,.25,.0025,nb),.01);
   ID=52;flat(K(.0,.42,0,.15,.47,0,.3,.45,0,w0*1.8,ct,cu,0,.3,.004,nb*smooth(.2,.5,Math.abs(nw(.15,0,1,0)))),.15);
   ID=53;side(K(.06,-.44,0,.16,-.47,0,.27,-.42,0,D*.09,mix3(cb,GLINT,.4),cb,1,.35,.006,nb),.16);
   if(n1>0)for(let k=0;k<4;k++){const u=.36+k*.06;ID=54+k;side(K(u,.3,0,u+.012,0,0,u,-.3,0,S*.008,mul(cs,.8),mul(cs,.8),1,.45,.006,n1*.7),u)}}
