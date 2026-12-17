@@ -319,6 +319,8 @@ are really painted, its middle in the picture, for three seconds at the least), 
 | The lens | 0.20 a second | 0.20 | 0.25 |
 | From the click until it first stands at 60 px | plants 20 s (nine of ten within 35), animals 36 (62), the longest 181 | back on the loop after some 60 to 85 s in all | |
 
+A click on the name the eye is looking at takes it on to another of that kind (step 36: another group, another plant, or another animal of a herd that stands; a school, a flock or a pod that is the only one keeps the eye, which then stays longer). It goes the same way as a click on another name during a look; on the savanna 30 and the reef 14, every name clicked twice: 45 of 47 went on, none lost its link, speed 7.4, acceleration 1.7, turn 7.1, lens 0.20 at the most.
+
 Of 1677 names 1654 could be clicked; 23 not: birds in the air, all but two of them. Of the 1654, two found nothing when they were clicked and one (an ibis far off) came to 55 px; seven reached 60 px for two to three
 and a half seconds only (birds, whales). A name may stand for two kinds (lesser flamingo, white stork, fin whale: on the ground or in the water, and in the air or the deep). Whatever is changed here: look for a value that is not a
 number after hundreds of visits with keys pressed in between; the eye never finds its way back from one.
@@ -348,6 +350,10 @@ the window's full resolution, and the result comes into the window's title, whic
 A Firefox window is seldom the whole screen: add `&mp=2.07` to measure at the pixels of a 1920x1080 screen whatever the window's size
 (`mp=1.5` is the size the page had there before 2026-12-15, when it was held to 1.5 megapixels). Run one bench at a time, and nothing in
 the pane meanwhile: they share the GPU. Each run opens a window of its own; the title of the one that ran last says `mp=` when it was given.
+
+**A covered window.** Firefox on Windows stops painting a window that another one covers, and the bench then never ends. A profile whose `user.js` has
+`user_pref("widget.windows.window_occlusion_tracking.enabled", false);` goes on painting when covered (start Firefox with `-no-remote -profile <folder> -new-instance`; steps 30 to 36 of the sweep ran all their benches so, in one
+shared profile). The bench itself was left as it is (step 36). A window that is minimised still stops. A world may be asked for twice (`seeds=29,29`, since step 36): each page gets an address of its own.
 
 **To compare two versions, add `&still=1`** (since step 28): the eye stays where the world begins, the same picture in every run (a `=` after the seed in the title says so). Left to itself the eye goes to its own
 looks by its own dice (step 26), the picture after 40 seconds is another each time, and with it the frame: in step 28 one version gave the mangrove 5.4 and 9.8 ms in two runs. Take the versions in turn, a few runs
