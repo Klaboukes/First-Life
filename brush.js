@@ -9,7 +9,8 @@ export const NF=32;   /* numbers per stroke */
    16-18 pigment two, 19 dryness | 20-22 the surface it lies on (none: it faces the eye), 23 opacity
    24, 25 sway of the two ends, 26 light coming through, 27 glows (less haze) | 28 rank (RANK: the order in which a far plant lets its strokes go), 29 how much broader it grows then | 30, 31 (HERB, low growth) from how far
    off it comes in, how much further than the rest it shows
-   shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light */
+   shape: 0 flat brush, 1 flick (loaded start, pointed end), 2 leaf (pointed both ends), 3 dab, 4 soft glaze, 5 soft round light.
+   A fraction on 0, 1 or 2 (under .45) makes the mark leafage: its paint lies in flecks, a hundred times the fraction of them across its width (leafage below, leafy in the shader) */
 export function layer(max){return{a:new Float32Array(max*NF),n:0,max}}
 export function room(L,n){if(L.n+n<=L.max)return;let m=L.max;while(m<L.n+n)m=Math.ceil(m*1.6)+64;const a=new Float32Array(m*NF);a.set(L.a.subarray(0,L.n*NF));L.a=a;L.max=m}
 let SEEDN=0;
@@ -25,6 +26,8 @@ export function put(L,x0,y0,z0,xm,ym,zm,x2,y2,z2,w,c1,c2,shape,birth,dry,op,seed
  a[i+20]=0;a[i+21]=0;a[i+22]=0;a[i+23]=op===undefined?1:op;
  a[i+24]=0;a[i+25]=0;a[i+26]=0;a[i+27]=0;a[i+28]=0;a[i+29]=0;a[i+30]=0;a[i+31]=0;return i}
 /* the extras, set on the stroke that put() just returned */
+/* the shape of a mark of leafage w wide whose flecks are leaf across (the same units): what a leaf or a spray of leaves is to a crown */
+export const leafage=(shape,w,leaf)=>shape+Math.min(.44,Math.max(.02,w/leaf*.01));
 export const lie=(L,i,n)=>{const a=L.a;a[i+20]=n[0];a[i+21]=n[1];a[i+22]=n[2]};
 export const more=(L,i,s0,s2,trans,glow)=>{const a=L.a;a[i+24]=s0||0;a[i+25]=s2||0;a[i+26]=trans||0;a[i+27]=glow||0};
 
@@ -44,7 +47,7 @@ export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},
  /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
     uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
     uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light */
- uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},
+ uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
@@ -133,7 +136,7 @@ uniform sampler2D tRefl;uniform float uRipple;uniform vec2 uLod;
 #ifdef RANK
 uniform vec4 uRank;
 #endif
-out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;
+out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;out float vPf;
 #ifdef LENS
 flat out float vLens;
 #endif
@@ -222,7 +225,7 @@ void main(){
 #ifdef LENS
  /* before the lens a mark fades: from the eye to the nearest point of it is less than some three times its own size, so that a branch or a wing
     that passes close by never hangs across the picture. It does not turn see-through but runs dry, in the fragment shader */
- {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab));vLens=smoothstep(LENS*(.35+.55*r),LENS*(1.2+2.6*r),distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
+ {vec3 ab=B-A,e=cameraPosition-A;float r=sqrt(w*length(ab))*(fract(shape)>.004?.6:1.);vLens=smoothstep(LENS*(.35+.55*r),LENS*(1.2+2.6*r),distance(e,ab*clamp(dot(e,ab)/max(dot(ab,ab),1e-6),0.,1.)));
  if(vLens<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}}
 #endif
 #ifdef RANK
@@ -276,11 +279,13 @@ void main(){
  float ppu=uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),k=max(1.,float(MINPX)/max(w*ppu,1e-4));
  if(op<=.004){gl_Position=vec4(2.,2.,2.,1.);return;}
  w*=k;op/=k;vPx=w*ppu;
- p+=sd*(position.y*w*.5*prof(t,shape));
+ float pf=prof(t,shape);p+=sd*(position.y*w*.5*pf);
  vY=uSea+(p.y-uSea)*uMirror;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  float front=(uTime-birth)/dur;
- vUV=vec2(position.y,t);vC1=c1;vC2=c2;vOld=old;
+ /* across the mark not from -1 to 1 but by how wide it is here, and that width beside it: both run straight over each piece of the ribbon, and the brush divides them. A mark that narrows (a leaf, a flick) had its
+    bristles and its rim in zigzags, piece by piece: -1 to 1 does not run straight over a piece whose two ends differ in width */
+ vUV=vec2(position.y*pf,t);vPf=pf;vC1=c1;vC2=c2;vOld=old;
 #ifdef FORM
  /* which way the mark runs on the picture, for the light on a rounded body */
  vF=vec2(dot((viewMatrix*vec4(sd,0.)).xy,vec2(-.35,.94)),dot((viewMatrix*vec4(tg,0.)).xy,vec2(-.35,.94)));
@@ -290,20 +295,31 @@ void main(){
 
 const FS=/* glsl */`
 layout(location=0) out highp vec4 oCol;
-uniform float uRelief;
-in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;flat in vec4 vQ;flat in float vPx;in float vY;
+uniform float uRelief;uniform vec4 uLeaf;
+in vec2 vUV;flat in vec3 vC1;flat in vec3 vC2;flat in vec3 vOld;flat in vec4 vP;flat in vec4 vQ;flat in float vPx;in float vY;in float vPf;
 #ifdef LENS
 flat in float vLens;
 #endif
 #ifdef FORM
 in vec2 vF;
 #endif
+/* leafage: a mark whose paint is broken into flecks, as a loaded brush dabbed on end leaves them. Close together in the middle of the mark, loose toward its rim, where what is behind shows between
+   them: the leaves at the edge of a mass, and the sky holes in it. lf: the fraction of its shape, a hundredth of how many flecks lie across its width. Far off, where a fleck is smaller than a pixel,
+   the mark is whole, a little narrower and soft at its rim (uLeaf: between which sizes of a fleck, in pixels; how sharp a fleck's edge is; how much coarser the noise is looked at, so that a fleck has
+   no parts of a pixel or two): so a far crown is a mass, a near one leaves, and nothing changes at one step between them. A fleck has no body that catches the light: its rim would be a line of one pixel.
+   Every value is held: on a sliver of a triangle U and v may lie far outside the stroke, and then d is far below 0 and the rim's share is all that is left */
+/* n: the grain. Such a mark takes its two looks at the noise as wide as its flecks and half as wide (LEAFQ), in place of the bristles and the broad unevenness, so a fleck costs no more than a bristle;
+   d: how far inside the mark, from its sides (U runs to pf, its width here) and from its two ends, in half-widths */
+#define LEAFQ(U,v,asp,lf) (vec2((U)*.62,(v)*(asp))*((lf)*12.5))
+float leafy(float n,float U,float pf,float v,float asp,float lf){float d=min(pf-abs(U),min(v,1.-v)*asp*2.);
+ /* a fleck of a few pixels would come and go as the eye moves: as its flecks come under uLeaf.y pixels the mark goes over into a whole one with a soft rim, which it is at uLeaf.x */
+ return mix(smoothstep(.1,.32,d),smoothstep(-uLeaf.z,uLeaf.z,n-mix(.86,.37,smoothstep(0.,.45,d))),smoothstep(uLeaf.x,uLeaf.y,vPx/(lf*100.)));}
 #ifdef FINE
 /* how thick the paint lies at (u, v) of this stroke: the same sum as a, fr and h in main below; change one and the other must follow */
-float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a;vec4 nb=texture(tNoise,vec2(u*.31,v*asp*.035)+so),nw=texture(tNoise,vec2(u*.1,v*asp*.1)+so.yx);
+float bodyAt(float u,float v,vec2 so){float asp=vP.x,shape=vQ.x,e=1.-abs(u),a,lf=shape<2.5?fract(shape):0.;vec4 nb=texture(tNoise,(lf>.004?LEAFQ(u*vPf,v,asp,lf):vec2(u*.31,v*asp*.035))+so,lf>.004?uLeaf.w:0.),nw=texture(tNoise,(lf>.004?LEAFQ(u*vPf,v,asp,lf)*2.1+.37:vec2(u*.1,v*asp*.1))+so.yx,lf>.004?uLeaf.w:0.);
  if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
  else if(shape>2.5)a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);
- else{a=smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-vQ.y*(.2+.8*smoothstep(.1,1.,v));
+ else{a=lf>.004?leafy(nb.a*.62+nw.r*.38,u*vPf,vPf,v,asp,lf):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);float ds=v*asp*2.,de=(1.-v)*asp*2.,load=1.-vQ.y*(.2+.8*smoothstep(.1,1.,v));
   if(shape<.5){a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);load-=smoothstep(1.8,0.,de)*.55;}
 #ifdef LENS
   load=mix(-.3,load,vLens);
@@ -321,7 +337,7 @@ void main(){
  /* a bird on the water: what lies under the surface is not seen, so its body meets the water in one line */
  if(uMirror>0.&&vY<uSea)discard;
 #endif
- float u=vUV.x,v=vUV.y,asp=vP.x,seed=vP.y,front=vP.z,wet=vP.w,shape=vQ.x,dry=vQ.y,op=vQ.z;
+ float u=clamp(vUV.x/max(vPf,1e-3),-8.,8.),v=vUV.y,asp=vP.x,seed=vP.y,front=vP.z,wet=vP.w,shape=vQ.x,dry=vQ.y,op=vQ.z;
  /* a stroke that is still to come shows nothing, unless it has an old colour: that one stays until the brush passes */
  if(op<=0.||(front<=0.&&vQ.w<.5))discard;
  if(shape>4.5){vec2 q=vec2(u,v*2.-1.);float g=max(exp(-dot(q,q)*3.6)-.027,0.)*op*clamp(front,0.,1.);
@@ -332,14 +348,15 @@ void main(){
 #endif
   return;}
  vec2 so=vec2(fract(seed*13.71),fract(seed*7.33));
- vec4 nb=texture(tNoise,vec2(u*.31,v*asp*.035)+so);       /* bristles: fine across the stroke, drawn out along it */
- vec4 nw=texture(tNoise,vec2(u*.1,v*asp*.1)+so.yx);        /* broad unevenness */
+ float lf=shape<2.5?fract(shape):0.,U=clamp(vUV.x,-8.,8.);
+ vec4 nb=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf):vec2(u*.31,v*asp*.035))+so,lf>.004?uLeaf.w:0.);       /* bristles: fine across the stroke, drawn out along it; in leafage the grain of its flecks */
+ vec4 nw=texture(tNoise,(lf>.004?LEAFQ(U,v,asp,lf)*2.1+.37:vec2(u*.1,v*asp*.1))+so.yx,lf>.004?uLeaf.w:0.);        /* broad unevenness; in leafage a finer grain */
  float a,e=1.-abs(u);
  /* clamped: on a sliver of a triangle seen edge-on, u and v at a sample can lie far outside the stroke */
  if(shape>3.5){a=clamp(1.-u*u,0.,1.)*clamp(sin(3.14159*v),0.,1.);a*=a*(.5+nw.r);}
  else if(shape>2.5){a=smoothstep(1.,.7,length(vec2(u,v*2.-1.))+(nw.r-.5)*.34+(nb.r-.5)*.1);}
  else{
-  a=smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);
+  a=lf>.004?leafy(nb.a*.62+nw.r*.38,U,vPf,v,asp,lf):smoothstep(0.,.3,e+(nw.g-.5)*.36+(nb.r-.5)*.22);
   float ds=v*asp*2.,de=(1.-v)*asp*2.;
   if(shape<.5)a*=smoothstep(1.03,.8,length(vec2(u,1.-min(ds,1.)))+(nw.b-.5)*.24);
   /* the brush runs out of paint: toward the end only the fuller bristles still mark */
@@ -369,7 +386,7 @@ void main(){
 #else
  float slope=dot(vec2(dFdx(h),dFdy(h)),vec2(.6,-.8));
 #endif
- float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);
+ float rel=clamp(slope*uRelief,-.3,.34)*smoothstep(5.,22.,px);if(lf>.004)rel=0.;
  col*=1.+rel;col+=wet*smoothstep(.1,.3,rel)*.22*(col+uGlint);
 #ifdef FORM
  /* a body, not a cut-out: lighter where the mark turns up to the light, darker underneath */
