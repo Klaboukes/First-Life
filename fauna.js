@@ -202,8 +202,8 @@ function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFr
   /* what shows of it under the water, out to 330; what the water takes, out to 220; the splash of a leap */
   if(dist<330)shade(WL,op*(1-smooth(260,330,dist)),BT,a,d,time);
   if(dist<220||a.spl.length){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1),hor=mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6));
-   if(dist<220)water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,hor);
-   if(a.spl.length)splash(PL,dist<260?WL:null,op,BT,a,d,time,hor)}
+   if(dist<220)water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,hor,G.list);
+   if(a.spl.length)splash(PL,dist<260?WL:null,op,BT,a,d,time,hor,G.list)}
   if(a.top<=SEA)continue;mark(x,SEA,z,L,L*B.deep*2);cetacean(KL,op,BT,a,d,time)}}
 
 /* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it

@@ -322,18 +322,23 @@ export function blows(Bl,op,bt,a,d,time,wind){const B=frame(d);if(!a.blows||!a.b
 /* WHAT THE WATER TAKES: where the body breaks the surface a pale line round it, and where the tail went down a smooth patch that spreads and
    is gone in twenty seconds. Wl lies on the water, and is not in its mirror */
 const UPN=[0,1,0];
-export function water(Wl,op,bt,a,d,time,hor){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,U=a.U;
+/* A POD'S PATCHES DO NOT ADD UP: eight dolphins that go down in one place would leave eight patches of foam, one on the other, a grey blot wider than any of them
+   (found in step 29). So each patch is as much fainter as the pod's other patches lie on it (list: 'marks' or 'spl'; E how strong one is at an age, R how wide):
+   where they all lie in one place together they are as strong as one. One alone keeps what it had, and nothing jumps: a new patch counts from nothing, as it shows */
+const ME=age=>age<0||age>20?0:smooth(0,1,age)*(1-age/20),MR=(m,age)=>m.r*(1+age*.06),PFE=age=>age<=0||age>2.2?0:smooth(0,.22,age)*(1-smooth(.7,2.1,age)),PFR=(s,age)=>(.45+1.15*smooth(0,1.5,age))*s.k;
+function share(pod,list,E,R,x,z,r,time){let n=0;if(pod)for(const b of pod)for(const q of b[list]){const age=time-q.t,e=E(age);if(e>0)n+=e*(1-smooth(.35,1,Math.hypot(q.x-x,q.z-z)/(r+R(q,age))))}return Math.max(1,n)}
+export function water(Wl,op,bt,a,d,time,hor,pod){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,U=a.U;
  const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.45));let id=0;
  const W=(x0,z0,x1,z1,x2,z2,w,c,o)=>{if(o<=.004)return;const i=put(Wl,x0,SEA+.015,z0,x1,SEA+.015,z1,x2,SEA+.015,z2,w,c,c,4,bt,.3,op*o,(a.sd+(id++)*.0613)%1);lie(Wl,i,UPN)};
  if(a.top>SEA){let i0=-1,i1=-1;for(let i=0;i<=N;i++){const y=P[i*3+1],h=hd(B,i/N)*D*Math.abs(U[i*3+1]);if(y+h>SEA&&y-h<SEA){if(i0<0)i0=i;i1=i}}
   if(i0>=0){const im=(i0+i1)>>1,w=hw(B,im/N,D)*2.6+.2;W(P[i0*3],P[i0*3+2],P[im*3],P[im*3+2],P[i1*3],P[i1*3+2],w,pale,.24)}}
- for(const m of a.marks){const age=time-m.t;if(age<0||age>20)continue;const r=m.r*(1+age*.06),o=.13*smooth(0,1,age)*(1-age/20);
+ for(const m of a.marks){const age=time-m.t;if(age<0||age>20)continue;const r=MR(m,age),o=.13*ME(age)/share(pod,'marks',ME,MR,m.x,m.z,r,time);
   W(m.x-r,m.z,m.x,m.z+r*.2,m.x+r,m.z,r*1.6,mix3(hor,pale,.3),o)}}
 
 /* THE SPLASH where a leaping dolphin falls back: a crown of spray thrown up and out, most of it ahead, each jet a thing thrown (up at its own pace, down again as
    gravity has it: a metre high at the most and back in the water within a second), and the foam it leaves on the water, which spreads and is gone in two seconds.
    Nothing of it is there at once: each jet grows out of the water and thins as it falls. Its colour is the light's, on spray (Bl) and on foam (Wl) */
-export function splash(Bl,Wl,op,bt,a,d,time,hor){
+export function splash(Bl,Wl,op,bt,a,d,time,hor,pod){
  const lv=lit([.9,.92,.94],[SUNH[0]*.3,.95,SUNH[2]*.3],1,SEA+.5),sh=lit([.8,.83,.88],[-SUNH[0]*.5,.85,-SUNH[2]*.5],1,SEA+.5),sky=mix3(LIGHT.sky[0],LIGHT.sky[2],.5),c1=cap(mix3(lv,sky,.25)),c2=cap(mix3(sh,sky,.35));
  const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.5));
  for(let b=0;b<a.spl.length;b++){const s=a.spl[b],age=time-s.t;if(age<=0||age>2.2)continue;const k=s.k,rk=Math.sqrt(k),sd=(a.sd*5.1+s.t*.137)%1,fl=Math.hypot(s.fx,s.fz)||1,fx=s.fx/fl,fz=s.fz/fl,rx=-fz,rz=fx;
@@ -345,7 +350,7 @@ export function splash(Bl,Wl,op,bt,a,d,time,hor){
    /* and drops flung further than the spray: a thin streak along the way each goes, its head where the drop is and its tail where it was a moment before */
    if(j){const u2=uo*1.7,v2=vy*1.25,T2=v2/4.9,a0=Math.max(age-.09,0),y1=v2*age-4.9*age*age,y0=v2*a0-4.9*a0*a0,am=(age+a0)/2,ym=v2*am-4.9*am*am,o2=rise*(1-smooth(.6*T2,T2,age))*.55;
     if(age<T2)put(Bl,x+dx*u2*a0,SEA+y0,z+dz*u2*a0,x+dx*u2*am,SEA+ym,z+dz*u2*am,x+dx*u2*age,SEA+y1,z+dz*u2*age,(.05+.04*h2)*k,c1,c1,2,bt,.5,op*o2,(sd+.5+j*.071)%1)}}
-  const r=(.45+1.15*smooth(0,1.5,age))*k,o=.5*smooth(0,.22,age)*(1-smooth(.7,2.1,age));
+  const r=PFR(s,age),o=.5*PFE(age)/share(pod,'spl',PFE,PFR,s.x,s.z,r,time);
   if(Wl&&o>.004){let i=put(Wl,x-rx*r,SEA+.02,z-rz*r,x+fx*r*.25,SEA+.02,z+fz*r*.25,x+rx*r,SEA+.02,z+rz*r,r*1.5,pale,pale,4,bt,.3,op*o,(sd+.81)%1);lie(Wl,i,UPN);
    i=put(Wl,x-fx*r*.9,SEA+.02,z-fz*r*.9,x+rx*r*.15,SEA+.02,z+rz*r*.15,x+fx*r*1.3,SEA+.02,z+fz*r*1.3,r*1.15,pale,pale,4,bt,.3,op*o*.8,(sd+.93)%1);lie(Wl,i,UPN)}}}
 
