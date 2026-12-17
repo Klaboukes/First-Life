@@ -269,6 +269,12 @@ A jump in acceleration is a fault even when the speed is low: it is a sudden sta
 
 ### Steered
 
+Since 2026-12-17 the eye is taken over where it is (`eye.hand`, `take` in `eye.js`): with its height, and with its lens (`mine` in `visit.js`), also in the middle of a closer look. It flies where it looks, E and Q go straight up and
+down, the wheel is the lens (`wheel` in `visit.js`), and only the ground, the water, corals and trunks hold it (`NEAR`, `least`). `node --import ./tools/headless.mjs tools/steered.mjs 8 30 14 15 113` measures that: the takeover, flying
+level, straight down, random keys with the wheel, and the way back. Over 8, 15, 4, 29, 17, 14, 45, 5, 20, 34, 113: speed 7.4, acceleration 3.9 (back 1.7), least height 0.38, the last stop over the ground (`eye.hard`) never needed;
+the height goes on from where it was, and the lens draws in by some 8% at the most, where it was still drawing in. The table below is from before: of it the heights over the ground and the trees, the distance to a kelp's blades and the lens that opens no longer hold
+for a steered eye.
+
 W, A, S, D move the eye off its loop and the arrow keys turn its head (`eye.js`); eight seconds after the last key (`WAIT`) it goes back. Steer it by real keys, so that
 the keys are tested with it, and log it as above, at 30 and at 60 frames a second; `PW.near.off=true` keeps closer looks out of it:
 

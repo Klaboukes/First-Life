@@ -4,9 +4,9 @@ import {eye,spot,enter,ride,head,drag,home,back,park} from './eye/eye.js';
 import * as paint from './paint/paint.js';
 import {lineup} from './plants/flora.js';
 import {stand} from './plants/seabed.js';
-import {TAN25,clear,through,hidden,sightOf} from './eye/sight.js';
+import {TAN25,clear,through,hidden,sightOf,post} from './eye/sight.js';
 import {census,herds,groups} from './animals/fauna.js';
-import {visit,visitOf,names,send,tend,space,OWN,ponder,pondering,drop} from './eye/visit.js';
+import {visit,visitOf,names,send,tend,space,OWN,ponder,pondering,drop,wheel,handOver} from './eye/visit.js';
 import {fill,mark,rest,tone} from './ui.js';
 import {U} from './paint/brush.js';
 
@@ -20,13 +20,13 @@ const fromHash=()=>{const n=parseInt(location.hash.slice(1),10);return n>0?n:0};
    turns its head (closer, below): there it slows as the head turns, a step ahead of the turn (near.b), and goes on again only as the lens lets go (near.c): the larger of
    the two, eased so that its pace has no kink. A world may begin off the loop, at a group that the loop never shows (first in world.js): the eye stands there as the world is painted, looks closer
    once the animals have come, and then makes for its loop */
-function setEye(){const n=near;n.G=null;n.loose=false;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];n.first=null;sightOf(W);enter(W,stand);visitOf(W,lists);
+function setEye(){const n=near;n.G=null;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1;n.wait=25;n.q=[];n.first=null;sightOf(W);enter(W,stand,post);visitOf(W,lists);
  const f=W.eye.first;if(f&&!n.off&&OWN.roam>0){const dx=f.lx-f.x,dz=f.lz-f.z;park(f.x,f.z,f.y,Math.atan2(dx,-dz),Math.atan2(f.ly-f.y,Math.hypot(dx,dz)));n.first=groups()[f.g]||null}
  place(0)}
-function place(dt){const n=near;if(eye.fixed)return;const z=tend(dt,now);   /* z: the lens, where it is sent to look at something (visit.js) */
- if(ride(dt,1-(W.under?SLOW:.85)*(.5*(n.b+n.c+Math.hypot(n.b-n.c,.05))-.025))){if(W.scene)letGo();else n.wait=Math.max(n.wait,12)}
- cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;if(W.scene)closer(dt,eye.yb,eye.pb);else wander(dt);head(dt,n.dy,n.dp,n.zoom*z,n.zoom);
- cam.yaw=eye.yaw;cam.pitch=eye.pitch;cam.fov=2*Math.atan(TAN25/(n.zoom*z))*360/TAU}
+function place(dt){const n=near;if(eye.fixed)return;tend(dt,now);   /* z: the lens, where it is sent to look at something (visit.js) */
+ if(ride(dt,1-(W.under?SLOW:.85)*(.5*(n.b+n.c+Math.hypot(n.b-n.c,.05))-.025))){letGo()}
+ cam.x=eye.x;cam.y=eye.y;cam.z=eye.z;if(W.scene)closer(dt,eye.yb,eye.pb);else wander(dt);head(dt,n.dy,n.dp,n.zoom*visit.zoom,n.zoom);
+ cam.yaw=eye.yaw;cam.pitch=eye.pitch;cam.fov=2*Math.atan(TAN25/(n.zoom*visit.zoom))*360/TAU}
 
 /* IT LOOKS CLOSER BY ITSELF. Back on its loop, after a while (OWN.every), it asks for a kind to look at and a place to look from (ponder in visit.js, a few milliseconds a frame); when one is
    found it goes there as calmly as it drifts (eye.calm; CALM in eye.js), looks, and joins its loop again. How far it leaves, how long it looks and how often: OWN in visit.js. For measuring,
@@ -51,7 +51,7 @@ function wander(dt){const n=near,V=visit;if(V.own&&!eye.calm)V.own=false;   /* s
    after the other, so that neither the turn nor the lens ever starts or stops at once; the place it looks at follows the herd as slowly. The eye's
    own way is the world's: it does not leave it for a herd. It picks a herd it will see well from where it is now and from where it will be while it
    looks, and on land it may turn its head as far as to the side and a little behind it for one: the wider the turn, the slower. */
-const near={G:null,first:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false,loose:false};
+const near={G:null,first:null,on:0,a:0,b:0,c:0,tau:2.4,tauT:2.4,wait:25,hold:0,chk:0,x:0,y:0,z:0,x1:0,y1:0,z1:0,vx:0,vy:0,vz:0,dy:0,dp:0,zoom:1,Z:1,far:0,o0:0,ou:0,q:[],blk:0,gh:0,why:'',last:null,rest:0,off:false};
 /* how slow a step is: slower for a wide turn and for a long lens. Up to a turn of .6 as it always was; a wider one keeps the head no faster than that */
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),turn=(off,dp,Z)=>Math.max(clamp(Math.max(Math.hypot(off,dp)/.2,Math.log(Z)/.9),1,3),Math.hypot(off,dp)/.2)*2.4;
 /* on land, how far off its gaze a herd may be when the head turns to it: a little more than to the side (under water .5); and how far the head
@@ -93,11 +93,10 @@ function sees(h,yb,pb){const e=eye,dx=h.x-cam.x,dz=h.z-cam.z,d=Math.hypot(dx,dz)
  const m=16+h.r+(x1-x0+z1-z0)*.5,list=W.plants.filter(p=>p.x>x0-m&&p.x<x1+m&&p.z>z0-m&&p.z<z1+m);
  for(let i=1;i<4;i++){const [x,z,ey,d1]=ps[i],Z=lens(h,d1);if(d1>reach(h)*1.2||h.size*Z/d1<.08||!clear(h.x,y,h.z,Z,x,ey,z,list)||hidden(h,x,ey,z,list))return -1}
  return tau}
-/* someone steers: the head stays where it was turned to, and only the lens opens, as fast as is calm */
-function letGo(){const n=near;n.q=[];n.dy=n.dp=0;n.wait=Math.max(n.wait,12);if(n.G){n.on=0;n.loose=true;n.why='hand';n.tauT=Math.max(1,Math.log(n.Z)/.9)*1.6}}
+/* it leaves its loop, steered or for a name: the head stays where it was turned to, and the lens goes over to visit.js as it is: a hand keeps it, and on the way to a name it opens */
+function letGo(){const n=near;n.q=[];n.wait=Math.max(n.wait,12);if(n.G&&W.scene){handOver(n.zoom,Math.log(n.Z)*2*n.c*(n.b-n.c)/n.tau);n.why='hand';n.last=n.G;n.rest=10;n.G=null;n.on=n.a=n.b=n.c=n.dy=n.dp=0;n.zoom=1}}
 function closer(dt,yb,pb){const n=near,e=eye;n.chk-=dt;n.rest-=dt;
- if(n.G&&n.loose){if(n.c<.01&&n.a<.01){n.last=n.G;n.rest=W.scene?10:140;n.G=null;n.loose=false;n.a=n.b=n.c=0}}
- else if(n.G){const h=herds(n.G,n.mem)[0];
+ if(n.G){const h=herds(n.G,n.mem)[0];
   if(!h){n.G=null;n.on=n.a=n.b=n.c=0}
   else{/* the place it looks at goes after the animals softly, and learns their pace, so that it does not fall behind one that walks on. Once it lets go it no longer goes after them:
       an animal that walks off at its pace is not followed by a head that is on its way back (it comes to rest where it was, as softly) */
@@ -167,8 +166,8 @@ $('bnew').onclick=()=>{if(isOpen())list();another()};
 $('bwho').onclick=()=>list('who');$('bgrows').onclick=()=>list('grows');$('bkeys').onclick=()=>list('keys');
 /* THE KEYS. Those that steer go by their place on the keyboard (code), so that they lie the same under the hand where the letters do not; the others by their
    letter, or by their place where the keyboard writes no Latin ones. With Ctrl, Alt or the Windows key a key is the browser's. down: those held now */
-const STEER={KeyW:['push',1,1],KeyS:['push',1,-1],KeyD:['push',0,1],KeyA:['push',0,-1],ArrowRight:['turn',0,1],ArrowLeft:['turn',0,-1],ArrowUp:['turn',1,1],ArrowDown:['turn',1,-1]},down=new Set();
-function steer(){eye.push[0]=eye.push[1]=eye.turn[0]=eye.turn[1]=0;for(const c of down){const [what,i,v]=STEER[c];eye[what][i]+=v}eye.keys=down.size>0}
+const STEER={KeyW:['push',1,1],KeyS:['push',1,-1],KeyD:['push',0,1],KeyA:['push',0,-1],KeyE:['push',2,1],KeyQ:['push',2,-1],ArrowRight:['turn',0,1],ArrowLeft:['turn',0,-1],ArrowUp:['turn',1,1],ArrowDown:['turn',1,-1]},down=new Set();
+function steer(){eye.push[0]=eye.push[1]=eye.push[2]=eye.turn[0]=eye.turn[1]=0;for(const c of down){const [what,i,v]=STEER[c];eye[what][i]+=v}eye.keys=down.size>0}
 /* what Space will do next, said in the panel of the keys */
 let held=false;const hold=()=>{if(held!==eye.pause){held=eye.pause;$('hold').textContent=held?'Let the eye drift again':'Hold the eye still'}};
 const letAll=()=>{down.clear();steer()};
@@ -187,6 +186,8 @@ addEventListener('hashchange',()=>{const n=fromHash();if(n&&W&&n!==W.seed)anothe
  cv.addEventListener('pointerdown',e=>{eye.held=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
  cv.addEventListener('pointermove',e=>{if(!eye.held)return;const k=cam.fov*Math.PI/180/innerHeight;drag(-(e.clientX-px)*k,(e.clientY-py)*k);px=e.clientX;py=e.clientY});
  const up=()=>{eye.held=false;cv.classList.remove('drag')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+/* the wheel: the lens. A notch of a mouse is some 100 (Firefox may count it in lines), a finger on a pad sends many small ones; with Ctrl it is the browser's own */
+paint.cv.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();wheel(-clamp(e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1),-240,240)*.0016)},{passive:false});
 addEventListener('resize',paint.resize);
 
 /* THE FRAMES: thirty a second is enough for a slow picture, and leaves the machine to other work. Time is counted while the page is
