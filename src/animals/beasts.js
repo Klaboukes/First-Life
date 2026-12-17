@@ -139,7 +139,9 @@ function step(a,d,S,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),r=
    ft[o]=ft[o+3]+(HX+c*ld-ft[o+3])*e;ft[o+1]=ft[o+4]+(HZ+n*ld-ft[o+4])*e;ft[o+2]=ft[o+5]+(ft[o+8]-ft[o+5])*e;ft[o+6]=s}
   sy+=ft[o+2];sf+=(i&1?1:-1)*ft[o+2]}
  /* the body stands as high as its feet, and leans as the ground under them does */
- const kk=Math.min(1,dt*3);a.by+=(sy/4-a.by)*kk;a.y=a.by;a.pt+=(sf/2/((B.hf[1]-B.hf[0])*S)-a.pt)*kk;
+ /* the body follows the height of its feet softly; one that runs over ground that falls or rises follows it sooner, or it rides high over a slope on legs drawn out
+    long (the herd galloping down the gully of the crossing: the owner, 2026-12-17). At a walk as it always was */
+ const kk=Math.min(1,dt*(3+2*Math.max(0,a.v-2)));a.by+=(sy/4-a.by)*kk;a.y=a.by;a.pt+=(sf/2/((B.hf[1]-B.hf[0])*S)-a.pt)*kk;
  /* one that hops: its rump comes up as the hind feet are carried forward under it */
  if(B.hop){const s=Math.sin(a.cl*TAU);a.gp=-B.hop*k*s;a.gy=S*B.hop*.3*k*s*s}
  else if(gal>0||a.gy){const ph=a.cl*TAU;a.gy=S*.05*gal*Math.sin(ph-.65*TAU);a.gp=.065*gal*Math.cos(ph-.05*TAU)}}
@@ -240,7 +242,7 @@ export function beast(Ly,op,bt,a,d,time){if(d.wint&&W.season==='winter')d=d._wd|
  const sun=.5+.5*side*(-FZ*SUNH[0]+FX*SUNH[2]),kn=lerp(.74,1.04,sun),kf=.64;
  const C=(al,k)=>cap([al[0]*Lm[0]*k,al[1]*Lm[1]*k,al[2]*Lm[2]*k]),Un=(al,k)=>[al[0]*Lu[0]*k,al[1]*Lu[1]*k,al[2]*Lu[2]*k];
  /* THE COAT. A coat with marks is the mix of its two pigments from afar; near by it is plain, and the marks are painted on it */
- const coat=d.mark?mix3(d.coat,d.coat2,.3*(1-n1)):d.coat,two=d.mark?coat:d.pale?mul(coat,1.15):d.coat2;
+ const coat=d.mark?mix3(d.coat,d.coat2,(d.mark==='stripe'&&kind==='horse'?.48:.3)*(1-n1)):d.coat,two=   /* a zebra is half black: far off a grey, not a pale horse */d.mark?coat:d.pale?mul(coat,1.15):d.coat2;
  const bis=kind==='bison',gnu=kind==='gnu',capeA=bis?mul(mix3(d.coat,d.coat2,.9),1.2):coat,hindA=bis?mix3(d.coat,d.coat2,.35):coat,headA=bis?mul(d.coat,.6):gnu?mul(d.coat,.3):d.darkneck||coat,legA=d.legc||mul(d.coat,bis?.5:.68);
  const cb1=C(hindA,kn),cb2=C(bis?hindA:two,kn),cc1=C(capeA,kn),cc2=C(bis?mul(capeA,.8):two,kn),ch1=C(headA,kn),ch2=C(d.darkneck||bis||gnu?headA:two,kn),cl=C(legA,kn*.92),clf=C(legA,kf),cun=mix3(C(d.pale?mix3(d.coat,d.coat2,.5):hindA,kn*.66),Un(d.pale?mix3(d.coat,d.coat2,.5):hindA,.9),.22);
  const cfar1=C(hindA,kf),cfar2=C(capeA,kf),cdk=C(mul(headA,.32),kn),cpale=d.pale?C(d.coat2,kn):null;
@@ -464,6 +466,40 @@ function gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL,HD}=h,T=
  const cs=C(mul(d.coat,.5),kn);ID=140;for(let i=0;i<7;i++){const q=lerp(.0,.4,i/6)+(hh(sd,i)-.5)*.03,t=T(q)*S,b=Bo(q)*S,ln=lerp(.5,.72,hh(sd,i+9));
   K(q*L+.01*L,t-.03*S,0,q*L,lerp(t,b,ln*.5),0,q*L-.012*L,lerp(t,b,ln),0,D*lerp(.04,.065,hh(sd,i+17)),cs,cs,2,.25,.16,n2*(1-(a.hu||0)))}}   /* not on one that swims: they would stand out of the water */
 
+/* a plains zebra: its stripes lie round the body, not in its middle plane: each runs from the spine out over the flank to the belly, so that it is striped from behind and from above
+   as well. Narrow and upright on the barrel, fanning forward at the shoulder; over the haunch they leave the spine, bend back and run level to the buttock; bars across the legs down
+   to the hooves; the neck's stripes run up through a short upright mane; a dark muzzle. Every other stripe comes with n1 and the ones between with n2, the first growing narrower as
+   those come: far off there are few, and the brush thins them to a grey. The flank turned from the eye is left out (vis), each stroke keeps its own seed */
+function zebraCoat(a,d,B,S,L,D,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL,HD}=h,T=B.top,Bo=B.bot,sd=a.sd,hu=a.hu||0,dry=1-hu,cm=C(d.coat2,kn),cfar=C(d.coat2,.64),hw=S*.13,el=(-FZ*EX+FX*EZ)/S,eu=EY/S,w1=lerp(1,.62,n2);
+ /* the mane's line from the withers to the poll, and the neck's from its root to the head */
+ const wf=.22*L+.06*S,wu=(T(.22)-.02)*S,ex=pf-HL*.02,ey=pu+HL*.04,mx=(wf+ex)*.5-D*B.nk*.05,my=(wu+ey)*.5+D*B.nk*.05,gx=2*mx-.5*(wf+ex),gy=2*my-.5*(wu+ey),ml=Math.hypot(ex-wf,ey-wu)||1,mnx=-(ey-wu)/ml,mny=(ex-wf)/ml;
+ const nf=h.nbF*S,nu=h.nbU*S,ax=c0f-nf,ay=c0u-nu,al=Math.hypot(ax,ay)||1,px=-ay/al,py=ax/al,nw=D*B.nk*.5,mh=S*.05;
+ {const cg=C(mix3(d.coat,d.coat2,.3),kn),o=S*.022;ID=390;K(wf+mnx*o,wu+mny*o,0,mx+mnx*o,my+mny*o,0,ex+mnx*o,ey+mny*o,0,S*.06,cg,cg,0,.45,.05,n1)}
+ for(let sg=-1;sg<=1;sg+=2){const vis=smooth(-.12,.22,sg*el+eu*.7);if(vis<=0)continue;const lf=.06+.1*vis,o1=n1*vis,o2=n2*vis,k0=sg>0?1:0;
+  /* the barrel; one that swims: no further down than the water */
+  for(let i=0;i<11;i++){const op=i&1?o2:o1;if(op<=0)continue;const q=lerp(.27,-.09,i/10)+(hh(sd,i)-.5)*.012,t=T(q)*S,b=lerp(Bo(q),lerp(T(q),Bo(q),.3),hu)*S,dx=((q-.1)*(q>.1?.5:.2)+(hh(sd,i+9)-.5)*.02)*L;ID=300+i*2+k0;
+   K(q*L,t-.004*S,sg*hw*.12,q*L+dx*.35,lerp(t,b,.45),sg*hw,q*L+dx,lerp(t,b,q>.1?.93:1),sg*hw*.7,D*(i&1?.042:.07*w1)*(.85+.3*hh(sd,i+17)),cm,cm,1,.25,lf,op)}
+  /* the haunch */
+  for(let i=0;i<7;i++){const op=(i&1?o2:o1)*dry;if(op<=0)continue;const v=i/6,q0=lerp(-.125,-.18,v),f0=q0*L,u0=lerp(T(q0),lerp(T(q0),Bo(q0),.78),v)*S,f2=lerp(-.41,-.45,Math.sin(v*PI))*L,u2=lerp(B.croup-.07,B.croup-.5,v)*S;ID=340+i*2+k0;
+   K(f0,u0,sg*hw*lerp(.15,1,Math.min(1,v*2.5)),lerp(f0,f2,.45),lerp(u0,u2,.72),sg*hw*1.05,f2,u2,sg*hw*.3,D*(i&1?.07:.12*w1)*(.85+.3*hh(sd,i+30)),cm,cm,2,.25,lf,op)}
+  /* the shoulder: three that fork off before the first of the barrel, down to the breast */
+  for(let k=0;k<3;k++){const op=(k&1?o2:o1)*dry;if(op<=0)continue;const f0=(.32+k*.02)*L,u0=(.88-k*.1)*S,f2=(.45-k*.01)*L,u2=(.7-k*.09)*S;ID=330+k*2+k0;K(f0,u0,sg*hw*.9,(f0+f2)*.5,(u0+u2)*.5+.01*S,sg*hw,f2,u2,sg*hw*.35,D*(k&1?.045:.075*w1),cm,cm,2,.25,lf,op)}
+  /* the neck, each stripe from the top of the mane to the throat */
+  for(let i=0;i<11;i++){const op=i&1?o2:o1;if(op<=0)continue;const t=lerp(.09,.97,i/10)+(hh(sd,i+40)-.5)*.02,v=1-t,m0=wf*v*v+gx*2*v*t+ex*t*t+mnx*mh,m1=wu*v*v+gy*2*v*t+ey*t*t+mny*mh,r=nw*lerp(1,.55,t)*.92,tx=nf+ax*t-px*r,ty=nu+ay*t-py*r;ID=360+i*2+k0;
+   K(m0,m1,0,(m0+tx)*.5+ax/al*D*.03,(m1+ty)*.5+ay/al*D*.03,sg*S*.06*lerp(1,.65,t),tx,ty,sg*S*.02,D*(i&1?.045:.075*w1)*(.85+.3*hh(sd,i+52)),cm,cm,1,.25,lf+.005,op)}
+  /* the cheek */
+  if(o2>0)for(let k=0;k<4;k++){const x=.08+k*.15,hx=c0f+cf*HL*x,hy=c0u+sf*HL*x,r=HD*.45*(1-.35*x);ID=440+k*2+k0;K(hx-sf*r,hy+cf*r,0,hx+cf*HL*.03,hy+sf*HL*.03,sg*HD*.3,hx+sf*r*.8,hy-cf*r*.8,sg*HD*.12,HL*.045,cm,cm,2,.3,.045,o2)}}
+ /* bars across the legs, bowed outward so that they show from before and from behind too; the legs of the far side in its shade */
+ for(let i=0;i<4;i++){const fore=i&1,b=i*5,ju=fore?2:1,jm=ju+1,n=fore?4:3,sg=i<2?-1:1,c=sg===side?cm:cfar,o=(sg===side?1:.75)*dry;if(o<=0)continue;
+  for(let k=0;k<5;k++){const op=(k&1?n2:n1)*o;if(op<=0)continue;const t=.08+k*.2,cx=lerp(LF[b+ju],LF[b+jm],t),cy=lerp(LU[b+ju],LU[b+jm],t),cs=lerp(LS[b+ju],LS[b+jm],t),w=(fore?B.arm:B.gask)*S*.5*(1-.55*t);ID=400+i*10+k;
+   K(cx-w,cy+w*.2,cs,cx,cy,cs+sg*w*.7,cx+w,cy+w*.2,cs,w*(k&1?.3:.5*w1),c,c,2,.3,.04,op)}
+  if(n2>0)for(let k=0;k<3;k++){const t=.2+k*.3,cx=lerp(LF[b+jm],LF[b+n],t),cy=lerp(LU[b+jm],LU[b+n],t),cs=lerp(LS[b+jm],LS[b+n],t),w=B.can*S*.6;ID=405+i*10+k;K(cx-w,cy,cs,cx,cy,cs+sg*w,cx+w,cy,cs,w*.55,c,c,0,.3,.03,n2*o)}}
+ /* bars across the breast, where the eye is before it */
+ {const o=n1*smooth(.25,.7,(FX*EX+FZ*EZ)/S)*dry;if(o>0)for(let k=0;k<3;k++){const u=(.58+k*.085)*S;ID=452+k;K(.43*L,u,-hw*.85,.47*L,u+.01*S,0,.43*L,u,hw*.85,D*.07*w1,cm,cm,2,.3,.1,o)}}
+ /* the dark muzzle; the dark line along the spine, where the eye is over it */
+ ID=450;K(c0f+cf*HL*.87,c0u+sf*HL*.87,0,c0f+cf*HL*.95,c0u+sf*HL*.95,0,c0f+cf*HL*1.03,c0u+sf*HL*1.03,0,HD*B.mz*.74,cm,cm,3,.35,.055,n1);
+ {const o=n1*smooth(.15,.6,eu);if(o>0)K(-.46*L,T(-.46)*S,0,-.1*L,T(-.1)*S,0,.26*L,T(.26)*S,0,D*.05,cm,cm,2,.3,.17,o)}}
+
 /* dark rings along a long tail (a tiger's, a cheetah's), and its dark tip: where the tail's stroke runs */
 function rings(B,S,L,time,a,cm,n1){const t0=-.47*L,tu=(B.croup-.07)*S,sw=Math.sin(time*1.3+a.ph)*S*.04,ax=t0,ay=tu,mx=t0-.24*S,my=tu-.4*S,bx=t0-.46*S,by=tu-.3*S;
  for(let k=0;k<5;k++){const u=k<4?.3+k*.18:.98,v=1-u,cx=ax*v*v+(2*mx-.5*(ax+bx))*2*v*u+bx*u*u,cy=ay*v*v+(2*my-.5*(ay+by))*2*v*u+by*u*u,cz=sw*2*u*u+(2*sw-sw)*2*v*u;K(cx-S*.012,cy,cz,cx,cy,cz,cx+S*.012,cy,cz,S*(k<4?.058:.07),cm,cm,3,.3,.03,n1)}}
@@ -523,7 +559,7 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
  const wf=.22*L,wu=(T(.22)-.02)*S;
  if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);else if(B.tail==='ape')apeCoat(a,d,B,S,L,D,time,n1,kn,C,h.cb1);else if(B.tail==='bush'){bushTail(a,d,B,S,L,D,time,n1,kn,C,h.cb1);if(kind==='tanuki')tanukiCoat(a,d,B,S,L,D,n1,kn,C)}
  else if(kind==='muskox')muskoxCoat(a,d,B,S,L,D,n1,n2,side,kn,C,h.cb1);
- else if(d.mane){const cm=C(d.mane,kn);ID=110;K(wf+S*.06,wu,0,(wf+S*.06+pf)*.5-D*B.nk*.05,(wu+pu)*.5+D*B.nk*.05,0,pf-HL*.02,pu+HL*.04,0,S*.07,cm,cm,0,.45,.05,n1);
+ else if(d.mane&&!(kind==='horse'&&d.mark)){const cm=C(d.mane,kn);ID=110;   /* not a zebra's: zebraCoat paints its mane, striped */K(wf+S*.06,wu,0,(wf+S*.06+pf)*.5-D*B.nk*.05,(wu+pu)*.5+D*B.nk*.05,0,pf-HL*.02,pu+HL*.04,0,S*.07,cm,cm,0,.45,.05,n1);
   if(kind==='horse'&&!d.mark)K(pf-HL*.05,pu+HL*.08,0,pf+cf*HL*.18-sf*HD*.3,pu+sf*HL*.18+cf*HD*.3,side*HD*.1,pf+cf*HL*.36-sf*HD*.2,pu+sf*HL*.36+cf*HD*.2,side*HD*.15,S*.06,cm,cm,1,.5,.07,n1)}
  if(kind==='bison'||(kind==='goat'&&d.horn>1&&d.latin.startsWith('Capra'))){const cbd=C(mul(h.headA,.7),kn),bf=c0f+cf*HL*.72+sf*HD*.32,bu=c0u+sf*HL*.72-cf*HD*.32,ln=HL*(kind==='bison'?.5:.3);ID=114;
   K(bf,bu,0,bf-HL*.03,bu-ln*.5,0,bf-HL*.02,bu-ln,0,HL*(kind==='bison'?.3:.16),cbd,cbd,1,.5,.03,n1)}
@@ -541,7 +577,8 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
  if(kind==='moose'){const cbl=C(mul(d.coat,.8),kn);ID=128;K(c0f+cf*HL*.3+sf*HD*.5,c0u+sf*HL*.3-cf*HD*.5,0,c0f+cf*HL*.3+sf*HD*.5,c0u+sf*HL*.3-cf*HD*.5-HL*.2,0,c0f+cf*HL*.3+sf*HD*.5+HL*.02,c0u+sf*HL*.3-cf*HD*.5-HL*.42,0,HL*.14,cbl,cbl,1,.5,.03,n1)}
  /* THE MARKS of the coat, in its second pigment: stripes, spots, or the patches of a giraffe, each animal its own */
  if(d.mark){const cm=C(d.coat2,kn),sd=a.sd,nf=h.nbF*S,nu=h.nbU*S,nx=c0f-nf,ny=c0u-nu,nl=Math.hypot(nx,ny)||1,px=-ny/nl,py=nx/nl,nw=D*B.nk*.5;ID=140;
-  if(d.mark==='stripe'){const n=11,tig=kind==='cat';
+  if(d.mark==='stripe'&&kind==='horse')zebraCoat(a,d,B,S,L,D,n1,n2,side,kn,C,h);
+  else if(d.mark==='stripe'){const n=11,tig=kind==='cat';
    if(tig){const m=17;for(let i=0;i<m;i++){const r1=hh(sd,i),r2=hh(sd,i+9),r3=hh(sd,i+23),r4=hh(sd,i+31),q=lerp(-.47,.43,(i+.1+r1*.8)/m),t=T(q)*S,b=Bo(q)*S,down=r3>.28,
       a0=down?0:lerp(.45,.68,r2),a1=down?lerp(.38,.9,r2):.97,y0=lerp(t,b,a0)-(down?.012*S:0),y1=lerp(t,b,a1),lean=((q<-.15?-.11:q>.2?.07:-.02)*(a1-a0)+(r4-.5)*.05)*L,bow=(r1-.5)*.07*L,w=D*lerp(.045,.105,r4);
      K(q*L,y0,0,q*L+lean*.5+bow,(y0+y1)*.5,0,q*L+lean,y1,0,w,cm,cm,down?1:2,.25,.16,n1);
