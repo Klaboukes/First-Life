@@ -619,7 +619,7 @@ Object.assign(FAUNA,{
  curlew:Wd('Eurasian curlew','Numenius arquata',.55,[2,8],G(.5,.42,.32),{col2:G(.84,.8,.72),legc:G(.4,.42,.45),two:'belly',bill:G(.18,.15,.13),streak:G(.24,.19,.14),fleck:G(.22,.17,.12)}),
  littleegret:Wd('Little egret','Egretta garzetta',.6,[2,7],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.06,.06,.06),plume:G(.95,.95,.94),feet:G(.85,.75,.2)}),
  spoonbill:Wd('Eurasian spoonbill','Platalea leucorodia',.8,[3,9],G(.96,.96,.95),{legc:G(.06,.06,.06),bill:G(.08,.08,.08),tip:G(.85,.7,.2),plume:G(.95,.94,.9)}),
- ostrich:Wd('Common ostrich','Struthio camelus',2.0,[2,6],G(.06,.05,.05),{col2:G(.9,.9,.88),legc:G(.7,.55,.5),hab:'meadow',two:'wing tail',face:G(.66,.5,.48),bill:G(.7,.6,.5),fem:G(.4,.31,.22),fem2:G(.64,.58,.5)}),
+ ostrich:Wd('Common ostrich','Struthio camelus',2.0,[2,6],G(.06,.05,.05),{col2:G(.9,.9,.88),legc:G(.7,.55,.5),hab:'meadow',two:'wing tail',face:G(.66,.5,.48),bill:G(.7,.6,.5),fem:G(.32,.25,.18),fem2:G(.56,.5,.43)}),
  marabou:Wd('Marabou stork','Leptoptilos crumenifer',1.35,[2,6],G(.2,.21,.24),{col2:G(.9,.9,.88),legc:G(.7,.7,.7),hab:'shore',two:'belly',face:G(.78,.58,.52),bill:G(.72,.66,.56)}),
  secretarybird:Wd('Secretarybird','Sagittarius serpentarius',1.25,[1,2],G(.6,.6,.62),{col2:G(.06,.06,.06),legc:G(.8,.6,.5),hab:'meadow',groups:[1,2],two:'flight thigh',face:G(.92,.42,.12),plume:G(.05,.05,.05),bill:G(.62,.66,.7)}),
  sacredibis:Wd('African sacred ibis','Threskiornis aethiopicus',.7,[4,12],G(.94,.94,.92),{col2:G(.05,.05,.05),legc:G(.08,.08,.08),two:'head bustle',bill:G(.06,.06,.06)}),
