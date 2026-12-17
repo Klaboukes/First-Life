@@ -310,10 +310,13 @@ export function jelly(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s;LY=Ly;OP=
  /* the arms and the threads, along their chains */
  {const v=a.arm,n=B.arms+B.tent,ca=C(d.arm||d.col,Ls),cth=C(d.tent||d.col,Ls);
   for(let j=0;j<n;j++){const oral=j<B.arms,o=j*NODES*3,p=i=>[v[o+i*3],v[o+i*3+1],v[o+i*3+2]];
-   if(oral){const w=B.aw*S,c=B.frill?ca:mix3(ca,cb,.5),o=B.frill?.5:.28;J(p(0),p(1),p(2),w,c,mul(c,1.1),2,.4,o*nb);J(p(1),p(2),p(3),w*.8,c,mul(c,.95),2,.45,o*.9*nb);
+   if(oral){const w=B.aw*S*(B.frill?1:.62),c=B.frill?ca:mix3(mix3(ca,cb,.5),cr,.35),o=B.frill?.5:.46;J(p(0),p(1),p(2),w,c,mul(c,1.1),2,.4,o*nb);J(p(1),p(2),p(3),w*.8,c,mul(c,.95),2,.45,o*.9*nb);
     /* the frills: a second, wavier band along it */
     if(B.frill&&n1>0){const q=p(2),wv=Math.sin(time*.7+j*2)*w*.6;J(p(1),[q[0]+P[0]*wv,q[1],q[2]+Q[2]*wv],p(3),w*.6,mul(c,1.15),c,2,.5,.4*n1)}}
-   else J(p(0),p(1),p(3),S*.02,cth,mul(cth,.8),1,.5,.55*nb)}}
+   else{/* a thread: far off one line; near by two, the lower one fainter, with a slow wave across it that goes down the thread, so that it hangs and is no straight rod */
+    const p1=p(1),p2=p(2),p3=p(3),an=j*2.4+a.ph,wl=Math.hypot(p3[0]-p1[0],p3[1]-p1[1],p3[2]-p1[2])*.16*n1,w1=Math.sin(time*.45+j*1.7)*wl,w2=Math.sin(time*.45+j*1.7-1.9)*wl,qx=P[0]*Math.cos(an)+Q[0]*Math.sin(an),qy=P[1]*Math.cos(an)+Q[1]*Math.sin(an),qz=P[2]*Math.cos(an)+Q[2]*Math.sin(an);
+    J(p(0),[p1[0]+qx*w1,p1[1]+qy*w1,p1[2]+qz*w1],[lerp(p3[0],p2[0],n1),lerp(p3[1],p2[1],n1),lerp(p3[2],p2[2],n1)],S*.02,cth,mul(cth,.8),1,.5,.55*nb);
+    J(p2,[(p2[0]+p3[0])*.5+qx*w2,(p2[1]+p3[1])*.5+qy*w2,(p2[2]+p3[2])*.5+qz*w2],p3,S*.016,mul(cth,.8),mul(cth,.7),1,.5,.4*n1)}}}
  if(n1<=0)return;
  /* NEAR BY */
  if(B.rings){const cg=C(d.ring||[.7,.5,.75],Lt);for(let k=0;k<4;k++){const a0=k*PI/2+a.ph+.3;const i=J(X(Wd*.2,a0-1.1,hb*.35),X(Wd*.28,a0,hb*.36),X(Wd*.2,a0+1.1,hb*.35),S*.05,cg,mul(cg,1.1),2,.3,.6*n1);if(i>=0)lie(LY,i,A)}}
