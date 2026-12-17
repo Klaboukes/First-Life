@@ -38,10 +38,10 @@ const WD={Phoenicopterus:[.45,1.2],Phoeniconaias:[.4,1.4],Ardea:[.3,1.2],Egretta
  Threskiornis:[.45,2.3],Plegadis:[.45,2.5],Nipponia:[.45,2.3],Platalea:[.5,2.2],Struthio:[1.1,1.4],Sagittarius:[.75,2],Haematopus:[.5,4],Numenius:[.5,3],Pluvialis:[1,8],Himantopus:[.5,3],
  Recurvirostra:[.5,3],Calidris:[.5,9],Geococcyx:[.8,6]};
 const SWM={Cygnus:.7,Gavia:.75,Aix:.45,Somateria:.65,Anas:.5,Bucephala:.5,Podiceps:.55,Aythya:.5,Fulica:.45,Alopochen:.55,Pelecanus:.65,Clangula:.5,Spatula:.4,Dendrocygna:.45};
-const AIRB={Larus:2.7,Sterna:4,Gygis:4.5,Apus:8,Anser:4,Branta:4.2,Pelecanus:2.5,Phoeniconaias:4,Sturnus:11,Corvus:3.8,Vanellus:3.8,Hirundo:7,Morus:3.5,Quelea:13,Bubulcus:3.8,Sula:3.8,Phaethon:4.5,
+const AIRB={Larus:2.7,Grus:2.6,Antigone:2.8,Sterna:4,Gygis:4.5,Apus:8,Anser:4,Branta:4.2,Pelecanus:2.5,Phoeniconaias:4,Sturnus:11,Corvus:3.8,Vanellus:3.8,Hirundo:7,Morus:3.5,Quelea:13,Bubulcus:3.8,Sula:3.8,Phaethon:4.5,
  Onychoprion:3.8,Anous:4,Merops:6.5,Calonectris:3.6,Phalacrocorax:4.7,Zenaida:7,Plectrophenax:12,Agelaius:10,Leucophaeus:3.5,Pyrrhocorax:4.5,Tachymarptis:7,Psittacula:8.5,Chroicocephalus:3.4,
  Gyps:2.4,Cathartes:2.6,Haliaeetus:2.6,Buteo:3.5,Milvus:2.9,Fregata:2.4,Ciconia:2.7,Parabuteo:3.6,Pandion:3.3,Terathopius:3,Falco:4.8,Bubo:3,Stercorarius:3.8,Aquila:2.8,Gypaetus:2.3,Haliastur:3.3,Icthyophaga:2.6},
- AIRV={Anser:17,Branta:17,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:12,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
+ AIRV={Anser:17,Branta:17,Grus:15,Antigone:15,Phalacrocorax:15,Zenaida:15,Psittacula:15,Morus:15,Falco:12,Sula:14,Phoeniconaias:14,Terathopius:14,Pelecanus:13,Stercorarius:13,Aquila:13,Larus:12,Tachymarptis:12,Vanellus:12,
  Quelea:12,Phaethon:12,Calonectris:12,Plectrophenax:12,Agelaius:12,Haliaeetus:12,Pandion:12,Gypaetus:12,Icthyophaga:12,Corvus:11.5,Leucophaeus:11,Chroicocephalus:11,Apus:11,Sturnus:11,Bubulcus:11,Merops:11,
  Pyrrhocorax:11,Gyps:11,Ciconia:11,Sterna:10.5,Onychoprion:10.5,Buteo:10.5,Anous:10,Hirundo:10,Cathartes:10,Fregata:10,Parabuteo:10,Bubo:10,Haliastur:10,Milvus:9.5,Gygis:9};
 const FISH={fusilier:1.2,bluetang:.7,yellowtang:.5,moorishidol:.5,bannerfish:.45,trevally:1.2,barracuda:1,parrotfish:.7,batfish:.5,humphead:.8,blacktip:.9,blacksmith:.5,senorita:.5,sheephead:.6,leopardshark:.6,
