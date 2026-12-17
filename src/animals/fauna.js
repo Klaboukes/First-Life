@@ -160,13 +160,28 @@ function quads(G,d,time,dt,cv){if(G.g.cross)return herd(G,d,time,cv);
 const ANY=()=>true;
 /* THE HERD OF A SCENE: where each is and what it does is the scene's (crossing.js). One that stands in water is painted in the layer the water cuts, so that it
    wades to its knees and swims to its back; each comes and goes softly at the far ends of its way (a.op) */
-function herd(G,d,time,cv){const o=OP;
- for(const a of G.list){if(!a.ft||a.op<=.004)continue;const S=d.size*a.s;if(!vis(a.x,a.y+S*.6,a.z,330,cv))continue;
-  mark(a.x,a.y,a.z,S);a.sv=shadeAt(a.x,a.z);const dist=DIST,wet=a.fl!==undefined&&H(a.x,a.z)<SEA+.3;beast(wet?SL:AL,o*a.op,BT,a,d,time);
-  if(dist<200&&!wet){OP=o*a.op;shadow(a,d.len*S,S);OP=o}}}
+function herd(G,d,time,cv){const o=OP,tf=.4663/Math.tan(cam.fov*Math.PI/360);
+ for(const a of G.list){if(a.op<=.004)continue;const S=d.size*a.s;if(!vis(a.x,a.y+S*.6,a.z,420,cv))continue;
+  /* how large it stands on the picture (as beast in beasts.js reckons it): one of a horde that stands small is a few strokes (mote), and the whole animal is
+     painted over those as it comes nearer, before they go: neither is there or gone at once */
+  const ks=S/Math.max(DIST,1)*tf,wet=a.fl!==undefined&&H(a.x,a.z)<SEA+.3,full=a.ft?smooth(.02,.027,ks):0;
+  if(ks>.012||!(a.sv>=0))a.sv=shadeAt(a.x,a.z);
+  if(full<1||ks<.034)mote(wet?SL:AL,o*a.op*(full<1?1:smooth(.034,.028,ks)),a,d,S,ks);
+  if(full>0){mark(a.x,a.y,a.z,S);beast(wet?SL:AL,o*a.op*full,BT,a,d,time)}
+  if(ks>.012&&!wet){OP=o*a.op*smooth(.012,.018,ks);shadow(a,d.len*S,S);OP=o}}}
+/* ONE OF A HORDE THAT STANDS SMALL: its body, its neck and head, and its legs as two touches that swing as it goes; one that swims lies in the water to its back,
+   its head held up (the layer the water cuts takes the rest away). In the colours of its coat under this light */
+const ONE3=[1,1,1];
+function mote(Ly,op,a,d,S,ks){const L=(d.len||1.2)*S,fx=Math.cos(a.h),fz=Math.sin(a.h),x=a.x,z=a.z,g=H(x,z),sw=a.fl!==undefined&&g<a.fl,y=sw?a.fl:g,sd=a.sd;
+ const C=d._mc||(d._mc={b:d.mark?mix3(d.coat,d.coat2,.3):d.coat,h:d.hump?mul(d.coat,.4):d.mark?mix3(d.coat,d.coat2,.4):mul(d.coat,.8),l:mul(d.coat,.6)});
+ const m=lit(ONE3,[SUNH[0]*.35,.75,SUNH[2]*.35],a.sv,y+S,.86),c=(al,k)=>cap([al[0]*m[0]*k,al[1]*m[1]*k,al[2]*m[2]*k]),cb=c(C.b,1),hu=d.hump||0;
+ put(Ly,x-fx*.47*L,y+.66*S,z-fz*.47*L,x,y+.72*S,z,x+fx*.42*L,y+(.74+hu*.5)*S,z+fz*.42*L,.52*S,cb,c(C.b,.84),2,BT,.25,op,sd);
+ const hy=y+S*(sw?1.02:.5+.6*(d.na||.4)-(a.g||0)*.3);put(Ly,x+fx*.38*L,y+.84*S,z+fz*.38*L,x+fx*.58*L,(y+.84*S+hy)*.5+.06*S,z+fz*.58*L,x+fx*.76*L,hy,z+fz*.76*L,.25*S,c(C.h,1),c(C.h,.85),2,BT,.3,op,(sd+.0731)%1);
+ if(!sw&&ks>.006){const s=Math.sin((a.cl||0)*TAU)*.2*L*Math.min(1,(a.v||0)/1.4),cl=c(C.l,.9),q=(f,sg,k)=>put(Ly,x+fx*f,y+.52*S,z+fz*f,x+fx*(f+sg*s*.4),y+.27*S,z+fz*(f+sg*s*.4),x+fx*(f+sg*s),y+.02*S,z+fz*(f+sg*s),.15*S,cl,cl,2,BT,.3,op,(sd+k*.0731)%1);
+  q(.31*L,1,2);q(-.37*L,-1,3)}}
 /* CROCODILES: where each lies and what it hunts is the scene's; one in a line-up lies still, or swims on. How it is painted: crocs.js */
 function crocs(G,d,time,dt,cv){for(const a of G.list){if(G.show){a.tv=G.show===2?1.2:0;a.th=a.h;a.tsub=G.g.sub||0;a.tup=G.g.up||0;a.tjaw=G.g.jaw||0;drift(a,d,dt,time)}
-  if(!vis(a.x,SEA,a.z,300,cv))continue;const L=d.size*a.s;mark(a.x,SEA,a.z,L,L*.3);a.sv=shadeAt(a.x,a.z);croc(SL,DIST<190?WL:null,OP,BT,a,d,time)}}
+  if(!vis(a.x,SEA,a.z,300,cv))continue;const L=d.size*a.s;mark(a.x,SEA,a.z,L,L*.3);a.sv=shadeAt(a.x,a.z);croc(SL,DIST<190?WL:null,OP,BT,a,d,time,FWL)}}
 
 /* BIRDS IN THE AIR: a flock goes round its loop in its own shape, a bird that soars circles; where each is, how its wings go and how it is
    painted is in fliers.js. A flock holds its height over the ground below its loop, eased; a soaring bird circles over the ground where
@@ -236,6 +251,8 @@ hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
 const SEAF={school:1,glide:1,jelly:1},LANDF={quad:1,wader:1,swim:1,croc:1};
 export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.form,sea=SEAF[f];if(!G.list.length||(only&&G!==only)||!(sea?UNDER:LANDF[f]&&!G.g.air))continue;
+ /* while the herd of a scene pours down and swims, the eye looks closer at nothing else: no elephant on the plain behind it */
+ if(!only&&!G.g.cross){const X=scene();if(X&&(X.run||X.swim.length>20))continue}
  const stale=sea&&G.seen!==NOW;if(stale&&!mem)continue;
  /* the herd of a scene is looked at where it happens (crossing.js says where), not one cluster of it; the kinds that go with the first are not offered apart */
  if(G.g.cross===1){const X=scene();if(!X||X.fx===undefined||G!==X.list[0].G)continue;const fx=X.fx,fz=X.fz,m=[];

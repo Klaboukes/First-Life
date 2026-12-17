@@ -28,9 +28,10 @@ export function drift(a,d,dt,time){const strike=a.tv>5;a.v+=(a.tv-a.v)*Math.min(
  a.sub+=(a.tsub-a.sub)*Math.min(1,dt*(a.tsub<a.sub?2.4:.7));a.up+=(a.tup-a.up)*Math.min(1,dt*(a.tup>a.up?8:2.2));a.jaw+=(a.tjaw-a.jaw)*Math.min(1,dt*(a.tjaw>a.jaw?10:16))}
 
 /* where a place on its spine is: q along it, into o (x, how high its top line is over the water, z) */
-function spine(a,L,q,o){const f=(SHO-q)*L,k=L/4.2,tail=Math.max(0,q-.38)/.62,bw=clamp(a.w,-.8,.8),
-  /* the tail sculls, more toward its tip; and the whole of it bends into a turn, the head leading */
-  lat=L*.085*a.amp*tail*tail*Math.sin(a.wv-q*5.2)+bw*L*.16*(q<SHO?SHO-q:-tail*.6);
+function spine(a,L,q,o){const f=(SHO-q)*L,k=L/4.2,tail=Math.max(0,q-.3)/.7,bw=clamp(a.w,-.8,.8),
+  /* the tail sculls in wide sweeps, more toward its tip, and the hind body goes with it: a wave that runs down it (it was a plank with a tip that wagged: the
+     owner, 2026-12-17); and the whole of it bends into a turn, the head leading */
+  lat=L*.15*a.amp*tail*(.25+.75*tail)*Math.sin(a.wv-q*5.2)+bw*L*.2*(q<SHO?SHO-q:-tail*.6);
  const c=Math.cos(a.h),s=Math.sin(a.h);o[0]=a.x+c*f-s*lat;o[2]=a.z+s*f+c*lat;
  o[1]=tab(TOPQ,TOPY,q)*k-a.sub*(q<.17?.075:.27)*k+a.up*L*.14*Math.max(0,1-q/.48);return o}
 /* the tip of its snout, for the scene: where it strikes */
@@ -38,7 +39,7 @@ export const snout=(a,d,o)=>spine(a,d.size*a.s,.02,o);
 
 /* THE PAINT. Ly: the layer the water cuts; Wl: soft strokes that lie on the water */
 const P0=[0,0,0],P1=[0,0,0],P2=[0,0,0];
-export function croc(Ly,Wl,op,bt,a,d,time){const L=d.size*a.s,k=L/4.2,vx=cam.x-a.x,vy=cam.y-SEA,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;
+export function croc(Ly,Wl,op,bt,a,d,time,Fl){const L=d.size*a.s,k=L/4.2,vx=cam.x-a.x,vy=cam.y-SEA,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;
  /* how large it stands on the picture, by what shows of it: detail in two soft steps */
  const ks=L*.3/dist*.4663/Math.tan(cam.fov*Math.PI/360),n1=smooth(.02,.036,ks),n2=smooth(.05,.09,ks),ex=vx/dist*.04*k,ey=vy/dist*.04*k,ez=vz/dist*.04*k;
  const sv=a.sv===undefined?1:a.sv,Lm=lit([1,1,1],[SUNH[0]*.35,.75,SUNH[2]*.35],sv,SEA+.2,.9),C=(al,m)=>cap([al[0]*Lm[0]*m,al[1]*Lm[1]*m,al[2]*Lm[2]*m]);
@@ -50,6 +51,11 @@ export function croc(Ly,Wl,op,bt,a,d,time){const L=d.size*a.s,k=L/4.2,vx=cam.x-a
  M(.17,.4,HW[6]*2*L,back,back2,0,.47);M(.34,.56,HW[6]*1.9*L,back2,back,0,.47);
  M(.5,.8,HW[7]*1.7*L,back,flank,1,.44);
  M(.74,1,HW[9]*2.6*L,back,dark,1,.5);
+ /* SEEN FROM ABOVE its back is as wide as the animal: what of it is out of the water, laid on the water in its own colours, the more the steeper the eye looks
+    down on it and the less the deeper it lies. Without it a crocodile under a high eye was the thin line of its ridge */
+ if(Fl){const top=clamp(vy/dist*2.2-.15,0,1)*clamp(1-a.sub/1.3,0,1);
+  if(top>.02){const F=(q0,q2,w,c1,c2,sd)=>{spine(a,L,q0,P0);spine(a,L,(q0+q2)/2,P1);spine(a,L,q2,P2);const i=put(Fl,P0[0],SEA+.03,P0[2],P1[0],SEA+.03,P1[2],P2[0],SEA+.03,P2[2],w,c1,c2,2,bt,.3,op*top,(a.sd+sd)%1);lie(Fl,i,UPN)};
+   F(.01,.13,HW[2]*2*L,back,back2,.11);F(.1,.21,HW[4]*2*L,back2,back,.13);F(.17,.42,HW[6]*2*L,back,back2,.15);F(.36,.6,HW[6]*1.8*L,back2,back,.17);F(.55,.82,HW[8]*2*L,back,dark,.19);F(.78,1,HW[9]*2*L,dark,dark,.21)}}
  /* THE HEAD: the skull behind the eyes and the neck, then the long flat snout. Jaws that open turn about their hinge under the eyes: the upper one with the head, the lower one drops */
  M(.105,.22,HW[4]*2.1*L,back,back2,2,.4,.3);
  {const j=a.jaw,hl=.13*L;spine(a,L,.135,P0);spine(a,L,.07,P1);spine(a,L,.004,P2);const w=HW[2]*2.2*L,lift=j*hl*.42;id=6;

@@ -159,10 +159,12 @@ A world also has a shape, and a region has the shapes that suit it:
 
 In all but the first row the land goes on past what the eye visits, to the horizon.
 
-**The river crossing.** In the dry season the wildebeest of the Serengeti and the Mara go north after the rain, and the river lies across their way. In a world that holds this scene some three
-hundred blue wildebeest and a few plains zebras come over the plain in a column, at a walk, on a trail they have worn. On the bank, which they have trodden bare, they gather and wait: none wants to
-be the first. Then one goes, the others after it as the wave reaches them, at a gallop down the bank in their own dust, into the shallows in a sheet of thrown-up water, and they swim, heads high,
-each behind the one before it, and the river carries them a little down. On the far side they come out at a run, slow to a walk and go on over the plain; those that come after them gather again. Nile
+**The river crossing.** In the dry season the wildebeest of the Serengeti and the Mara go north after the rain, and the river lies across their way. A world that holds this scene is made for it: a brown, fast river
+in a cut some six metres under the plain, between steep bluffs of earth and rock, with a gully worn down each bank at the ford. More than a thousand blue wildebeest and some plains zebras come over
+the plain in a broad column, on a trail they have worn. On the bluff, which they have trodden bare, they mass and wait: none wants to be the first. Then one goes, and for a minute or more the others
+pour down the gully after it, the nearest first, at a gallop in their own dust, into the shallows in thrown-up water, and swim, heads high, in one dark stream that the river carries a little down.
+On the far side they climb the steeper gully at a run and go on over the plain; those that come after them mass again. One that stands small in the picture is a few strokes; the eye keeps near the
+ford, and low. Nile
 crocodiles lie in the deep water beside the ford, no more of them showing than the eyes, the nostrils and the ridges of the back. When the herd swims, one closes in under water and lunges; most
 often it misses and the animal bolts; now and then it holds one, the two thrash, and it drags it under. All of them move as fast as they really do, and the eye that watches stays as calm as anywhere.
 

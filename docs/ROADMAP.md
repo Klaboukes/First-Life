@@ -34,7 +34,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 43 | Something to come back for | to do (the owner) | 41 |
 | | **Scenes** | | |
 | 44 | The river crossing | look | |
-| 45 | Salmon up a waterfall, and the bears that fish | to do | 44 |
+| 45 | Salmon up a waterfall, and the bears that fish | held (the owner, 2026-12-17: first the crossing must convince) | 44 |
 
 ## The budget
 
@@ -1207,7 +1207,32 @@ waits in the water: it swims on at seven tenths of its pace at the least, and ma
 than 10 m from the middle of the way. The crocodiles had lived on the stalled ones: at first 1 lunge in 25 held. A lunge now aims at where the animal will be, and is decided the moment the jaws are
 at it: in 20 minutes on 113, 7 runs, 28 lunges, 5 taken. The eye, the hooves and the speed were not measured again: `travel` and `step` are as they were.
 
-Done when: the owner has watched a whole crossing, in Firefox, and finds it good.
+Built anew on 2026-12-17, one good try: the owner watched the first many times and doubted that a scene of action works in this style (splashes and fast strikes), found the herds small, the
+world too big for it, the crocodiles planks and the zebras bad; "if it doesn't work we should drop the idea of action scenes". From two films of real crossings: brown opaque water, earth bluffs
+cut by gullies, a packed carpet of backs, seen from the bank. Now:
+- **A world of its own** (`W.gorge`, the river of a crossing in `land`; `ford` no longer searches): a river 26 to 32 m wide in a cut 5 to 6.4 m under the plain, steep bluffs over a narrow strand,
+  a gully 20 m long where the herd comes down and one of 13 m, 7 to 11 m down the river, where it climbs out; stones at the foot of the bluffs. 3.5% of world 113's land is steeper than 20 degrees: the bluffs.
+- **Brown, running water** (`W.silt`, `uSilt`, `uFlow` in the shaders): the colour of the bank's earth in this light at any depth, mirroring a quarter as much; the flecks lie along the flow and go with it at 1.5 to 2.1 m/s.
+- **A horde**: 1100 to 1300 wildebeest (`HORDE`) and 30 to 54 zebras. They mass on the bluff; when 27% of the herd stands there one goes, and the rest leave nearest first, twelve a second (`POUR`),
+  so a pour lasts a minute or more; about one in eight stays for the next. The column marches at 2.1 m/s. One that stands under 2% of the picture high is three or four strokes (`mote` in `fauna.js`) and is
+  moved without its feet (`go` in `crossing.js`); the whole animal is painted over it before it goes.
+- **The eye** near and low: a loop of 27 to 36 round the ford, 4 to 10 over the ground, looking at the ford; while the herd pours it looks closer at nothing else.
+- **Spray** as short narrow strokes, with the river's earth in them, in place of soft blobs. **The crocodile**: its back as wide as it is when seen from above, a tail that sweeps twice as wide with the hind body going with it; 3 to 5 of them.
+- **The zebra** (`zebraCoat` in `beasts.js`): stripes that go round the body from the spine to the belly on both flanks, bands over the haunch, bars down the legs, a striped upright mane, a dark muzzle.
+
+Measured, world 113: the same seed the same world (14 seeds, four of them crossings); `makeWorld` 100 ms. A pour: 160 to 190 swimming at once for some 170 s at nine a second (not measured again at twelve),
+then the bluff fills. The eye over 600 s with its closer looks: pan 1.5 deg/s, tilt 0.6, turn times the lens 2.7, change of the pan 0.8, the lens 0.1. In a black light, during a pour with dust and spray:
+nothing (six views from the loop). In Firefox at `mp=2.07`, 40 s after the opening, in one sitting: the crossing 13.4 and 16.4 ms a frame, the savanna delta (30) 10.2. In the pane the herd's paint went from 23 ms a frame to 4.9 with the far form, its moving from 4.9 to 2.7.
+
+Weak, to say so: between two pours the river is empty for a minute or two. The crocodile is still slight in the picture and its strike short. The far form has no horns and its legs are two touches; a zebra
+far off is a pale grey shape. The stones on the strand are dark and round. The far gully was not looked at from near; nothing was looked at at night, nor in a second seed; no flicker count and no picture scan
+were made. The bench's longest frames (83 and 141 ms in the two runs; 58 in world 30) were not looked into. Swimming zebras were not seen with the new coat.
+
+Long legs, mended the same day (the owner's picture): those that galloped down the gully rode up to 0.9 of their height over their lowest foot, 0.3 to 0.4 over the ground under them. The body followed the height of its
+feet with a third of a second's lag (`step` in `beasts.js`), and at 9 m/s down 20 degrees the ground falls 3 m in a second. Now it follows sooner the faster it runs (from 2 m/s; at a walk as it was): of those crossing,
+0.9% stand more than 0.3 over their lowest foot (was 18%), none more than 0.6 (was 4%); what is left is the fore foot reaching down the slope. Other kinds that run were not looked at again.
+
+Done when: the owner has watched a whole crossing, in Firefox, and finds it good. If not: scenes of action are dropped (the owner, 2026-12-17).
 
 ## 45. Salmon up a waterfall, and the bears that fish
 
