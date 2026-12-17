@@ -207,7 +207,7 @@ export const diet=d=>d.form!=='quad'||d.hunt?null:d.eats||(d.nograze?null:'grass
    than of the large ones, and a kind that is given as keeping to one group (a bear, a pride of lions) stays scarce. */
 /* THE LOOP OF THE EYE (main.js follows it): how its ring wanders, which way round; where it starts is chosen last (begin). It is part of the world, from a generator of
    its own, so that what lives under water can be where the eye comes: at its true size a fish is not seen from far */
-function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:0}}
+function track(W){const R=mkRng(W.seed*77+5),R1=lerp(.1,.24,R())*W.ring,R2=lerp(.05,.12,R())*W.ring;W.eye={R1,R2,p1:R()*TAU,p2:R()*TAU,p3:R()*TAU,p4:R()*TAU,dir:R()<.5?1:-1,start:0,first:null}}
 export function trackAt(W,th){const e=W.eye,r=W.ring+e.R1*Math.sin(2*th+e.p1)+e.R2*Math.sin(3*th+e.p2);return[W.mid[0]+Math.cos(th)*r,W.mid[1]+Math.sin(th)*r,r]}
 /* how high the eye goes over any place: [height, whether the water there is deep]. A slow rise and fall (sw and sw2, 0 to 1: swellAt), and always clear of the
    ground round about. The loop goes by it, and an eye that is steered too (eye.js) */
@@ -327,7 +327,9 @@ export function weave(g,d,n){const sp=d.speed||1.5,lam=clamp(4*Math.max(sp*sp/.3
    thrown, so nothing else of the world hangs on it. STOPS: how many places are looked at, ten seconds apart, as the eye goes */
 const STOPS=78,LENSH=Math.tan(25*TAU/360),LENSW=LENSH*16/9;
 /* what the picture at th holds: worth, for all that stands still, and what is needed to reckon with a school that swims by */
-function holds(W,th,size){const [x,z,y,lx,lz,ly]=eyeAt(W,th),dx=lx-x,dz=lz-z,dl=Math.hypot(dx,dz)||1,fx=dx/dl,fz=dz/dl,pt=clamp(Math.atan2(ly-y,dl),-1.2,.9),cp=Math.cos(pt),sp=Math.sin(pt),U=W.under;
+const holds=(W,th,size)=>holdsAt(W,eyeAt(W,th),size);
+/* the same for an eye at any place: [x, z, height, look x, look z, look height] */
+function holdsAt(W,[x,z,y,lx,lz,ly],size){const dx=lx-x,dz=lz-z,dl=Math.hypot(dx,dz)||1,fx=dx/dl,fz=dz/dl,pt=clamp(Math.atan2(ly-y,dl),-1.2,.9),cp=Math.cos(pt),sp=Math.sin(pt),U=W.under;
  /* a place on the picture: across and up, from -1 to 1, and how far before the eye */
  const on=(px,py,pz)=>{const ax=px-x,az=pz-z,f=ax*fx+az*fz,u=py-y,c=f*cp+u*sp;return[(az*fx-ax*fz)/(c*LENSW),(u*cp-f*sp)/(c*LENSH),c]};
  /* the land: seven lines of sight beside each other, each from near to far. What rises over all before it shows: land or water; what is left over them is sky */
@@ -355,7 +357,7 @@ function holds(W,th,size){const [x,z,y,lx,lz,ly]=eyeAt(W,th),dx=lx-x,dz=lz-z,dl=
  let worth;
  if(U)worth=.8*Math.min(1,some/4)+1.8*smooth(0,.35,Math.sqrt(near))+.6*smooth(4,40,mid)+.5*smooth(0,3,up)+.5*smooth(.05,.3,high-low)-2.5*smooth(.6,.75,sky);
  else worth=.8*Math.min(1,some/4)+1.1*smooth(0,.09,near)+.5*smooth(5,60,mid)+.7*smooth(0,.12,bloom)+.6*smooth(0,.06,water)-2*smooth(.22,.5,water)-3*smooth(.42,.54,sky)-smooth(.12,.35,bare)+.4*smooth(.05,.4,high-low)-1.6*smooth(.2,.6,crowns);
- return{x,y,z,fx,fz,worth,sees,some,wall:U?.6*smooth(.1,.3,wall):smooth(.05,.13,wall)}}
+ return{x,y,z,fx,fz,worth,sees,some,water,sky,wall:U?.6*smooth(.1,.3,wall):smooth(.05,.13,wall)}}
 /* how well a group shows there, 0 to 1: by how large one of it stands on the picture (less than half at some 10 px of 768, in full from 35), or, of a crowd, the crowd */
 const shows=(g,v)=>{const d=g.sp.def,k=v*(d.size||d.span||1)*clamp(Math.sqrt(g.n)/2.5,1,6);return .4*smooth(.0085,.014,k)+.6*smooth(.014,.045,k)};
 /* the way a flock on the wing (path in fliers.js, at the pace its kind flies; birds that wheel: the place they wheel about) or a school goes: where it is t seconds after the world opens */
@@ -380,7 +382,31 @@ function begin(W){const U=W.under,size=W.flora.map(f=>[f.def.h[0],f.def.h[1],f.d
    if(k===1)sum+=1.2*smooth(1,5,h.some)+.5*smooth(.05,.5,1-n)+1.2*smooth(.02,.25,1-b)}
   /* and at no moment of it a crown against the lens */
   let wall=0;for(let k=0;k<4;k++)wall=Math.max(wall,at[(i+k)%STOPS].wall);sum-=2.5*wall;
-  if(sum>best){best=sum;W.eye.start=i/STOPS}}}
+  if(sum>best){best=sum;W.eye.start=i/STOPS}}
+ /* how large the largest animal on the ground or the water stands in view when the picture is first whole, as a share of the picture's height times 2 LENSH (.012: some 10 px of 768).
+    Birds in the sky do not count: they are soon gone, and not always where they were reckoned */
+ const h1=at[(Math.round(W.eye.start*STOPS)+1)%STOPS];let big=0;for(const g of W.groups){const d=g.sp.def,c=go.includes(g)?there(g,10):[g.air?g.cx:g.x,g.air?g.cz:g.z],k=h1.sees(c[0],height(g,c[0],c[1]),c[1])*(d.size||d.span||1);if(!g.air||U)big=Math.max(big,k)}
+ first(W,big,size)}
+/* A WORLD THAT BEGINS OFF THE LOOP. Where the best place on the loop shows no group on the ground or the water (a coral island: its waders stand on the shore, and the loop looks across the
+   middle), the eye begins at such a group instead: at a place near it, as near its own loop as may be, from which the picture holds what a beginning should (holdsAt: the group in view, plants near by,
+   not mostly water or sky), and looks at it. It looks closer once the animals have come, and then makes for its loop (main.js; the eye leaves its loop by itself anyway: OWN in visit.js). Reckoned,
+   no dice. W.eye.first: {x, z, y: where it stands, lx, lz, ly: what it looks at, g: which group}, or null. FIRST: how small the largest animal on the ground or the water in the loop's own first picture must stand for that beginning to be given up
+   (as begin reckons it: .012 is some 10 px of 768); how many of the animal's heights off it stands; how high over the animal, as a share of how far off; how much water and sky the picture may hold; how many plants near by it needs */
+const FIRST={under:.01215,far:[20,28,38,14],up:.17,water:.34,sky:.45,plants:4};
+function first(W,big,size){W.eye.first=null;if(W.under||W.scene||big>=FIRST.under)return;const RM=Math.max(W.reach,W.ring*1.36)-8;let best=null,bs=-1e9;
+ const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
+ for(let gi=0;gi<W.groups.length;gi++){const g=W.groups[gi],d=g.sp.def,f=d.form;if(g.air||(f!=='quad'&&f!=='wader'&&f!=='swim'))continue;
+  const S=d.size,gy=Math.max(groundAt(W,g.x,g.z),SEA)+S*.5;
+  for(const k of FIRST.far)for(let a=0;a<16;a++){const D=clamp(S*k,12,80),an=a/16*TAU,x=g.x+Math.cos(an)*D,z=g.z+Math.sin(an)*D;if(Math.hypot(x-W.mid[0],z-W.mid[1])>RM)continue;
+   /* clear of the ground round about, as an eye that is sent somewhere is (lowest in eye.js) */
+   let lo=Math.max(groundAt(W,x,z),SEA)+2.2;for(let q=0;q<6;q++)lo=Math.max(lo,groundAt(W,x+Math.cos(q*TAU/6)*3,z+Math.sin(q*TAU/6)*3)+1.6);const y=Math.max(lo,gy+FIRST.up*D);if((y-gy)/D>.45)continue;
+   const p=holdsAt(W,[x,z,y,g.x,g.z,gy],size),v=p.sees(g.x,gy,g.z);if(!v||p.water>FIRST.water||p.sky>FIRST.sky||p.some<FIRST.plants||p.wall>.3)continue;
+   /* and no crown about the place itself */
+   let free=true;for(let r=0;r<NR&&free;r++){if(Math.abs((r%RG+.5)*RS-AH-x)>RS/2+12||Math.abs(((r/RG|0)+.5)*RS-AH-z)>RS/2+12)continue;
+    for(const q of W.plantsIn[r]){const Dq=size[q.sp],hq=q.s>.5?lerp(Dq[0],Dq[1],Math.min(1,(q.s-.5)*1.6)):Dq[0];if(q.y+hq>y-1.5&&Math.hypot(q.x-x,q.z-z)<hq*Dq[2]*.6+3){free=false;break}}}
+   if(!free)continue;
+   const s=p.worth+2.7*shows(g,v)-.012*loopD(x,z)-Math.abs(k/FIRST.far[0]-1)*.4;if(s>bs){bs=s;best={x,z,y,lx:g.x,lz:g.z,ly:gy,g:gi}}}}
+ W.eye.first=best}
 
 /* THE SKY. What weather a world has, where its sun stands, or that it is night: from dice of its own, thrown after all the rest, so that the land, what lives on it,
    every place and the loop of the eye are what the seed gave without it. SKIES: how often each kind comes; a region and a season say how much more or less often
@@ -409,8 +435,8 @@ function skyOf(W,ask){let askMoon;const S=mkRng(W.seed*4817+29),B=W.biomeDef,Se=
  const sky=W.sky={kind,sun:U?'high':'side',mist:0,mistH:6,bank:null,rain:0,snow:0,moon:null,stars:0,thick:1};
  /* one of some looks: the one the first dice drew if it is among them, else by how often the region has each */
  const lw={...B.looks,...(Se.looks||{})},of=(list,cur,q)=>{if(list.includes(cur))return cur;const o={};for(const k of list)if(lw[k])o[k]=lw[k];return Object.keys(o).length?pick(()=>q,o):list[0]};
- /* which way the eye looks as the world opens (g0), and which way its gaze turns from there (tn): a sun before the eye stands a little ahead of the gaze, and comes into the picture */
- const th=W.eye.dir*W.eye.start*TAU,gz=t=>{const e=eyeAt(W,t);return Math.atan2(e[3]-e[0],-(e[4]-e[1]))},g0=gz(th),tn=Math.sin(gz(th+W.eye.dir*.25)-g0)<0?-1:1;
+ /* which way the eye looks as the world opens (g0; in a world that begins off its loop: at the group it begins at), and which way its gaze turns from there (tn): a sun before the eye stands a little ahead of the gaze, and comes into the picture */
+ const th=W.eye.dir*W.eye.start*TAU,gz=t=>{const e=eyeAt(W,t);return Math.atan2(e[3]-e[0],-(e[4]-e[1]))},ef=W.eye.first,g0=ef?Math.atan2(ef.lx-ef.x,-(ef.lz-ef.z)):gz(th),tn=Math.sin(gz(th+W.eye.dir*.25)-g0)<0?-1:1;
  /* and low enough to stand in it: the picture ends some 13 degrees over the skyline (paint.js adds el to the look's own height, and never goes under 7.5) */
  const before=()=>{wl.az=g0+tn*lerp(.12,.5,r[1]);wl.el=kind==='night'?lerp(-15,-8,r[12]):lerp(-9,-3,r[12]);sky.sun='before'},behind=()=>{wl.az=g0+Math.PI+tn*lerp(-.3,.5,r[1]);sky.sun='behind'};
  /* how likely mist is here, against elsewhere: a grey day or a night has some now and then, seldom in a desert */

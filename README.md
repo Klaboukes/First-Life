@@ -34,7 +34,8 @@ Each picture is a link to its world.
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world. The eye goes round each world on a loop of its own, and begins at the place
 on it where the first half minute shows the most: land, sky and water, plants near and far, flowers, and a herd, a flock or a
-school.
+school. Where the loop shows no animal on the ground at all (a coral island, whose waders stand on the shore), the world begins
+beside a herd instead, and the eye makes for its loop from there.
 
 ## Running it yourself
 
