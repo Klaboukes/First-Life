@@ -6,7 +6,7 @@
 // head, legs in two parts; what only shows from near by comes on top of that, the larger the animal stands on the picture.
 import {TAU,lerp,smooth,mul,mix3} from './world.js';
 import {put} from './brush.js';
-import {H,lit,SUNH,cam} from './paint.js';
+import {H,lit,SUNH,cam,W} from './paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -206,7 +206,8 @@ function K(f0,u0,s0,f1,u1,s1,f2,u2,s2,w,c1,c2,shape,dry,lift,op){const ex=EX*lif
 const LF=new Float64Array(20),LU=new Float64Array(20),LS=new Float64Array(20),FF=new Float64Array(4),FU=new Float64Array(4),FS=new Float64Array(4);
 const hh=(sd,i)=>{const v=Math.sin((sd*91+i)*12.9898)*43758.5453;return v-Math.floor(v)};
 
-export function beast(Ly,op,bt,a,d,time){const S=d.size*a.s,B=frame(d),Lq=d.len,L=Lq*S,D=d.deep*(B.dk||1)*S,T=B.top,Bo=B.bot,hump=d.hump||0,kind=B.kind;
+export function beast(Ly,op,bt,a,d,time){if(d.wint&&W.season==='winter')d=d._wd||(d._wd={...d,coat:d.wint,coat2:d.wint,_b:undefined,_wd:undefined});   /* a coat that turns white in winter */
+ const S=d.size*a.s,B=frame(d),Lq=d.len,L=Lq*S,D=d.deep*(B.dk||1)*S,T=B.top,Bo=B.bot,hump=d.hump||0,kind=B.kind;
  LY=Ly;OP=op;BT=bt;SD=a.sd;FX=Math.cos(a.h);FZ=Math.sin(a.h);OX=a.x;OY=a.by+(a.gy||0);OZ=a.z;
  const vx=cam.x-a.x,vy=cam.y-a.by-S*.6,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;EX=vx/dist*S;EY=vy/dist*S;EZ=vz/dist*S;
  /* how large it stands on the picture: nb the masses of the body, n1 what shows from 16 px of body, n2 from 40 px */

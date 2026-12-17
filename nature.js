@@ -399,6 +399,7 @@ Object.assign(LOW,{
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
    of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top).
+   wint: its coat in winter, where that turns white (the mountain hare).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
    keora trees) or wood (what lies on the floor of a wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds.
@@ -524,7 +525,7 @@ Object.assign(FAUNA,{
  /* more four-legged animals */
  wolf:Q('Grey wolf','Canis lupus',.8,[2,5],'meadow',G(.34,.32,.3),G(.5,.48,.44),{...dog,groups:[1,1]}),
  redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,groups:[1,2]}),
- mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,ear:2,groups:[1,3]}),
+ mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,ear:2,wint:G(.86,.86,.84),groups:[1,3]}),
  lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.2,deep:.42,leg:.6,tail:0,fleck:G(.2,.14,.08),muz:G(.8,.76,.68)}),
  roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3],eats:'browse'}),
  boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,groups:[1,2],eats:'wood'}),
