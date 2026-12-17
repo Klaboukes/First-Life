@@ -36,7 +36,7 @@ export const ZMAX=10,ZRATE=.2,LEAST=.084,LOOK=14;
    stands higher, or leaves it). turn: how far the head may have to turn to it from where it looks now (radians; at CALM.gaze a radian takes half a minute: a place that asks for less is taken first). rate: how fast what it looks at
    may cross its gaze (radians a second): under water it keeps so far from a fish that swims about. farSea: how many times further off it swims beside a school, a ray or a turtle. first: in a world that begins off its loop (first in world.js), how many seconds after the opening it
    first looks closer: the animals have come by then */
-export const OWN={roam:60,roamSea:30,far:2,farSea:2.2,look:18,every:[25,50],again:240,zmax:8,zrate:.15,seen:.95,turn:1.2,rate:.02,grass:.6,first:15};
+export const OWN={roam:60,roamSea:30,far:2,farSea:2.2,look:18,every:[25,50],again:180,zmax:8,zrate:.15,seen:.95,turn:1.2,rate:.02,grass:.6,first:15};
 /* how much of the picture's height a thing of size S, d away, takes at lens Z; and the lens for a share f */
 const share=(S,d,Z)=>S*Z/(d*2*TAN25),lensFor=(S,d,f)=>clamp(f*d*2*TAN25/S,1,own||V.own?OWN.zmax:ZMAX);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),slow=()=>{let t=performance.now();return()=>performance.now()-t>1.2&&(t=performance.now(),true)};
