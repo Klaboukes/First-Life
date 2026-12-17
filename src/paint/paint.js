@@ -110,7 +110,9 @@ function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=
  /* the water: its own colour (the look's, or the world's where it has one, seen by this light: GLINT), and the light that is in it over the shallows */
  const w=W.ground.water?mix3(L.water,mulc(W.ground.water,GLINT),.7):L.water,K=L.sky,m=Math.max(w[0],w[1],w[2]),ab=w.map(v=>.22+.78*v/m);
  const sk=mulc(add(mul(K[4],.5),add(mul(K[2],.2),add(mul(K[3],.12),add(mul(K[1],.06),mul(K[0],.12))))),ab),lt=mad(mul(w,4),sk,1.2),l=lum(lt),q=1.4+.6*(1-smooth(.3,.75,1-Math.min(...lt)/Math.max(...lt)));
- U.uWaterC.value.set(w[0],w[1],w[2]);U.uLit.value.set(...lt.map(v=>Math.max(.004,l+(v-l)*q)))}
+ U.uWaterC.value.set(w[0],w[1],w[2]);U.uLit.value.set(...lt.map(v=>Math.max(.004,l+(v-l)*q)));
+ /* water that carries earth (a river in spate: W.silt) has the colour of that earth, wet, in this light */
+ if(W.silt){const mud=lit(mul(W.ground.sand,.6),[0,1,0],1,SEA+1);U.uWaterC.value.set(mud[0]*.85,mud[1]*.85,mud[2]*.85);U.uLit.value.set(mud[0]/.55,mud[1]/.55,mud[2]/.55)}}
 /* how much of the sun a place gets past the hills between */
 const shade=new Float32Array(HN*HN);
 export function sunVis(x,y,z){let v=1;
@@ -311,11 +313,11 @@ function paintFar(){const R=mkRng(W.seed*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;
 const seaM=hang(new THREE.Mesh(new THREE.PlaneGeometry(30000,30000).rotateX(-Math.PI/2),(()=>{const m=plainMat(COMMON,
  `out vec3 vW;void main(){vW=vec3(position.x,uSea,position.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
  `uniform sampler2D tRefl;in vec3 vW;void main(){vec2 s=gl_FragCoord.xy/uRes;vec3 vd=normalize(vW-cameraPosition);
-  float depth=uSea-groundH(vW.xz);vec4 nz=texture(tNoise,vW.xz*.013+vec2(uTime*.003,0.));
-  float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.))*(1.-.45*shoal(depth));   /* over the shallows the eye sees through to the sand */
-  vec3 c=mix(waterBody(depth)*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*mix(.21,.11,shoal(depth)))*.92;
+  float depth=uSea-groundH(vW.xz);vec2 fw=uFlow.xy*uFlow.z*uTime;vec4 nz=texture(tNoise,(vW.xz-fw)*.013+vec2(uTime*.003,0.));
+  float F=mix(.34,1.,pow(1.-clamp(-vd.y,0.,1.),4.))*(1.-.45*shoal(depth))*(1.-.72*uSilt);   /* over the shallows the eye sees through to the sand */
+  vec3 c=mix(waterBody(depth)*.7,textureLod(tRefl,s,3.).rgb,F)*.94;float a=1.-(1.-F)*exp(-max(depth,0.)*mix(.21,.11,shoal(depth))*(1.+7.*uSilt))*.92;
   /* surf: broken touches of pale paint where the water thins out, sliding in and out with a slow swell */
-  vec4 nf=texture(tNoise,vW.xz*.06+vec2(uTime*.002,0.));
+  vec4 nf=texture(tNoise,(vW.xz-fw)*.06+vec2(uTime*.002,0.));
   float lap=.5+.5*sin(uTime*.45+vW.x*.21+vW.z*.17+nz.r*5.),reach=.1+.22*lap+(nz.g-.5)*.3;
   float foam=smoothstep(reach+.2,reach-.05,depth)*smoothstep(.44,.64,nf.r*.65+nf.b*.35);
   c=mix(c,uPale*(.85+.3*nf.g),foam*.5);a=max(a,foam*.6);
@@ -431,7 +433,7 @@ function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o
 
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that follow */
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
- UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
+ UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uSilt.value=w.silt||0;{const sc=w.scene;if(sc&&sc.flow)U.uFlow.value.set(sc.flow[0],sc.flow[1],sc.speed||0);else U.uFlow.value.set(0,0,0)}U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
  for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}const k=UNDER?4:2;if(r.tiles.length!==k*k)r.tiles=tilesOf(r,k)}
  FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='grass'?.55:l.def.kind==='cushion'?.22:.1,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
