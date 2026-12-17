@@ -401,6 +401,7 @@ Object.assign(LOW,{
    of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest),
    saddle (the pale patch on a muskox's back), legc (legs of another colour).
    wint: its coat in winter, where that turns white (the mountain hare).
+   mouse: a fox that hunts mice and lemmings by ear: it stands and listens, then leaps and comes down on them nose first (beasts.js).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
    keora trees) or wood (what lies on the floor of a wood: a boar's roots and mast); the rest graze, but for the hunters (hunt) and nograze kinds.
@@ -445,7 +446,7 @@ export const FAUNA={
  muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.11,.08,.055),{len:1.35,deep:.72,leg:.3,neck:.2,na:-.1,head:.36,hump:.2,horn:1,thick:1,bare:1,legc:G(.46,.42,.36),saddle:G(.34,.28,.19),muz:G(.42,.39,.34),groups:[1,2]}),
  polarbear:Q('Polar bear','Ursus maritimus',1.4,[1,2],'shore',G(.86,.84,.76),G(.76,.73,.64),{len:1.5,deep:.6,leg:.42,neck:.34,na:.1,head:.36,thick:1,groups:[1,1]}),
  brownbear:Q('Brown bear','Ursus arctos',1.25,[1,2],'shore',G(.2,.11,.06),G(.28,.17,.09),{len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,hump:.1,groups:[1,1]}),
- arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,ear:.8,groups:[1,2]}),
+ arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,ear:.8,nograze:1,mouse:1,groups:[1,2]}),
  coyote:Q('Coyote','Canis latrans',.62,[1,3],'meadow',G(.42,.33,.22),G(.56,.47,.34),{len:1.45,deep:.4,leg:.56,neck:.32,na:.35,head:.36,brush:1,groups:[1,1]}),
  bighorn:Q('Desert bighorn sheep','Ovis canadensis nelsoni',1.0,[3,8],'meadow',G(.4,.29,.2),G(.56,.45,.34),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
  muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1],eats:'browse'}),
@@ -530,7 +531,7 @@ const Je=(name,latin,size,n,col,o={})=>({name,latin,form:'jelly',size,n,col,rad:
 Object.assign(FAUNA,{
  /* more four-legged animals */
  wolf:Q('Grey wolf','Canis lupus',.8,[2,5],'meadow',G(.34,.32,.3),G(.5,.48,.44),{...dog,groups:[1,1]}),
- redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,groups:[1,2]}),
+ redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,mouse:1,groups:[1,2]}),
  mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,ear:2,wint:G(.86,.86,.84),groups:[1,3]}),
  lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.2,deep:.42,leg:.6,tail:0,fleck:G(.2,.14,.08),muz:G(.72,.68,.6)}),
  roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3],eats:'browse'}),
@@ -685,7 +686,7 @@ Object.assign(FAUNA,{
  moonjelly:Je('Moon jellyfish','Aurelia aurita',.3,[10,26],G(.8,.85,.95),{ring:G(.72,.5,.78),alt:[7,14]}),
  /* A KELP FOREST */
  garibaldi:Fi('Garibaldi','Hypsypops rubicundus',.3,[2,6],G(.98,.4,.05),{deep:.5,alt:[2,6],speed:.7,hover:1,rad:[8,18],groups:[2,4]}),
- blacksmith:Fi('Blacksmith','Chromis punctipinnis',.25,[30,70],G(.25,.33,.5),{col2:G(.15,.2,.3),mk:[['p',9,.12,.55,.8,-.2,.8]],deep:.4,alt:[5,13],speed:0.5,groups:[1,2]}),
+ blacksmith:Fi('Blacksmith','Chromis punctipinnis',.25,[30,70],G(.25,.33,.5),{col2:G(.15,.2,.3),mk:[['p',9,.12,.55,.8,-.2,.8]],deep:.4,alt:[4,11],speed:.6,hover:1,rad:[8,15],groups:[1,2]}),
  senorita:Fi('Señorita','Oxyjulis californica',.2,[14,34],G(.9,.6,.25),{belly:G(.92,.85,.7),mk:[['p',1,.5,.84,.84,0,0,G(.05,.05,.05)]],deep:.2,alt:[3,9],speed:0.5}),
  kelpbass:Fi('Kelp bass','Paralabrax clathratus',.5,[3,9],G(.36,.34,.2),{col2:G(.6,.56,.4),mk:[['p',10,.22,.25,.8,-.1,.7]],deep:.32,alt:[4,10],speed:.8,hover:1,rad:[12,26]}),
  sheephead:Fi('California sheephead','Bodianus pulcher',.6,[1,3],G(.8,.2,.15),{col2:G(.06,.06,.07),tail:G(.06,.06,.07),mk:[['h',.3],['r',.66],['p',1,.35,.07,.07,-.6,-.6,G(.92,.9,.86)]],deep:.4,alt:[2,6],speed:0.6,groups:[1,2]}),
@@ -723,14 +724,26 @@ for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frig
    hill: how high the land rises, from and to. cover: how thick the woods are, woodAt: how much of the land they take (lower: more).
    far: how many ranges stand on the horizon. peaks: real mountains stand round it far off instead (peaks.js), but where the sea is in the way. treeN, shrubN, flowerN, faunaN: how many kinds one world takes, from and to.
    under: a part of the sea, seen from below the surface: how far above the floor the surface lies, and how fast the light goes out.
+   ice, in a season: the lakes are frozen, out to where the water is that deep: 99 is all of them; less leaves the middle of a river or a deep lake open.
    sky: its weather: how much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm, snow, night ...;
    0 for never), for the region and again for a season. sunTop: the highest the sun stands there, in degrees. */
 /* the hunters: they keep away from the herds, and the herds from them (hunt) */
 for(const k of ['polarbear','brownbear','blackbear','moonbear','wolf','arcticwolf','coyote','lynx','bobcat','lion','cheetah','hyena','tiger'])FAUNA[k].hunt=1;
+/* A GOOSE, A SWAN OR A CRANE ON THE LAND: geese and swans feed on grass as much as on the water, and a flock comes down out of the air to do it. ashore(d): the same kind as
+   a bird that walks (waders.js): the wader of that name where there is one (a crane), else one made of its own colours; null for a kind that does not come to the land.
+   GRAZE: how tall it stands with its head up, by its genus, in shares of its span (a flock) or of its length (a bird on the water) */
+const GRAZE={Anser:[.5],Branta:[.5],Cygnus:[0,.86],Alopochen:[0,.95]},DARK=G(.12,.11,.1);
+export function ashore(d){if(d._ash!==undefined)return d._ash;const g=d.latin.split(' ')[0],k=GRAZE[g],air=d.form==='flock';let o=null;
+ const w=Object.values(FAUNA).find(f=>f.form==='wader'&&f.latin===d.latin);
+ if(w)o={...w,hab:'meadow',_w:undefined};
+ else if(k&&(air?k[0]:k[1])){const head=air?d.head||d.col:d.col2||d.col,black=head[0]<.1&&d.col[0]>.1;
+  o={name:d.name,latin:d.latin,form:'wader',hab:'meadow',size:air?d.span*k[0]:d.size*k[1],n:d.n,col:d.back||d.col,legc:d.feet||(black||head[0]<.1?DARK:d.bill||DARK),bill:d.bill||DARK,prim:d.tip&&air?d.tip:d.prim||null,
+   neckc:d.neckc||(air||!d.col2?head:d.col2),bellyc:d.under||d.col2||d.col,wingc:d.wingc||null,cheek:black&&g==='Branta'&&d.latin!=='Branta bernicla'?G(.9,.9,.87):null}}
+ if(o)o.grazer=1;return d._ash=o}
 /* lean: how little grows in a region, 0 to 1. Lean land feeds few animals; so does any land under snow */
 export const BIOMES={
  boreal:{title:'Boreal lake country',where:'the taiga of the north',seasons:{summer:3,autumn:3,winter:1.6},
-  season:{summer:{name:'midsummer',sky:{night:.5}},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)},away:['osprey']},winter:{name:'deep winter',snow:1,sky:{noon:0,night:1.8,snow:1.2},looks:{silver:2,rose:2,jade:1},away:['brownbear','whooper','loon','crane','beangoose','mallard','goldeneye','osprey','minke']}},
+  season:{summer:{name:'midsummer',sky:{night:.5}},autumn:{name:'autumn',ground:{grassA:G(.44,.3,.09),grassB:G(.5,.2,.07)},away:['osprey']},winter:{name:'deep winter',snow:1,ice:99,sky:{noon:0,night:1.8,snow:1.2},looks:{silver:2,rose:2,jade:1},away:['brownbear','whooper','loon','crane','beangoose','mallard','goldeneye','osprey','minke']}},
   layouts:{lakes:2,archipelago:1.2,island:.5,bay:.8,coast:.8,plain:1,hills:1.2,river:1.5,wetland:1.2,delta:.6,valley:.6},
   titles:{coast:'Taiga shore',plain:'Taiga and mire',hills:'Forest hills of the north',river:'Taiga river',wetland:'Northern mire',delta:'Delta in the taiga',valley:'Mountain valley of the north'},
   hill:[7,16],looks:{golden:1.2,rose:1,silver:1.3,ember:.8,jade:1.1},sky:{mist:1.5,grey:1.2,rain:1.2,noon:.6,night:.8},
@@ -762,7 +775,9 @@ export const BIOMES={
   ground:{sand:G(.86,.78,.62),rock:G(.2,.18,.17),rock2:G(.3,.26,.22),grassA:G(.13,.32,.07),grassB:G(.2,.38,.09),water:G(.006,.075,.085)},far:[0,2],cover:1,woodAt:.47,wind:1.2,
   trees:['coconut','seaalmond','breadfruit','pandanus','casuarina','heliotrope','barringtonia','portia','pisonia'],treeN:[4,6],shrubs:['mangrove','hibiscus','bougainvillea','naupaka','tiare','tiplant'],
   low:['beachgrass','swordfern','morningglory','beachdaisy','beachpea','beachlily','nohu'],flowerN:[3,5],
-  fauna:['pelican','frigatebird','whitetern','amflamingo','egret','dolphin','humpback','booby','tropicbird','sootytern','noddy','reefheron','goldenplover','spinner'],faunaN:[7,10]},
+  fauna:['pelican','frigatebird','whitetern','amflamingo','egret','dolphin','humpback','booby','tropicbird','sootytern','noddy','reefheron','goldenplover','spinner'],faunaN:[7,10],
+  /* the trade winds blow over two oceans, and no island has the birds of both: one of these is drawn, with what does not live there */
+  oceans:[{where:'the Caribbean',not:['whitetern','reefheron','goldenplover']},{where:'the South Seas',not:['pelican','frigatebird','amflamingo','egret']}]},
  mediterranean:{title:'Cypress and olive shore',where:'the Mediterranean',seasons:{spring:2.5,summer:3,autumn:1.5},
   season:{spring:{name:'spring',ground:{grassA:G(.3,.42,.12),grassB:G(.42,.44,.15)}},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.46,.42,.19),grassB:G(.38,.38,.15)},away:['swift','whitestork','kite','stilt']}},
   layouts:{bay:1.6,island:1,archipelago:1.2,coast:1.4,hills:1.6,river:.6,delta:.7,plain:.6},
@@ -781,7 +796,7 @@ export const BIOMES={
   low:['bunchgrass','bushmuhly','marigold','desertlupine','goldpoppy','sandverbena','duneprimrose','owlsclover','globemallow','penstemon','chicory'],
   fauna:['bighorn','muledeer','coyote','turkeyvulture','pelican','graywhale','hawk','egret','javelina','pronghorn','kitfox','jackrabbit','bobcat','roadrunner','whitewingeddove','redtail','heermann','bluefooted','frigatebird','greatblue','reddishegret','osprey','dolphin'],faunaN:[8,12]},
  tundra:{lean:.4,title:'Arctic tundra',where:'the shore of the polar sea',seasons:{summer:2.5,autumn:2.5,winter:1.4},
-  season:{summer:{name:'brief summer',sky:{night:0}},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)},away:['jaeger']},winter:{name:'polar winter',snow:1,sky:{night:2},looks:{rose:2,silver:1.6,jade:1.4},
+  season:{summer:{name:'brief summer',sky:{night:0}},autumn:{name:'autumn',ground:{grassA:G(.62,.2,.06),grassB:G(.72,.44,.08)},away:['jaeger']},winter:{name:'polar winter',snow:1,ice:99,sky:{night:2},looks:{rose:2,silver:1.6,jade:1.4},
    away:['sandhill','snowgoose','tern','jaeger','brant','dunlin','tundraswan','redthroated','eider','kingeider','longtail','glaucous','snowbunting','beluga','bowhead','narwhal']}},
   layouts:{lakes:1.4,archipelago:.8,bay:1,island:.4,coast:1.2,plain:1.4,wetland:1.4,delta:.8,river:.8,hills:.6},
   titles:{plain:'Open tundra',wetland:'Tundra ponds',delta:'Arctic delta',river:'Tundra river',hills:'Tundra hills'},
@@ -800,7 +815,7 @@ export const BIOMES={
   low:['grass','sasa','reed','iris','susuki','spiderlily','nanohana','kikyo','katakuri','jprimrose','ominaeshi','kisuge','mizubasho','nogiku'],
   fauna:['redcrowned','sika','whooper','mandarin','kite','egret','heron','macaque','serow','redfox','moonbear','tanuki','stellers','whitenaped','toki','whitefront','blacktailedgull','jcrow','spotbill','cormorant','whitesided','beangoose','whitenapedflight'],faunaN:[8,12]},
  prairie:{title:'Prairie and aspen parkland',where:'the Great Plains',seasons:{spring:2,summer:2.5,autumn:3,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.3,.4,.11),grassB:G(.4,.42,.14)}},summer:{name:'summer',away:['snowgoose','whooping']},autumn:{name:'fall',ground:{grassA:G(.64,.47,.18),grassB:G(.56,.36,.13)}},winter:{name:'winter',snow:.8,sky:{noon:0},looks:{silver:2,rose:2},
+  season:{spring:{name:'spring',ground:{grassA:G(.3,.4,.11),grassB:G(.4,.42,.14)}},summer:{name:'summer',away:['snowgoose','whooping']},autumn:{name:'fall',ground:{grassA:G(.64,.47,.18),grassB:G(.56,.36,.13)}},winter:{name:'winter',snow:.8,ice:1.7,sky:{noon:0},looks:{silver:2,rose:2},
    away:['sandhill','whooping','snowgoose','ampelican','greatblue','avocet','franklin','teal','pintail','redwing','swainson','turkeyvulture','blackbear']}},
   layouts:{lakes:1.6,bay:.3,island:.2,plain:2.4,hills:1.6,river:1.6,wetland:1,valley:.6},
   titles:{plain:'Open prairie',hills:'Prairie hills',river:'Prairie river',wetland:'Prairie potholes',valley:'Valley under the Rockies'},
@@ -810,7 +825,7 @@ export const BIOMES={
   low:['bluestem','bluegrama','reed','bulrush','lupine','paintbrush','sunflower','goldenrod','coneflower','blazingstar','prairiesmoke','blanketflower','pasque','bergamot','smoothaster'],flowerN:[5,7],
   fauna:['bison','pronghorn','elk','baldeagle','sandhill','canadagoose','trumpeter','coyote','mallard','whitetail','muledeer','swiftfox','wolf','moose','blackbear','redtail','swainson','goldeneagle','ampelican','greatblue','avocet','snowgoose','whooping','redwing','franklin','teal','pintail','turkeyvulture','sandhillflight'],faunaN:[8,12]},
  alpine:{title:'Alpine valley',where:'the Alps',seasons:{spring:2,summer:3,autumn:2.5,winter:1.2},
-  season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)},away:['griffon']},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,sky:{noon:0,snow:1.2},looks:{silver:2,rose:2,azure:1},away:['marmot','brownbear','griffon']}},
+  season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)},away:['griffon']},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,ice:1.7,sky:{noon:0,snow:1.2},looks:{silver:2,rose:2,azure:1},away:['heron','marmot','brownbear','griffon']}},
   peaks:1,layouts:{valley:3,hills:.8,river:.5},titles:{hills:'Alpine pasture',river:'River in the foothills'},
   hill:[8,16],looks:{golden:1.2,rose:1.3,silver:1.4,azure:1.6,jade:.8,ember:.6},sky:{mist:1.5,noon:1.2,grey:.8},
   ground:{sand:G(.56,.52,.44),rock:G(.36,.35,.35),rock2:G(.5,.48,.46),grassA:G(.18,.34,.08),grassB:G(.28,.36,.1)},far:[2,5],cover:.9,woodAt:.47,boulders:70,

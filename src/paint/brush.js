@@ -47,13 +47,14 @@ export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},
  /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
     uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
     uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light */
+ uIce:{value:0},uIceS:{value:new THREE.Vector3(.8,.8,.85)},uIceB:{value:new THREE.Vector3(.3,.36,.4)},
  uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
+uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
@@ -112,6 +113,9 @@ vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
  return uUnder>.5?below:mix(c,mix(dark,bright,l*l),cov*.94);}
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
 float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
+/* ICE on the lakes in a hard winter (uIce: out to where the water is that deep; 0: none): snow lying on it in drifts, grey-blue ice between, under the light of the world (uIceS, uIceB) and the shadows of the clouds */
+float iceAt(vec2 p,float depth){if(uIce<=0.)return 0.;float n=textureLod(tNoise,p*.021,0.).r;return smoothstep(uIce+.3,uIce-.3,depth+(n-.5)*.9);}
+vec3 iceCol(vec2 p){vec4 n=textureLod(tNoise,p*.0137+vec2(.31,.17),0.);return mix(uIceB,uIceS,smoothstep(.35,.62,n.r*.7+n.g*.3))*dapple(p);}
 vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
 /* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon. Of the thing's own colour
    the share T is left, and A is added: a stroke asks once for both its pigments */
@@ -159,7 +163,7 @@ vec3 waterCol(vec3 M,float k,float depth){vec4 cp=projectionMatrix*viewMatrix*ve
  return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth)))*(.86+.28*r1);}
 #endif
 void main(){
- float surf=0.,deep=99.;
+ float surf=0.,deep=99.,icy=0.;
  vec3 A=a0.xyz,C=a1.xyz,B=a2.xyz,N=a5.xyz;float w=a0.w,seed=a1.w,birth=a2.w,shape=a3.w,op=a5.w,hasOld=0.;
  vec3 c1=a3.rgb,c2=a4.rgb,old=vec3(0.);
  float dur=.45+.8*h11(seed*3.7);
@@ -182,11 +186,11 @@ void main(){
   ctr+=floor((cameraPosition.xz-ctr)/T+.5)*T;
   vec3 Mw=vec3(ctr.x,uSea+.04,ctr.y);float dc=distance(Mw,cameraPosition),len=a0.z*clamp(dc/(a2.z*.45),.45,1.6);w*=clamp(dc/(a2.z*.45),.45,1.6);
   op*=smoothstep(a2.y*.72,a2.y,dc)*(1.-smoothstep(a2.z*.8,a2.z,dc));
-  float depth=uSea-groundH(ctr);deep=depth;float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
+  float depth=uSea-groundH(ctr);deep=depth;icy=iceAt(ctr,depth);float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
   /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
-  surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13));vec2 g=vec2(0.);
+  surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13))*(1.-icy);vec2 g=vec2(0.);
   if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
-  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf);if(k>0.)shape=surf>.4?0.:2.;
+  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix(mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf),.8,icy);if(k>0.)shape=surf>.4?0.:2.;
   vec2 vh=normalize(ctr-cameraPosition.xz+vec2(1e-4)),dr=vec2(-vh.y,vh.x);dr=dr*cos(a1.y)+vec2(-dr.y,dr.x)*sin(a1.y);
   if(surf>0.){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
@@ -262,7 +266,7 @@ void main(){
  float per=9.+12.*h11(seed*9.1),tt=uTime-birth,cyc=floor(tt/per);if(tt<0.)op=0.;
  birth+=cyc*per;hasOld=cyc>.5?1.:0.;
  vec3 pale=uPale*(.8+.35*h11(seed*5.3));
- vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(waterCol(M,seed+cyc*.61,deep),pale,surf*.62)*hT+hA;old=mix(waterCol(M,seed+(cyc-1.)*.61,deep),pale,surf*.62)*hT+hA;c2=c1*1.12;
+ vec3 hT,hA;hazeOf(M,hT,hA);vec3 ice=iceCol(M.xz)*(.9+.2*h11(seed*4.1));c1=mix(mix(waterCol(M,seed+cyc*.61,deep),pale,surf*.62),ice,icy)*hT+hA;old=mix(mix(waterCol(M,seed+(cyc-1.)*.61,deep),pale,surf*.62),ice,icy)*hT+hA;c2=c1*1.12;
 #endif
 #ifndef SKY
  A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;

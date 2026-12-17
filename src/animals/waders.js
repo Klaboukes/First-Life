@@ -48,6 +48,11 @@ const BUILD={heron:{str:1.33},
   fth:.35,tw:.018,toe:.07,pace:.45,bob:.8,pr:6,mode:'probe'},
  small:{tib:.12,tar:.15,kx:.02,bl:.52,bd:.25,bw:.11,tilt:.12,lean:.35,drop:.04,nbf:.42,nbu:.22,nl:.13,nw:.12,nt:.085,up:[.07,.1],rest:[.04,.03],bow:-.2,kink:.02,hl:.1,hd:.075,bk:.1,bkw:.02,face:-.1,feed:-1.05,
   fth:.45,tw:.02,toe:.065,lat:.045,lift:.04,pace:.36,turn:.4,bob:.14,hk:1.4,mode:'probe'},
+ /* a goose, a swan on the land: short legs under a heavy level body, a long neck; it walks on slowly with its bill in the grass, cropping (graze), and looks up now and then */
+ goose:{tib:.1,tar:.13,bl:.66,bd:.29,bw:.135,tilt:.1,lean:.16,drop:.02,nbf:.4,nbu:.3,nl:.46,nw:.085,nt:.055,up:[.07,.38],rest:[.02,.17],bow:.3,kink:.05,hl:.1,hd:.07,bk:.075,bkw:.045,bill:'heavy',face:-.12,feed:-1.1,
+  fth:.4,tw:.034,toe:.09,lat:.055,lift:.035,pace:.5,turn:.8,bob:.35,hk:3,mode:'graze'},
+ swan:{tib:.08,tar:.1,bl:.6,bd:.25,bw:.125,tilt:.08,lean:.14,drop:.02,nbf:.42,nbu:.3,nl:.66,nw:.07,nt:.04,up:[.06,.52],rest:[-.06,.2],bow:.22,kink:.05,hl:.085,hd:.052,bk:.075,bkw:.034,bill:'heavy',face:-.14,feed:-1.1,
+  fth:.4,tw:.026,toe:.08,lat:.05,lift:.03,pace:.45,turn:.6,bob:.2,hk:2.4,mode:'graze'},
  ostrich:{tib:.24,tar:.24,kh:.93,kx:.02,bl:.42,bd:.24,bw:.13,tilt:.12,lean:.25,nbf:.42,nbu:.3,nl:.42,nw:.078,nt:.046,up:[.06,.34],rest:[.06,.24],bow:-.4,kink:.06,hl:.068,hd:.05,bk:.052,bkw:.036,bill:'heavy',face:-.1,feed:-1.2,
   fth:.5,tw:.035,thw:3.6,toe:.06,lat:.05,pace:.78,str:1.45,bob:.14,mode:'peck',tail:'plume'},
  secretary:{tib:.25,tar:.27,bl:.42,bd:.215,bw:.1,tilt:.18,lean:.3,nbf:.42,nbu:.28,nl:.215,nw:.088,nt:.064,up:[.07,.19],rest:[.05,.13],bow:-.3,kink:.04,hl:.1,hd:.076,bk:.06,bkw:.044,bill:'hook',face:-.12,feed:-1.2,
@@ -55,7 +60,7 @@ const BUILD={heron:{str:1.33},
  roadrunner:{tib:.12,tar:.17,kx:.02,bl:.6,bd:.24,bw:.095,tilt:.3,run:.9,lean:.3,nbf:.42,nbu:.25,nl:.18,nw:.135,nt:.1,up:[.09,.14],rest:[.06,.09],bow:-.3,kink:.03,hl:.15,hd:.1,bk:.16,bkw:.042,bc:.3,bill:'heavy',face:-.05,feed:-1,
   fth:.45,tw:.028,toe:.07,lat:.05,lift:.05,pace:.4,str:1.35,turn:.4,bob:.14,hk:1.4,mode:'run',tail:'long',tln:1.35,tup:.75,crest:'shag'}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
-const KIND={Ardea:'heron',Egretta:'heron',Grus:'crane',Antigone:'crane',Balearica:'crane',Ciconia:'stork',Leptoptilos:'stork',Anastomus:'stork',Phoenicopterus:'flamingo',Phoeniconaias:'flamingo',
+const KIND={Anser:'goose',Branta:'goose',Alopochen:'goose',Cygnus:'swan',Ardea:'heron',Egretta:'heron',Grus:'crane',Antigone:'crane',Balearica:'crane',Ciconia:'stork',Leptoptilos:'stork',Anastomus:'stork',Phoenicopterus:'flamingo',Phoeniconaias:'flamingo',
  Threskiornis:'ibis',Plegadis:'ibis',Nipponia:'ibis',Platalea:'ibis',Numenius:'small',Haematopus:'small',Pluvialis:'small',Himantopus:'small',Recurvirostra:'small',Calidris:'small',
  Struthio:'ostrich',Sagittarius:'secretary',Geococcyx:'roadrunner'};
 const GEN={Egretta:{bd:.15,bw:.06,nw:.042,nt:.028,bk:.12,bkw:.016,pace:.5},
@@ -80,8 +85,8 @@ function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'heron',B={...BASE
    from near by: streak (dark, down the breast), fleck (dark middles of the feathers of the back), spangle (pale or golden edges there), patch (on the belly: a dunlin's), brow (over the eye).
    fem, fem2: a hen that is unlike the cock (an ostrich). Every plumage has every colour, null where the kind has none: one make-up for all */
 function plumage(d,B,fem){const two=' '+(d.two||'')+' ',has=w=>two.includes(' '+w+' '),ost=B.kind==='ostrich',c1=fem?d.fem:d.col,c2=fem?d.fem2||mul(d.fem,.8):d.col2||mul(d.col,.8),
-  skin=ost&&d.face?(fem?mix3(d.face,[.42,.38,.35],.6):d.face):null,nk2=has('neck')||has('head'),wing=has('wing')?c2:mul(c1,.92),belly=has('belly')?c2:c1,leg=fem&&ost?mix3(d.legc,[.42,.38,.35],.6):d.legc||[.2,.18,.15];
- return{c1,c2,neck:skin||(nk2?c2:c1),head:skin||(nk2?c2:c1),nk2,wing,wing2:has('wing')?c2:wing,belly,back:has('back')?c2:c1,tail:has('tail')?c2:has('flight')?c2:wing,bust:has('bustle')?c2:mul(c1,.82),
+  skin=ost&&d.face?(fem?mix3(d.face,[.42,.38,.35],.6):d.face):null,nk2=has('neck')||has('head')||!!d.neckc,wing=has('wing')?c2:mul(c1,.92),belly=d.bellyc||(has('belly')?c2:c1),leg=fem&&ost?mix3(d.legc,[.42,.38,.35],.6):d.legc||[.2,.18,.15];
+ return{c1,c2,neck:skin||d.neckc||(nk2?c2:c1),head:skin||d.neckc||(nk2?c2:c1),cheek:d.cheek||null,nk2,wing,wing2:has('wing')?c2:wing,belly,back:has('back')?c2:c1,tail:has('tail')?c2:has('flight')?c2:wing,bust:has('bustle')?c2:mul(c1,.82),
   thigh:ost?leg:has('thigh')?c2:belly,flight:has('flight'),prim:d.prim||(has('flight')?c2:has('wing')?mul(c2,.85):mul(wing,.7)),breast:has('neck')&&B.kind==='heron'?c2:belly,leg,feet:d.feet||leg,
   bill:d.bill||mul(leg,.9),face:d.face||null,crown:d.crown||null,plume:d.plume||null,tip:d.tip||null,stripe:d.stripe||null,streak:d.streak||null,fleck:d.fleck||null,spangle:d.spangle||null,
   patch:d.patch||null,brow:d.brow||null}}
@@ -90,7 +95,7 @@ const frame=d=>d._w||(d._w=build(d));
 /* THE POSE, from how far the head is down (g), how alert it is (al), and where the bill should come down (tu: how high, from the feet).
    Out in ps, along the bird and up, in shares of its size: 0,1 the knee; 2,3 the middle of the body; 4 its slope; 5,6 the base of the
    neck; 7,8 the back of the head; 9 which way the head points; 10,11 the middle of the neck; 12,13 nothing; 14,15 the tip of the bill */
-function solve(ps,B,T,g,al,tu,bob,feedOk,go){const lv=B.run*go;
+function solve(ps,B,T,g,al,tu,bob,feedOk,go,ol=0){const lv=B.run*go;
  const tau=B.tilt*(1-lv)-B.lean*g,ce=Math.cos(tau),se=Math.sin(tau),kf=B.kx*B.bl,ku=(B.tib+B.tar)*B.kh-B.drop*g;
  const kx=B.kx*B.bl,ky=-B.bd*.42,Cf=kf-(kx*ce-ky*se),Cu=ku-(kx*se+ky*ce);
  const nx=B.nbf*B.bl,ny=B.nbu*B.bd,Bf=Cf+nx*ce-ny*se,Bu=Cu+nx*se+ny*ce;
@@ -101,8 +106,10 @@ function solve(ps,B,T,g,al,tu,bob,feedOk,go){const lv=B.run*go;
  /* to feed: the bill points down to where it comes down, and the neck reaches as far as it goes without being stretched */
  if(g>0){const fp=B.feed,L=B.hl+B.bk*(B.bill==='bent'?.8:1),qu=tu-Math.sin(fp)*L,du=qu-Bu,rc=B.nl*.86,df=Math.sqrt(Math.max(rc*rc-du*du,(rc*.25)**2)),qf=Bf+df;
   const k=g*g*(3-2*g);Pf=lerp(Pf,qf,k);Pu=lerp(Pu,Math.max(qu,Bu-rc*.97),k);ph=lerp(ph,fp,k)}
+ /* asleep on one leg: the neck is laid back in a loop over the shoulders, the head on the back, the bill in the feathers */
+ if(ol>0){const k=ol*ol*(3-2*ol);Pf=lerp(Pf,Cf-.02*B.bl,k);Pu=lerp(Pu,Cu+B.bd*.62,k);ph=lerp(ph,2.95,k)}
  /* the neck is shorter than its length: the middle of it is folded out to the side bow says */
- const cx=Pf-Bf,cy=Pu-Bu,c=Math.hypot(cx,cy)||1e-6,off=Math.sqrt(Math.max(0,B.nl*B.nl*.25-c*c*.25))*B.bow;
+ const cx=Pf-Bf,cy=Pu-Bu,c=Math.hypot(cx,cy)||1e-6,off=Math.sqrt(Math.max(0,B.nl*B.nl*.25-c*c*.25))*lerp(B.bow,-.62,ol);
  ps[0]=kf;ps[1]=ku;ps[2]=Cf;ps[3]=Cu;ps[4]=tau;ps[5]=Bf;ps[6]=Bu;ps[7]=Pf;ps[8]=Pu;ps[9]=ph;ps[10]=(Bf+Pf)*.5-cy/c*off;ps[11]=(Bu+Pu)*.5+cx/c*off;
  const L=B.hl+B.bk;ps[14]=Pf+Math.cos(ph)*L;ps[15]=Pu+Math.sin(ph)*L}
 
@@ -116,7 +123,10 @@ function heel(kf,ku,ff,fu,a,b){const dx=ff-kf,dy=fu-ku,d=Math.hypot(dx,dy)||1e-6
    comes down. The two legs take turns by a clock that runs with the ground covered */
 const ORD=[0,.5];let FXh=0,FZh=0;
 function home(a,T,B,i){const s=(i?1:-1)*B.lat*T,f=B.kx*B.bl*T*.5,c=Math.cos(a.h),n=Math.sin(a.h);FXh=a.x+c*f-n*s;FZh=a.z+n*f+c*s}
-function stand(a,d,T,B){const ft=a.ft=new Float32Array(18);a.cl=rnd()*4;a.v=a.v1=0;a.w=0;a.lk=0;a.cr=0;a.al=1;a.al1=1;a.g1=a.g=0;a.gt=0;a.k=0;a.ps=new Float64Array(20);a.tu=0;let sy=0;
+let G1=true;
+function stand(a,d,T,B){const ft=a.ft=new Float32Array(18);a.cl=rnd()*4;a.v=a.v1=0;a.w=0;a.lk=0;a.cr=0;a.al=1;a.al1=1;a.g1=a.g=0;a.gt=0;a.k=0;a.ps=new Float64Array(20);a.tu=0;a.ol=a.ol1=0;a.one=0;let sy=0;
+ /* of a flock of flamingos some are asleep already */
+ if(B.kind==='flamingo'&&G1&&hh(a.sd,77)<.4){a.gz=0;a.al=a.al1=a.alr=0;a.one=a.ol=a.ol1=1;a.t=15+60*hh(a.sd,78)}
  const sg=(hh(a.sd,70)-.5)*.36*(B.tib+B.tar)*T;for(let i=0;i<2;i++){const o=i*9,k=(i?sg:-sg)+(hh(a.sd,i+71)-.5)*.3*B.lat*T;home(a,T,B,i);FXh+=Math.cos(a.h)*k;FZh+=Math.sin(a.h)*k;ft[o]=FXh;ft[o+1]=FZh;ft[o+2]=H(FXh,FZh);ft[o+6]=1;ft[o+7]=Math.floor(a.cl-ORD[i]);sy+=ft[o+2]}
  a.by=a.y=sy/2;a.mx=a.x;a.mz=a.z}
 function step(a,T,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),Tsw=.42*Lc/vn,k=Math.min(1,a.v/vn),A=(Lc*(.55+.45*k)-a.v*Tsw)*.5*smooth(0,.3,k);let sy=0;
@@ -136,10 +146,12 @@ function step(a,T,B,dt,vn,Lc){const ft=a.ft,c=Math.cos(a.h),n=Math.sin(a.h),Tsw=
    its bill through the water; between, it walks on a few steps. Then it stalks to another place on its group's ground. It starts and stops
    slowly, and turns no faster than it walks. fits(d, x, z) says whether its kind may stand there. In snow (food) a bird that feeds on the
    land feeds only where the ground is bare: food (fauna.js) holds those stretches */
-export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,T,B);
+export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!a.ft){G1=!G.show;stand(a,d,T,B)}
  const vn=B.pace*Math.sqrt(T),Lc=(B.tib+B.tar)*T*B.str,land=d.hab!=='shallows',snow=!!(food&&food.on&&land);let want=0;a.t-=dt;
  if(a.st){const ex=a.tx-a.x,ez=a.tz-a.z,dd=Math.hypot(ex,ez);
-  if(dd<.15*T||a.t<-60){if(a.st===1){a.gz=d.nograze?0:rnd()<.8?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?3+rnd()*8:8+rnd()*30;a.al=a.gz||rnd()<.6?1:0}else a.t=a.cr>0?3+rnd()*7:6+rnd()*20;a.st=0;if(snow)a.fd=1}
+  if(dd<.15*T||a.t<-60){if(a.st===1){a.gz=d.nograze?0:rnd()<.8?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?3+rnd()*8:8+rnd()*30;a.al=a.gz||rnd()<.6?1:0;
+    /* a flamingo that has fed enough sleeps where it stands, on one leg */
+    if(B.kind==='flamingo'&&rnd()<.35){a.gz=0;a.cr=0;a.al=0;a.one=1;a.t=35+rnd()*70}}else a.t=a.cr>0?3+rnd()*7:6+rnd()*20;a.st=0;if(snow)a.fd=1}
   else{let dh=Math.atan2(ez,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
    a.w+=(clamp(dh*1.2,-B.turn,B.turn)-a.w)*Math.min(1,dt*2);
    want=vn*(a.st===2?(B.mode==='run'?1.2:.5):1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.2*T));
@@ -147,6 +159,7 @@ export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!
  else if(a.t<=0){
   /* in snow it lifts its head before it moves on, so that its bill never leaves the bare ground while it is down */
   if(snow&&a.g>.15){a.gz=0;a.t=.3}
+  else if(a.ol>.03){a.one=0;a.al=1;a.t=.3}   /* awake: the head up and the foot down before it walks */
   else{a.t=3;if(snow)food.done(a);
    const m=B.mr*T;
    if(a.cr>0){a.cr--;const an=a.h+(rnd()-.5)*1.4,rr=(.4+rnd()*.8)*T,x=a.x+Math.cos(an)*rr,z=a.z+Math.sin(an)*rr;
@@ -173,18 +186,20 @@ export function wade(G,a,d,dt,fits,food,time){const T=d.size*a.s,B=frame(d);if(!
   const turn=(t0,t1)=>{if(a.k<=0){a.rch=!a.rch;a.k=a.rch?t0[0]+rnd()*t0[1]:t1[0]+rnd()*t1[1]}return a.rch};
   if(m==='stalk')gt=a.st?.3:turn([1.2,.8],[5,12])?1:.42;
   else if(m==='peck')gt=a.st?(snow?0:.6):turn([4,6],[1.6,.5])?1:.25;
+  else if(m==='graze')gt=a.st?.96:turn([8,12],[1.8,2.4])?1:.02;
   else if(m==='run')gt=a.st?0:turn([1.4,.4],[2,3])?1:.05;
   else if(m==='probe')gt=a.st?.85:.88+.12*Math.sin(time*B.pr+a.ph*5);
   else gt=1}
  if(snow&&a.st)gt=0;
  /* the head goes down and up as fast as its kind's does; a heron's strike is the fastest thing it does */
  const kg=Math.min(1,dt*(B.mode==='stalk'&&gt>.9?B.hk*2.2:B.hk));a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ {const k=Math.min(1,dt*1.5);a.ol1+=((a.one&&!a.st?1:0)-a.ol1)*k;a.ol+=(a.ol1-a.ol)*k;if(a.ol<.002&&!a.one)a.ol=0}
  const ka=Math.min(1,dt*.6);a.al1+=((a.al||a.st||feeding?1:0)-a.al1)*ka;a.alr=(a.alr===undefined?1:a.alr)+(a.al1-(a.alr===undefined?1:a.alr))*ka;
  step(a,T,B,dt,vn,Lc);
  /* the pose: the head keeps still in the air while the body walks on, for the first four tenths of a step, and is then thrust forward to where it belongs (bob); where the bill comes down: the water, or the ground */
  const u=(a.cl*2)%1,q=clamp((u-.4)/.6,0,1),bob=B.bob*Lc*.5*(q*q*q*(q*(q*6-15)+10)-u+.3)*Math.min(1,a.v/vn)*(1-a.g)/T;
  const sh=Math.max(H(a.mx,a.mz),SEA)-a.by-(H(a.mx,a.mz)<SEA?.012*T:0);a.tu+=(sh/T-a.tu)*Math.min(1,dt*2);
- a.go=smooth(.15,.8,a.v/vn);solve(a.ps,B,1,a.g,a.alr,a.tu,bob,1,a.go);const mf=a.ps[14]*T;a.mx=a.x+Math.cos(a.h)*mf;a.mz=a.z+Math.sin(a.h)*mf}
+ a.go=smooth(.15,.8,a.v/vn);solve(a.ps,B,1,a.g,a.alr,a.tu,bob,1,a.go,a.ol);const mf=a.ps[14]*T;a.mx=a.x+Math.cos(a.h)*mf;a.mz=a.z+Math.sin(a.h)*mf}
 
 /* THE PAINT. A stroke through three points, each given along the bird, up, and to its right, in metres from where it stands;
    lift brings it toward the eye by that share of the bird's size, so that what lies on the body is painted over it */
@@ -216,12 +231,12 @@ export function wader(Ly,op,bt,a,d,time){const T=d.size*a.s,B=frame(d),ps=a.ps,P
  /* THE POSE, from wade: the knee, the body, the neck, the head */
  const S=T,kf0=ps[0]*S,ku0=ps[1]*S,Cf=ps[2]*S,Cu=ps[3]*S,tau=ps[4],ce=Math.cos(tau),se=Math.sin(tau),Bf=ps[5]*S,Bu=ps[6]*S,Pf=ps[7]*S,Pu=ps[8]*S,ph=ps[9],Mf=ps[10]*S,Mu=ps[11]*S;
  const bl=B.bl*S,bd=B.bd*S,bw=B.bw*S,X=(x,yy)=>Cf+(x*ce-yy*se)*bl,Y=(x,yy)=>Cu+(x*se+yy*ce)*bl;   /* a place on the body: along it and up, in shares of its length */
- const r=bd/bl,hf=Math.cos(ph),hu=Math.sin(ph),HL=B.hl*S,HD=B.hd*S,BK=B.bk*S;
+ const r=bd/bl,hf=Math.cos(ph),hu=Math.sin(ph),HL=B.hl*S,HD=B.hd*S,ol=a.ol||0,BK=B.bk*S*(1-.75*ol);
  /* sweeping, the head goes from side to side */
  const sw=B.mode==='sweep'?Math.sin(time*.7+a.ph*3)*.06*S*a.g:0;
  /* THE LEGS: from the knee down to the heel and the foot. The knee goes a little way with the foot, forward and back: the thigh that swings it is hidden in the feathers */
  const ft=a.ft,kr=(B.tib+B.tar)*S*.12;
- for(let i=0;i<2;i++){const o=i*9,dxw=ft[o]-a.x,dzw=ft[o+1]-a.z,s=ft[o+6],q=s<1?Math.sin(PI*s):0,f=dxw*FX+dzw*FZ,u=ft[o+2]-a.by+B.lift*S*q,fs=-dxw*FZ+dzw*FX,kq=kf0+clamp((f-kf0)*.25,-kr,kr);
+ for(let i=0;i<2;i++){const o=i*9,dxw=ft[o]-a.x,dzw=ft[o+1]-a.z,s=ft[o+6],q=s<1?Math.sin(PI*s):i===(a.sd<.5?0:1)?ol:0,up1=s<1?0:ol*(i===(a.sd<.5?0:1)?1:0),f=lerp(dxw*FX+dzw*FZ,kf0+.02*S,up1),u=lerp(ft[o+2]-a.by+B.lift*S*q*(1-up1),ku0-.15*S,up1),fs=-dxw*FZ+dzw*FX,kq=kf0+clamp((f-kf0)*.25,-kr,kr);
   heel(kq,ku0,f,u,B.tib*S,B.tar*S);LK[i*3]=kq;LK[i*3+1]=ku0;LK[i*3+2]=(i?1:-1)*B.lat*S*.7;LH[i*3]=HF;LH[i*3+1]=HU;LH[i*3+2]=lerp(LK[i*3+2],fs,.5);LF[i*3]=f;LF[i*3+1]=u;LF[i*3+2]=fs;LQ[i]=q}
  for(let i=0;i<2;i++){const nearS=(i?1:-1)===side,c=nearS?cl:clf,b=i*3;ID=40+i*8;
   if(far){K(LK[b],LK[b+1],LK[b+2],LH[b],LH[b+1],LH[b+2],LF[b],LF[b+1],LF[b+2],B.tw*S*1.2,c,c,1,.3,0,1);continue}
@@ -313,5 +328,7 @@ export function wader(Ly,op,bt,a,d,time){const T=d.size*a.s,B=frame(d),ps=a.ps,P
  if(B.genus==='Leptoptilos'){const cpo=C(P.face||[.75,.55,.5],kn);ID=33;K(Bf+S*.02,Bu-S*.02,0,Bf+S*.06,Bu-S*.08,0,Bf+S*.04,Bu-S*.13,0,B.nw*S*1.1,cpo,mul(cpo,.9),3,.3,.02,n1)}
  /* a pale stripe over the eye (a golden plover's) */
  if(P.brow!==null){const cw=C(P.brow,kn),s2=hs+side*HD*.3;ID=34;K(Hx(.2,.24),Hy(.2,.24),s2,Hx(.5,.3),Hy(.5,.3),s2,Hx(.85,.2),Hy(.85,.2),s2,HD*.2,cw,cw,2,.3,.036,n1)}
+ /* a Canada goose: the white patch from its chin up behind the eye */
+ if(P.cheek!==null){const cw=C(P.cheek,kn),s2=hs+side*HD*.34;ID=38;K(Hx(.5,-.4),Hy(.5,-.4),s2,Hx(.3,-.18),Hy(.3,-.18),s2,Hx(.14,.16),Hy(.14,.16),s2,HD*.5,cw,cw,2,.3,.036,n1)}
  /* the eye */
  ID=36;{const p=up(.42,.12);K(p[0]-HL*.02,p[1],hs+side*HD*.32,p[0],p[1],hs+side*HD*.32,p[0]+HL*.02,p[1],hs+side*HD*.32,HD*.24,cdk,cdk,3,.3,.04,n2)}}

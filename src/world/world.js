@@ -1,7 +1,7 @@
 // The world: everything that a number decides. makeWorld(seed) gives the same land, the same light, the same
 // plants in the same places and the same animals every time, and another world for another number.
 // Nothing here draws anything; paint.js paints what this file describes.
-import {BIOMES,FLORA,LOW,FAUNA,flightPace} from './nature.js';
+import {BIOMES,FLORA,LOW,FAUNA,flightPace,ashore} from './nature.js';
 
 /* the map is WS wide and has its heights on a grid; the ground that is painted (AREA, in regions of RS) reaches past it on every side,
    for the worlds whose land goes on beyond the map */
@@ -239,12 +239,14 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
    else{x=(R()-.5)*lim*2;z=(R()-.5)*lim*2}
    const e=hAt(W,x,z)-SEA,n=nrm(W,x,z);
    const ok=hab==='meadow'?e>1.2&&e<W.treeline+20&&n[1]>.96&&open(x,z):hab==='wood'?e>1.5&&e<W.treeline&&n[1]>.95:hab==='crag'?e>16&&n[1]>.78&&n[1]<.95
-    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?e<-.12&&e>-.55:hab==='water'?e<-1.1&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9&&toSea(x,z):false;
+    :hab==='shore'?e>.5&&e<2.6&&n[1]>.97:hab==='shallows'?!W.ice&&e<-.12&&e>-.55:hab==='water'?e<-Math.max(1.1,W.ice+.7)&&e>-9&&Math.hypot(x,z)<200:hab==='channel'?e<-3.4:hab==='sea'?e<-9&&toSea(x,z):false;
    if(ok&&(!d||fed(d,hab,x,z,rr)))return[x,z]}
   return null};
  const has={},can=hab=>hab==='sea'?!!toSea:hab in has?has[hab]:(has[hab]=!!find(hab));   /* the sea may lie just off the map, and its birds come over the land all the same */
  const gone=(B.season[W.season]||{}).away||[];   /* the kinds that are away this season: birds that have flown, animals asleep, whales in other seas */
- const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)}),999),want=draw(R,B.faunaN);
+ /* which ocean an island of the trade winds lies in (dice of its own): the birds of the other are not there */
+ const ocean=B.oceans?B.oceans[mkRng(W.seed*3571+9)()*B.oceans.length|0]:null;if(ocean)W.where=ocean.where;
+ const kinds=some(R,B.fauna.filter(k=>{const d=FAUNA[k];return(!d.when||d.when.includes(W.season))&&!gone.includes(k)&&!(ocean&&ocean.not.includes(k))}),999),want=draw(R,B.faunaN);
  for(const key of kinds){if(W.fauna.length>=want)break;const d=FAUNA[key],a={key,def:d},air=AIR[d.form];
   if(d.needs&&!can(d.needs))continue;
   const walks=d.form==='quad',thin=walks?lean:0,ng=(d.groups?draw(R,d.groups):1)+Math.round(draw(R,more(d))*(1-.8*thin)),big=(d.size||d.span||1)>=1.8,spread=Math.min(80,W.ring*.7),cr=W.under?crowd(d):1;let placed=0,mine=0;
@@ -266,8 +268,33 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
    if(!fed(d,d.hab,at[0],at[1],rr))for(const k of [1,2]){let bf=null,bfar=-1;near[2]=NEAR*k;   /* and if there is none, a little further */
     for(let t=0;t<16;t++){const c=find(d.hab,d,rr,F,near)||(d.hab==='crag'?find('meadow',d,rr,F,near):null);if(!c)break;const m=walks?apart(c[0],c[1],!!d.hunt):1e9;if(m>bfar){bfar=m;bf=c}if(m>80)break}
     if(bf&&bfar>=Math.min(far,80)){at=bf;break}}
+   /* not on top of another herd of its kind: to a place clear of it, near by, further off, or anywhere; a herd that finds none is not there */
+   if(walks){const clash=(x,z)=>G.some(o=>!o.air&&o.sp===a&&Math.hypot(o.x-x,o.z-z)<o.rad+rr*1.25+3);
+    if(clash(at[0],at[1])){let to=null;for(let t=0;t<48&&!to;t++){const c=find(d.hab,d,rr,F,t<32?[at[0],at[1],NEAR*(t<16?1:2),loopD(at[0],at[1])+(t<16?15:40),a]:null);if(c&&!clash(c[0],c[1])&&apart(c[0],c[1],!!d.hunt)>=Math.max(70,clear))to=c}
+     if(!to){all-=n;mine-=n;R();R();continue}at=to}}
    G.push({sp:a,n,x:at[0],z:at[1],rad:d.form==='whale'?40:Math.max(5,Math.sqrt(n)*lerp(3.4,5.5,R())*(d.spread||1)),r:R()});placed++}
-  if(placed)W.fauna.push(a)}}
+  if(placed)W.fauna.push(a)}
+ if(!W.under)onLand(W,G,find,apart)}
+/* GEESE AND SWANS ON THE LAND, with dice of their own. Some of the swans and the Egyptian geese stand on the grass by the water instead of swimming; and a flock in a V may have a place on its way
+   where it comes down to graze for some minutes and goes up again (g.land: at, how far along its way that is, in metres from where it starts; every: how far it flies between two such stops;
+   stay: how many seconds it stays; fliers.js follows it) */
+function onLand(W,G,find,apart){const Q=mkRng(W.seed*7393+51),B=W.biomeDef,many={},wood=(x,z)=>woodAt(W,x,z)>B.woodAt-.02&&B.cover>.6;
+ const grassy=(x,z,r)=>{let s=0;for(let k=0;k<7;k++){const a=k*TAU/6,q=k<6?r:0;s+=grownAt(W,x+Math.cos(a)*q,z+Math.sin(a)*q)}return s/7};
+ for(const g of G)if(!g.air)many[g.sp.key]=(many[g.sp.key]||0)+1;
+ for(const g of G){const d=g.sp.def,w=ashore(d),roll=Q();if(!w)continue;
+  if(d.form==='swim'){if(roll>(d.size<1?.6:many[g.sp.key]>1?.45:.25))continue;const r=Math.max(4,Math.sqrt(g.n)*3);
+   for(let t=0;t<24;t++){const c=find('meadow',null,r,Q,[g.x,g.z,75,1e9,null]);if(!c)break;if(hAt(W,c[0],c[1])>SEA+6||wood(c[0],c[1])||grassy(c[0],c[1],r)<.6||browseAt(W,c[0],c[1],r)>1||apart(c[0],c[1],true)<15)continue;
+    g.sp={key:g.sp.key,def:w};g.x=c[0];g.z=c[1];g.rad=r;g.ashore=true;break}}
+  else if(d.form==='flock'&&d.vee&&!W.snow){let best=null,bs=-1e9;const L=g.rad*TAU,x0=g.cx,z0=g.cz,sh=[[0,0]];for(let i=0;i<7;i++){const a=Q()*TAU,r=20+35*Q();sh.push([Math.cos(a)*r,Math.sin(a)*r])}
+   /* its whole loop may lie a little to one side, if it finds such a place then */
+   const w2=Math.sqrt(g.n)*d.span*1.2;
+   for(let i=0;i<72*sh.length;i++){const th=i/72*TAU,[sx,sz]=sh[i/72|0],P=u=>{const a=th+u/g.rad,R=g.rad*(1+.12*Math.sin(a*2+g.r*6)+.05*Math.cos(a*3+g.r*9));return[x0+sx+Math.cos(a)*R,z0+sz+Math.sin(a)*R]};
+    /* the ground under the whole flock as it stands, behind its leader, and no trees where it comes in low and goes out low */
+    let ok=true,s=0;for(let j=0;j<=4&&ok;j++){const c=P(-g.dir*j/4*g.n*.5*d.span*1.5),e=groundAt(W,c[0],c[1])-SEA;if(e<1.2){ok=false;break}const gr=grassy(c[0],c[1],w2*.5);s+=gr;if(e<1.2||gr<.45||nrm(W,c[0],c[1])[1]<.965||browseAt(W,c[0],c[1],w2*.5+5))ok=false}
+    for(const j of [-38,-22,22,38])if(ok){const c=P(g.dir*j);if(browseAt(W,c[0],c[1],5))ok=false}
+    if(!ok)continue;const c=P(0);if(Math.abs(c[0])>WS*.44||Math.abs(c[1])>WS*.44||G.some(o=>!o.air&&Math.hypot(o.x-c[0],o.z-c[1])<(o.sp.def.hunt?60:o.rad+12)))continue;
+    const[tx,tz]=[c[0]-W.mid[0],c[1]-W.mid[1]],sc=s*.3-Math.abs(Math.hypot(tx,tz)/W.ring-.7)*2-Math.hypot(sx,sz)*.01;if(sc>bs){bs=sc;best=[th,sx,sz]}}
+   if(best!==null){g.cx+=best[1];g.cz+=best[2];let at=g.dir*(best[0]-g.ph)*g.rad;at-=Math.floor(at/L)*L;while(at<420)at+=L;g.land={at,every:L*Math.max(2,Math.round(2600/L)),stay:lerp(150,260,Q())}}}}}
 
 /* WHERE A SCHOOL GOES. Round its own stretch of water on a loop (rounder than the loop a flock of birds flies), and on that loop it
    weaves: wide and slow for a fast fish, so that none is pulled round hard. way() gives the place on the loop at th and how it runs there (first and second
@@ -465,7 +492,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  /* the light: one look with some of a second in it, a sun of its own height and bearing, more or less cloud */
  const lw={...B.looks,...(S.looks||{})},la=pick(R,lw),lw2={...lw};delete lw2[la];
  W.light={a:la,b:Object.keys(lw2).length?pick(R,lw2):la,t:lerp(0,.45,R()),el:(R()-.5)*7,az:R()*TAU,cloud:lerp(-.07,.1,R()),wind:lerp(.5,1.3,R())*(B.wind||1)};
- W.ground={...B.ground,...(S.ground||{})};W.snow=S.snow||0;
+ W.ground={...B.ground,...(S.ground||{})};W.snow=S.snow||0;W.ice=B.under?0:S.ice||0;
  W.far=Math.round(lerp(B.far[0],B.far[1],R()))+(lay==='valley'?4:0);W.farH=lerp(.6,1.3,R())*(lay==='valley'?1.5:1);
  /* in a mountain valley: how high the trees go, and from where the snow lies all year (in winter it lies everywhere) */
  W.treeline=lay==='valley'?lerp(46,64,R()):1e9;W.snowline=lay==='valley'?lerp(78,112,R())-(W.season==='summer'?0:18):1e9;
@@ -485,5 +512,5 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there are no trees and the snow stays. Dice of their own */
  W.peaks=null;if(B.peaks&&L.out===1&&lay!=='valley'){const Q=mkRng(seed*6151+41);W.peaks={x:Q()*900,z:Q()*900,h:lerp(470,640,Q()),tree:lerp(105,140,Q()),snow:lerp(330,390,Q())-(W.season==='summer'?0:90)}}
  animals(W,R);begin(W);dips(W,opt.view==='low'||opt.view==='high'?opt.view:mkRng(seed*4271+23)()<DIP.low?'low':'high');skyOf(W,opt.sky);
- W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
+ W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');if(!W.where)W.where=B.where;
  return W}

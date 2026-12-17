@@ -56,6 +56,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 44 | The river crossing | dropped (the owner, 2026-12-17; the code is at tag `river-crossing-2026-12-17`, the record below) | |
 | 45 | Salmon up a waterfall, and the bears that fish | dropped (the owner, 2026-12-17, with the crossing) | |
 | 52 | High and low: the eye comes down over open land | done | |
+| 35 | Animals that do what they really do | done | 25 |
 
 ## 1. Animals at their true size
 
@@ -2197,3 +2198,44 @@ Measured: over 300 seeds 159 of 244 land worlds have such stretches and 78 open 
 106 5.4 and 5.7, savanna 23 8.0 and 8.1.
 
 Weak: a closer look can cut a low stretch short; the ground near by is bare paint between the tufts (53). Flicker from low down was not counted.
+
+## 35. Animals that do what they really do
+
+Moose and giraffes reach up into shrubs and trees instead of grazing; the Arctic fox hunts and does not graze; herds lift their heads or move off when a hunter comes near; geese and swans graze on land; birds come down from the air now and then, and go up; blacksmiths hang in clouds in the
+kelp; a flamingo rests on one leg. And two faults in what lives where: lakes that would be ice in winter lie open, and the coral island mixes birds of the Caribbean and the Pacific.
+
+Done when: each of these is seen in a named world, and no herd is put on top of another of its kind; the hunters keep the distances of step 10.
+
+Built 2026-12-18. What is new, and where it can be seen:
+
+- **Browsers** (`twig` in `beasts.js`, `twigs` in `fauna.js`): a moose, a deer, a serow or a peccary walks up to a shrub, or a tree whose leaf hangs low enough, and stands with its mouth in the
+  leaves, the neck and the face turned to that height (`reachUp`); a giraffe takes a tall tree first. A moose and a giraffe never graze. Over 300 s: giraffes in 113 at the leaves 38% of the time, moose 20 to 47%
+  (8, 19), white-tailed deer 26%, and still grazing 23%. Seen in 113 and 30 (giraffes), 8 and 19 (moose).
+- **The Arctic fox and the red fox hunt** (`mouse`, `pounce`): it stands with its head low, listening, for four seconds, then leaps 2.6 of its heights in a high bow and comes down nose first; its feet go with it
+  through the air. It no longer grazes. Seen in 1 and 36 (Arctic fox), 72 (red fox).
+- **Herds and hunters** (`watch` in `fauna.js`): a hunter goes toward a herd at most of its moves, never nearer than 70. A herd with a hunter within 62 of its edge lifts its heads, not all at once, for up to 38 s;
+  within 50 it walks off, 30 to 55 further from the hunter, at a quick walk. In 300 s of savanna 30: six times wary, twice walked off. Placing still keeps herds 60 and hunters 80 apart; the nearest hunter to a herd while they
+  moved was 70.
+- **Geese and swans on the land**: some groups of swans and Egyptian geese stand on the grass by the water (`onLand` in `world.js`; 90 groups in 300 worlds), painted as birds that walk (`goose`, `swan` in
+  `waders.js`, colours from `ashore` in `nature.js`), cropping the grass and looking up now and then. Seen in 1 (tundra swans), 30 (Egyptian geese).
+- **Flocks come down** (`ran` in `fliers.js`, `landed` in `fauna.js`): 137 of 229 V-flocks of geese and cranes have a place on their way, over grass and clear of trees; their loop may lie up to 55 to one side
+  to find one. Every two or more rounds they slow over 9 s, glide down on held wings and flare, and land; then they graze for 150 to 260 s as birds that walk, turn and walk the way they will fly, and are off. All of it
+  is a function of time, so the eye's waits for birds still hold, and it never waits for a flock that will land meanwhile. Measured over 330 s in 8 (sandhill cranes) and 72 (bean geese): the fastest bird 18.7 and
+  21.3 m/s (they cruise at 15 and 17), turn 14 and 15 degrees a second, the walking bird and the flying one apart by 0.6 m at the most while the one is laid over the other.
+- **A flamingo sleeps on one leg** (`ol` in `waders.js`): the other leg folded up, the neck laid back over the body, the bill in the feathers. About a third of a flock at a time. Seen in 113.
+- **Blacksmith** hang in clouds in the kelp (`hover`, 8 to 15 wide).
+- **Ice** (`ice` in a season, `W.ice`, `iceAt` and `iceCol` in `brush.js`): in winter the taiga and the tundra freeze over; on the prairie and in the Alps ice reaches out to where the water is 1.7 deep, so the middle of a deep lake or a river stays open. Snow lies on
+  it in drifts, grey-blue ice between, in the world's own light. Birds on the water keep to the open water, no wader stands in frozen shallows; the heron leaves the Alps in winter. Seen in 106 (prairie, swans on the open middle), 140 (taiga, all ice).
+- **The coral island** draws one ocean (`oceans`, dice of its own): the Caribbean or the South Seas, each with only its own birds. Mixed before: 20 of 22 coral islands in 300 seeds; after: 0 (11 and 11).
+- **No herd on top of another of its kind**: one that would be is moved, near by or further off, or is not there. Before: 319 pairs of 4285 overlapped, in 300 seeds; after: 0. A herd that moves on keeps clear of its kind too.
+
+Measured besides: the same seed gives the same world; 204 of 300 seeds give another world than before. Beginnings (`tools/begins.mjs`): 50 of 50, and 50 of 50 from the loop (48 before). The eye with its own looks,
+900 s in 8, 30, 113, 72, 106, 14 and 5: speed 3.59, acceleration 1.33, pan 1.87, tilt 1.78, turn times the lens 6.63, change of the pan 2.03, lens 0.15. Picture scan of 106 in winter, 48 views and mirrors: nothing below
+zero or over 4 (2.06); the black light: nothing shines on the ice. In Firefox at `mp=2.07`, still, one world to a window, new and old in turn: palm shore 168 8.6 and 8.4 ms (old 8.6 and 9.3); prairie 106 in winter
+7.7 and 7.2 (old 6.7, and 14.0 in a run that went wrong).
+
+Not checked: flicker of the ice and of a flock coming down; the landed geese and the swans on the grass on a sheet by `/kind` (they are looked at in their worlds only); the eye's closer look at a flock that is about to
+leave (it ends its look 6 s before they go). Left (in `ROADMAP-LATER.md`): gulls that land, a vulture dropping to a carcass, the eye looking closer at a bird in the air; a marmot at its burrow, starlings as one cloud, cranes that pass,
+how long a whale stays under, a whale that breaches.
+
+To look for: 113 (giraffes at the trees, flamingos asleep), 30 (herds lifting their heads at the lions, walking off), 72 and 8 (a V coming down, a minute or so after the opening), 106 (ice), 1 (a fox leaping).

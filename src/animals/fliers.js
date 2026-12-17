@@ -16,7 +16,7 @@
 // and which shows goes by which faces the eye.
 import {TAU,lerp,smooth,mul,mix3} from '../world/world.js';
 import {put,lie} from '../paint/brush.js';
-import {lit,cam} from '../paint/paint.js';
+import {H,lit,cam} from '../paint/paint.js';
 import {flightPace} from '../world/nature.js';
 
 const PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
@@ -141,6 +141,20 @@ export const flyFrame=frame;
    flies its own circle about it, no tighter than its pace lets it bank; the small ones (starlings, swallows, swifts, queleas, buntings) at 6 m/s, as they did.
    A bird that soars circles on its own, slowly drifting, higher than the one before it */
 const PT=[0,0];
+/* A FLOCK THAT COMES DOWN (g.land, world.js): how far along its way it is at a time. It flies on at its pace, slows over the last SLOW seconds before its place, stands there for g.land.stay, and is off
+   again. All of it follows from the time alone, so that the eye can reckon with it. Out in DN: 0 how long until it stands (or 0), 1 how long since it left, 2 which stop this is, counted from 0 (-1 while
+   none is near), 3 how long it has stood */
+const SLOW=9,OFF=7,DOWN=17,CLIMB=20,ramp=u=>u*u*u-u*u*u*u/2,DN=[1e9,1e9,-1,0];
+function ran(g,v,t){const l=g.land;if(!l)return t*v;const P=l.stay+OFF/2+l.every/v+SLOW/2,x=t-(l.at/v+SLOW/2),k=Math.max(0,Math.floor((x+(P-l.stay)/2)/P)),y=x-k*P,D=l.at+k*l.every;
+ DN[0]=y<0?-y:y<l.stay?0:1e9;DN[1]=y>l.stay?y-l.stay:y>=0?0:k>0?y+P-l.stay:1e9;DN[2]=k;DN[3]=y>=0&&y<l.stay?y:0;
+ if(y<-SLOW)return k?D-v*(-y-SLOW/2):t*v;if(y<0)return D-v*SLOW*ramp(-y/SLOW);if(y<l.stay)return D;const z=y-l.stay;return z<OFF?D+v*OFF*ramp(z/OFF):D+v*(z-OFF/2)}
+/* where a flock is in that: into DN, for fauna.js */
+export function stops(G,d,t){ran(G.g,speed(G,d),t);return DN}
+/* does it come down, or stand, within so many seconds of that time */
+export function lands(G,d,t,secs){const v=speed(G,d);for(let s=0;s<=secs;s+=5){ran(G.g,v,t+s);if(DN[0]<6)return true}return false}
+/* how much of its height it has at that time, 0 on the ground; each bird a little sooner or later than the next */
+const aloftNow=a=>Math.min(smooth(.4+a.r,DOWN,DN[0]),DN[1]>1e8?1:smooth(.2+a.r*1.2,CLIMB,DN[1]));
+export const heading=(G,d,t,o=PT)=>{const g=G.g,th=g.ph+g.dir*ran(g,speed(G,d),t)/g.rad;path(g,th,o);const x=o[0],z=o[1];path(g,th+g.dir*.01,o);return Math.atan2(o[1]-z,o[0]-x)};
 function path(g,th,o){const R=g.round?g.rad:g.rad*(1+.12*Math.sin(th*2+g.r*6)+.05*Math.cos(th*3+g.r*9));o[0]=g.cx+Math.cos(th)*R;o[1]=g.cz+Math.sin(th)*R}
 function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v,vw=B.small?Math.min(6,v):v;
  if(d.form==='soar'&&!G.show){/* no circle tighter than it can bank into at its pace (35 degrees) */
@@ -160,30 +174,34 @@ function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.
  else if(n>1){lag=(a.r-.5)*n*S*.9+Math.sin(t*.07+a.ph)*S*1.5;lat=(a.r2-.5)*Math.sqrt(n)*S*3+Math.sin(t*.21+a.ph)*S;up=(a.sd-.5)*Math.sqrt(n)*S*1.2+Math.sin(t*.3+a.ph*3)*S*.6}
  /* the line-up holding still (parade): the leader where it was put, the others in their places behind it */
  if(G.show===1){const h=g.h||0,c=Math.cos(h),s=Math.sin(h);o[0]=g.cx-c*lag-s*lat;o[2]=g.cz-s*lag+c*lat;o[1]=G.y+up;return}
- const th=g.ph+g.dir*(t*v-lag)/g.rad;path(g,th,PT);const x=PT[0],z=PT[1];path(g,th+g.dir*.01,PT);const h=Math.atan2(PT[1]-z,PT[0]-x);
- o[0]=x-Math.sin(h)*lat;o[2]=z+Math.cos(h)*lat;o[1]=G.y+up}
+ const low=g.land&&!G.show,run=low?ran(g,v,t):t*v,k=low?aloftNow(a):1,th=g.ph+g.dir*(run-lag)/g.rad;if(low&&DN[0]===0&&DN[1]===0)up=0;path(g,th,PT);const x=PT[0],z=PT[1];path(g,th+g.dir*.01,PT);const h=Math.atan2(PT[1]-z,PT[0]-x);
+ o[0]=x-Math.sin(h)*lat;o[2]=z+Math.cos(h)*lat;o[1]=G.y+up;
+ /* coming down or going up: between its height and the ground under it; and from where it had walked to, back to its place in the V */
+ if(low){if(a.ox&&DN[1]<14){const q=1-smooth(0,14,DN[1]);o[0]+=a.ox*q;o[2]+=a.oz*q}if(k<1){const gy=Math.max(H(o[0],o[2]),0)+S*.14;o[1]=lerp(gy,o[1],k)}}}
 
 /* each bird of the group, where it is at this time, which way it heads, how fast, how it climbs and banks; and how its wings go: the
    beat (cl, in beats) and how far it beats (am, 0: held still, gliding). From three places a tenth of a second apart */
 const P0=[0,0,0],P1=[0,0,0],P2=[0,0,0],EPS=.1;
 const speed=(G,d)=>G.v=G.g.v||flightPace(d);
 /* where the flock's loop has its leader at this time (the middle of a cloud that wheels), for the height of the ground under it */
-export function lead(G,d,time,o){const g=G.g,v=speed(G,d)*(d.swirl?.2:1);path(g,g.ph+g.dir*time*v/g.rad,o);return o}
+export function lead(G,d,time,o){const g=G.g,v=speed(G,d)*(d.swirl?.2:1);path(g,g.ph+g.dir*(G.show?time*v:ran(g,v,time))/g.rad,o);return o}
 /* where bird i of the group will be at a time to come, with the flock at height y: for the eye, which goes to where it will pass (visit.js) */
 export function birdAt(G,d,i,time,y,o){const y0=G.y;speed(G,d);G.y=y;place(G,d,frame(d),G.list[i],i,time,o);G.y=y0;return o}
-export function fly(G,d,time){const B=frame(d),g=G.g;speed(G,d);
+export function fly(G,d,time){const B=frame(d),g=G.g,low=g.land&&!G.show;speed(G,d);let hd=0,dn=0,cl=1e9;if(low){hd=heading(G,d,time);dn=DN[0];cl=DN[1]}
  for(let i=0;i<G.list.length;i++){const a=G.list[i];
   place(G,d,B,a,i,time-EPS,P0);place(G,d,B,a,i,time,P1);place(G,d,B,a,i,time+EPS,P2);
   a.x=P1[0];a.y=P1[1];a.z=P1[2];
   const vx=(P2[0]-P0[0])/(2*EPS),vy=(P2[1]-P0[1])/(2*EPS),vz=(P2[2]-P0[2])/(2*EPS),ax=(P2[0]-2*P1[0]+P0[0])/(EPS*EPS),az=(P2[2]-2*P1[2]+P0[2])/(EPS*EPS),vh=Math.hypot(vx,vz);
-  if(vh>.3){a.h=Math.atan2(vz,vx);a.w=(vx*az-vz*ax)/(vh*vh)}else{a.h=g.h||0;a.w=0}
+  if(low&&vh<5){const hv=vh>.05?Math.atan2(vz,vx):hd,q=smooth(1,5,vh);a.h=hd+Math.atan2(Math.sin(hv-hd),Math.cos(hv-hd))*q;a.w=vh>.3?(vx*az-vz*ax)/(vh*vh)*q:0}else if(vh>.3){a.h=Math.atan2(vz,vx);a.w=(vx*az-vz*ax)/(vh*vh)}else{a.h=g.h||0;a.w=0}
   a.v=vh;a.pt=clamp(Math.atan2(vy,Math.max(vh,1)),-.3,.3);
   /* it banks into its turn as much as the turn needs, and a turkey vulture or a bateleur rocks as it sails */
   a.ro=clamp(Math.atan(vh*a.w/9.8),-.6,.6)+B.rock*(Math.sin(time*.5+a.ph*3)+.5*Math.sin(time*1.3+a.ph*5));
   /* the beat. In a line each bird beats and glides when the one before it did */
   const tt=B.form==='line'?time-i*1.3*d.span/Math.max(G.v,1):time;
   a.cl=tt*B.hz+a.ph;
-  a.am=B.mode==='row'||B.gl<=0?1:B.gl>=1?0:smooth(-.15,.15,Math.sin(tt*B.fg+a.ph*5)-(2*B.gl-1))}}
+  a.am=B.mode==='row'||B.gl<=0?1:B.gl>=1?0:smooth(-.15,.15,Math.sin(tt*B.fg+a.ph*5)-(2*B.gl-1));
+  /* down on held wings, and at the last it stands up on its tail and beats against its own fall */
+  if(low&&dn<DOWN){a.am*=1-.9*smooth(DOWN,DOWN-3,dn)*smooth(2.2,4,dn);a.pt+=.55*smooth(3.4,1.2,dn)*smooth(-.1,.6,dn)}else if(low&&cl<CLIMB)a.pt+=.2*smooth(0,1,cl)*smooth(6,2,cl)}}
 
 /* THE PAINT. A stroke through three points, each given along the bird, up from it and to its right, in metres; lift brings it toward the
    eye by that share of the bird's span, so that what lies on the body is painted over it. lay() makes the last stroke lie flat in the
