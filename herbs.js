@@ -8,6 +8,7 @@
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and nothing pops.
 import {TAU,lerp,mul,mix3,mkRng} from './world.js';
 import {W,lit,SUN,SUNH,norm,GLINT} from './paint.js';
+import {leafage} from './brush.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, sway of b, light through, glow, grow, from, reach).
    grow: how much broader it gets far off; from: how far off it comes in (a share of the way, 0 always there); reach: how much further than the grass it shows */
@@ -21,7 +22,7 @@ const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
 /* ranks: a touch of rank r is whole while more than r+.06 of the strokes are kept and gone at r (keep: 1 near by, .25 at 70 units, RANKL in paint.js).
    FINE shows from within some 10 units as the lens has it and is gone at 17; LEAF is gone at some 38; BODY stays the longest */
-const FINE=.935,LEAF=.62,BODY=.3,NEARGO=.025,FARIN=.22;
+const FINE=.935,LEAF=.62,BODY=.3,NEARGO=.025,FARIN=.22,TURF=.12;
 
 /* GRASSES. turf: blades spread over the ground (else they fan out of one foot: a tussock); n, fine: blades at level 0 and the finer ones at level 1; wide: how broad a blade; fan: how far it leans out;
    stiff: 1 straight, 0 arching over; head: what it carries: airy (an open cloud of tiny spikelets), plume (a soft narrow one), brush (a bristly spike), fingers (spikes
@@ -186,11 +187,13 @@ export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mk
  const blade=(rk,w,c,c2,k)=>{const a=B.turf?T()*TAU:a0+(k+T()*.8)*2.4,ln=hh*B.fan*q(.35,1.15),bx=x+q(-fx,fx),bz=z+q(-fx,fx),by=(B.turf?at(bx,bz):y0)-.04,bh=hh*q(.7,1.15)*(1-.25*B.fan*(1-B.stiff));
   const dx=Math.cos(a),dz=Math.sin(a),st=lerp(.2,.45,B.stiff);
   S(rk,[bx,by,bz],[bx+dx*ln*st,by+bh*lerp(.72,.56,B.stiff),bz+dz*ln*st],[bx+dx*ln,by+bh*lerp(.86,1,B.stiff),bz+dz*ln],w*(.75+.5*T()),c,c2,1,.45,0,bh*.3,.35,0,1.7)};
- if(!lv){/* the depth of the tuft: a soft shade at its foot, that the blades stand out of */
-  {const k=q(.68,.8),cc=[c[0]*k,c[1]*k,c[2]*k],bh=hh*.75;S(.1+.5*T(),[x,y0-bh*.35,z],[x,y0+bh*.2,z],[x,y0+bh*.8,z],(.25+hh*.7)*B.body,cc,cc,4,0,0,bh*.15,.1,0,.3)}
+ if(!lv){/* the turf the tuft stands in: two low marks of leafage that face the eye, one at its foot and a smaller one toward the next tuft, each as broad as the step between tufts and as high as the grass
+   is thick, pointed above and below. Near by they are flecks the size of a blade, loose along the top, where the blades stand out; from some ten metres they are whole and soft, and mark behind
+   mark the meadow closes. They stay the longest of the tuft (TURF). Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens */
+  const turf=(rk,mx,mz,th,wd,k,lt)=>{const y=at(mx,mz)+th*.3,dk=[c[0]*k,c[1]*k,c[2]*k];S(rk,[mx,y-th*.5,mz],[mx+q(-.1,.1),y,mz+q(-.1,.1)],[mx,y+th*.5,mz],wd,dk,lt,leafage(2,wd,.03+hh*.04),.3,0,0,.2,0,.25)};
+  {const th=Math.min(1,Math.max(.55,hh*1.3))*B.body;turf(TURF*T(),x,z,th,(1.4+th*.65)*q(.8,1.2),q(.82,.92),[c[0]*1.06,c[1]*1.06,c[2]*1.02])}
+  {const aa=T()*TAU,o=q(.55,.95),th=Math.min(.9,Math.max(.5,hh*1.1))*B.body;turf(TURF+TURF*T(),x+Math.cos(aa)*o,z+Math.sin(aa)*o,th,(1.15+th*.65)*q(.8,1.2),q(.84,.96),c)}
   for(let k=0;k<B.n;k++)blade(T()*.62,(.035+hh*.055)*B.wide,k%2?c2:c,k%2?[c2[0]*1.12,c2[1]*1.12,c2[2]*1.1]:c2,k);
-  /* and short blades between this tuft and the next, so that a meadow closes */
-  for(let k=0;k<3;k++){const a=T()*TAU,l=hh*q(.4,.75),o=q(.4,.95),aa=T()*TAU,bx=x+Math.cos(aa)*o,bz=z+Math.sin(aa)*o,by=at(bx,bz)-.04,ln=l*q(.2,.6),cc=k?c:c2;S(.08+T()*.6,[bx,by,bz],[bx+Math.cos(a)*ln*.35,by+l*.62,bz+Math.sin(a)*ln*.35],[bx+Math.cos(a)*ln,by+l,bz+Math.sin(a)*ln],(.03+hh*.045)*B.wide,cc,light(cc),1,.4,0,l*.3,.35,0,1.8)}
   /* the heads as one touch each: a sheen of their colour over the meadow */
   if(rip>0&&B.head)for(let i=0;i<B.hn;i++){const h=stalk(B,x,y0,z,hh,i,at);if(h.d>rip)continue;const hc=L(mix3(al,mul(B.hc,.8),.7),UPN(),q(.9,1.1));
    S(.3+.4*T(),along(h.b,h.m,h.t,.62),along(h.b,h.m,h.t,.82),h.t,(.02+hh*.05)*(B.head==='airy'||B.head==='nod'?1.7:B.head==='fingers'||B.head==='flag'?1.3:1),hc,light(hc),2,.6,hh*.2,hh*.33,.5,.1,.6,NEARGO)}

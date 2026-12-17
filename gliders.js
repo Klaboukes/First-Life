@@ -27,20 +27,20 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    lagC: how far the wave falls behind from root to tip, and from the leading edge to the trailing one.
    Both: pace, how fast it cruises (m/s, times the root of how large it is); stride: how far it goes on one beat (in spans); turn: how fast
    it may turn at that pace; glide: what share of the time it sails between beats.
-   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat; arms, al, aw: its oral arms, their length and width;
+   A JELLYFISH. bh: how high the bell is; sq: how far it closes; per: seconds to a beat (a moon jelly a hand and a half wide 2.5, a mauve stinger of 10 cm hardly more than one); arms, al, aw: its oral arms, their length and width;
    frill: they are frilled; tent, tl: its threads, their length; fringe: a short fringe round the rim (a moon jelly's); rings: the four
    rings seen through the bell; stripes: dark rays on the bell; warts: pale dots on it */
 const TURTLE={type:'turtle',sl:.56,sw:.21,sh:.1,sb:.05,taper:.1,nf:.27,hl:.12,hw:.055,ff:.17,fs:.1,fl:.37,fc:.1,e0:-.12,amp:.7,back:-.8,hf:-.22,hs:.08,hlen:.11,
  pace:.55,stride:1.1,turn:.2,glide:.2};
 const RAY={type:'ray',dl:.42,le:.42,tf:-.06,bulge:1.3,hollow:.7,hp:.02,hw:.16,hup:0,ceph:.1,tl:.22,tw:.02,th:.055,amp:.13,lagS:1.1,lagC:1,
  pace:.9,stride:1.3,turn:.22,glide:.35};
-const JELLY={type:'jelly',bh:.26,sq:.16,per:3.2,arms:4,al:.36,aw:.18,frill:0,tent:0,tl:0,fringe:1,rings:1,stripes:0,warts:0};
+const JELLY={type:'jelly',bh:.26,sq:.16,per:2.5,arms:4,al:.36,aw:.18,frill:0,tent:0,tl:0,fringe:1,rings:1,stripes:0,warts:0};
 const BUILD={turtle:{},manta:{},
  eagle:{dl:.56,tf:-.1,bulge:1.1,hollow:.65,hp:.12,hw:.07,hup:.012,ceph:0,tl:1.6,tw:.012,th:.07,amp:.14,glide:.25,stride:1,pace:.85},
  batray:{dl:.58,tf:-.03,bulge:1.6,hollow:.8,hp:.07,hw:.1,hup:.04,ceph:0,tl:.9,tw:.014,th:.075,amp:.12,glide:.15,stride:.9,pace:.7},
  moon:{},
  nettle:{bh:.5,sq:.2,per:2.6,al:2.4,aw:.14,frill:1,tent:16,tl:2.8,fringe:0,rings:0,stripes:16},
- pelagia:{bh:.62,sq:.2,per:2.1,al:1.6,aw:.12,frill:1,tent:8,tl:4,fringe:0,rings:0,warts:1}};
+ pelagia:{bh:.62,sq:.2,per:1.2,al:1.6,aw:.12,frill:1,tent:8,tl:4,fringe:0,rings:0,warts:1}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Chelonia:'turtle',Caretta:'turtle',Mobula:'manta',Aetobatus:'eagle',Myliobatis:'batray',Aurelia:'moon',Chrysaora:'nettle',Pelagia:'pelagia'};
 const GEN={Caretta:{hl:.155,hw:.085,taper:.35,sh:.11,sw:.2}};
@@ -188,6 +188,8 @@ function turtle(a,d,B,S,time){
  ID=0;K(-sl*.52,sh*.28,0,sl*.02,sh*.5,0,sl*.52,sh*.28,0,lerp(sh*1.25+sb*.4,sw*2,el),cme,mix3(cme,cst,.5),3,.25,.003,end);
  if(nb<=0){ID=10;const hx=B.nf*S;K(hx-.04*S,sh*.1,0,hx+B.hl*S*.4,0,0,hx+B.hl*S,-sh*.15,0,B.hw*S*1.4,cs,cs,2,.3,.004,1);return}
  ID=1;{const f=sl*B.taper*.12;K(f,sh*.3,-sw*(1-.1*B.taper),f+sl*.02,sh*.55,0,f,sh*.3,sw*(1-.1*B.taper),lerp(sh*1.5,sl*.8,el),cme,cst,3,.25,.004,nb*(1-smooth(.5,.85,aR))*(1-smooth(.35,.75,el)))}
+ /* from the side the dome has an edge: a mass along its top, where the round stroke under it ends soft */
+ ID=3;K(-sl*.53,sh*.2,0,0,sh*.98,0,sl*.53,sh*.2,0,sh*.55,cst,cme,2,.25,.0035,nb*end*(1-smooth(.3,.65,el)));
  /* the belly: a pale band under the shell from the side, an oval from below */
  ID=2;K(-sl*.44,-sb*.05,0,0,-sb*.2,0,sl*.44,-sb*.05,0,lerp(sb*1.05,sw*1.6,Math.max(0,-eU)),cb,mul(cb,1.05),2,.3,eU<0?.008:.001,nb*end*(1-smooth(.3,.6,eU)));
  /* THE FRONT FLIPPERS: both row at once. th goes round once a beat, slowly through the stroke down and back, faster up and forward;
@@ -204,7 +206,9 @@ function turtle(a,d,B,S,time){
   let pf=su*cs2,pu=ss*cf-sf*cs2,ps=-su*cf;   /* the flipper's normal, span times chord, turned up */
   if(pu<0){pf=-pf;pu=-pu;ps=-ps}
   const fe=nw(pf,pu,ps),cf1=mix3(mix3(csd,csu,.45),csu,smooth(-.15,.15,fe)),kk=nearS?1:.85;
-  ID=4+k*3;const i=K(r0f,r0u,r0s,m0,m1,m2,t0,t1,t2,B.fc*S,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
+  /* a blade on an arm: the arm from the shoulder narrow, the blade from before the wrist out to the tip, broadest behind the wrist and pointed */
+  ID=4+k*3;const i=K(r0f,r0u,r0s,lerp(r0f,m0,.6),lerp(r0u,m1,.6),lerp(r0s,m2,.6),lerp(m0,t0,.12),lerp(m1,t1,.12),lerp(m2,t2,.12),B.fc*S*.55,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
+  ID=6+k*3;const ib=K(lerp(r0f,m0,.55),lerp(r0u,m1,.55),lerp(r0s,m2,.55),lerp(m0,t0,.3),lerp(m1,t1,.3),lerp(m2,t2,.3),t0,t1,t2,B.fc*S*1.25,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.0062:.0022,nb);lay(ib,pf,pu,ps,.45);
   /* near by: the pale scales along its leading edge */
   if(n1>0){const lf=B.fc*S*.3;ID=5+k*3;const j=K(r0f+lf*.5*cf,r0u,r0s+lf*.5*cs2,m0+lf*cf,m1,m2+lf*cs2,t0+lf*.3*cf,t1,t2+lf*.3*cs2,B.fc*S*.3,mul(mix3(cf1,d.pale?C(d.pale,Ls):cf1,.5),kk),mul(cf1,kk),1,.35,nearS?.008:.003,n1);lay(j,pf,pu,ps,.45)}}
  /* THE HIND FLIPPERS, which steer */
@@ -216,6 +220,11 @@ function turtle(a,d,B,S,time){
   K(hf+hl*.2-bk*.5,-sh*.02-dn*.4,0,hf+hl*.6-bk,-sh*.08-dn*.8,0,hf+hl-bk*1.5,-sh*.18-dn,0,hw*1.45,csu,cs,2,.25,.006,1);
   /* head-on the head is round */
   K(hf+hl*.55-bk,-sh*.06-dn*.7,-hw*.45,hf+hl*.58-bk,-sh*.05-dn*.7,0,hf+hl*.55-bk,-sh*.06-dn*.7,hw*.45,hw*1.3,cs,csu,3,.3,.007,nb*smooth(.55,.85,aF));
+  /* near by the head has an upper and an under side: the crown darker, with its plates, and the pale throat and chin under it */
+  if(n1>0){const so=n1*(1-smooth(.7,.95,aF)),cc=mul(csu,.72),ct2=mix3(cb,cs,.3);
+   ID=40;K(hf+hl*.3-bk*.6,sh*.0-dn*.5+hw*.3,0,hf+hl*.62-bk,-sh*.06-dn*.8+hw*.34,0,hf+hl*.92-bk*1.4,-sh*.16-dn+hw*.2,0,hw*.6,cc,mix3(cc,csu,.4),2,.3,.008,so);
+   ID=41;K(hf+hl*.05,-sh*.02-dn*.3-hw*.3,0,hf+hl*.5-bk,-sh*.08-dn*.75-hw*.42,0,hf+hl*.95-bk*1.5,-sh*.18-dn-hw*.3,0,hw*.55,ct2,mix3(ct2,cb,.5),2,.3,.008,so)}
+  ID=13;
   /* near by: the beak and the eye, on the side turned to it */
   if(n2>0){const ce=mul(C(d.col,Ls),.15);K(hf+hl*.88-bk*1.4,-sh*.2-dn,0,hf+hl*.95-bk*1.5,-sh*.22-dn,0,hf+hl*1.02-bk*1.5,-sh*.24-dn,0,hw*.5,C(d.pale||d.belly||d.col,Ls),cs,1,.3,.009,n2);
    K(hf+hl*.62-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.64-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.66-bk,-sh*.02-dn*.75,side*hw*.5,hw*.32,ce,ce,3,.3,.012,n2*(1-smooth(.7,.95,aF)))}}
@@ -244,7 +253,7 @@ function ray(a,d,B,S,time){
  ID=0;let i=K(-dl*.55,T*.2,0,0,T*.35,0,dl*.44,T*.1,0,B.hw*S*1.7,cbd,mix3(cbd,cT,.3),2,.3,.002,1);lay(i,0,1,0);
  /* THE WINGS, the far one first */
  for(let k=0;k<2;k++){const sg=k?side:-side,u1=lift(1,.5)-lift(0,.5),beta=Math.atan2(u1,hs),nu=Math.cos(beta),ns=-sg*Math.sin(beta),fe=nw(0,nu,ns);
-  const Lw=lit(ONE,fe>=0?[NV[0],NV[1],NV[2]]:[-NV[0],-NV[1],-NV[2]],1,OY),cw=fe>=0?C(d.col,Lw):C(d.belly||[.85,.85,.82],mix3(Lw,Lb,.7)),cwn=k?cw:mul(cw,.88);
+  const Lw=lit(ONE,fe>=0?[NV[0],NV[1],NV[2]]:[-NV[0],-NV[1],-NV[2]],1,OY),cw=fe>=0?C(d.col,Lw):C(d.belly||[.85,.85,.82],mix3(Lw,Lb,.4)),cwn=k?cw:mul(cw,.88);   /* the pale underside of a lifted wing takes the light from the side it is turned to */
   for(let b=2;b>=0;b--){const c=[.17,.5,.83][b],P=s=>lerp(le(s),te(s),c),w=(le(.2)-te(.2))*.42,s0=.03,s1=.5,s2=1,kc=[1.08,1,.93][b];ID=2+k*4+b;
    const j=K(P(s0),lift(s0,c)+T*.1,sg*s0*hs,P(s1),lift(s1,c),sg*s1*hs,P(s2),lift(s2,c),sg*s2*hs,w,mul(cwn,kc),mul(cwn,kc*1.04),1,.25,(k?.003:0)+(2-b)*.0004,1);lay(j,0,nu,ns)}
   /* near by: the leading edge, a lighter line */
@@ -301,10 +310,13 @@ export function jelly(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s;LY=Ly;OP=
  /* the arms and the threads, along their chains */
  {const v=a.arm,n=B.arms+B.tent,ca=C(d.arm||d.col,Ls),cth=C(d.tent||d.col,Ls);
   for(let j=0;j<n;j++){const oral=j<B.arms,o=j*NODES*3,p=i=>[v[o+i*3],v[o+i*3+1],v[o+i*3+2]];
-   if(oral){const w=B.aw*S,c=B.frill?ca:mix3(ca,cb,.5),o=B.frill?.5:.28;J(p(0),p(1),p(2),w,c,mul(c,1.1),2,.4,o*nb);J(p(1),p(2),p(3),w*.8,c,mul(c,.95),2,.45,o*.9*nb);
+   if(oral){const w=B.aw*S*(B.frill?1:.62),c=B.frill?ca:mix3(mix3(ca,cb,.5),cr,.35),o=B.frill?.5:.46;J(p(0),p(1),p(2),w,c,mul(c,1.1),2,.4,o*nb);J(p(1),p(2),p(3),w*.8,c,mul(c,.95),2,.45,o*.9*nb);
     /* the frills: a second, wavier band along it */
     if(B.frill&&n1>0){const q=p(2),wv=Math.sin(time*.7+j*2)*w*.6;J(p(1),[q[0]+P[0]*wv,q[1],q[2]+Q[2]*wv],p(3),w*.6,mul(c,1.15),c,2,.5,.4*n1)}}
-   else J(p(0),p(1),p(3),S*.02,cth,mul(cth,.8),1,.5,.55*nb)}}
+   else{/* a thread: far off one line; near by two, the lower one fainter, with a slow wave across it that goes down the thread, so that it hangs and is no straight rod */
+    const p1=p(1),p2=p(2),p3=p(3),an=j*2.4+a.ph,wl=Math.hypot(p3[0]-p1[0],p3[1]-p1[1],p3[2]-p1[2])*.16*n1,w1=Math.sin(time*.45+j*1.7)*wl,w2=Math.sin(time*.45+j*1.7-1.9)*wl,qx=P[0]*Math.cos(an)+Q[0]*Math.sin(an),qy=P[1]*Math.cos(an)+Q[1]*Math.sin(an),qz=P[2]*Math.cos(an)+Q[2]*Math.sin(an);
+    J(p(0),[p1[0]+qx*w1,p1[1]+qy*w1,p1[2]+qz*w1],[lerp(p3[0],p2[0],n1),lerp(p3[1],p2[1],n1),lerp(p3[2],p2[2],n1)],S*.02,cth,mul(cth,.8),1,.5,.55*nb);
+    J(p2,[(p2[0]+p3[0])*.5+qx*w2,(p2[1]+p3[1])*.5+qy*w2,(p2[2]+p3[2])*.5+qz*w2],p3,S*.016,mul(cth,.8),mul(cth,.7),1,.5,.4*n1)}}}
  if(n1<=0)return;
  /* NEAR BY */
  if(B.rings){const cg=C(d.ring||[.7,.5,.75],Lt);for(let k=0;k<4;k++){const a0=k*PI/2+a.ph+.3;const i=J(X(Wd*.2,a0-1.1,hb*.35),X(Wd*.28,a0,hb*.36),X(Wd*.2,a0+1.1,hb*.35),S*.05,cg,mul(cg,1.1),2,.3,.6*n1);if(i>=0)lie(LY,i,A)}}

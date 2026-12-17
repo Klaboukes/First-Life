@@ -7,6 +7,7 @@
 // drifts, 1 the fine touches, only where the lens comes near.
 import {TAU,lerp,clamp,mul,mix3,mkRng} from './world.js';
 import {W,SURF,lit,SUN,SUNH,norm,GLINT} from './paint.js';
+import {leafage} from './brush.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, of b, light through, glow, n: the way the
    surface faces that it lies on, none: it faces the eye, how far it covers). R: the dice of this plant */
@@ -112,8 +113,11 @@ function plates(x,y,z,h,d,alb){const n=R()<.35?3:R()<.6?2:1,R0=h*d.w*.5;
  for(let k=0;k<n;k++){const a=R()*TAU,r=R0*(k?q(.5,.72):1),o=k?R0*q(.25,.5):0,c=[x+Math.cos(a)*o,y+h*(k===0?.93:k===1?.66:.45),z+Math.sin(a)*o],al=vary(alb,.12),un=L(al,[0,-.4,0],c[1],.6);
   disc(0,[c[0],c[1]-r*.035,c[2]],r*.97,un,light(un));
   const m=k?9:13,a1=R()*TAU,md=L(dark(al,.86),UPN,c[1]);disc(.5,[c[0],c[1]+.004,c[2]],r*.96,md,light(md));
-  for(let i=0;i<m;i++){const b=a1+i*2.4,ca=Math.cos(b),sa=Math.sin(b),rr=r*q(.92,1.06),lift=.008+i*.0065,N=norm([-ca*.12,1,-sa*.12]),cc=L(vary(al,.2),norm([ca*.25,1,sa*.25]),c[1],q(.88,1.12));
-   S(i<m*.5?.5:1,[c[0]+ca*rr,c[1]+lift+r*.07,c[2]+sa*rr],[c[0]+ca*rr*.55,c[1]+lift+r*.015,c[2]+sa*rr*.55],[c[0]+ca*rr*.06,c[1]+lift,c[2]+sa*rr*.06],r*.62,cc,light(cc),0,.25,0,0,N)}
+  /* the plate's face: a mat of short branchlets, loose at its rim, and on it two rings of small scales that lie flat and overlap as tiles do, paler toward the growing edge: the grain of a plate from above, with no
+     petals and no hole in its middle */
+  {const cc=L(vary(al,.1),UPN,c[1],.94),cy=c[1]+.012;S(.5,[c[0]-r*.97,cy,c[2]],[c[0],cy,c[2]],[c[0]+r*.97,cy,c[2]],r*1.94,cc,light(cc),leafage(3,r*2,r*.07),.25,0,0,UPN)}
+  for(let i=0;i<(k?15:23);i++){const out=i%5<3,b=a1+i*2.4+q(-.2,.2),ca=Math.cos(b),sa=Math.sin(b),s0=out?q(.52,.64):q(.26,.4),s1=s0+q(.28,.36),cy=c[1]+.02+i*.002,cc=L(vary(pale(al,out?.1:0),.12),norm([ca*.25,1,sa*.25]),c[1],out?q(1,1.12):q(.9,1.02));
+   S(i%2?1:.5,[c[0]+ca*r*s1,cy+r*.03,c[2]+sa*r*s1],[c[0]+ca*r*(s0+s1)*.5,cy+r*.01,c[2]+sa*r*(s0+s1)*.5],[c[0]+ca*r*s0,cy,c[2]+sa*r*s0],r*q(.26,.36),cc,light(cc),0,.55,0,0,UPN)}
   /* its growing edge is pale */
   const ec=L(pale(al,.25),[0,1,0],c[1],1.02),ne=k?8:13;
   for(let i=0;i<ne;i++){const b=a1+i/ne*TAU,b2=b+TAU/ne*1.15,bm=(b+b2)/2,e=(g,s)=>[c[0]+Math.cos(g)*r*s,c[1]+r*.085,c[2]+Math.sin(g)*r*s],s0=q(.95,1.03);S(i%2?1:.7,e(b,s0),e(bm,s0*1.02),e(b2,q(.95,1.03)),r*.05,ec,light(ec),0,.75)}
@@ -163,12 +167,15 @@ function toadstool(x,y,z,h,d,alb){const Rr=h*d.w*.5,cy=y+h*.84,n=13,a0=R()*TAU,p
  SW=h*.03;for(let i=0;i<46;i++){const a=i*2.4,s=Math.sqrt((i+.5)/46)*.98,p=[x+Math.cos(a)*Rr*s,cy+h*.1*(1-s*s)+dy(a)*s*s+.01,z+Math.sin(a)*Rr*s],l=h*q(.045,.075),c=L(pale(al,.5),[0,.9,0],p[1],q(.95,1.12));S(i%4?3:2,pt(p,[q(-.2,.2),1,q(-.2,.2)],l),pt(p,UPN,l*.5),p,h*.018,c,light(c),0,.1,.3)}}
 /* A CARNATION CORAL: a pale, glassy trunk that parts into boughs, each with a round head of bright polyps */
 function posy(x,y,z,h,d,alb,B,bloom){const n=8,a0=R()*TAU,al=bloom||alb,tk=mix3(d.trunk,al,.15),rx=h*d.w*.66,tc=L(tk,[SUNH[0]*.5,.4,SUNH[2]*.5],y+h*.3,.9);
- S(0,[x,y+h*.75,z],[x+q(-.05,.05)*h,y+h*.35,z],[x,y-.05,z],h*.15,tc,light(tc),0,.1,.4);
- for(let i=0;i<n;i++){const u=i?Math.sqrt(q(.2,1)):0,a=a0+i*2.4,hh=h*(i?lerp(.26,.9,(i*.618)%1)*(1.12-.22*u):.93),e=[x+Math.cos(a)*rx*u,y+hh,z+Math.sin(a)*rx*u],f=[x,y+hh*q(.4,.6),z];
-  if(i)S(1,e,at(e,f,.5),f,h*.06,tc,light(tc),0,.1,.4);
-  const r=h*q(.16,.22),col=vary(al,.16),dk=L(dark(col,.85),[0,.5,0],e[1],.92);dab(.5,e,r*1.1,dk,light(dk),.4,.05);
-  for(let k=0;k<3;k++){const g=k*2.4+i,s=q(.5,.95),v=norm([Math.cos(g)*s,q(-.2,1),Math.sin(g)*s]),p=pt(e,v,r*q(.75,1.05)),c=L(col,norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],q(.95,1.15));dab(k+1,p,r*q(.36,.6),c,vary(light(c),.2),.45,.1)}
-  for(let k=0;k<6;k++){const g=k*2.4+i+1,v=norm([Math.cos(g),q(-.1,1),Math.sin(g)]),p=pt(e,v,r*q(.95,1.15)),c=L(k%3===0?pale(col,.4):k%3===1?col:dark(col,.7),norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],1.06);dab(3,p,r*q(.15,.24),c,light(c),.45,.1)}}}
+ /* a thick glassy trunk that parts into limbs, and on each a bunch of polyps: a tuft of flecks that stands and one that lies, so that a bunch has a breadth from above too, and the bunches close into one lobed crown
+    over the limbs. Near by a few open polyps on each */
+ S(0,[x,y+h*.6,z],[x+q(-.05,.05)*h,y+h*.3,z],[x,y-.05,z],h*.21,tc,light(tc),0,.1,.4);
+ for(let i=0;i<n;i++){const u=i?Math.sqrt(q(.15,1)):0,a=a0+i*2.4,hh=h*(i?lerp(.42,.88,(i*.618)%1)*(1.1-.2*u):.92),e=[x+Math.cos(a)*rx*.8*u,y+hh,z+Math.sin(a)*rx*.8*u],f=[x,y+hh*q(.3,.45),z];
+  if(i)S(1,e,at(e,f,.5),f,h*.1,tc,light(tc),0,.1,.4);
+  const r=h*q(.2,.27),col=vary(al,.16),dk=L(dark(col,.85),[0,.5,0],e[1],.94),lf=leafage(3,r*2.2,r*.26),g=R()*TAU,cg=Math.cos(g)*r,sg=Math.sin(g)*r,ty=e[1]+r*.3,tp=L(col,UPN,ty,1.06);
+  S(.5,[e[0],e[1]-r,e[2]],e,[e[0],e[1]+r,e[2]],r*2.1,dk,light(dk),lf,.1,.4,.05);
+  S(.7,[e[0]-cg,ty,e[2]-sg],[e[0],ty,e[2]],[e[0]+cg,ty,e[2]+sg],r*2,tp,light(tp),lf,.1,.4,.05,UPN);
+  for(let k=0;k<4;k++){const g2=k*2.4+i,s=q(.5,.95),v=norm([Math.cos(g2)*s,q(-.2,1),Math.sin(g2)*s]),p=pt(e,v,r*q(.75,1.05)),c=L(pale(col,q(.1,.3)),norm([v[0]*.6,v[1]*.5+.5,v[2]*.6]),p[1],q(1,1.15));dab(k<2?1:k,p,r*q(.15,.23),c,vary(light(c),.2),.45,.1)}}}
 
 /* A SEA FAN, and the gorgonians: branches in one plane, across the swell so that the water runs through it. ribs: how many leave its foot; veil: the fine net between them, as dry
    strokes of the brush that lie in the plane (how much of it); polyps: 1 fine white points on the rods, 2 their open polyps as a paler end */
@@ -305,7 +312,10 @@ const qd=(a,b)=>a+(b-a)*D();
 /* SEA GRASS: shoots of a few straps each, that all lean the way the swell goes: the sickles of turtle grass with their old, pale ends, the long tapes of Enhalus that hang over
    at the top, the fine combed tufts of surfgrass */
 function seagrass(x,y,z,hh,col,n,B,hAt){const cx=Math.cos(CUR),cz=Math.sin(CUR),up=norm([SUNH[0]*.3,.9,SUNH[2]*.3]);
- if(!LV&&T()<.5){/* the depth of the meadow, dark between the blades */const c=L(mix3(dark(col,.7),W.ground.sand,.3),up,y+hh*.3,.72);const g=T()*TAU,u=Math.cos(g),v=Math.sin(g);Z(.1+.4*T(),[x-u,hAt(x-u,z-v)+.06,z-v],[x,y+.08,z],[x+u,hAt(x+u,z+v)+.06,z+v],1.6,c,light(c),4,0,0,0,.1,0,n,.4,.9)}
+ if(!LV){/* the turf the shoots stand in, as on land (herbs.js): two low upright marks of leafage, one at the foot and one toward the next tuft, flecks near by and whole from some way off, so that
+   mark behind mark the meadow closes and no sand shows between the shoots. Upright, so that none is seen end-on; they stay the longest */
+  const tf=(rk,mx,mz,th,wd,k)=>{const yy=hAt(mx,mz)+th*.3,c=L(vary(mix3(col,W.ground.sand,.28),.12),up,yy,k);Z(rk,[mx,yy-th*.5,mz],[mx+q(-.1,.1),yy,mz+q(-.1,.1)],[mx,yy+th*.5,mz],wd,mul(c,.93),c,leafage(2,wd,.03+hh*.04),.3,0,th*.2,.2,0,null,.25,1)};
+  const th=clamp(hh*1.1,.4,.9),g=T()*TAU,o=q(.6,1);tf(.1*T(),x,z,th,(1.3+th*.6)*q(.8,1.2),q(.98,1.08));tf(.1+.1*T(),x+Math.cos(g)*o,z+Math.sin(g)*o,th*.9,(1.1+th*.6)*q(.8,1.2),q(1,1.12))}
  for(let i=0;i<B.shoots;i++){const sx=x+qd(-1,1),sz=z+qd(-1,1),sy=hAt(sx,sz)-.03,sh=hh*qd(.65,1.1),sa=D()*TAU,nl=LV?2:B.leaf;
   for(let k=0;k<nl;k++){const a=sa+k*2.4+q(-.3,.3),l=sh*q(.75,1.08),ln=l*B.lean*q(.35,1),fx=cx*ln+Math.cos(a)*l*B.fan*.5,fz=cz*ln+Math.sin(a)*l*B.fan*.5,hy=Math.sqrt(Math.max(.1,1-Math.min(.85,(fx*fx+fz*fz)/(l*l))));
    const t=[sx+fx,sy+l*hy*(B.tall?.9:1),sz+fz],m=[sx+fx*(B.tall?.2:.3),sy+l*hy*(B.tall?.66:.6),sz+fz*(B.tall?.2:.3)],c=L(vary(col,.3),up,y+l*.6,q(.82,1.2));

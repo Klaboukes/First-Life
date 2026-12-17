@@ -43,7 +43,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   earlier session of this project; leave other projects' servers alone.
 - Test a change with `/check`. The owner judges by eye, in motion: when they send a screen recording, `/recording` reads it.
 - Adding a plant or an animal, or reworking how one is painted or moves, goes by `/kind`: one standard for all of them, so
-  that no session invents its own, and a picture of every kind for the owner. `beasts.js` is the example.
+  that no session invents its own. `beasts.js` is the example.
 - No build step, plain ES modules, three.js from `vendor/`. A library or more files are fine when they make it better.
 - A line goes into this file only if every session needs it.
 

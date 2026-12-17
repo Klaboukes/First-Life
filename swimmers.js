@@ -12,6 +12,7 @@ import {lit,SUNH,cam,LIGHT} from './paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
+const hh=(sd,i)=>{const v=Math.sin((sd*91+i)*12.9898)*43758.5453;return v-Math.floor(v)};
 
 /* THE FRAMES. All in shares of the kind's size (nature.js: its length from the tip of the bill to the tip of the tail).
    bl, bh, bw: the body's length, how high it stands out of the water (how low the bird floats), half its width; stern: how high the stern
@@ -20,24 +21,26 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    at the base and under the head; up, rest: where the head is when it looks about and when it rests, from the base of the neck (forward,
    up); bow: how far the neck is bent out when it is shorter than its length (a swan's S); kink: how far each half of it bends besides;
    hl, hd: the head's length and depth; bk, bkw: the bill's length and its depth at the base; bill: its form; face: which way the head
-   points (0 level, less: down); pace: how fast it paddles (times the root of its size); turn: how fast it may turn at that pace;
-   feed: how it feeds (upend: tips up, the tail in the air; dabble: the bill on the surface; dive: goes under; scoop: a pelican's bill and
+   points (0 level, less: down); pace: how fast it paddles (times the root of its size, in m/s: the pace the real one swims at when it goes somewhere, a mallard 0.5 m/s, a swan 0.7, a loon 0.7); turn: how fast it may turn at that pace (rad/s);
+   chase: under water it chases fish (else it feeds on the bottom); feed: how it feeds (upend: tips up, the tail in the air; dabble: the bill on the surface; dive: goes under; scoop: a pelican's bill and
    pouch through the water); nod: how far the head goes to and fro with each stroke of the feet (a coot) */
 const BASE={bl:.6,bh:.17,bw:.13,stern:.45,tl:.08,tup:.35,nbf:.34,nbu:.6,nl:.13,nw:.13,nt:.11,up:[.07,.15],rest:[.03,.08],bow:.1,kink:.03,
- hl:.14,hd:.11,bk:.11,bkw:.035,bill:'duck',face:-.12,pace:.28,turn:.3,feed:'upend',nod:0};
+ hl:.14,hd:.11,bk:.11,bkw:.035,bill:'duck',face:-.12,pace:.65,turn:.7,feed:'upend',nod:0};
 const BUILD={dabbler:{},
- swan:{bl:.6,bh:.17,bw:.14,stern:.9,tl:.06,tup:.55,nbf:.4,nbu:.6,nl:.5,nw:.065,nt:.035,up:[.1,.4],rest:[-.12,.17],bow:.55,kink:.1,hl:.08,hd:.045,bk:.085,bkw:.03,bill:'swan',face:-.45,pace:.3,turn:.25},
- goose:{bl:.56,bh:.19,bw:.12,stern:.5,tl:.07,tup:.35,nbf:.38,nbu:.6,nl:.3,nw:.065,nt:.045,up:[.05,.28],rest:[.02,.14],bow:.25,kink:.05,hl:.09,hd:.06,bk:.07,bkw:.03,bill:'goose',face:-.15,pace:.3,feed:'dabble'},
- diver:{bl:.62,bh:.13,bw:.15,stern:-.1,tl:.07,tup:.05,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.13],rest:[.02,.07],bow:0,kink:0,hl:.15,hd:.12,bk:.09,bkw:.04,face:-.08,pace:.3,feed:'dive'},
- eider:{bl:.64,bh:.15,bw:.16,stern:.15,tl:.06,tup:.2,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.12],rest:[.02,.07],bow:0,kink:0,hl:.16,hd:.09,bk:.1,bkw:.045,bill:'wedge',face:-.22,pace:.28,feed:'dive'},
- loon:{bl:.7,bh:.09,bw:.12,stern:-.2,tl:.03,tup:0,nbf:.36,nbu:.5,nl:.16,nw:.095,nt:.07,up:[.08,.12],rest:[.04,.07],bow:.1,kink:.02,hl:.12,hd:.068,bk:.12,bkw:.025,bill:'dagger',face:-.02,pace:.35,turn:.25,feed:'dive'},
- grebe:{bl:.5,bh:.13,bw:.13,stern:.25,tl:0,tup:0,nbf:.38,nbu:.6,nl:.3,nw:.045,nt:.035,up:[.04,.3],rest:[0,.13],bow:.15,kink:.05,hl:.1,hd:.055,bk:.11,bkw:.02,bill:'dagger',face:-.05,pace:.3,feed:'dive'},
- coot:{bl:.62,bh:.2,bw:.14,stern:.45,tl:.04,tup:.3,nbf:.36,nbu:.6,nl:.13,nw:.11,nt:.09,up:[.06,.14],rest:[.03,.09],bow:.1,kink:.02,hl:.13,hd:.09,bk:.07,bkw:.035,bill:'coot',face:-.1,pace:.3,feed:'dive',nod:.5},
- pelican:{bl:.5,bh:.2,bw:.14,stern:.3,tl:.05,tup:.2,nbf:.36,nbu:.6,nl:.24,nw:.085,nt:.065,up:[.0,.17],rest:[-.05,.12],bow:.6,kink:.06,hl:.07,hd:.055,bk:.3,bkw:.05,bill:'pouch',face:-.38,pace:.3,turn:.25,feed:'scoop'}};
+ swan:{bl:.6,bh:.17,bw:.14,stern:.9,tl:.06,tup:.55,nbf:.4,nbu:.6,nl:.5,nw:.065,nt:.035,up:[.1,.4],rest:[-.12,.17],bow:.55,kink:.1,hl:.08,hd:.045,bk:.085,bkw:.03,bill:'swan',face:-.45,pace:.55,turn:.5},
+ goose:{bl:.56,bh:.19,bw:.12,stern:.5,tl:.07,tup:.35,nbf:.38,nbu:.6,nl:.3,nw:.065,nt:.045,up:[.05,.28],rest:[.02,.14],bow:.25,kink:.05,hl:.09,hd:.06,bk:.07,bkw:.03,bill:'goose',face:-.15,pace:.64,feed:'dabble'},
+ diver:{bl:.62,bh:.13,bw:.15,stern:-.1,tl:.07,tup:.05,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.13],rest:[.02,.07],bow:0,kink:0,hl:.15,hd:.12,bk:.09,bkw:.04,face:-.08,pace:.72,feed:'dive'},
+ eider:{bl:.64,bh:.15,bw:.16,stern:.15,tl:.06,tup:.2,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.12],rest:[.02,.07],bow:0,kink:0,hl:.16,hd:.09,bk:.1,bkw:.045,bill:'wedge',face:-.22,pace:.78,feed:'dive'},
+ loon:{bl:.7,bh:.09,bw:.12,stern:-.2,tl:.03,tup:0,nbf:.36,nbu:.5,nl:.16,nw:.095,nt:.07,up:[.08,.12],rest:[.04,.07],bow:.1,kink:.02,hl:.12,hd:.068,bk:.12,bkw:.025,bill:'dagger',face:-.02,pace:.8,turn:.55,feed:'dive',chase:1},
+ grebe:{bl:.5,bh:.13,bw:.13,stern:.25,tl:0,tup:0,nbf:.38,nbu:.6,nl:.3,nw:.045,nt:.035,up:[.04,.3],rest:[0,.13],bow:.15,kink:.05,hl:.1,hd:.055,bk:.11,bkw:.02,bill:'dagger',face:-.05,pace:.8,feed:'dive',chase:1},
+ coot:{bl:.62,bh:.2,bw:.14,stern:.45,tl:.04,tup:.3,nbf:.36,nbu:.6,nl:.13,nw:.11,nt:.09,up:[.06,.14],rest:[.03,.09],bow:.1,kink:.02,hl:.13,hd:.09,bk:.07,bkw:.035,bill:'coot',face:-.1,pace:.7,feed:'dive',nod:.5},
+ pelican:{bl:.5,bh:.2,bw:.14,stern:.3,tl:.05,tup:.2,nbf:.36,nbu:.6,nl:.24,nw:.085,nt:.065,up:[.0,.17],rest:[-.05,.12],bow:.6,kink:.06,hl:.07,hd:.055,bk:.3,bkw:.05,bill:'pouch',face:-.38,pace:.52,turn:.5,feed:'scoop'}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Cygnus:'swan',Alopochen:'goose',Dendrocygna:'goose',Anas:'dabbler',Spatula:'dabbler',Aix:'dabbler',Aythya:'diver',Bucephala:'diver',Clangula:'diver',
  Somateria:'eider',Gavia:'loon',Podiceps:'grebe',Fulica:'coot',Pelecanus:'pelican'};
-const GEN={Dendrocygna:{nl:.3,up:[.06,.27],bh:.17,stern:.3,tl:.04,hd:.065,bk:.075,bill:'duck',face:-.1},
+/* a whistling duck: a duck that stands tall on the water, its neck upright and as thick as a duck's, a large head; an Egyptian goose: a thick neck of middle length, a small head, the stern high */
+const GEN={Dendrocygna:{bl:.58,nl:.24,nw:.09,nt:.07,up:[.05,.215],rest:[.03,.12],bow:.12,kink:.03,bh:.18,stern:.3,tl:.04,hl:.12,hd:.085,bk:.085,bkw:.034,bill:'duck',face:-.1},
+ Alopochen:{nl:.25,nw:.09,nt:.062,up:[.05,.235],rest:[.02,.12],bow:.2,kink:.04,bh:.2,stern:.6,hl:.1,hd:.07,bk:.065,bkw:.036},
  Aix:{hd:.09,stern:.6},
  Spatula:{bk:.11,bkw:.03},
  Bucephala:{hd:.13,hl:.14,bk:.07},
@@ -111,16 +114,18 @@ export function paddle(G,a,d,dt,fits,time){const T=d.size*a.s,B=frame(d);if(a.tr
   /* time to move on: once the head is up and it is on the surface */
   if(a.t<=0&&a.g<.1&&a.dv<.02&&a.dvt===0){a.fm=null;a.gt=0;if(pick(G,a,d,B,T,fits,a.blk?1:0))a.blk=0;else a.t=3}}
  if(a.st===3){
-  /* under water: it swims on, unseen, and then comes up */
-  want=vn*.45;kt=Math.sin(time*.2+a.ph*3)*.5*kmax;
+  /* under water, unseen: a loon and a grebe chase fish, faster than they paddle (a loon 1.1 m/s), and come up some way on; a diving duck, an eider and a coot go down to the
+     bottom and come up near where they went under */
+  want=vn*(B.chase?1.5:.22);kt=Math.sin(time*.2+a.ph*3)*.5*kmax;
   if((a.lk-=dt)<=0){a.lk=.4;const q=2.4/kmax+a.v*2;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q))a.kk=Math.min(a.kk,0)}
   a.kk-=dt;if(a.kk<=0){a.st=0;a.dvt=0;a.kk=3+rnd()*6;ring(a.x,a.z,B.bw*T)}}
  /* eased in two steps, so that not even the change of speed or of turn jumps */
- const e1=Math.min(1,dt*1.2),e2=Math.min(1,dt*1.6);
+ const e1=Math.min(1,dt*1.6),e2=Math.min(1,dt*1.6);
  a.v1+=(want-a.v1)*e1;a.v+=(a.v1-a.v)*e1;a.k1+=(kt-a.k1)*e2;a.k+=(a.k1-a.k)*e2;
  a.w=a.k*a.v;a.h+=a.w*dt;const ds=a.v*dt;a.x+=Math.cos(a.h)*ds;a.z+=Math.sin(a.h)*ds;a.cl+=ds/(L*.5);
- const kg=Math.min(1,dt*1.6);a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
- const kv=Math.min(1,dt*1.9);a.dv1+=(a.dvt-a.dv1)*kv;a.dv+=(a.dv1-a.dv)*kv;
+ /* the head goes down to feed, the tail up, in a second; a dive takes less than one */
+ const kg=Math.min(1,dt*4);a.g1+=(gt-a.g1)*kg;a.g+=(a.g1-a.g)*kg;
+ const kv=Math.min(1,dt*5);a.dv1+=(a.dvt-a.dv1)*kv;a.dv+=(a.dv1-a.dv)*kv;
  const ka=Math.min(1,dt*.6);a.al1+=((a.al||a.st||a.fm?1:0)-a.al1)*ka;a.alr+=(a.al1-a.alr)*ka;
  /* the head of a coot goes to and fro with each stroke of its feet */
  a.nod=B.nod?B.nod*.06*Math.sin(a.cl*TAU)*Math.min(1,a.v/vn)*(1-a.g):0;
@@ -147,16 +152,19 @@ function K(f0,u0,s0,f1,u1,s1,f2,u2,s2,w,c1,c2,shape,dry,lift,op){const ex=EX*lif
   w,c1,c2,shape,BT,dry,OP*op,(SD+(ID++)*.0731)%1)}
 const UPN=[0,1,0];
 
-/* THE PLUMAGE of a kind: one table for the drake (or for both, where they are alike) and one for the duck, from nature.js:
+/* THE PLUMAGE of a kind, from nature.js: one table for the drake (or for both, where they are alike) and one for the duck.
    col the flanks, col2 the head; breast, back (and folded wings), stern, tail, bill, tip (of the bill), crown, cheek, ring (round the neck),
    throat, spec (the bright patch on the wing), patch (on the flank), crest, check (the white dots on a loon's back), shield, knob, pouch, feet,
    neckc (the neck, where it is not the head's), brow (a stripe over the eye), sail (a mandarin's), pin (the long tail feathers), ruff, eye, prim (the long feathers of the wing);
-   fem the duck's plumage, femh her head, femb her bill */
-function plumage(d,fem){const c=d.col,k=fem?'_pf':'_pm';if(d[k])return d[k];let p;
- if(fem&&d.fem){const f=d.fem;p={fl:f,hd:d.femh||mul(f,1.08),nk:d.femh||mul(f,1.05),br:mul(f,1.05),bk:mul(f,.78),st:mul(f,.9),tl:mul(f,.75),bill:d.femb||d.bill||[.2,.18,.16],spec:d.spec,feet:d.feet}}
- else{const hd=d.col2||c;p={fl:c,hd,nk:d.neckc||hd,br:d.breast||c,bk:d.back||mul(c,.9),st:d.stern||c,tl:d.tail||d.stern||mul(c,.85),bill:d.bill||[.2,.18,.16],tip:d.tip,crown:d.crown,cheek:d.cheek,ring:d.ring,
-  throat:d.throat,spec:d.spec,patch:d.patch,crest:d.crest,check:d.check,shield:d.shield,knob:d.knob,pouch:d.pouch,brow:d.brow,sail:d.sail,pin:d.pin,ruff:d.ruff,feet:d.feet,eye:d.eye,prim:d.prim}}
- return d[k]=p}
+   mott (the dark middles of the feathers of flank and back: a hen's mottling; pale: a mandarin hen's spots), scal (pale edges to the feathers of the back: a whistling duck's),
+   line (a dark line through the eye), mask (a patch round the eye: an Egyptian goose's), spot (a dark spot on the breast), wingbar (white along the folded wing).
+   fem the duck's flanks, femh her head, femb her bill, femp what else she has of her own, by the same names. Every plumage has every name, null where the kind has none: one make-up for all */
+const NONE={};
+function plumage(d,fem){const k=fem?'_pf':'_pm';if(d[k])return d[k];const c=d.col,f=fem&&d.fem?d.fem:null,q=f?d.femp||NONE:d,hd=f?d.femh||mul(f,1.08):d.col2||c;
+ return d[k]={fl:f||c,hd,nk:f?d.femh||mul(f,1.05):d.neckc||hd,br:q.breast||(f?mul(f,1.05):c),bk:q.back||(f?mul(f,.78):mul(c,.9)),st:q.stern||(f?mul(f,.9):c),tl:q.tail||q.stern||(f?mul(f,.75):mul(c,.85)),
+  bill:(f&&d.femb)||d.bill||[.2,.18,.16],tip:q.tip||null,crown:q.crown||null,cheek:q.cheek||null,ring:q.ring||null,throat:q.throat||null,spec:q.spec||d.spec||null,patch:q.patch||null,crest:q.crest||null,
+  check:q.check||null,shield:q.shield||null,knob:q.knob||null,pouch:q.pouch||null,brow:q.brow||null,sail:q.sail||null,pin:q.pin||null,ruff:q.ruff||null,feet:d.feet||null,eye:q.eye||null,prim:q.prim||null,
+  mott:q.mott||null,scal:q.scal||null,line:q.line||null,mask:q.mask||null,spot:q.spot||null,wingbar:q.wingbar||null}}
 
 /* the wake: where the bird was A seconds ago (into PA) and which way it was going (PN, across), from its trail */
 const PA=[0,0],PN=[0,0];
@@ -167,18 +175,19 @@ function across(a,A){at(a,A+.3);const x1=PA[0],z1=PA[1];at(a,Math.max(0,A-.3));c
 
 /* WHAT THE WATER TAKES: a wake behind a bird that paddles, the water parted at its breast, a soft line round it where it floats, and
    rings where it went under, came up or tipped up. Wl is a layer of soft strokes that lie on the water */
-function water(Wl,a,d,B,T,time,near,hor){const L=B.bl*T,vn=B.pace*Math.sqrt(T),bw=B.bw*T,y=SEA+.015,h=a.h,c=Math.cos(h),s=Math.sin(h),sp=smooth(.06,.5,a.v/vn)*(1-a.dv);
+function water(Wl,a,d,B,T,time,near,hor,lo){const L=B.bl*T,vn=B.pace*Math.sqrt(T),bw=B.bw*T,y=SEA+.015,h=a.h,c=Math.cos(h),s=Math.sin(h),sp=smooth(.06,.5,a.v/vn)*(1-a.dv);
  const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.45)),dk=mul(hor,.7);let id=0;
  const W=(x0,z0,x1,z1,x2,z2,w,c1,c2,shape,dry,op)=>{if(op<=.004)return;const i=put(Wl,x0,y,z0,x1,y,z1,x2,y,z2,w,c1,c2,shape,BT,dry,OP*op*near,(a.sd+(id++)*.0613)%1);lie(Wl,i,UPN)};
  /* where it floats: a soft ring round the body, darker where the water is in its shade */
  if(a.dv<.9){const k=(1-a.dv),fx=c,fz=s;W(a.x-fx*L*.62,a.z-fz*L*.62,a.x,a.z,a.x+fx*L*.58,a.z+fz*L*.58,bw*2.7,dk,pale,4,.3,.22*k);
   /* the water parted at its breast */
   if(sp>0){const bx=a.x+fx*L*.5,bz=a.z+fz*L*.5;W(bx-s*bw*1.25-fx*L*.08,bz+c*bw*1.25-fz*L*.08,bx+fx*L*.1,bz+fz*L*.1,bx+s*bw*1.25-fx*L*.08,bz-c*bw*1.25-fz*L*.08,T*.05,pale,pale,1,.4,.5*sp)}}
- /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves */
+ /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves. From low over the water (lo) an arm that lies flat is a thin line: it is
+    painted broader there, as the low eye sees the swell of it */
  if(sp>0&&a.tn>2){const A1=1.6,A2=4,sx=a.x-c*L*.45,sz=a.z-s*L*.45;
   at(a,A1);const p1x=PA[0],p1z=PA[1];across(a,A1);const n1x=PN[0],n1z=PN[1];at(a,A2);const p2x=PA[0],p2z=PA[1];across(a,A2);const n2x=PN[0],n2z=PN[1];
   const s1=bw*.9+.42*Math.hypot(p1x-sx,p1z-sz),s2=bw*.9+.42*Math.hypot(p2x-sx,p2z-sz);
-  for(let sg=-1;sg<=1;sg+=2)W(sx-s*sg*bw*.8,sz+c*sg*bw*.8,p1x+n1x*sg*s1,p1z+n1z*sg*s1,p2x+n2x*sg*s2,p2z+n2z*sg*s2,T*.15,pale,mix3(pale,hor,.5),4,.6,.26*sp);
+  for(let sg=-1;sg<=1;sg+=2)W(sx-s*sg*bw*.8,sz+c*sg*bw*.8,p1x+n1x*sg*s1,p1z+n1z*sg*s1,p2x+n2x*sg*s2,p2z+n2z*sg*s2,T*(.15+.22*lo),pale,mix3(pale,hor,.5),4,.6,(.26+.12*lo)*sp);
   at(a,1.6);W(sx,sz,(sx+PA[0])*.5,(sz+PA[1])*.5,PA[0],PA[1],bw*1.3,pale,hor,4,.3,.25*sp)}
  /* rings: they go out and fade in three seconds */
  for(const r of a.rg){const age=time-r[2];if(age>3||age<0)continue;const R=r[3]+age*.18*Math.sqrt(T),op=.3*(1-age/3)**2*smooth(0,.4,age);
@@ -190,7 +199,7 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
  const vx=cam.x-a.x,vy=cam.y-OY,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;EX=vx/dist*T;EY=vy/dist*T;EZ=vz/dist*T;
  /* the water's colours: the low sky it mirrors, on the side toward the sun or away from it */
  const hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1),hor=mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6));
- if(wnear>0)water(Wl,a,d,B,T,time,wnear,hor);
+ if(wnear>0)water(Wl,a,d,B,T,time,wnear,hor,1-smooth(.08,.4,Math.abs(vy)/dist));
  if(a.dv>.985)return;   /* under water */
  /* how large it stands on the picture: nb the masses, n1 what shows from some 16 px of bird, n2 from 40 px */
  const ks=T/dist*.4663/Math.tan(cam.fov*PI/360),nb=smooth(.008,.013,ks),n1=smooth(.02,.036,ks),n2=smooth(.05,.09,ks),far=nb<=0;
@@ -208,20 +217,27 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
  /* THE BODY, as much of it as is out of the water. The flank turned to the eye, from the round breast to the stern; over it the body as
     it shows from above, as wide as the bird when the eye looks down on it and no higher than the flank when it looks across; the breast,
     which shows when the bird swims toward the eye or away; the stern, raised or low */
- const el=Math.abs(vy)/dist,ae=smooth(.45,.95,1-Math.abs(sd));
+ const el=Math.abs(vy)/dist,ae=smooth(.45,.95,1-Math.abs(sd)),fr=(FX*vx+FZ*vz)/hv,af=ae*smooth(0,.5,fr),ab=ae*smooth(0,.5,-fr),ke=a.pm==='upend'?ez(a.g):0;
+ /* seen from before or behind and from low, a folded wing is a stroke seen end on, a flap beside the body: there the two are painted as one mass across the back (wo, below) */
+ const wo=lerp(smooth(.12,.5,Math.abs(sd)),1,smooth(.3,.6,el));
  ID=0;K(X(.46,r*.08),Y(.46,r*.08),ns*.6,X(0,-r*.04),Y(0,-r*.04),ns*1.1,X(-.44,r*st*.7),Y(-.44,r*st*.7),ns*.4,bh*1.8,cfl,mul(cfl,1.04),1,.25,0,1);
  if(far){ID=10;K(Bf,Bu,0,Mf,Mu,0,Pf,Pu,0,B.nw*S*1.1,cnk,chd,1,.3,0,1);ID=12;K(Pf-hf*HL*.2,Pu-hu*HL*.2,0,Pf+hf*HL*.5,Pu+hu*HL*.5,0,Pf+hf*(HL+BK),Pu+hu*(HL+BK),0,HD*1.1,chd,cbill,1,.3,0,1);return}
  const ctop=mix3(cfl,cbk,.25+.5*el);
  ID=1;K(X(.42,r*.4),Y(.42,r*.4),0,X(-.02,r*.48),Y(-.02,r*.48),0,X(-.48,r*(.42+st*.45)),Y(-.48,r*(.42+st*.45)),0,lerp(bh*.85,bw*2,el),ctop,mul(ctop,1.05),1,.3,.004,nb);
- if(ae>0){ID=2;K(X(.32,r*.38),Y(.32,r*.38),-bw*.75,X(.4,r*.42),Y(.4,r*.42),0,X(.32,r*.38),Y(.32,r*.38),bw*.75,bh*1.05,cbr,mul(cbr,1.05),2,.3,.008,nb*ae)}
+ if(ae>0){ID=2;K(X(.32,r*.38),Y(.32,r*.38),-bw*.75,X(.4,r*.42),Y(.4,r*.42),0,X(.32,r*.38),Y(.32,r*.38),bw*.75,bh*1.05,cbr,mul(cbr,1.05),2,.3,.008,nb*ae);
+  /* from before or behind: the back and the folded wings across it, behind the breast; from behind the stern below them */
+  if(wo<1){ID=37;K(X(-.05,r*.66),Y(-.05,r*.66),-bw*.78,X(-.05,r*.92),Y(-.05,r*.92),0,X(-.05,r*.66),Y(-.05,r*.66),bw*.78,bh*.62,cbk,mul(cbk,1.06),2,.3,.004,nb*ae*(1-wo)*(1-ke))}
+  if(ab>0){ID=38;K(X(-.4,r*(.3+st*.3)),Y(-.4,r*(.3+st*.3)),-bw*.6,X(-.44,r*(.36+st*.4)),Y(-.44,r*(.36+st*.4)),0,X(-.4,r*(.3+st*.3)),Y(-.4,r*(.3+st*.3)),bw*.6,bh*.8,cst,mul(cst,1.04),2,.3,.01,nb*ab)}}
+ /* TIPPED UP: what stands out of the water is the hind half of the body, broad where it meets the water and narrowing to the tail: a wedge */
+ if(ke>0){const cw=mix3(cst,cfl,.5);ID=39;K(X(.03,r*.15),Y(.03,r*.15),ns*.5,X(-.22,r*.2),Y(-.22,r*.2),ns*.5,X(-.5,r*(.2+st*.3)),Y(-.5,r*(.2+st*.3)),ns*.3,bh*1.9,cw,cst,1,.25,.01,nb*ke)}
  ID=3;K(X(-.24,r*.25),Y(-.24,r*.25),ns*.8,X(-.42,r*(.3+st*.45)),Y(-.42,r*(.3+st*.45)),ns*.6,X(-.53,r*(st+.08)),Y(-.53,r*(st+.08)),ns*.3,bh*.85,cst,mul(cst,1.04),1,.3,.008,nb);
  /* a patch on the flank (a teal's white spot, the cream before a pintail's stern) */
  if(P.patch){const cp=C(P.patch,kn);ID=4;K(X(-.36,r*.22),Y(-.36,r*.22),ns*1.02,X(-.29,r*.27),Y(-.29,r*.27),ns*1.02,X(-.22,r*.22),Y(-.22,r*.22),ns*1.02,bh*.55,cp,cp,2,.3,.012,nb)}
  /* the folded wings, on each side of the back, from the shoulder to over the tail: the far one first, in its shade; the long feathers at
     their tips; the bright patch on them; a mandarin's sail */
- for(let k=0;k<2;k++){const sg=k?(sd<0?-1:1):(sd<0?1:-1),kk=kw(sg),cw=C(P.bk,kk),ss=sg*bw*.5+ns*.25,lft=.016*(.5+.5*sg*sd);ID=5+k*2;
-  K(X(.22,r*.6),Y(.22,r*.6),ss,X(-.14,r*.76),Y(-.14,r*.76),ss*1.1,X(-.54,r*(.66+st*.45)),Y(-.54,r*(.66+st*.45)),ss*.6,bh*.72,cw,mul(cw,1.06),2,.3,lft,nb);
-  if(P.prim){const cp=C(P.prim,kk);K(X(-.3,r*(.74+st*.25)),Y(-.3,r*(.74+st*.25)),ss*.9,X(-.45,r*(.72+st*.38)),Y(-.45,r*(.72+st*.38)),ss*.7,X(-.6,r*(.66+st*.48)),Y(-.6,r*(.66+st*.48)),ss*.4,bh*.42,cp,mul(cp,1.1),1,.3,lft+.004,nb)}
+ for(let k=0;k<2;k++){const sg=k?(sd<0?-1:1):(sd<0?1:-1),kk=kw(sg),cw=C(P.bk,kk),ss=(sg*bw*.5+ns*.25)*(1-.5*ke),lft=.016*(.5+.5*sg*sd),wy=1-.45*ke;ID=5+k*2;
+  K(X(.22,r*.6*wy),Y(.22,r*.6*wy),ss,X(-.14,r*.76*wy),Y(-.14,r*.76*wy),ss*1.1,X(-.54,r*(.66+st*.45)*wy),Y(-.54,r*(.66+st*.45)*wy),ss*.6,bh*.72*(1-.3*ke),cw,mul(cw,1.06),2,.3,lft,nb*wo);
+  if(P.prim){const cp=C(P.prim,kk);K(X(-.3,r*(.74+st*.25)),Y(-.3,r*(.74+st*.25)),ss*.9,X(-.45,r*(.72+st*.38)),Y(-.45,r*(.72+st*.38)),ss*.7,X(-.6,r*(.66+st*.48)),Y(-.6,r*(.66+st*.48)),ss*.4,bh*.42,cp,mul(cp,1.1),1,.3,lft+.004,nb*wo)}
   if(P.spec&&n1>0){const cs=C(P.spec,kk);K(X(-.14,r*.56),Y(-.14,r*.56),ss*1.1,X(-.22,r*.59),Y(-.22,r*.59),ss*1.1,X(-.3,r*.62),Y(-.3,r*.62),ss*1.05,bh*.26,cs,cs,2,.3,lft+.005,n1)}
   if(P.sail&&n1>0){const cs=C(P.sail,kk);K(X(-.1,r*.75),Y(-.1,r*.75),ss,X(-.15,r*1.0),Y(-.15,r*1.0),ss*1.1,X(-.21,r*1.2),Y(-.21,r*1.2),ss,bh*.4,cs,mul(cs,.9),1,.3,lft+.006,n1)}}
  /* THE TAIL: cocked, or lying on the water; the long pins of a pintail or a long-tailed duck */
@@ -253,12 +269,26 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
   /* a bill of two colours: its tip (a whooper's black one, a spot-billed duck's yellow one) */
   if(P.tip&&B.bill!=='pouch'){const ct=C(P.tip,kn),q=B.face>0?.1:0;ID=17;K(Hx(b0+L*.55,-.1+q*.5),Hy(b0+L*.55,-.1+q*.5),0,Hx(b0+L*.78,-.12+q*.75),Hy(b0+L*.78,-.12+q*.75),0,Hx(b0+L*1.01,-.13+q),Hy(b0+L*1.01,-.13+q),0,B.bkw*S*.95,ct,ct,B.bill==='dagger'||B.bill==='goose'?1:0,.3,.028,nb)}
   if(P.shield){const cw=C(P.shield,kn);ID=16;K(Hx(b0-.05,.02),Hy(b0-.05,.02),0,Hx(b0-.2,.2),Hy(b0-.2,.2),0,Hx(b0-.35,.3),Hy(b0-.35,.3),0,HD*.45,cw,cw,1,.3,.03,nb)}}
- if(n1<=0)return;
- /* NEAR BY. A cap, a patch on the cheek, a pale stripe over the eye, the throat; a crest, a grebe's ear tufts and ruff, a tufted duck's tuft */
- const up=(x,yy)=>[Hx(x,yy),Hy(x,yy)],ss=sd*HD*.3;ID=20;
+ /* from before or behind the head is a stroke seen end on: it is painted across; and, from before, the bill as broad as it is */
+ if(ae>0){const hx=Hx(.38,.06),hy=Hy(.38,.06);ID=18;K(hx,hy,-HD*.4,hx,hy+HD*.05,0,hx,hy,HD*.4,HD*1.02,chd,chd,3,.25,.02,ae);
+  if(af>0&&B.bill!=='pouch'){const L=BK/HL,hw=HD*(B.bill==='dagger'?.14:B.bill==='goose'||B.bill==='coot'?.26:.36),bx=Hx(.9+L*.45,-.1),by=Hy(.9+L*.45,-.1);ID=19;K(bx,by,-hw,bx,by-B.bkw*S*.15,0,bx,by,hw,B.bkw*S*1.3,cbill,mul(cbill,.88),2,.3,.03,af)}}
+ const up=(x,yy)=>[Hx(x,yy),Hy(x,yy)],ss=sd*HD*.3;
  const dab=(x0,y0,x1,y1,x2,y2,w,col,shape,lift,o=n1,s=ss)=>{const p0=up(x0,y0),p1=up(x1,y1),p2=up(x2,y2);K(p0[0],p0[1],s,p1[0],p1[1],s,p2[0],p2[1],s,w,col,col,shape,.3,lift,o)};
+ /* what tells a kind from far: a dark patch round the eye and a dark spot on the breast (an Egyptian goose), white along the folded wing */
+ if(P.mask!==null){ID=40;dab(.2,.1,.47,.17,.74,.08,HD*.5,C(P.mask,kn),2,.03,nb)}
+ if(P.spot!==null){const cs=C(P.spot,kn);ID=41;K(X(.36,r*.66),Y(.36,r*.66),ns*.6,X(.4,r*.5),Y(.4,r*.5),ns*.62,X(.38,r*.34),Y(.38,r*.34),ns*.6,bh*.3,cs,cs,2,.3,.014,nb)}
+ if(P.wingbar!==null){const cw=C(P.wingbar,kn),s2=(sd<0?-1:1)*bw*.5+ns*.3;ID=42;K(X(.12,r*.5),Y(.12,r*.5),s2,X(-.1,r*.55),Y(-.1,r*.55),s2*1.05,X(-.34,r*(.56+st*.2)),Y(-.34,r*(.56+st*.2)),s2,bh*.3,cw,cw,2,.3,.022,nb*smooth(.15,.5,Math.abs(sd)))}
+ if(n1<=0)return;
+ /* NEAR BY. The dark middles of the feathers of the flank and the back (a hen's mottling), the pale edges of those of the back; a cap, a line through the eye, a patch on the cheek,
+    a pale stripe over the eye, the throat; a crest, a grebe's ear tufts and ruff, a tufted duck's tuft */
+ if(P.mott!==null||P.scal!==null){const cm=P.mott!==null?C(P.mott,kn):null,cs=P.scal!==null?C(P.scal,kn):null,sw=(sd<0?-1:1)*bw*.5+ns*.3,ms=n1*smooth(.15,.5,Math.abs(sd));ID=44;
+  if(cm!==null)for(let k=0;k<7;k++){const j=hh(a.sd,k),x=.3-k*.1+(j-.5)*.06,yy=r*((k%2?.13:.33)+(hh(a.sd,k+9)-.5)*.1),w=bh*(.15+.1*j);K(X(x,yy),Y(x,yy),ns*1.04,X(x-.03,yy-r*.03),Y(x-.03,yy-r*.03),ns*1.04,X(x-.065,yy-r*.1),Y(x-.065,yy-r*.1),ns*1.02,w,cm,cm,1,.35,.013,ms)}
+  if(cs!==null){ID=52;for(let k=0;k<7;k++){const x=.16-k*.085+(hh(a.sd,k+20)-.5)*.04,yy=r*((k%2?.58:.8)+st*.06*k);K(X(x+.03,yy+r*.07),Y(x+.03,yy+r*.07),sw,X(x-.03,yy),Y(x-.03,yy),sw,X(x+.02,yy-r*.1),Y(x+.02,yy-r*.1),sw,bh*.085,cs,cs,0,.35,.024,ms)}}
+  else{ID=52;for(let k=0;k<4;k++){const x=.1-k*.14+(hh(a.sd,k+20)-.5)*.06,yy=r*(.74+st*.1*k);K(X(x,yy),Y(x,yy),sw,X(x-.035,yy-r*.02),Y(x-.035,yy-r*.02),sw,X(x-.075,yy-r*.08),Y(x-.075,yy-r*.08),sw,bh*.17,cm,cm,1,.35,.024,ms)}}}
+ ID=20;
  if(P.crown)dab(-.15,.35,.3,.45,.8,.3,HD*.45,C(P.crown,kn),2,.03);
  if(P.cheek)dab(.35,-.05,.5,-.08,.65,-.1,HD*.55,C(P.cheek,kn),3,.034);
+ if(P.line!==null)dab(.05,.12,.45,.17,.9,.1,HD*.15,C(P.line,kn),1,.037);
  if(P.brow)dab(.0,.25,.35,.3,.7,.22,HD*.18,C(P.brow,kn),1,.036);
  if(P.ruff){const cr=C(P.ruff,kn);dab(.1,-.25,-.1,-.6,-.25,-.85,HD*.8,cr,2,.03,n1,ss*1.4)}
  if(P.crest){const cc=C(P.crest,kn);

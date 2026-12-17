@@ -8,9 +8,9 @@
 
 A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
-then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
-under water: a reef, a kelp forest, the deep. There the eye all but stops to look closer, at a school that lingers near it or at a
-cloud of small fish over the reef.
+then leaves its way a little for a herd, or for waders in the shallows: it goes to a place from which they stand clear of the
+grass and the trees, looks closer, and drifts back. Some worlds lie under water: a reef, a kelp forest, the deep. There it
+swims over to a fish that hovers at its coral, a turtle or a cloud of small fish over the reef.
 
 <table>
 <tr>
@@ -34,7 +34,8 @@ Each picture is a link to its world.
 Every world comes from one number, its seed. The same seed always gives the same world: the same land, light, season, plants
 and animals in the same places. A new seed gives another world. The eye goes round each world on a loop of its own, and begins at the place
 on it where the first half minute shows the most: land, sky and water, plants near and far, flowers, and a herd, a flock or a
-school.
+school. Where the loop shows no animal on the ground at all (a coral island, whose waders stand on the shore), the world begins
+beside a herd instead, and the eye makes for its loop from there.
 
 ## Running it yourself
 
@@ -57,7 +58,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Arrow keys | Turn the head: left, right, up and down |
 | L | Who lives here: the animals of this world, with their scientific names |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
-| A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop |
+| A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
 | The mouse on a name | A card beside the list: how large the kind is, how many live here, what it eats or where it grows, and whether the eye can go to it |
 | H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
@@ -106,16 +107,20 @@ A world takes some of its region's kinds: about eight trees
 and shrubs, six grasses and flowers and ten animals, each only in the seasons it is really there: in winter the bears and marmots
 sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.
 The herds that stay graze where they have scraped the snow away with a
-hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. Waders stalk through the
-shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes slowly, a
+hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. A hare crouches over its long hind legs, hops, and sits up to look about, the mountain hare white in winter; a marmot sits bolt upright on
+its haunches; macaques and baboons sit down where they rest, hands on their knees. Waders stalk through the
+shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
 their kind does and steer like boats: swans and dabbling ducks tip up, their tails in the air, divers, loons, grebes and coots go
-under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. Birds in the air fly
+under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. A duck beside her drake is
+brown and mottled, each kind's in her own way: the eider barred, the goldeneye with a brown head, the long-tailed duck with a dark cheek. Birds in the air fly
 as their kind does: geese row on in a V, pelicans sail low in a line and each beats its wings when the one before it did, gulls
-glide between a few beats on wings bent at the wrist, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
-with neck and legs stretched out; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
+glide between a few beats on wings bent at the wrist, crows row on broad wings with spread fingers, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
+with neck and legs stretched out, and so do cranes, high up in a V, in the spring and the autumn of the north, when they travel; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
 their wing tips spread like fingers, a vulture's wings held up in a shallow V, a turkey vulture rocking. A wing goes down slower than
-it comes up. Under water a
+it comes up. Each animal goes at the pace of the real one: a bison walks at 1.5 m/s and an elephant at 1.3, a crane takes two steps a second with its head held still in the air
+for the first part of each, a mallard paddles at half a metre a second, a greylag flies at 17 m/s and beats its wings four times a second, a sardine cruises at 0.8. Only the small
+birds are held back: a starling's wings beat three times a second, not eleven (`tools/paces.mjs` prints every kind's pace and beat beside the true one). Under water a
 turtle rows with its front flippers and steers with its hind ones, and where the floor is near one now and then settles on it to
 rest, a green turtle grazing in the sea grass; rays fly on wings that rise and fall in a wave, sail between beats and lean into
 their turns; a jellyfish's bell closes quickly and opens slowly, lifting it a little each time, and its arms and threads trail after.
@@ -124,8 +129,8 @@ by its own back, fin and blow: a humpback's knobbly head, small fin on a hump an
 and a tall straight blow; a minke's small faint one; a gray whale's mottled back with knuckles instead of a fin and a blow shaped like a
 heart; a bowhead's broad smooth back and a V; a beluga's white back and a narwhal's mottled one, with no fin, and a small puff. A blow
 rises in a moment, hangs and drifts off on the wind. Before a deep dive the back arches, and a humpback, a gray whale and a bowhead lift
-their flukes out of the water as they go down. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
-over in the air; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head. Each fish is built on the frame of its family, with its own fins, tail and marks, and bends where its family bends: a tuna at the
+their flukes out of the water as they go down, a humpback's ragged along their edge. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
+over in the air, and fall back with a splash that is gone in two seconds. One that swims just under the surface shows through the water as a dark shape before it comes up; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head. Each fish is built on the frame of its family, with its own fins, tail and marks, and bends where its family bends: a tuna at the
 tail alone, a jack in its rear half, a shark along most of its body; wrasses, damselfish and tangs row with their breast fins, a sea
 lion flies with its fore flippers, a whale and a dolphin beat their flukes up and down. A school weaves as one, each fish turning where
 the one ahead of it turned; fish that hover over a coral swim to a place, hang there a while with their fins working, and go on.
@@ -163,10 +168,10 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page and its style, the keys, and how the eye looks closer at a herd |
+| `index.html`, `main.js` | The page and its style, the keys, and when the eye looks closer by itself |
 | `ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
 | `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
-| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves |
+| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves. The eye's own closer look goes by the same finding, calmly: `OWN` says how far and how often |
 | `sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
 | `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
@@ -175,7 +180,7 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 | `flora.js`, `fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
 | `trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |
-| `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
+| `herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock, the turf it stands in (two marks of leafage, so that a meadow closes) and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
 | `seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
 | `beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
 | `crossing.js` | The scene of the river crossing: the herd's way, how it gathers, when it goes, how each runs, swims and comes out, how the crocodiles hunt, and the dust, the thrown-up water and the foam |

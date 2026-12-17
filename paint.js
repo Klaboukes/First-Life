@@ -433,7 +433,7 @@ function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
  UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
  for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}const k=UNDER?4:2;if(r.tiles.length!==k*k)r.tiles=tilesOf(r,k)}
- FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='cushion'?.6:l.def.kind==='grass'?.55:.3,low:l}));
+ FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='grass'?.55:l.def.kind==='cushion'?.22:.1,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
  setLight();bakeShade();uploadHeights();paintTerrain();
  let base=0;for(const r of reg){r.off=r.rim&&!out;if(r.off){r.land=false;continue}regionShape(r);buildGround(r.k,0,G0,base,true,time);base+=N0}G0.n=base;g0M.sync();
@@ -473,7 +473,7 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);snowM.visible=FALLS;
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
-  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190||FINE?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
+  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut&&UNDER?p.d*zf<12?0:p.d*zf<45?1:2:p.cut?p.d*zf<75?0:p.d*zf<180||FINE?1:2:r.d*zf<85?0:r.d*zf<190||FINE?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
   for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}

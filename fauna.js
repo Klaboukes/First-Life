@@ -12,7 +12,7 @@ import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
 import {school,swim,fish,fishSpeed} from './fishes.js';
 import {fly,flier,lead} from './fliers.js';
-import {surface,cetacean,blows,water,underSpine,isWhale,whaleFrame} from './whales.js';
+import {surface,cetacean,blows,water,splash,shade,SHOWS,underSpine,isWhale,whaleFrame} from './whales.js';
 import {open as openScene,move as moveScene,marks as sceneMarks,scene} from './crossing.js';
 import {croc,drift} from './crocs.js';
 
@@ -192,14 +192,18 @@ function swims(G,d,time,dt,cv){for(const a of G.list){const T=d.size*a.s*SC;padd
 
 /* WHALES AND DOLPHINS at the surface: how each comes up to breathe, blows and dives, and how it is painted, is in whales.js. The body is cut
    where it meets the water (FLOAT); its blow hangs in the air, and the water takes a pale line where it breaks the surface and a smooth
-   patch where its tail went down. Where its ring passes over water too shallow for it (a ring that found no room), it is not seen */
+   patch where its tail went down; where a leaping dolphin falls back there is a splash; and one that swims just under the surface shows through the water as a
+   shape (shade). Where its ring passes over water too shallow for it (a ring that found no room), it is not seen */
 function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFrame(d);
- for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA&&!a.blows.length&&!a.marks.length)continue;
+ for(const a of G.list){const x=a.P[15],z=a.P[17];if(a.top<=SEA-SHOWS&&!a.blows.length&&!a.marks.length&&!a.spl.length)continue;
   const deep=smooth(-1,-G.rt.need,H(x,z)-SEA);if(deep<=0)continue;
   if(a.blows.length&&vis(x,SEA+B.bh*.5,z,600,cv-.1))blows(PL,OP*deep*(1-smooth(520,600,DIST)),BT,a,d,time,W.light.wind||0);
   if(!vis(x,SEA,z,560,cv-.1))continue;const dist=DIST,op=OP*deep*(1-smooth(480,560,dist));
-  if(dist<220){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1);
-   water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6)))}
+  /* what shows of it under the water, out to 330; what the water takes, out to 220; the splash of a leap */
+  if(dist<330)shade(WL,op*(1-smooth(260,330,dist)),BT,a,d,time);
+  if(dist<220||a.spl.length){const vx=cam.x-x,vz=cam.z-z,hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1),hor=mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6));
+   if(dist<220)water(WL,op*(1-smooth(160,220,dist)),BT,a,d,time,hor,G.list);
+   if(a.spl.length)splash(PL,dist<260?WL:null,op,BT,a,d,time,hor,G.list)}
   if(a.top<=SEA)continue;mark(x,SEA,z,L,L*B.deep*2);cetacean(KL,op,BT,a,d,time)}}
 
 /* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it
@@ -228,7 +232,7 @@ hooks.step=(dt,time,cv)=>{NOW=time;AL.n=0;CL.n=0;PL.n=0;FL.n=0;SL.n=0;WL.n=0;JL.
  aM.sync();cM.sync();pM.sync();fM.sync();sM.sync();wM.sync();jM.sync();gM.sync();xM.sync();fwM.sync();kM.sync()};
 /* for the eye, which looks closer at a herd now and then: in each group of the ground and the water, and under water each school, the
    animals that are closest together (mem), where they are at this moment, how wide, how large their kind is and how fast it travels (a school
-   that lingers, at its pace of the moment), and under water which way they go together (vx, vz). With a
+   that lingers, at its pace of the moment; on land and on the water: how fast those animals go together at this moment, nothing while they stand and feed), and which way they go together (vx, vz). With a
    group and its animals given: where those are now. A school that is out of sight is not moved, and is stale */
 const SEAF={school:1,glide:1,jelly:1},LANDF={quad:1,wader:1,swim:1,croc:1};
 export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.form,sea=SEAF[f];if(!G.list.length||(only&&G!==only)||!(sea?UNDER:LANDF[f]&&!G.g.air))continue;
@@ -245,14 +249,14 @@ export function herds(only,mem){const o=[];for(const G of ALL){const d=G.d,f=d.f
  if(!m){const L=sea?G.list.filter(a=>a.px!==undefined):G.list,st=Math.max(1,Math.floor(L.length/24));if(!L.length)continue;let best=-1;
   for(let i=0;i<L.length;i+=st){const a=L[i];let c=0;for(const b of L)if(Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)c++;if(c>best){best=c;m=a}}
   const a=m;m=L.filter(b=>Math.hypot(X(a)-X(b),Y(a)-Y(b),Z(a)-Z(b))<rc)}
- let x=0,y=0,z=0,r=0,vx=0,vz=0;const n=m.length;for(const a of m){x+=X(a);y+=Y(a);z+=Z(a);if(sea&&a.v){vx+=Math.cos(a.h)*a.v;vz+=Math.sin(a.h)*a.v}}x/=n;y/=n;z/=n;vx/=n;vz/=n;for(const a of m)r=Math.max(r,Math.hypot(X(a)-x,Z(a)-z));
- o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:f==='croc'?size*.1:size*.7,spd:!sea?0:f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
+ let x=0,y=0,z=0,r=0,vx=0,vz=0;const n=m.length;for(const a of m){x+=X(a);y+=Y(a);z+=Z(a);if(a.v){vx+=Math.cos(a.h)*a.v;vz+=Math.sin(a.h)*a.v}}x/=n;y/=n;z/=n;vx/=n;vz/=n;for(const a of m)r=Math.max(r,Math.hypot(X(a)-x,Z(a)-z));
+ o.push({G,mem:m,x,y,z,r,n,size,up:sea?0:f==='croc'?size*.1:size*.7,spd:!sea?Math.hypot(vx,vz):f==='jelly'||f==='glide'?glideSpeed(d):fishSpeed(d)*(d.hover||G.pace===undefined?1:G.pace),far:sea?SIGHT*.2:1e9,vx,vz,stale,name:d.name})}return o}
 /* every group with its animals, and the height a group in the air will fly at in the seconds to come, from now on, one every st seconds (flock and soar, above): for the eye that is sent to one (visit.js) */
 export const groups=()=>ALL;
 export function aloft(G,t0,n,st){const d=G.d,g=G.g,o=[];let y=G.y;if(d.form==='soar'){if(y===null)y=Math.max(H(g.cx,g.cz),SEA)*.7+g.alt;for(let i=0;i<n;i++)o.push(y);return o}
  for(let i=0;i<n;i++){lead(G,d,t0+i*st,P0);const gy=Math.max(H(P0[0],P0[1]),SEA)*.8+g.alt;y=y===null?gy:y+(gy-y)*(1-Math.exp(-.25*(i?st:0)));o.push(y)}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
-census.seen=SEEN;
+census.seen=SEEN;census.kinds=FAUNA;
 /* for measuring a scene: what it holds (crossing.js) */
 census.scene=scene;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
@@ -270,7 +274,7 @@ census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
    if(G.pat.some(p=>p.o>.5&&Math.hypot(p.x-x,p.z-z)<p.r)){o.at++;o.list.push([d.name,+x.toFixed(1),+z.toFixed(1)])}else o.bad.push({name:d.name,x,z,g:a.g,st:a.st,pat:a.pat?[a.pat.o,Math.hypot(a.pat.x-x,a.pat.z-z)/a.pat.r]:null})}}
  return o};
 /* for looking at how the kinds are painted: the named four-legged kinds and waders in a row from (x, z), nose to tail along x, instead of the
-   animals of this world. o: walk (they walk on), graze (heads down), live (each rests, feeds and walks about within rad), h (which way they
+   animals of this world. o: walk (they walk on), graze (heads down), sit (one that sits up does), live (each rests, feeds and walks about within rad), h (which way they
    face), male, s (how large), gap; up: how high over the floor fish, turtles, rays and jellyfish hang; wet: a wader is moved a little along z, or else on along x, until it stands in water of that depth (a share of its size, -.17 if true; not a bird of the dry plains).
    A bird on the water is always moved so, until it floats where its kind may swim.
    It gives the animals back */
@@ -292,9 +296,10 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:true,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;a.hx=x;a.hz=z;a.hy=a.y;
    ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true},list:[a],x,z,rad:1,t:1e9,y:null,show:gl&&o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
   /* fish hang at a depth too, side by side along x, and swim where they are (o.walk: straight on) */
-  if(d.form==='school'){const half=d.size*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
+  /* under water a whale or a dolphin of the surface is swum as a fish is, whole: to look at how it is built */
+  if(d.form==='school'||UNDER&&(d.form==='whale'||d.form==='dolphin')){const fd=d.form==='school'?d:(d._sub||(d._sub={...d,form:'school',speed:whaleFrame(d).v,_w:null,_f:null})),half=d.size*(o.s||1)*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;
-   ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
+   ALL.push({d:fd,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
   /* whales and dolphins swim along x at the surface where the water is deep enough, moved along z or on along x until it is: rolling where
      they are (o.walk: on along their way), breathing twice and diving, again and again; o.leap: every breath that may be a leap is one */
   if(d.form==='whale'||d.form==='dolphin'){const L=d.size,half=L*.55,need=L>=5?4:2.5,ok=(u,v)=>H(u,v)<SEA-need;x+=half;let zz=z,i=0;
@@ -309,7 +314,7 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
   if(sw){let i=0;for(;i<=200;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(fits(d,x,t)){zz=t;break}}if(i>200)for(let j=0;j<=400;j++){const t=x+j*.1;if(fits(d,t,z)){x=t;break}}}
   if(wd&&o.wet&&d.hab!=='meadow'){const want=o.wet===true?-.17:o.wet,ok=(u,v)=>Math.abs((H(u,v)-SEA)/d.size-want)<.09;let i=0;
    for(;i<=120;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(ok(x,t)){zz=t;break}}if(i>120)for(let j=0;j<=300;j++){const t=x+j*.1;if(ok(t,z)){x=t;break}}}
-  const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,t:o.live?1:1e9,st:0,gz:o.graze?1:0,g:o.graze?1:0,walk:0,ph:1,x,z:zz,y:H(x,zz),tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
+  const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,t:o.live?1:1e9,st:0,gz:o.graze?1:0,g:o.graze?1:0,up:o.sit?1:0,walk:0,ph:1,x,z:zz,y:H(x,zz),tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
   if(wd||sw)a.g=0;
   if(o.walk){a.st=1;a.t=0;a.tx=x+Math.cos(a.h)*1e4;a.tz=zz+Math.sin(a.h)*1e4}
   ALL.push({d,g:{x,z:zz,rad:1,air:false,sp:{def:d},v:d.form==='quad'&&o.walk?o.v:0,h:a.h},list:[a],x,z:zz,rad:o.rad||1,t:1e9,y:null,show:1,pat:[]});out.push(a);x+=half+(o.gap||.6)}

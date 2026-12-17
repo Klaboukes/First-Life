@@ -10,7 +10,7 @@
 // back arches and the tail stock, and a humpback's flukes, lift out as it goes down. What is under the water is not seen (FLOAT in
 // brush.js): the body meets the water in one line. Under water (the deep) the same animals swim with fishes.js and are painted whole here.
 import {TAU,SEA,lerp,smooth,mul,mix3} from './world.js';
-import {put,lie} from './brush.js';
+import {put,lie,U as UNI} from './brush.js';
 import {H,lit,cam,LIGHT,SUNH,UNDER,GLINT} from './paint.js';
 import {fishFrame} from './fishes.js';
 
@@ -21,7 +21,7 @@ const hash=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
 /* THE FRAMES. Lengths in shares of the kind's length (nature.js: size), heights in shares of its depth.
    deep: how deep the body is; wd: how broad, in shares of its depth; mx: where it is deepest; h0: how deep the snout is (a sperm whale's
    box: nearly all); ped: the tail stock; tl: how long the flukes are from notch to tip, span: from tip to tip; head: its kind (rostrum,
-   narrow, bow, box, melon, round), beak: how far a beak reaches before the melon, knob: a humpback's knobs; dor: the fin on the back
+   narrow, bow, box, melon, round), beak: how long a beak is, ns: where the body begins behind it (the crease under the melon), mel: how far the forehead bulges, knob: a humpback's knobs; rag: flukes with a ragged edge; dor: the fin on the back
    [from, to, height, how far behind its base the tip is raked]; hump: a low hump before it or in its place; knuck: how many knuckles
    along the tail stock; ridge: a low ridge on the back; tusk: a narwhal's; pec: the flippers [where, how long (of the length), pale];
    blow: its kind (bush, column, low, heart, v, slant, puff) and bh how tall (metres); hole: where the blowhole is.
@@ -29,22 +29,22 @@ const hash=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
    breath, nb how many breaths before a dive, ib the seconds between them, dive how long it stays down, dang how steeply it dives, fl how
    far the tail lifts as it does (radians: the flukes show), leap how often a breath is a leap, lh how high, spin how often it turns over
    in the air */
-const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',beak:0,knob:0,dor:null,hump:0,knuck:0,ridge:0,tusk:0,pec:[.27,.1,0],
+const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',beak:0,ns:0,mel:0,rag:0,knob:0,dor:null,hump:0,knuck:0,ridge:0,tusk:0,pec:[.27,.1,0],
  blow:'',bh:0,hole:.2,v:1.6,a:15,show:.3,nb:[3,5],ib:14,dive:[50,80],dang:35,fl:0,leap:0,lh:0,spin:0};
 const BUILD={
- humpback:{deep:.24,mx:.36,h0:.1,knob:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
+ humpback:{deep:.24,mx:.36,h0:.1,knob:1,rag:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
  rorqual:{deep:.16,mx:.33,h0:.07,dor:[.7,.75,.22,.05],span:.24,blow:'column',bh:6,v:2.6,a:12,show:.25,nb:[3,5],ib:13,dive:[50,75],dang:30},
  minke:{deep:.19,dor:[.64,.69,.26,.05],blow:'low',bh:2,v:2.2,a:16,show:.27,nb:[2,4],ib:9,dive:[35,55]},
  gray:{deep:.21,mx:.38,h0:.1,head:'narrow',hump:.1,knuck:8,span:.26,blow:'heart',bh:3.5,v:1.9,a:15,show:.3,ib:14,dive:[45,70],dang:50,fl:.65},
  bowhead:{deep:.32,mx:.42,h0:.22,head:'bow',span:.36,blow:'v',bh:5,hole:.24,v:1.2,a:12,show:.42,nb:[3,6],dive:[55,85],dang:55,fl:.7},
  sperm:{deep:.22,wd:.72,mx:.22,h0:.44,head:'box',dor:[.62,.7,.07,.01],knuck:5,span:.26,pec:[.3,.06,0],blow:'slant',bh:4,hole:.02,fl:.6},
- beluga:{deep:.24,mx:.4,h0:.2,head:'melon',beak:.03,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.5,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
- narwhal:{deep:.23,mx:.4,h0:.3,head:'round',ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.5,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
- dolphin:{deep:.22,mx:.38,h0:.08,head:'melon',beak:.07,dor:[.42,.54,.42,.08],span:.27,pec:[.27,.13,0],hole:.12,v:2.4,a:18,show:.5,nb:[1,3],ib:6,dive:[10,20],dang:30,leap:.25,lh:.8},
- spinner:{deep:.19,beak:.11,dor:[.44,.54,.45,.02],v:2.6,leap:.5,lh:1.1,spin:1},
- whitesided:{beak:.04,dor:[.41,.54,.52,.13],v:2.6,leap:.35,lh:.9},
- porpoise:{deep:.24,mx:.42,h0:.3,head:'round',beak:0,dor:[.46,.56,.3,.02],span:.25,v:1.6,a:20,show:.45,nb:[2,4],ib:5,dive:[8,14],leap:0},
- irrawaddy:{deep:.25,mx:.4,h0:.32,head:'round',beak:0,dor:[.56,.64,.18,.05],v:1.3,a:16,show:.4,nb:[2,3],ib:6,dive:[10,18],leap:0}};
+ beluga:{deep:.24,mx:.4,h0:.5,ped:.2,head:'melon',beak:.025,ns:.025,mel:.3,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.5,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
+ narwhal:{deep:.23,mx:.4,h0:.42,ped:.2,head:'round',mel:.12,ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.5,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
+ dolphin:{deep:.24,mx:.38,h0:.34,ped:.19,head:'melon',beak:.065,ns:.065,mel:.2,dor:[.42,.54,.42,.08],span:.27,pec:[.27,.13,0],hole:.12,v:2.4,a:18,show:.5,nb:[1,3],ib:6,dive:[10,20],dang:30,leap:.25,lh:.8},
+ spinner:{deep:.19,beak:.105,ns:.105,mel:.16,dor:[.44,.54,.45,.02],v:2.6,leap:.5,lh:1.1,spin:1},
+ whitesided:{deep:.25,beak:.03,ns:.03,mel:.14,dor:[.41,.54,.52,.13],v:2.6,leap:.35,lh:.9},
+ porpoise:{deep:.26,mx:.42,h0:.46,head:'round',beak:0,ns:0,mel:.1,dor:[.46,.56,.3,.02],span:.25,v:1.6,a:20,show:.45,nb:[2,4],ib:5,dive:[8,14],leap:0},
+ irrawaddy:{deep:.25,mx:.4,h0:.5,head:'round',beak:0,ns:0,mel:.22,dor:[.56,.64,.18,.05],v:1.3,a:16,show:.4,nb:[2,3],ib:6,dive:[10,18],leap:0}};
 /* which frame a genus is built on (and the frame of its own that it has besides), and a species that differs from its genus */
 const KIND={Megaptera:['humpback'],Balaenoptera:['rorqual'],Eschrichtius:['gray'],Balaena:['bowhead'],Physeter:['sperm'],Delphinapterus:['beluga'],Monodon:['narwhal'],
  Tursiops:['dolphin'],Delphinus:['dolphin'],Stenella:['dolphin','spinner'],Lagenorhynchus:['dolphin','whitesided'],Phocoena:['dolphin','porpoise'],Orcaella:['dolphin','irrawaddy']};
@@ -56,7 +56,7 @@ export const whaleFrame=frame;
 export const isWhale=d=>d.form==='whale'||d.form==='dolphin'||(d.form==='school'&&!!KIND[d.latin.split(' ')[0]]);
 
 /* half the depth of the body at u (in shares of its depth): from the snout it fills out to mx, then tapers to the tail stock */
-function hd(B,u){const e=1-B.tl;if(u<B.mx)return .5*lerp(B.h0,1,Math.pow(Math.sin(PI/2*Math.max(u,0)/B.mx),.7));
+function hd(B,u){const e=1-B.tl;if(u<B.mx)return .5*lerp(B.h0,1,Math.pow(Math.sin(PI/2*Math.max(u-B.ns,0)/(B.mx-B.ns)),.7));
  if(u<e){const t=(u-B.mx)/(e-B.mx);return .5*(1-(1-B.ped)*Math.pow(t,1.6))}return .5*B.ped}
 /* half its breadth at u, in metres: the tail stock is narrow from side to side */
 const hw=(B,u,D)=>hd(B,u)*D*B.wd*(u>B.mx?lerp(1,.4,smooth(B.mx,1-B.tl,u)):1);
@@ -123,7 +123,7 @@ export function surface(G,d,time,dt){const B=frame(d),L=d.size;
  if(!G.rt){G.rt=G.show?{line:1,cx:G.x,cz:G.z,h:G.list[0].h||0,dir:1,need:2.5}:ring(G,d,B,L);G.keys=[{x:-4*L,y:-(L*.6+5),q0:.5,q1:.5,t:0,yr:-(L*.6+5),id:0}];G.kid=1;G.dv=[];
   G.X=0;bout(G,B,B.deep*L,L,!!G.show);G.X=G.show?G.keys[1].x+2:G.keys[1].x+rnd()*(G.keys[G.keys.length-1].x-G.keys[1].x);
   const gap=L>=5?L*1.7:L*1.4;G.list.forEach((a,i)=>{a.off=G.show?0:i*gap*(.8+.4*rnd())+(L<5?rnd()*6:0);a.lat=G.show?0:(i?(rnd()-.5)*(L>=5?L*.9:7):0);a.lp=G.leap?1:B.leap;
-   a.kp=1;a.dX=L/600;a.tn=0;a.tx0=0;a.ty=new Float32Array(1600);a.tA=new Float64Array(1600);a.P=new Float32Array(3*N+3);a.F=new Float32Array(3*N+3);a.U=new Float32Array(3*N+3);a.R=new Float32Array(3*N+3);a.yb=-9;a.blows=[];a.marks=[];a.top=-9;a.X=G.X-a.off})}
+   a.kp=1;a.dX=L/600;a.tn=0;a.tx0=0;a.ty=new Float32Array(1600);a.tA=new Float64Array(1600);a.P=new Float32Array(3*N+3);a.F=new Float32Array(3*N+3);a.U=new Float32Array(3*N+3);a.R=new Float32Array(3*N+3);a.yb=-9;a.ysn=-9;a.blows=[];a.marks=[];a.spl=[];a.top=-9;a.X=G.X-a.off})}
  /* each goes on at its pace along the way, slower over the ground where it goes down a slope (its pace is along the way). One that has
     leapt is ahead of its place in the pod: it goes a little slower until the others are up with it, and they a little faster */
  let mean=0;for(const a of G.list)mean+=(a.X+a.off)/G.list.length;
@@ -158,7 +158,9 @@ function follow(G,a,d,B,L,time){const X=a.X,dX=a.dX,rt=G.rt;
  for(let i=0;i<=N;i++)top=Math.max(top,P[i*3+1]+Math.abs(U[i*3+1])*hd(B,i/N)*B.deep*L);a.top=top;
  /* the blow: once each time the blowhole comes out of the water; and where the tail goes down after a roll, a smooth patch on the water */
  if(B.blow){const i=Math.round(B.hole*N),yb=P[i*3+1]+U[i*3+1]*hd(B,B.hole)*B.deep*L;if(yb>SEA-.05&&a.yb<=SEA-.05&&U[i*3+1]>.6&&P[1]<SEA+.5){a.blows.push({t:time,x:P[i*3],z:P[i*3+2],fx:F[i*3],fz:F[i*3+2]});if(a.blows.length>3)a.blows.shift()}a.yb=yb}
- const yt=P[N*3+1];if(L>=4&&a.ytl>SEA&&yt<=SEA){a.marks.push({t:time,x:P[N*3],z:P[N*3+2],r:L*.25});if(a.marks.length>3)a.marks.shift()}a.ytl=yt}
+ const yt=P[N*3+1];if(L>=4&&a.ytl>SEA&&yt<=SEA){a.marks.push({t:time,x:P[N*3],z:P[N*3+2],r:L*.25});if(a.marks.length>3)a.marks.shift()}a.ytl=yt;
+ /* a leap ends in a splash: where the snout of one that flew goes back into the water (k: how large, by the animal's size) */
+ const ys=P[1];if(a.ysn>SEA&&ys<=SEA&&F[1]<-.25&&top>SEA+B.deep*L*.7){a.spl.push({t:time,x:P[0],z:P[2],fx:F[0],fz:F[2],k:Math.sqrt(L/2.8)*(.85+.3*hash(a.sd*53.1+time))});if(a.spl.length>2)a.spl.shift()}a.ysn=ys}
 /* forward, up and right at each place of the spine */
 function frames(a,B,L){const P=a.P,F=a.F,U=a.U,R=a.R;
  for(let i=0;i<=N;i++){const p=Math.max(i-1,0)*3,q=Math.min(i+1,N)*3,o=i*3;let fx=P[p]-P[q],fy=P[p+1]-P[q+1],fz=P[p+2]-P[q+2];const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;F[o]=fx;F[o+1]=fy;F[o+2]=fz;
@@ -213,17 +215,18 @@ export function cetacean(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*(a.s||1),D
  if(nb<=0)return;
  /* THE MASSES. The flank in three along the spine, deepest at mx; the back over it, from above as broad as the body; the belly */
  /* the flank: five broad strokes, each as deep as the body where it lies, overlapping along the spine; the last tapers to the tail stock */
- for(let k=0;k<5;k++){const um=lerp(.1,e-.1,k/4),u0=um-.13,u1=um+(k===4?.15:.13),h=hd(B,um);ID=10+k;
+ const ns=B.ns,fr=u=>ns>0&&u<ns?ns:u;   /* behind a beak the body begins at the crease under the melon */
+ for(let k=0;k<5;k++){const um=fr(lerp(.1,e-.1,k/4)-.04)+.04,u0=fr(um-.13)-(ns>0?.012:0),u1=um+(k===4?.15:.13),h=hd(B,um);ID=10+k;
   side(K(u0,0,0,um,0,0,u1,0,0,D*h*2*(k===4?1.05:.97),k%2?cs:mix3(cs,cu,.25),cu,k===4?1:0,.22,0,nb),um)}
  for(let k=0;k<3;k++){const um=[.2,.46,.7][k],u0=um-.24,u1=um+.24,h=hd(B,um);
-  ID=15+k;const lo=nw(um,0,1,0)<0,hv=lo?-.85:.85;flat(K(u0+.02,hd(B,u0+.02)*hv,0,um,h*hv,0,u1-.02,hd(B,u1-.02)*hv,0,hw(B,um,D)*1.85,lo?cb:ct,lo?cb:cu,2,.3,.003,nb*smooth(.15,.5,aU)),um);
-  ID=18+k;side(K(u0+.03,-h*.55,0,um,-h*.6,0,u1-.03,-h*.5,0,D*h*.95,cb,mix3(cb,cs,.25),2,.3,.004,nb),um)}
+  ID=15+k;const lo=nw(um,0,1,0)<0,hv=lo?-.85:.85;flat(K(fr(u0+.02),hd(B,fr(u0+.02))*hv,0,um,h*hv,0,u1-.02,hd(B,u1-.02)*hv,0,hw(B,um,D)*1.85,lo?cb:ct,lo?cb:cu,2,.3,.003,nb*smooth(.15,.5,aU)),um);
+  ID=18+k;side(K(fr(u0+.03),-h*.55,0,um,-h*.6,0,u1-.03,-h*.5,0,D*h*.95,cb,mix3(cb,cs,.25),2,.3,.004,nb),um)}
  /* a dark cape over the back (a spinner's, a white-sided dolphin's, a porpoise's) */
- if(cap0){for(let k=0;k<2;k++){const u0=k?.42:.05,u1=k?.85:.5,um=(u0+u1)/2,h=hd(B,um);ID=24+k;side(K(u0,h*.45,0,um,h*.55,0,u1,h*.4,0,D*h*.9,cap0,cap0,2,.3,.005,nb),um)}}
+ if(cap0){for(let k=0;k<2;k++){const u0=k?.42:fr(.05),u1=k?.85:.5,um=(u0+u1)/2,h=hd(B,um);ID=24+k;side(K(u0,h*.45,0,um,h*.55,0,u1,h*.4,0,D*h*.9,cap0,cap0,2,.3,.005,nb),um)}}
  /* the line of the back: narrower strokes along its top, so that what shows over the water is the solid middle of a stroke and its
     edge is the outline of the back; on it, the sky in the wet skin */
- for(let k=0;k<4;k++){const um=lerp(.12,e-.08,k/3),u0=um-.12,u1=um+.12,h=hd(B,um);ID=26+k;side(K(u0,hd(B,u0)*.6,0,um,h*.62,0,u1,hd(B,u1)*.6,0,h*D*.95,mix3(cs,ct,.45),cu,0,.22,.002,nb),um)}
- if(sky&&n1>0){const cl=mix3(ct,mul(sky,1.05),.3);for(let k=0;k<2;k++){const u0=k?.42:.06,u1=k?e-.06:.48,um=(u0+u1)/2;ID=21+k;side(K(u0,hd(B,u0)*.84,0,um,hd(B,um)*.9,0,u1,hd(B,u1)*.84,0,hd(B,um)*D*.2,cl,ct,1,.4,.005,n1*.8),um)}}
+ for(let k=0;k<4;k++){const um=lerp(.12,e-.08,k/3),u0=fr(um-.12),u1=um+.12,h=hd(B,um);ID=26+k;side(K(u0,hd(B,u0)*.6,0,um,h*.62,0,u1,hd(B,u1)*.6,0,h*D*.95,mix3(cs,ct,.45),cu,0,.22,.002,nb),um)}
+ if(sky&&n1>0){const cl=mix3(ct,mul(sky,1.05),.3);for(let k=0;k<2;k++){const u0=k?.42:fr(.06),u1=k?e-.06:.48,um=(u0+u1)/2;ID=21+k;side(K(u0,hd(B,u0)*.84,0,um,hd(B,um)*.9,0,u1,hd(B,u1)*.84,0,hd(B,um)*D*.2,cl,ct,1,.4,.005,n1*.8),um)}}
  /* head-on: its depth, across */
  ID=23;across(K(mx,-.47,0,mx-.02,0,0,mx,.47,0,hw(B,mx,D)*2,cu,cs,2,.3,.005,nb*smooth(.75,.95,aF)),mx);
  head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls);
@@ -238,11 +241,11 @@ export function cetacean(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*(a.s||1),D
  flippers(d,B,S,D,cs,cb,sg,Ls);
  marks(a,d,B,S,D,Ls,cs,sg);
  /* an eye, on the side turned to the eye that looks */
- if(n2>0){const ue=B.head==='box'?.3:B.head==='bow'?.31:B.head==='melon'||B.head==='round'?.1:.24,ve=B.head==='box'?-.3:B.head==='bow'?-.05:-.08,r=S*(B.head==='melon'||B.head==='round'?.012:.006);
+ if(n2>0){const ue=B.head==='box'?.3:B.head==='bow'?.31:B.head==='melon'||B.head==='round'?ns+.07:.24,ve=B.head==='box'?-.3:B.head==='bow'?-.05:B.head==='melon'||B.head==='round'?-.045:-.08,r=S*(B.head==='melon'||B.head==='round'?.012:.006);
   ID=45;side(K(ue-r/S,ve,sg*hw(B,ue,D)*.95,ue,ve,sg*hw(B,ue,D)*1.02,ue+r/S,ve,sg*hw(B,ue,D)*.95,r*1.4,mul(cs,.25),mul(cs,.2),3,.3,.008,n2*smooth(.25,.55,Math.abs(eR))),ue)}}
 
 /* THE HEAD, by its kind */
-function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw(B,.12,D),sideOn=smooth(.25,.55,Math.abs(nw(.15,0,0,1)));
+function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,ns=B.ns,dark=mul(cs,.55),w0=hw(B,.12,D),sideOn=smooth(.25,.55,Math.abs(nw(.15,0,0,1)));
  if(h==='rostrum'||h==='narrow'){/* flat and pointed from above, the ridge before the blowholes, the line of the mouth */
   ID=50;flat(K(-.005,B.h0*.4,0,.12,hd(B,.12)*.85,0,.26,hd(B,.26)*.9,0,w0*(h==='narrow'?1.3:1.8),ct,cu,2,.3,.004,nb),.12);
   ID=51;side(K(.17,hd(B,.17)*.9,0,.2,hd(B,.2)*1.02,0,.23,hd(B,.23)*.95,0,D*.12,cu,ct,3,.3,.006,n1),.2);
@@ -254,20 +257,35 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw
   if(d.chin){const c=C(d.chin,Ls);ID=52;side(K(.02,-.3,0,.07,-.38,0,.14,-.34,0,D*.28,c,mul(c,.95),2,.3,.006,nb),.07)}}
  else if(h==='box'){/* the sperm whale's box: square from the side, a flat face from ahead, the narrow jaw under it with its pale lips */
   ID=50;side(K(-.005,.04,0,.15,.06,0,.32,.05,0,D*1.02,cs,cu,0,.25,.002,nb),.15);
-  {const o=nb*smooth(.3,.7,Math.abs(nw(0,1,0,0))),ww=hw(B,.2,D)*2.1;ID=51;across(K(.004,-.46,0,0,.01,0,.004,.48,0,ww,cu,cs,0,.25,.004,o),0);ID=58;across(K(.004,.46,0,0,0,0,.004,-.44,0,ww*.9,cs,cu,0,.25,.005,o),0)}
+  {const o=nb*smooth(.3,.7,Math.abs(nw(0,1,0,0))),ww=hw(B,.2,D)*2.1;ID=51;across(K(.004,-.46,0,0,.01,0,.004,.48,0,ww,cu,cs,0,.25,.004,o),0);ID=58;across(K(.004,.46,0,0,0,0,.004,-.44,0,ww*.9,cs,cu,0,.25,.005,o),0);
+   /* its corners: the crown and the underside of the box each a firm mass across the face, where the ends of the strokes down it frayed */
+   ID=59;across(K(.004,.37,-ww*.36,0,.41,0,.004,.37,ww*.36,D*.24,cu,ct,2,.25,.0055,o),0);ID=61;across(K(.004,-.36,-ww*.33,0,-.39,0,.004,-.36,ww*.33,D*.2,cs,cs,2,.25,.0055,o),0)}
+  /* and from the side the face is flat: one stroke down it */
+  ID=62;side(K(.014,-.37,0,.008,.03,0,.014,.43,0,S*.05,cs,cu,0,.25,.0025,nb),.01);
   ID=52;flat(K(.0,.42,0,.15,.47,0,.3,.45,0,w0*1.8,ct,cu,0,.3,.004,nb*smooth(.2,.5,Math.abs(nw(.15,0,1,0)))),.15);
   ID=53;side(K(.06,-.44,0,.16,-.47,0,.27,-.42,0,D*.09,mix3(cb,GLINT,.4),cb,1,.35,.006,nb),.16);
   if(n1>0)for(let k=0;k<4;k++){const u=.36+k*.06;ID=54+k;side(K(u,.3,0,u+.012,0,0,u,-.3,0,S*.008,mul(cs,.8),mul(cs,.8),1,.45,.006,n1*.7),u)}}
- else if(h==='melon'){/* the melon, and a beak before it */
-  ID=50;side(K(.02,.1,0,.07,.17,0,.13,.14,0,D*(B.kind==='beluga'?.85:.6),cu,ct,3,.3,.003,nb),.07);
-  if(B.beak>0){ID=51;side(K(.06,-.1,0,.02-B.beak*.3,-.12,0,-B.beak,-.13,0,D*.22,d.beakc?C(d.beakc,Ls):cs,mix3(cs,cb,.4),1,.3,.003,nb),0)}}
- else if(h==='round'){ID=50;side(K(-.01,0,0,.05,.08,0,.12,.1,0,D*.82,cu,ct,3,.3,.002,nb),.05)}
+ else if(h==='melon'||h==='round'){/* a dolphin's head: the forehead (the melon) rises steeply from the crease behind the beak and runs into the back; the beak before it, the upper jaw dark
+    and the lower one paler and a little longer, with the line of the mouth between them turning up toward the eye. A porpoise and a narwhal have the forehead without the beak.
+    From before: the round of the head, and the beak as a pale dot low in it */
+  const bk=B.beak,vb=-.07,fa=smooth(.6,.9,Math.abs(nw(.1,1,0,0))),top=hd(B,ns+.12)*.92;
+  ID=50;side(K(ns-.004,vb+.03,0,ns+.018,B.mel,0,ns+.13,top,0,D*(.2+B.mel*.9),cu,ct,2,.3,.003,nb),ns+.05);
+  if(bk>0){const bw=D*lerp(.19,.105,clamp((bk-.03)/.075,0,1)),cj=d.beakc?C(d.beakc,Ls):cs,cl=mix3(d.beakc?cj:cs,cb,.6);
+   ID=51;side(K(.004,vb,0,bk*.5,vb+.005,0,bk+.045,vb+.03,0,bw,cj,cs,0,.2,.004,nb),bk*.5);
+   ID=52;side(K(-.004,vb-.085,0,bk*.5,vb-.09,0,bk+.05,vb-.1,0,bw*.7,cl,mix3(cl,cb,.4),0,.2,.0035,nb),bk*.5)}
+  /* the line of the mouth */
+  {const o=n1*sideOn;ID=53;side(K(bk>0?.006:ns+.002,vb-.05,sg*w0*.5,ns+.03,vb-.058,sg*w0*.8,ns+.062,vb-.02,sg*w0*.95,D*.028,dark,dark,1,.35,.007,o),ns+.03)}
+  ID=54;across(K(ns+.03,-.3,0,ns+.02,.02,0,ns+.03,top*.95,0,hw(B,ns+.1,D)*2,cu,ct,3,.3,.004,nb*fa),ns+.03);
+  if(bk>0){ID=55;across(K(.004,vb-.12,0,0,vb-.04,0,.004,vb+.04,0,D*.17,mix3(cs,cb,.45),cs,3,.3,.007,nb*fa),0)}}
  /* a narwhal's tusk, on the left of its upper jaw, held a little up: a male's */
  if(B.tusk&&a.male&&d.tusk){const c=C(d.tusk,Ls,1.1);ID=60;K(.01,-.02,-D*.12,-.25,.2,-D*.12,-.52,.55,-D*.12,S*.018,c,mul(c,.9),1,.35,.004,nb)}}
 /* THE FLUKES, flat, from the notch out to their tips and swept back; from below (a humpback's) pale */
 function tail(B,S,D,cs,cfu,o){const e=1-B.tl,sp=B.span*S*.5,under=nw(e+B.tl*.5,0,1,0)<0,c=under?cfu:cs;
  for(let k=0;k<2;k++){const s=k?1:-1;ID=70+k;flat(K(e-.01,0,s*sp*.08,e+B.tl*.45,0,s*sp*.6,1,0,s*sp,B.tl*S*.55,c,mix3(c,cs,.3),1,.3,.001,o),e+B.tl*.5)}
- ID=72;side(K(e-.08,0,0,e-.03,0,0,e+.02,0,0,D*B.ped*1.6,cs,cs,2,.3,0,o),e)}
+ ID=72;side(K(e-.08,0,0,e-.03,0,0,e+.02,0,0,D*B.ped*1.6,cs,cs,2,.3,0,o),e);
+ /* a humpback's: broad, and their trailing edge ragged: teeth of unequal length that point back from it, longest near the notch */
+ if(B.rag&&n1>0)for(let k=0;k<2;k++){const s=k?1:-1;for(let j=0;j<4;j++){const t=(j+.6)/4.5,u=lerp(e+B.tl*.4,1-B.tl*.1,t),w=s*sp*lerp(.13,.84,t),l=B.tl*(.17-.02*j)*(1+.3*Math.sin(j*2.4+k*1.3));ID=61+k*4+j;
+  flat(K(u-l*.6,0,w*.96,u+l*.2,0,w,u+l,0,w*1.02,B.tl*S*.17,c,mix3(c,cs,.3),1,.3,.0012,o*n1),u)}}}
 /* THE FLIPPERS: a humpback's long and pale */
 function flippers(d,B,S,D,cs,cb,sg,Ls){const[u0,len,pale]=B.pec;if(len<=0)return;const L=len*S,c=pale&&d.flip?C(d.flip,Ls):mix3(cs,cb,.2);
  for(let k=0;k<2;k++){const s=k?sg:-sg,w0=s*hw(B,u0,D)*.8;ID=75+k;const i=K(u0,-.3,w0,u0+len*.35,-.45,w0+s*L*.45,u0+len*.75,-.55,w0+s*L*.75,L*(pale?.2:.4),k?c:mul(c,.85),c,2,.3,k?.006:-.002,n1);lay(i,u0+len*.3,0,1,s*.5,.3)}}
@@ -292,8 +310,10 @@ export function blows(Bl,op,bt,a,d,time,wind){const B=frame(d);if(!a.blows||!a.b
   if(fade<=.004)continue;const k=.4+.6*g+.1*age,H=hb*(.25+.75*g)+age*.1,rx=-o.fz,rz=o.fx,sd=(a.sd*7.3+b*.37)%1;let id=0;
   const S=(x0,y0,z0,x1,y1,z1,x2,y2,z2,w,o2)=>put(Bl,x0,y0,z0,x1,y1,z1,x2,y2,z2,w,c1,c2,4,bt,.3,op*fade*o2,(sd+(id++)*.113)%1);
   if(B.blow==='column'){S(x,y,z,x+dx*.3,y+H*.5,z+dz*.3,x+dx*.6,y+H*.85,z+dz*.6,H*.16*k,.85);S(x+dx*.5,y+H*.55,z+dz*.5,x+dx*.8,y+H*.85,z+dz*.8,x+dx,y+H*1.05,z+dz,H*.28*k,.7)}
-  else if(B.blow==='bush'){S(x,y,z,x+dx*.3,y+H*.4,z+dz*.3,x+dx*.55,y+H*.75,z+dz*.55,H*.3*k,.7);for(let i=0;i<3;i++){const a1=i*2.1+sd*6,ox=Math.cos(a1)*H*.12,oz=Math.sin(a1)*H*.12;
-   S(x+dx*.5+ox,y+H*(.5+i*.05),z+dz*.5+oz,x+dx*.7+ox*.6,y+H*(.72+i*.04),z+dz*.7+oz*.6,x+dx*.85,y+H*(.95+i*.04),z+dz*.85,H*.5*k,.5)}}
+  else if(B.blow==='bush'){/* a humpback's: low and broad, a bush of spray: streaks that fan out and up from the blowholes to unequal heights, thin enough for the sky to show through
+     them, with no stem and no ball on it (that read as a lamp). It spreads as it hangs */
+   for(let i=0;i<6;i++){const h1=hash(sd*91+i*7.3),a1=i*1.2566+sd*6.28,r=i<5?H*(.3+.07*age)*(.7+.5*h1):0,hh=H*(i<5?.62+.34*h1:.8),ax=Math.cos(a1)*r,az=Math.sin(a1)*r;
+    S(x+ax*.1,y,z+az*.1,x+ax*.5+dx*.4,y+hh*.62,z+az*.5+dz*.4,x+ax+dx,y+hh,z+az+dz,H*(i<5?.24:.3)*k,i<5?.36:.3)}}
   else if(B.blow==='heart'||B.blow==='v'){const sp=B.blow==='v'?.32:.22,hh=B.blow==='v'?1:.8;for(let s=-1;s<=1;s+=2){const tx=x+dx+rx*s*H*sp,tz=z+dz+rz*s*H*sp;
    S(x+rx*s*.15,y,z+rz*s*.15,lerp(x,tx,.5),y+H*hh*.5,lerp(z,tz,.5),tx,y+H*hh,tz,H*.2*k,.8);S(lerp(x,tx,.6),y+H*hh*.7,lerp(z,tz,.6),lerp(x,tx,.85),y+H*hh*.9,lerp(z,tz,.85),tx+rx*s*.2,y+H*hh*1.05,tz+rz*s*.2,H*.3*k,.6)}}
   else if(B.blow==='slant'){const fx=o.fx*.7-rx*.5,fz=o.fz*.7-rz*.5;S(x,y,z,x+fx*H*.35+dx*.3,y+H*.35,z+fz*H*.35+dz*.3,x+fx*H*.7+dx*.6,y+H*.7,z+fz*H*.7+dz*.6,H*.25*k,.8)}
@@ -302,10 +322,60 @@ export function blows(Bl,op,bt,a,d,time,wind){const B=frame(d);if(!a.blows||!a.b
 /* WHAT THE WATER TAKES: where the body breaks the surface a pale line round it, and where the tail went down a smooth patch that spreads and
    is gone in twenty seconds. Wl lies on the water, and is not in its mirror */
 const UPN=[0,1,0];
-export function water(Wl,op,bt,a,d,time,hor){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,U=a.U;
+/* A POD'S PATCHES DO NOT ADD UP: eight dolphins that go down in one place would leave eight patches of foam, one on the other, a grey blot wider than any of them
+   (found in step 29). So each patch is as much fainter as the pod's other patches lie on it (list: 'marks' or 'spl'; E how strong one is at an age, R how wide):
+   where they all lie in one place together they are as strong as one. One alone keeps what it had, and nothing jumps: a new patch counts from nothing, as it shows */
+const ME=age=>age<0||age>20?0:smooth(0,1,age)*(1-age/20),MR=(m,age)=>m.r*(1+age*.06),PFE=age=>age<=0||age>2.2?0:smooth(0,.22,age)*(1-smooth(.7,2.1,age)),PFR=(s,age)=>(.45+1.15*smooth(0,1.5,age))*s.k;
+function share(pod,list,E,R,x,z,r,time){let n=0;if(pod)for(const b of pod)for(const q of b[list]){const age=time-q.t,e=E(age);if(e>0)n+=e*(1-smooth(.35,1,Math.hypot(q.x-x,q.z-z)/(r+R(q,age))))}return Math.max(1,n)}
+export function water(Wl,op,bt,a,d,time,hor,pod){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,U=a.U;
  const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.45));let id=0;
  const W=(x0,z0,x1,z1,x2,z2,w,c,o)=>{if(o<=.004)return;const i=put(Wl,x0,SEA+.015,z0,x1,SEA+.015,z1,x2,SEA+.015,z2,w,c,c,4,bt,.3,op*o,(a.sd+(id++)*.0613)%1);lie(Wl,i,UPN)};
  if(a.top>SEA){let i0=-1,i1=-1;for(let i=0;i<=N;i++){const y=P[i*3+1],h=hd(B,i/N)*D*Math.abs(U[i*3+1]);if(y+h>SEA&&y-h<SEA){if(i0<0)i0=i;i1=i}}
   if(i0>=0){const im=(i0+i1)>>1,w=hw(B,im/N,D)*2.6+.2;W(P[i0*3],P[i0*3+2],P[im*3],P[im*3+2],P[i1*3],P[i1*3+2],w,pale,.24)}}
- for(const m of a.marks){const age=time-m.t;if(age<0||age>20)continue;const r=m.r*(1+age*.06),o=.13*smooth(0,1,age)*(1-age/20);
+ for(const m of a.marks){const age=time-m.t;if(age<0||age>20)continue;const r=MR(m,age),o=.13*ME(age)/share(pod,'marks',ME,MR,m.x,m.z,r,time);
   W(m.x-r,m.z,m.x,m.z+r*.2,m.x+r,m.z,r*1.6,mix3(hor,pale,.3),o)}}
+
+/* THE SPLASH where a leaping dolphin falls back: a crown of spray thrown up and out, most of it ahead, each jet a thing thrown (up at its own pace, down again as
+   gravity has it: a metre high at the most and back in the water within a second), and the foam it leaves on the water, which spreads and is gone in two seconds.
+   Nothing of it is there at once: each jet grows out of the water and thins as it falls. Its colour is the light's, on spray (Bl) and on foam (Wl) */
+export function splash(Bl,Wl,op,bt,a,d,time,hor,pod){
+ const lv=lit([.9,.92,.94],[SUNH[0]*.3,.95,SUNH[2]*.3],1,SEA+.5),sh=lit([.8,.83,.88],[-SUNH[0]*.5,.85,-SUNH[2]*.5],1,SEA+.5),sky=mix3(LIGHT.sky[0],LIGHT.sky[2],.5),c1=cap(mix3(lv,sky,.25)),c2=cap(mix3(sh,sky,.35));
+ const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.5));
+ for(let b=0;b<a.spl.length;b++){const s=a.spl[b],age=time-s.t;if(age<=0||age>2.2)continue;const k=s.k,rk=Math.sqrt(k),sd=(a.sd*5.1+s.t*.137)%1,fl=Math.hypot(s.fx,s.fz)||1,fx=s.fx/fl,fz=s.fz/fl,rx=-fz,rz=fx;
+  /* the body goes on in for a moment: the splash follows it a little */
+  const go=1.5*k*smooth(0,.45,age),x=s.x+fx*go,z=s.z+fz*go,rise=smooth(0,.16,age);
+  for(let j=0;j<7;j++){const h1=hash(sd*31.7+j*7.3),h2=hash(sd*17.1+j*3.9),an=j?(j-3.5)*.72+(h1-.5)*.5:0,uo=j?(.8+1.1*h2)*rk:.25,vy=(j?2.7+1.5*h1:4.5)*rk,T=vy/4.9;
+   const dx=fx*Math.cos(an)+rx*Math.sin(an),dz=fz*Math.cos(an)+rz*Math.sin(an),y=vy*age-4.9*age*age,q=uo*age,o=rise*(1-smooth(.45*T,T,age))*(j?.62:.7);
+   if(age<T)put(Bl,x+dx*q*.3,SEA-.05,z+dz*q*.3,x+dx*q*.7,SEA+y*.62,z+dz*q*.7,x+dx*q,SEA+y,z+dz*q,(.2+.55*age)*k,c1,c2,4,bt,.3,op*o,(sd+j*.113)%1);
+   /* and drops flung further than the spray: a thin streak along the way each goes, its head where the drop is and its tail where it was a moment before */
+   if(j){const u2=uo*1.7,v2=vy*1.25,T2=v2/4.9,a0=Math.max(age-.09,0),y1=v2*age-4.9*age*age,y0=v2*a0-4.9*a0*a0,am=(age+a0)/2,ym=v2*am-4.9*am*am,o2=rise*(1-smooth(.6*T2,T2,age))*.55;
+    if(age<T2)put(Bl,x+dx*u2*a0,SEA+y0,z+dz*u2*a0,x+dx*u2*am,SEA+ym,z+dz*u2*am,x+dx*u2*age,SEA+y1,z+dz*u2*age,(.05+.04*h2)*k,c1,c1,2,bt,.5,op*o2,(sd+.5+j*.071)%1)}}
+  const r=PFR(s,age),o=.5*PFE(age)/share(pod,'spl',PFE,PFR,s.x,s.z,r,time);
+  if(Wl&&o>.004){let i=put(Wl,x-rx*r,SEA+.02,z-rz*r,x+fx*r*.25,SEA+.02,z+fz*r*.25,x+rx*r,SEA+.02,z+rz*r,r*1.5,pale,pale,4,bt,.3,op*o,(sd+.81)%1);lie(Wl,i,UPN);
+   i=put(Wl,x-fx*r*.9,SEA+.02,z-fz*r*.9,x+rx*r*.15,SEA+.02,z+rz*r*.15,x+fx*r*1.3,SEA+.02,z+fz*r*1.3,r*1.15,pale,pale,4,bt,.3,op*o*.8,(sd+.93)%1);lie(Wl,i,UPN)}}}
+
+/* THE SHAPE UNDER THE WATER. A whale or a dolphin that swims just under the surface, between its breaths and before it comes up, shows through clear water as a dark
+   shape (a beluga and a humpback's flippers as a pale one): its body in two soft strokes and its flukes, lying on the water where the eye sees each part through it
+   (the water bends the eye's line down, so it lies a little nearer than the animal). How much shows goes by how deep each part lies, and by how flat the eye looks
+   over the water (flat, the water mirrors the sky and hides what is in it); its colour is the animal's in this light, gone toward the water's own with the depth.
+   So it comes up out of the deep slowly and is never there at once. SHOWS: from how deep on anything of it is to be seen */
+export const SHOWS=6;
+const SQ=[0,0,0,0,0,0,0,0,0],WB=[0,0,0];let YM=0;
+function seen(P,R,i,side,k,ey,h){const o=i*3,px=P[o]+R[o]*side,pz=P[o+2]+R[o+2]*side,py=P[o+1]+R[o+1]*side+h,dp=Math.max(SEA-py,0),ex=cam.x-px,ez=cam.z-pz,he=Math.hypot(ex,ez)||1,sa=he/Math.hypot(he,ey),sw=sa/1.33,tw=sw/Math.sqrt(1-sw*sw),sh=dp*tw/he;
+ SQ[k*3]=px+ex*sh;SQ[k*3+1]=pz+ez*sh;if(py>YM)YM=py;return dp/Math.sqrt(1-sw*sw)}
+export function shade(Wl,op,bt,a,d,time){const B=frame(d),S=d.size,D=S*B.deep,P=a.P,R=a.R,ey=Math.max(cam.y-SEA,.5);if(a.top<SEA-SHOWS)return;
+ const dx=cam.x-P[15],dz=cam.z-P[17],dist=Math.hypot(dx,ey,dz),up=ey/dist,gl=Math.min(.75,1.25*(1-lerp(.34,1,Math.pow(1-up,4)))),wc=UNI.uWaterC.value;WB[0]=wc.x;WB[1]=wc.y;WB[2]=wc.z;
+ const Lt=lit(ONE,UPN,1,SEA-1),ct=C(d.col,Lt),air=D*.5;let id=0;   /* the light as it is under the surface */
+ /* what lies on the water is seen flat from a low eye: a stroke that lies across the eye's line is made broader by as much, so that the shape keeps some height on the picture
+    (fa: one along the body, fc: one across it) */
+ const bx=P[0]-P[N*3],bz=P[2]-P[N*3+2],cr=(bx*dz-bz*dx)/((Math.hypot(bx,bz)||1)*(Math.hypot(dx,dz)||1)),fl=clamp(.5/up,1,4),fa=lerp(1,fl,cr*cr),fc=lerp(fl,1,cr*cr);
+ /* a stroke over three places of the spine (i, to the side by s metres): how much of it shows goes by the way through the water to each */
+ const W=(i0,s0,i1,s1,i2,s2,w,c,k)=>{YM=-1e9;const top=s0||s2?0:1,TC=[0,0,0],z0=seen(P,R,i0,s0,0,ey,top*hd(B,i0/N)*D),z1=seen(P,R,i1,s1,1,ey,top*hd(B,i1/N)*D),z2=seen(P,R,i2,s2,2,ey,top*hd(B,i2/N)*D),zp=(z0+2*z1+z2)*.25,t=Math.exp(-.16*zp),
+   o=Math.min(.9,2.2*k*gl*t)*(1-smooth(air,air*2.2,YM-SEA));id++;if(o<=.004)return;
+  /* the water takes the red out of its colour first */
+  TC[0]=c[0]*Math.exp(-.3*zp);TC[1]=c[1]*Math.exp(-.07*zp);TC[2]=c[2]*Math.exp(-.035*zp);
+  const j=put(Wl,SQ[0],SEA+.012,SQ[1],SQ[3],SEA+.012,SQ[4],SQ[6],SEA+.012,SQ[7],w,mix3(WB,TC,.3+.7*t),mix3(WB,TC,.2+.7*t),4,bt,.3,op*o,(a.sd+.47+id*.0613)%1);lie(Wl,j,UPN)};
+ {const w=Math.max(D*hd(B,B.mx)*2.6,.9)*fa;W(0,0,3,0,6,0,w,ct,1);W(1,0,5,0,9,0,w*.8,ct,.8);W(4,0,7,0,N,0,w*.62,ct,.9)}
+ {const sp=B.span*S*.5;W(N,-sp,N-1,0,N,sp,B.tl*S*fc,ct,.85)}
+ /* a humpback's long flippers are pale: under the water they show first */
+ if(B.pec[2]&&d.flip){const c=C(d.flip,Lt),hw0=hw(B,.3,D),Lf=B.pec[1]*S;for(let s=-1;s<=1;s+=2)W(3,s*hw0,4,s*(hw0+Lf*.5),5,s*(hw0+Lf*.8),Lf*.25*Math.min(fc,2),c,.45)}}

@@ -17,6 +17,7 @@
 import {TAU,lerp,smooth,mul,mix3} from './world.js';
 import {put,lie} from './brush.js';
 import {lit,cam} from './paint.js';
+import {flightPace} from './nature.js';
 
 const PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1];
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
@@ -34,57 +35,64 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    HOW IT FLIES. hold: how the arm is raised when it glides, and the hand from the arm (radians: more than 0 up, a V; a gull's hand
    down); mid, amp, hamp: the middle of the beat, how far the arm beats up and down, and the hand besides; lag: how much later in the
    beat the hand follows; fold: how far the hand folds back on the way up; down: the share of a beat that goes to the stroke down;
-   fq: beats a second (for a span of 1 m: fewer for a larger bird, never more than 3); mode: row (beats on), flap (beats and glides in
+   fq: beats a second for a span of 1 m (a larger bird of the frame beats slower, by the root of its span). For the larger birds it is
+   the beat of the real one: a greylag 4 times a second, a herring gull 2.7, a cormorant 4.6, a heron and a crane 2.6, a vulture 2.4.
+   The small ones (SMALL) really beat 7 to 13 times a second; that is not painted (the owner, 2026-12-16: true wing beats for every
+   bird would be overdone, the true pace is meant for the larger animals). They beat 3 times a second at the most, and far off less
+   deeply, or they would sparkle. mode: row (beats on), flap (beats and glides in
    turn), soar (sails, a few beats now and then); gl: the share of the time it glides; fg: how quickly beating and gliding take turns;
-   rock: how far it rocks from side to side as it sails (a turkey vulture); pace: how fast it flies (m/s); form: the shape a flock keeps
-   (line: one behind the other; else as the kind says, a V or a loose crowd) */
+   rock: how far it rocks from side to side as it sails (a turkey vulture); form: the shape a flock keeps (line: one behind the other;
+   else as the kind says, a V or a loose crowd). How fast it flies is in nature.js (AIR) */
 const BASE={bb:.13,bf:.07,bd:.05,bw:.045,nl:.04,na:0,nw:.035,tuck:0,hl:.05,hd:.035,bk:.03,bkw:.012,bc:0,bill:'spear',tl:.12,tw:.05,tail:'square',pin:0,lg:0,
  rw:.04,ar:.42,c0:.2,c1:.19,c2:.08,fing:0,fl:0,af:.08,hb:.2,
- hold:[.04,-.02],mid:.08,amp:.5,hamp:.25,lag:.1,fold:.3,down:.6,fq:2.6,mode:'row',gl:0,fg:.35,rock:0,pace:9,form:''};
+ hold:[.04,-.02],mid:.08,amp:.5,hamp:.25,lag:.1,fold:.3,down:.6,fq:4,mode:'row',gl:0,fg:.35,rock:0,form:''},SMALL={small:1,swift:1,swallow:1,beeeater:1,dove:1,parakeet:1};
 const BUILD={small:{c0:.2,c1:.18,c2:.06,af:.15,hb:.32,tl:.13,amp:.55,fq:3},
  goose:{bb:.14,bf:.11,bd:.06,bw:.055,nl:.13,na:.04,nw:.03,hl:.055,hd:.035,bk:.035,bkw:.016,bill:'goose',tl:.06,tw:.04,rw:.05,c0:.19,c1:.17,c2:.05,af:.1,hb:.3,
-  hold:[.02,-.04],mid:0,amp:.45,hamp:.28,fold:.35,fq:2.4,pace:11},
- gull:{bb:.12,bf:.08,bd:.05,bw:.045,nl:.03,hl:.05,hd:.035,bk:.035,bkw:.011,tl:.09,tw:.05,rw:.035,ar:.45,c0:.15,c1:.13,c2:.035,af:.3,hb:.55,
-  hold:[.13,-.2],mid:.1,amp:.45,hamp:.3,lag:.12,fold:.5,fq:2.2,mode:'flap',gl:.5,fg:.7,pace:9},
+  hold:[.02,-.04],mid:0,amp:.45,hamp:.28,fold:.35,fq:5},
+ /* a large gull: a heavy body, a stout bill, long wings bent at the wrist, the hand swept back to a point; a hooded gull (GEN) is slighter, its wings narrower and more bent, its bill thin */
+ gull:{bb:.12,bf:.085,bd:.055,bw:.05,nl:.03,nw:.04,hl:.055,hd:.04,bk:.04,bkw:.015,tl:.095,tw:.05,rw:.035,ar:.45,c0:.16,c1:.14,c2:.035,af:.3,hb:.55,
+  hold:[.13,-.2],mid:.1,amp:.45,hamp:.3,lag:.12,fold:.5,fq:3.2,mode:'flap',gl:.5,fg:.7},
  tern:{bb:.1,bf:.07,bd:.035,bw:.035,nl:.03,hl:.045,hd:.03,bk:.045,bkw:.009,bc:.1,tl:.16,tw:.06,tail:'fork',rw:.03,ar:.42,c0:.12,c1:.11,c2:.02,af:.3,hb:.65,
-  hold:[.1,-.16],mid:.12,amp:.65,hamp:.3,lag:.12,fold:.5,fq:2.4,mode:'flap',gl:.3,fg:.9,pace:8},
+  hold:[.1,-.16],mid:.12,amp:.65,hamp:.3,lag:.12,fold:.5,fq:3.6,mode:'flap',gl:.3,fg:.9},
  crane:{bb:.12,bf:.08,bd:.055,bw:.05,nl:.2,na:-.03,nw:.025,hl:.04,hd:.025,bk:.09,bkw:.016,bill:'heavy',tl:.08,tw:.05,lg:.18,rw:.04,c0:.22,c1:.22,c2:.13,fing:6,fl:.06,af:.03,hb:.06,
-  hold:[.03,.03],mid:.04,amp:.4,hamp:.2,fold:.2,fq:1.9,pace:9},
+  hold:[.03,.03],mid:.04,amp:.4,hamp:.2,fold:.2,fq:3.8},
  heron:{bb:.12,bf:.06,bd:.05,bw:.045,tuck:1,nl:.06,na:.9,nw:.04,hl:.05,hd:.03,bk:.06,bkw:.012,tl:.07,tw:.05,lg:.12,c0:.2,c1:.21,c2:.12,af:.05,hb:.1,
-  hold:[-.02,-.14],mid:-.02,amp:.55,hamp:.25,fq:2.2,pace:8},
+  hold:[-.02,-.14],mid:-.02,amp:.55,hamp:.25,fq:3.6},
  vulture:{bb:.12,bf:.08,bd:.06,bw:.06,nl:.04,na:-.1,nw:.03,hl:.04,hd:.03,bk:.025,bkw:.015,bill:'hook',tl:.1,tw:.07,rw:.05,ar:.4,c0:.27,c1:.28,c2:.2,fing:7,fl:.09,af:.04,hb:.06,
-  hold:[.09,.07],mid:.1,amp:.32,hamp:.15,fold:.15,fq:1.4,mode:'soar',gl:.98,fg:.12,pace:7},
+  hold:[.09,.07],mid:.1,amp:.32,hamp:.15,fold:.15,fq:3.8,mode:'soar',gl:.98,fg:.12},
  eagle:{bb:.12,bf:.09,bd:.06,bw:.055,nl:.06,nw:.035,hl:.06,hd:.04,bk:.035,bkw:.02,bill:'hook',tl:.11,tw:.06,tail:'wedge',rw:.05,c0:.25,c1:.26,c2:.16,fing:6,fl:.075,af:.03,hb:.06,
-  hold:[.05,.03],mid:.06,amp:.35,hamp:.15,fold:.2,fq:1.5,mode:'soar',gl:.97,fg:.12,pace:7},
+  hold:[.05,.03],mid:.06,amp:.35,hamp:.15,fold:.2,fq:4,mode:'soar',gl:.97,fg:.12},
  buzzard:{nl:.03,hl:.05,hd:.04,bk:.025,bkw:.016,bill:'hook',tl:.16,tw:.08,tail:'fan',c0:.26,c1:.27,c2:.15,fing:5,fl:.055,af:.05,hb:.1,
-  hold:[.12,0],mid:.08,amp:.45,fq:2,mode:'soar',gl:.9,fg:.2,pace:6},
+  hold:[.12,0],mid:.08,amp:.45,fq:3.9,mode:'soar',gl:.9,fg:.2},
  kite:{nl:.03,hl:.05,bk:.022,bkw:.014,bill:'hook',tl:.2,tw:.08,tail:'fork',c0:.2,c1:.2,c2:.09,fing:5,fl:.05,af:.2,hb:.38,
-  hold:[.03,-.13],mid:.02,amp:.4,fq:1.8,mode:'soar',gl:.9,fg:.2,pace:6.5},
+  hold:[.03,-.13],mid:.02,amp:.4,fq:3.6,mode:'soar',gl:.9,fg:.2},
  osprey:{nl:.03,hl:.05,bk:.025,bkw:.016,bill:'hook',tl:.14,tw:.05,c0:.17,c1:.16,c2:.07,fing:4,fl:.045,af:.32,hb:.55,
-  hold:[.12,-.17],mid:.08,amp:.45,fq:1.9,mode:'soar',gl:.85,fg:.2,pace:7},
+  hold:[.12,-.17],mid:.08,amp:.45,fq:4.2,mode:'soar',gl:.85,fg:.2},
  falcon:{bb:.11,bd:.05,bw:.045,bk:.02,bkw:.012,bill:'hook',tl:.19,tw:.045,c0:.16,c1:.14,c2:.03,af:.2,hb:.5,
-  hold:[.03,-.04],amp:.35,hamp:.2,fq:2.8,mode:'flap',gl:.5,fg:.5,pace:10},
+  hold:[.03,-.04],amp:.35,hamp:.2,fq:5,mode:'flap',gl:.5,fg:.5},
  frigate:{bb:.1,bd:.035,bw:.035,nl:.03,hl:.045,bk:.06,bkw:.01,bill:'hook',tl:.3,tw:.05,tail:'deep',c0:.13,c1:.12,c2:.025,af:.36,hb:.85,
-  hold:[.05,-.1],amp:.3,fq:1.6,mode:'soar',gl:.97,fg:.12,pace:7},
+  hold:[.05,-.1],amp:.3,fq:3.5,mode:'soar',gl:.97,fg:.12},
  booby:{bb:.12,bf:.1,bw:.05,nl:.05,hl:.05,bk:.06,bkw:.016,bill:'dagger',tl:.13,tw:.035,tail:'wedge',c0:.14,c1:.13,c2:.03,af:.1,hb:.3,
-  hold:[.02,-.05],amp:.4,fq:2.2,mode:'flap',gl:.6,fg:.5,pace:10},
+  hold:[.02,-.05],amp:.4,fq:4.7,mode:'flap',gl:.6,fg:.5},
  pelican:{bb:.12,bf:.08,bd:.06,bw:.06,tuck:1,nl:.04,na:.5,nw:.045,hl:.05,hd:.035,bk:.16,bkw:.025,bill:'pouch',tl:.06,tw:.05,c0:.23,c1:.22,c2:.13,fing:4,fl:.035,af:.04,hb:.08,
-  hold:[.02,-.03],mid:.04,amp:.38,fq:1.6,mode:'flap',gl:.6,fg:.3,pace:9,form:'line'},
- cormorant:{bb:.12,bf:.09,nl:.13,na:.08,nw:.025,hl:.05,hd:.03,bk:.04,bkw:.01,bill:'hook',tl:.14,tw:.05,tail:'wedge',c0:.18,c1:.17,c2:.06,af:.1,hb:.25,amp:.45,fq:2.6,pace:11},
- corvid:{c0:.21,c1:.21,c2:.1,fing:5,fl:.05,af:.06,hb:.15,tl:.15,tw:.06,bk:.04,bkw:.016,bill:'heavy',amp:.5,fq:2.6},
+  hold:[.02,-.03],mid:.04,amp:.38,fq:4,mode:'flap',gl:.6,fg:.3,form:'line'},
+ cormorant:{bb:.12,bf:.09,nl:.13,na:.08,nw:.025,hl:.05,hd:.03,bk:.04,bkw:.01,bill:'hook',tl:.14,tw:.05,tail:'wedge',c0:.18,c1:.17,c2:.06,af:.1,hb:.25,amp:.45,fq:5.4},
+ /* a crow: broad wings held straight out, the tip blunt with its long feathers spread, the head and its heavy bill well before the wing, a long round tail. All that a gull is not */
+ corvid:{bb:.14,bf:.08,bd:.055,bw:.05,nl:.05,nw:.04,hl:.06,hd:.042,bk:.045,bkw:.018,bill:'heavy',tl:.17,tw:.05,tail:'fan',rw:.045,ar:.44,c0:.22,c1:.23,c2:.13,fing:5,fl:.055,af:.04,hb:.08,
+  hold:[.03,-.03],amp:.5,hamp:.25,fq:3.9},
  owl:{bb:.12,bf:.08,bd:.07,bw:.07,nl:0,hl:.07,hd:.07,bk:.015,bkw:.015,bill:'hook',tl:.11,tw:.07,c0:.25,c1:.26,c2:.15,fing:4,fl:.035,af:.04,hb:.12,
-  hold:[.02,-.02],amp:.5,fq:1.6,mode:'flap',gl:.4,fg:.3,pace:6},
- skua:{bb:.11,bd:.045,bw:.045,bk:.025,bill:'hook',tl:.12,tw:.04,tail:'pins',pin:.22,c0:.15,c1:.14,c2:.03,af:.2,hb:.5,hold:[.04,-.06],amp:.4,fq:2.4,mode:'flap',gl:.5,fg:.5,pace:9},
- shearwater:{bb:.11,bd:.04,bw:.04,bk:.035,bkw:.01,bill:'hook',tl:.08,tw:.04,c0:.12,c1:.11,c2:.03,af:.05,hb:.18,hold:[-.04,-.06],mid:0,amp:.3,hamp:.05,fold:.08,fq:2.6,mode:'flap',gl:.8,fg:.5,pace:10},
- tropicbird:{bk:.05,bkw:.014,bill:'dagger',tl:.08,tw:.04,tail:'pins',pin:.45,c0:.15,c1:.14,c2:.035,af:.12,hb:.35,amp:.45,fq:2.6,pace:9},
+  hold:[.02,-.02],amp:.5,fq:3.5,mode:'flap',gl:.4,fg:.3},
+ skua:{bb:.11,bd:.045,bw:.045,bk:.025,bill:'hook',tl:.12,tw:.04,tail:'pins',pin:.22,c0:.15,c1:.14,c2:.03,af:.2,hb:.5,hold:[.04,-.06],amp:.4,fq:4.1,mode:'flap',gl:.5,fg:.5},
+ shearwater:{bb:.11,bd:.04,bw:.04,bk:.035,bkw:.01,bill:'hook',tl:.08,tw:.04,c0:.12,c1:.11,c2:.03,af:.05,hb:.18,hold:[-.04,-.06],mid:0,amp:.3,hamp:.05,fold:.08,fq:3.9,mode:'flap',gl:.8,fg:.5},
+ tropicbird:{bk:.05,bkw:.014,bill:'dagger',tl:.08,tw:.04,tail:'pins',pin:.45,c0:.15,c1:.14,c2:.035,af:.12,hb:.35,amp:.45,fq:4.4},
  swift:{bb:.1,bf:.06,bd:.04,bw:.04,nl:0,hl:.05,hd:.04,bk:.01,bkw:.01,tl:.12,tw:.05,tail:'fork',ar:.32,c0:.13,c1:.11,c2:.02,af:.35,hb:1,
-  hold:[.02,-.05],mid:.02,amp:.3,hamp:.1,fold:.15,fq:3,mode:'flap',gl:.5,fg:1,pace:9},
+  hold:[.02,-.05],mid:.02,amp:.3,hamp:.1,fold:.15,fq:3,mode:'flap',gl:.5,fg:1},
  swallow:{bb:.1,bf:.06,bd:.04,bw:.04,nl:0,hl:.05,hd:.04,bk:.01,bkw:.01,tl:.2,tw:.05,tail:'swallow',pin:.12,ar:.35,c0:.16,c1:.13,c2:.025,af:.3,hb:.8,
-  hold:[.02,-.05],amp:.45,hamp:.2,fold:.3,fq:3,mode:'flap',gl:.5,fg:1,pace:8},
+  hold:[.02,-.05],amp:.45,hamp:.2,fold:.3,fq:3,mode:'flap',gl:.5,fg:1},
  beeeater:{bk:.04,bkw:.01,bc:.2,tl:.2,tw:.04,tail:'pins',pin:.12,c0:.18,c1:.16,c2:.04,af:.18,hb:.45,amp:.4,fq:3,mode:'flap',gl:.5,fg:.8},
  dove:{c0:.19,c1:.17,c2:.05,af:.12,hb:.35,tl:.18,tw:.06,tail:'fan',amp:.5,fq:3},
  parakeet:{c0:.18,c1:.16,c2:.04,af:.15,hb:.4,tl:.28,tw:.03,tail:'wedge',bk:.02,bkw:.018,bill:'hook',amp:.45,fq:3},
- lapwing:{c0:.2,c1:.25,c2:.22,af:.04,hb:.08,ar:.4,tl:.08,tw:.05,amp:.7,hamp:.4,fq:2.6,pace:8}};
+ lapwing:{c0:.2,c1:.25,c2:.22,af:.04,hb:.08,ar:.4,tl:.08,tw:.05,amp:.7,hamp:.4,fq:3.3}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
 const KIND={Anser:'goose',Branta:'goose',Larus:'gull',Leucophaeus:'gull',Chroicocephalus:'gull',Sterna:'tern',Gygis:'tern',Onychoprion:'tern',Anous:'tern',
  Grus:'crane',Antigone:'crane',Ciconia:'crane',Phoeniconaias:'crane',Phoenicopterus:'crane',Bubulcus:'heron',Ardea:'heron',Egretta:'heron',
@@ -92,8 +100,8 @@ const KIND={Anser:'goose',Branta:'goose',Larus:'gull',Leucophaeus:'gull',Chroico
  Milvus:'kite',Haliastur:'kite',Pandion:'osprey',Falco:'falcon',Fregata:'frigate',Morus:'booby',Sula:'booby',Pelecanus:'pelican',Phalacrocorax:'cormorant',
  Corvus:'corvid',Pyrrhocorax:'corvid',Bubo:'owl',Stercorarius:'skua',Calonectris:'shearwater',Phaethon:'tropicbird',Apus:'swift',Tachymarptis:'swift',
  Hirundo:'swallow',Merops:'beeeater',Zenaida:'dove',Psittacula:'parakeet',Vanellus:'lapwing'};
-const GEN={Ciconia:{nl:.15,mode:'soar',gl:.95,fg:.12,pace:7},
- Phoeniconaias:{bb:.1,bd:.045,bw:.04,nl:.28,na:-.08,nw:.016,bk:.05,bkw:.018,bc:.5,bill:'bent',tl:.05,lg:.3,c0:.15,c1:.14,c2:.04,fing:0,af:.08,hb:.2,amp:.45,fq:2.6},
+const GEN={Ciconia:{nl:.15,mode:'soar',gl:.95,fg:.12},
+ Phoeniconaias:{bb:.1,bd:.045,bw:.04,nl:.28,na:-.08,nw:.016,bk:.05,bkw:.018,bc:.5,bill:'bent',tl:.05,lg:.3,c0:.15,c1:.14,c2:.04,fing:0,af:.08,hb:.2,amp:.45,fq:4},
  Cathartes:{hold:[.27,.04],rock:.12,tl:.14,c0:.22,c1:.23,c2:.15,fing:6,fl:.07,hd:.025,hl:.035},
  Gypaetus:{c0:.2,c1:.19,c2:.08,fing:3,fl:.04,af:.15,hb:.32,tl:.24,tw:.06,tail:'diamond',hold:[.03,-.06]},
  Aquila:{tail:'square',tl:.15,hold:[.12,.03],nl:.04,bk:.028},
@@ -101,9 +109,17 @@ const GEN={Ciconia:{nl:.15,mode:'soar',gl:.95,fg:.12,pace:7},
  Terathopius:{tl:.04,tw:.06,tail:'square',hold:[.24,.02],rock:.15,c0:.24,c1:.25,c2:.12,fing:4,fl:.05,af:.12,hb:.3,nl:.03,hd:.045},
  Parabuteo:{tl:.2,tw:.07,tail:'square',hold:[.04,0]},
  Haliastur:{tail:'fan',tl:.15},
- Chroicocephalus:{bk:.028},Leucophaeus:{bk:.028},
+ Chroicocephalus:{bd:.042,bw:.04,hl:.045,hd:.032,bk:.03,bkw:.009,c0:.13,c1:.115,c2:.025,af:.33,hb:.64,ar:.42,tl:.1,tw:.045,hold:[.1,-.17],fq:3.4},
+ Leucophaeus:{bd:.042,bw:.04,hl:.045,hd:.032,bk:.03,bkw:.009,c0:.13,c1:.115,c2:.025,af:.33,hb:.64,ar:.42,tl:.1,tw:.045,hold:[.1,-.17],fq:3.4},
  Gygis:{tail:'fork',tl:.12},Anous:{tail:'wedge',tl:.14,tw:.04},
- Pyrrhocorax:{bk:.03,bkw:.01,tl:.13}};
+ /* a chough: the wing broadest at the wrist, its tip deeply fingered, a small head with a thin bill; it sails and tumbles more than a crow */
+ /* the small birds that fly in a cloud. A starling: a stout body, a short square tail, wings broad at the body and pointed: a small star. A quelea: short broad wings, a thick bill.
+    A red-winged blackbird: broad wings and a long round tail. A snow bunting: long pointed wings, a notched tail */
+ Sturnus:{bb:.13,bf:.09,bd:.055,bw:.05,hl:.055,hd:.04,bk:.045,bkw:.012,tl:.085,tw:.04,ar:.4,c0:.21,c1:.17,c2:.02,af:.1,hb:.42,amp:.5},
+ Quelea:{bb:.13,bf:.08,bd:.06,bw:.055,hl:.055,hd:.048,bk:.026,bkw:.022,bill:'heavy',tl:.11,tw:.04,ar:.46,c0:.21,c1:.21,c2:.06,af:.06,hb:.2,amp:.6},
+ Agelaius:{bb:.14,bf:.08,bd:.055,bw:.05,hl:.055,hd:.04,bk:.038,bkw:.015,tl:.2,tw:.05,tail:'fan',ar:.45,c0:.21,c1:.2,c2:.06,af:.07,hb:.24,amp:.55},
+ Plectrophenax:{bb:.13,bf:.08,hl:.05,hd:.04,bk:.016,bkw:.018,bill:'heavy',tl:.13,tw:.045,tail:'fork',c0:.19,c1:.16,c2:.03,af:.14,hb:.46},
+ Pyrrhocorax:{bk:.03,bkw:.01,bc:.15,bill:'spear',hl:.05,hd:.036,nl:.035,tl:.15,tw:.055,c0:.2,c1:.25,c2:.15,fing:6,fl:.07,af:.07,hb:.12,hold:[.06,-.02]}};
 function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'small',B={...BASE,...BUILD[kind],...(GEN[g]||{}),kind,genus:g};
  /* what one kind has of its own (a raven's wedge of a tail) */
  if(d.fr)Object.assign(B,d.fr);
@@ -112,6 +128,8 @@ function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'small',B={...BASE
  if(d.form==='soar'&&B.mode==='row'){B.mode='flap';B.gl=Math.max(B.gl,.6)}
  if(B.mode==='row')B.gl=0;
  B.form=B.form||(d.swirl?'swirl':d.vee?'vee':'crowd');
+ /* how often it beats: a larger bird as the real one does, a small one never more than 3 times a second */
+ B.small=!!SMALL[kind];B.hz=B.fq/Math.sqrt(d.span);if(B.small)B.hz=Math.min(3,B.hz);
  return B}
 const frame=d=>d._f||(d._f=build(d));
 export const flyFrame=frame;
@@ -119,21 +137,25 @@ export const flyFrame=frame;
 /* WHERE IT IS: a function of the time alone. A flock goes round its loop (path), which bends no tighter than two thirds of its width;
    each bird keeps its place in the flock's shape: lag metres behind the leader along the loop, lat to the side of it, up above it.
    A V: the leader in front, the others in two arms behind it, a second V behind the first when there are many; a line: one behind the
-   other, a little to one side; a crowd: loosely, each drifting slowly in its place; a cloud that wheels: each bird circles the middle of
-   the flock as that goes round the loop. A bird that soars circles on its own, slowly drifting, higher than the one before it */
+   other, a little to one side; a crowd: loosely, each drifting slowly in its place; birds that wheel: the place they wheel about goes slowly round the loop, and each
+   flies its own circle about it, no tighter than its pace lets it bank; the small ones (starlings, swallows, swifts, queleas, buntings) at 6 m/s, as they did.
+   A bird that soars circles on its own, slowly drifting, higher than the one before it */
 const PT=[0,0];
 function path(g,th,o){const R=g.round?g.rad:g.rad*(1+.12*Math.sin(th*2+g.r*6)+.05*Math.cos(th*3+g.r*9));o[0]=g.cx+Math.cos(th)*R;o[1]=g.cz+Math.sin(th)*R}
-function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v;
- if(d.form==='soar'&&!G.show){const rr=Math.max(16,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,be=a.ph+dir*t*v/rr;
+function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.v,vw=B.small?Math.min(6,v):v;
+ if(d.form==='soar'&&!G.show){/* no circle tighter than it can bank into at its pace (35 degrees) */
+  const rr=Math.max(16,v*v/6.7,g.rad*(.4+.6*a.r)),dir=a.male?1:-1,be=a.ph+dir*t*v/rr;
   o[0]=g.cx+(a.r2-.5)*50+Math.sin(t*.008+a.ph)*15+Math.cos(be)*rr;o[2]=g.cz+(a.sd-.5)*50+Math.cos(t*.011+a.ph)*15+Math.sin(be)*rr;o[1]=G.y+i*5+Math.sin(t*.07+a.ph)*4;return}
  let lag=0,lat=0,up=0;const f=B.form;
  if(f==='vee'){const ii=i%13,vi=Math.floor(i/13),kk=Math.ceil(ii/2),side=ii%2?1:-1;
   lag=kk*S*1.5+vi*S*10+Math.sin(t*.11+a.ph*2)*S*.25;lat=side*kk*S*1.1+(vi%2?1:-1)*vi*S*3+Math.sin(t*.13+a.ph)*S*.2;up=Math.sin(t*.2+a.ph)*S*.25+vi*S*.6}
  else if(f==='line'){const side=g.r<.5?1:-1;lag=i*S*1.3+Math.sin(t*.1+a.ph*2)*S*.2;lat=side*i*S*.4+Math.sin(t*.12+a.ph)*S*.15;up=Math.sin(t*.17+a.ph)*S*.15}
  else if(f==='swirl'){
-  /* the middle of the cloud goes slowly round the loop; each bird circles it, no faster than it can turn calmly */
+  /* the middle of the cloud goes slowly round the loop; each bird circles it at its pace, in a circle it can bank into at that pace (some 35 degrees at the tightest). The small ones
+     (vw) wheel at 6 m/s as they did, not at the 10 to 12 they fly: a bird 40 cm wide can be shown large only from within 38 m, and at 11 m/s it is gone from there in three seconds,
+     so no eye that keeps its limits could look at one (visit.js; tried on 2026-12-16, as one cloud too: the names lost their link) */
   const th=g.ph+g.dir*t*v*.2/g.rad;if(G.show===1){o[0]=g.cx;o[2]=g.cz}else{path(g,th,PT);o[0]=PT[0];o[2]=PT[1]}
-  if(n>1||!G.show){const r0=18+26*a.r,rr=r0*(1+.1*Math.sin(t*.05+a.ph)),dir=a.male?1:-1,be=a.ph+dir*t*Math.min(6,v)/r0;o[0]+=Math.cos(be)*rr;o[2]+=Math.sin(be)*rr;
+  if(n>1||!G.show){const r0=Math.max(18,vw*vw/6.7)*(1+1.45*a.r),rr=r0*(1+.1*Math.sin(t*.05+a.ph)),dir=a.male?1:-1,be=a.ph+dir*t*vw/r0;o[0]+=Math.cos(be)*rr;o[2]+=Math.sin(be)*rr;
    o[1]=G.y+(a.r2-.5)*16+Math.sin(t*.25+a.ph)*2.5}else o[1]=G.y;return}
  else if(n>1){lag=(a.r-.5)*n*S*.9+Math.sin(t*.07+a.ph)*S*1.5;lat=(a.r2-.5)*Math.sqrt(n)*S*3+Math.sin(t*.21+a.ph)*S;up=(a.sd-.5)*Math.sqrt(n)*S*1.2+Math.sin(t*.3+a.ph*3)*S*.6}
  /* the line-up holding still (parade): the leader where it was put, the others in their places behind it */
@@ -144,7 +166,7 @@ function place(G,d,B,a,i,t,o){const g=G.g,S=d.span*(a.s||1),n=G.list.length,v=G.
 /* each bird of the group, where it is at this time, which way it heads, how fast, how it climbs and banks; and how its wings go: the
    beat (cl, in beats) and how far it beats (am, 0: held still, gliding). From three places a tenth of a second apart */
 const P0=[0,0,0],P1=[0,0,0],P2=[0,0,0],EPS=.1;
-const speed=(G,d)=>G.v=G.g.v||frame(d).pace*(d.form==='flock'&&!d.swirl?Math.min(d.fast||1,1.4):1);
+const speed=(G,d)=>G.v=G.g.v||flightPace(d);
 /* where the flock's loop has its leader at this time (the middle of a cloud that wheels), for the height of the ground under it */
 export function lead(G,d,time,o){const g=G.g,v=speed(G,d)*(d.swirl?.2:1);path(g,g.ph+g.dir*time*v/g.rad,o);return o}
 /* where bird i of the group will be at a time to come, with the flock at height y: for the eye, which goes to where it will pass (visit.js) */
@@ -160,7 +182,7 @@ export function fly(G,d,time){const B=frame(d),g=G.g;speed(G,d);
   a.ro=clamp(Math.atan(vh*a.w/9.8),-.6,.6)+B.rock*(Math.sin(time*.5+a.ph*3)+.5*Math.sin(time*1.3+a.ph*5));
   /* the beat. In a line each bird beats and glides when the one before it did */
   const tt=B.form==='line'?time-i*1.3*d.span/Math.max(G.v,1):time;
-  a.cl=tt*Math.min(3,B.fq/Math.sqrt(d.span))+a.ph;
+  a.cl=tt*B.hz+a.ph;
   a.am=B.mode==='row'||B.gl<=0?1:B.gl>=1?0:smooth(-.15,.15,Math.sin(tt*B.fg+a.ph*5)-(2*B.gl-1))}}
 
 /* THE PAINT. A stroke through three points, each given along the bird, up from it and to its right, in metres; lift brings it toward the
@@ -223,8 +245,8 @@ export function flier(Ly,Lf2,op,bt,a,d,time){const B=frame(d),S=d.span*(a.s||1),
  sizes(S,dist);
  const eU=nw(0,1,0),eR=nw(0,0,1),eF=nw(1,0,0),aU=Math.abs(eU),aF=Math.abs(eF),above=eU>0,side=eR<0?-1:1;
  const Lt=Lf(0,1,0),Lb=Lf(0,-1,0),Ls=Lf(0,.2,side),Lbs=mix3(Lb,Ls,.6);
- /* far off, small birds beat their wings less far, or they would sparkle */
- const damp=lerp(.45,1,nb);
+ /* far off, small birds beat their wings less far, or they would sparkle; a large one beats as far as it does */
+ const damp=B.small?lerp(.45,1,nb):1;
  /* THE BODY: along it, as deep as it is from the side and as wide as it is from below or above; head-on, across. The far mark of a bird
     is this and its two wings, and runs from the tail to the bill so that its length is there; near by its parts take over */
  const bb=B.bb*S,bf=B.bf*S,bd=B.bd*S,bw=B.bw*S,tl=B.tl*S;
@@ -248,26 +270,28 @@ export function flier(Ly,Lf2,op,bt,a,d,time){const B=frame(d),S=d.span*(a.s||1),
   ID=2+k*20;{at(W0,CA,c0,.4,Q0);at(W1,CA,c1,.42,Q1);at(W2,CB,c2,.3,Q2);const i=K3(Q0,Q1,Q2,(c0+c1)*.42,cw,P.tip?ct:cw,1,.25,lk,Math.max(fo,.02));lay(i,NA)}
   if(nb<=0)continue;
   /* the arm: its long feathers from the body out to a little past the wrist, and over their front half the coverts (the lining below).
-     A broad wing is painted in bands along it, side by side, so that no stroke is wider than half its length */
+     A broad wing is painted in bands along it, side by side, so that no stroke is wider than half its length. The bands are as broad at the wrist as at the body (they were flicks that
+     ended in a point there: a wing pinched in two at the wrist, seen wherever the bird is too small for its long feathers) */
   const ex=LA*.07,rw=B.rw*S,ca=(c0+c1)*.5;
   {const m=Math.min(3,Math.ceil(ca/(LA*.6)));for(let j=0;j<m;j++){const q=(j+.5)/m;ID=3+k*20+j;
     at(W0,CA,c0,q,Q0);Q0[0]-=DA[0]*rw;Q0[1]-=DA[1]*rw;Q0[2]-=DA[2]*rw;at(W1,CA,c1,q,Q2);Q2[0]+=DA[0]*ex;Q2[1]+=DA[1]*ex;Q2[2]+=DA[2]*ex;mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,ca/m*1.3,cb,mul(cb,.96),1,.2,lk,nb);lay(i,NA)}
+    const i=K3(Q0,Q1,Q2,ca/m*1.3,cb,mul(cb,.96),0,.2,lk,nb);lay(i,NA)}
    const m2=Math.min(2,Math.ceil(ca*.45/(LA*.6)));for(let j=0;j<m2;j++){const q=.06+.4*(j+.5)/m2;ID=6+k*20+j;
     at(W0,CA,c0,q,Q0);at(W1,CA,c1,q,Q2);Q2[0]+=DA[0]*ex*.5;Q2[1]+=DA[1]*ex*.5;Q2[2]+=DA[2]*ex*.5;mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,ca*.46/m2*1.25,cf,mul(cf,1.04),m2>1?1:2,.2,lk+.008,nb);lay(i,NA)}}
-  /* the hand: pointed, or blunt with its long feathers spread like fingers at the end; in bands too where it is broad */
+    const i=K3(Q0,Q1,Q2,ca*.46/m2*1.25,cf,mul(cf,1.04),m2>1?0:1,.2,lk+.008,nb);lay(i,NA)}}
+  /* the hand: pointed; or blunt with its long feathers spread like fingers at the end, in bands where it is broad; or round (a lapwing's, a quelea's): one round dab */
   const fg=B.fing,blunt=fg>0||B.c2>.06,he=fg>0?.72:1,LH=Math.hypot(W2[0]-W1[0],W2[1]-W1[1],W2[2]-W1[2]),chh=lerp(c1,c2,he*.5);
-  {const m=blunt?Math.min(3,Math.ceil(chh/(LH*he*.6))):1,tipped=P.tip&&!fg;mid(W1,W2,Q3,he);const che=lerp(c1,c2,he);
+  {const round=blunt&&!fg,m=blunt&&fg>0?Math.min(3,Math.ceil(chh/(LH*he*.6))):1,tipped=P.tip&&!fg;mid(W1,W2,Q3,he);const che=lerp(c1,c2,he);
    for(let j=0;j<m;j++){const q=m>1?(j+.5)/m:.45;ID=8+k*20+j;at(W1,CB,c1,q,Q0);Q0[0]-=DH[0]*ex*1.5;Q0[1]-=DH[1]*ex*1.5;Q0[2]-=DH[2]*ex*1.5;at(Q3,CB,che,m>1?q:.4,Q2);mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,m>1?chh/m*1.35:c1*1.02,ch,tipped?mix3(ch,ct,.3):ch,1,.2,lk+.002,nb);lay(i,NH)}}
-  /* NEAR BY: the long feathers, each from the front edge of the wing back to its own tip, side by side along the arm and the hand, so
-     that the back edge of the wing is the row of their tips; those of the hand fan out a little toward the tip */
-  if(n1>0){const fw=(J0,J1,c,dir,cA,cB,from,to,col,lift,fan)=>{const L=Math.hypot(J1[0]-J0[0],J1[1]-J0[1],J1[2]-J0[2]),w=(cA+cB)*.5*.3,m=Math.min(7,Math.max(2,Math.ceil(L/(w*.8))));
+    const i=K3(Q0,Q1,Q2,m>1?chh/m*1.35:round?(c1+c2)*.56:c1*1.02,ch,tipped?mix3(ch,ct,.3):ch,round?3:1,.2,lk+.002,nb);lay(i,NH)}}
+  /* NEAR BY: the long feathers, each from the middle of the wing back to its own tip, side by side along the arm and the hand. Each is a flat stroke as broad as one and a half of
+     the step to the next, so that they overlap and the back edge of the wing is one line, a little scalloped (they were flicks, each ending in a point: a row of teeth); those of the
+     hand fan out a little toward the tip. Not on the small birds: their wing is its bands alone, a clean outline */
+  if(n1>0&&!B.small){const fw=(J0,J1,c,dir,cA,cB,from,to,col,lift,fan)=>{const L=Math.hypot(J1[0]-J0[0],J1[1]-J0[1],J1[2]-J0[2]),w=(cA+cB)*.5*.3,m=Math.min(7,Math.max(2,Math.ceil(L/(w*.8))));
      for(let j=0;j<m;j++){const t=from+(to-from)*(j+.5)/m,cc=lerp(cA,cB,t),f=fan*t;mid(J0,J1,Q3,t);
       const gx=c[0]+dir[0]*f,gy=c[1]+dir[1]*f,gz=c[2]+dir[2]*f,gl=Math.hypot(gx,gy,gz);at(Q3,c,cc,.42,Q0);
       Q2[0]=Q0[0]+gx/gl*cc*.62;Q2[1]=Q0[1]+gy/gl*cc*.62;Q2[2]=Q0[2]+gz/gl*cc*.62;mid(Q0,Q2,Q1);
-      const i=K3(Q0,Q1,Q2,Math.min(w,cc*.4)*1.2,col,mul(col,.93),1,.2,lift,n1);lay(i,c===CA?NA:NH)}};
+      const i=K3(Q0,Q1,Q2,Math.max(L/m*1.55,Math.min(w,cc*.4)*1.2),j%2?col:mul(col,.95),mul(col,.92),0,.2,lift,n1);lay(i,c===CA?NA:NH)}};
    ID=100+k*20;Q0[0]=W1[0]+DA[0]*ex;Q0[1]=W1[1]+DA[1]*ex;Q0[2]=W1[2]+DA[2]*ex;const wx=[Q0[0],Q0[1],Q0[2]];
    fw(W0,wx,CA,DA,c0,c1,.1,1,cb,lk+.004,0);
    const tp=fg>0?mid(W1,W2,[0,0,0],he):[W2[0],W2[1],W2[2]];
