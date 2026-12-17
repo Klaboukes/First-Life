@@ -54,7 +54,7 @@ const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],t
  chub:{mx:.42,wd:.4,dor:[[.26,.8,.2,0]],anal:[[.58,.8,.2,0]],tsp:.45,amp:.06},
  herring:{mx:.4,wd:.5,dor:[[.4,.52,.28,.01]],anal:[[.68,.78,.12,0]],tsp:.6,amp:.07},
  shark:{eye:.018,mx:.33,wd:.8,hd:'snout',dor:[[.33,.45,.8,.06],[.68,.73,.3,.02]],anal:[[.7,.74,.25,.02]],tail:'het',tl:.26,tw:.28,amp:.09,bp:1.4,h0:.08,kw:4,gill:1,pec:[.27,.2,0,'wing']},
- mola:{eye:.035,mx:.5,wd:.3,tl:.07,tail:'clavus',dor:[[.56,.7,.5,.07]],anal:[[.56,.7,.5,.07]],swing:1,amp:0,stride:.5,idle:.7,pec:[.36,.08,.6,'']},
+ mola:{eye:.035,mx:.5,wd:.3,tl:.07,round:.8,tail:'clavus',dor:[[.56,.7,.5,.07]],anal:[[.56,.7,.5,.07]],swing:1,amp:0,stride:.5,idle:.7,pec:[.36,.08,.6,'']},
  seal:{eye:.04,mx:.4,wd:1,hd:'seal',tail:'flip',tl:.16,tsp:.3,tw:.38,dor:[],anal:[],amp:.12,bp:2.5,kw:2.5,stride:.9,pec:[.24,.11,0,'flip']},
  sealion:{eye:.035,mx:.4,wd:.95,hd:'seal',muz:1,tail:'flip',tl:.14,tsp:.25,tw:.35,dor:[],anal:[],row:1.3,amp:.025,bp:3,stride:1,pec:[.28,.24,1.3,'flip']},
  whale:{eye:.01,plane:1,mx:.33,wd:.95,hd:'rostrum',tail:'fluke',tl:.13,tsp:1,tw:.35,dor:[[.66,.71,.18,.02]],anal:[],amp:.06,bp:2.5,h0:.03,kw:2.5,stride:1,pec:[.26,.12,0,'flip']},
@@ -207,7 +207,9 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
  /* THE MASSES. The side: in front deepest at mx, behind tapering to the tail stalk; the back over it, darker, and the paler belly */
  ID=2;side(K(0,hu*.3,0,mx,hu*.4,0,Math.min(2*mx,.85),0,0,D*(1+hu*.4),cs,cu,2,.25,0,nb),mx);
  ID=3;side(K(mx,0,0,(mx+e)/2,0,0,e+.01,0,0,D*.98,cs,cu,1,.25,0,nb),(mx+e)/2);
- {const u0=.1,u1=(mx+e)/2,u2=e-.03,h0=hd(u0),h1=hd(u1),h2=hd(u2);ID=4;side(K(u0,h0*.5+hu*.4,0,u1,h1*.5+hu*.2,0,u2,h2*.4,0,D*hd(mx)*.95,ct,cu,2,.3,.002,nb),u1);
+ /* (a sunfish's back and belly lie along the edge of its disc, not across it) */
+ if(B.tail==='clavus'){const r=hd(mx)*1.1*B.round;ID=4;side(K(.14,r*.45,0,.5,r*.95,0,.84,r*.45,0,D*.2,ct,cu,2,.3,.002,nb),.5);ID=5;side(K(.16,-r*.45,0,.5,-r*.95,0,.84,-r*.45,0,D*.2,cb,mix3(cb,cs,.2),2,.3,.003,nb),.5)}
+ else{const u0=.1,u1=(mx+e)/2,u2=e-.03,h0=hd(u0),h1=hd(u1),h2=hd(u2);ID=4;side(K(u0,h0*.5+hu*.4,0,u1,h1*.5+hu*.2,0,u2,h2*.4,0,D*hd(mx)*.95,ct,cu,2,.3,.002,nb),u1);
   ID=5;side(K(u0+.04,-hd(u0+.04)*.5,0,u1,-h1*.52,0,u2,-h2*.4,0,D*hd(mx)*.95,cb,mix3(cb,cs,.2),2,.3,.003,nb),u1)}
  /* a deep fish is round: a stroke across it */
  /* a round fish of the reef is a disc: one round mass that fills its outline from the gill to the tail stalk, so that its fins and its bands lie against it; a sunfish too, where strokes
