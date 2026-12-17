@@ -112,10 +112,11 @@ its haunches; macaques and baboons sit down where they rest, hands on their knee
 shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
 their kind does and steer like boats: swans and dabbling ducks tip up, their tails in the air, divers, loons, grebes and coots go
-under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. Birds in the air fly
+under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. A duck beside her drake is
+brown and mottled, each kind's in her own way: the eider barred, the goldeneye with a brown head, the long-tailed duck with a dark cheek. Birds in the air fly
 as their kind does: geese row on in a V, pelicans sail low in a line and each beats its wings when the one before it did, gulls
-glide between a few beats on wings bent at the wrist, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
-with neck and legs stretched out; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
+glide between a few beats on wings bent at the wrist, crows row on broad wings with spread fingers, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
+with neck and legs stretched out, and so do cranes, high up in a V, in the spring and the autumn of the north, when they travel; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
 their wing tips spread like fingers, a vulture's wings held up in a shallow V, a turkey vulture rocking. A wing goes down slower than
 it comes up. Each animal goes at the pace of the real one: a bison walks at 1.5 m/s and an elephant at 1.3, a crane takes two steps a second with its head held still in the air
 for the first part of each, a mallard paddles at half a metre a second, a greylag flies at 17 m/s and beats its wings four times a second, a sardine cruises at 0.8. Only the small

@@ -52,10 +52,20 @@ each kind standing alone; `{sit:1, sec:5}` for the kinds that sit up; `S.strip(n
 one kind from six sides. Take the same sheets before the first change and after the last: that pair is what the owner gets. **Put a kind that
 was not touched on every sheet** (a lion beside the lynx): a fault in what all builds share shows there first (step 27 lost every head that way for
 one commit, and saw it only when a muskox had none).
+It takes birds since step 28: a wader is px high (a small one long), a bird on the water px long, one in the air px from tip to tip. `{wet:false}` keeps a wader on dry ground, `{male:false}` shows the hens,
+`kinds:{mallard:{feed:'upend', sec:2.5, note:'tipped up'}}` gives one kind of the sheet its own options (`feed`: upend, dabble, dive, scoop), `walk` sets a bird on the water paddling straight on. A bird in the air is
+taken with its wings level (`beat`: where in the beat, .3) and held high enough for the eye to get under it (`alt`); its large picture is **from below**, its outline, then from the side, and small: from
+below and the side at 60 px, from before at 120. `S.far(name, keys, x, z, {dist, z})` shows birds in the air as the eye has them from `dist` (60) metres on a screen 1080 high: through its own lens, that picture
+enlarged, and with the lens drawn in `z` (8) times, from below and from the side. What is painted of a bird goes by its share of the picture, so a bird far off cannot be judged from a near one made small.
 
 What the sheets of step 27 taught about a head: a stroke faces the eye, so one that lies across the head is a sliver from beside it and a disc
 from before it, and a soft dab wider than long reads as a ring (the "tube snout"). A head is a skull and a muzzle along it, and what lies
 across (`HEAD` in `beasts.js`) is lifted and faded in by how far the eye is before it (`FRN`).
+
+What the sheets of step 28 taught about birds: a row of pointed strokes side by side (the long feathers of a wing) reads as a row of lumps; flat strokes that overlap, each a little darker or lighter than the
+next, give one back edge. A soft round dab draws as a ball whatever its length: only what is round may be one (a lapwing's hand). A bird on the water seen from before is one back, a head and a bill
+across (the strokes along it are slivers then): fade the ones out and the others in by how far the eye is before it, as the heads do. A hen is not her drake in brown: give her the marks she has
+(`femp` in `nature.js`), and every plumage the same keys, used or not (step 27's lesson of speed).
 
 ## 3. A file for the family, a frame for each build
 

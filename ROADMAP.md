@@ -15,7 +15,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 25 | Every animal at its true pace | busy | |
 | 26 | The eye finds its own look the way a click does | busy | 21 |
 | 27 | The weakest four-legged animals | busy | |
-| 28 | The weakest birds | to do | 25 |
+| 28 | The weakest birds | busy | 25 |
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | to do | 25 |
 | 30 | The weakest trees and shrubs | to do | |
 | 31 | Meadows that close, and flowers that stand out | to do | |
@@ -775,6 +775,86 @@ row of lumps; gulls and crows told apart by shape and not by colour alone; the s
 
 Done when: as step 27, and from a distance of 60 m the silhouettes of a gull, a crow, a starling and a swallow are told apart.
 
+### Built on 2026-12-17: `busy`
+
+Built while the owner was away, by `/kind`, family by family, a commit for each kind. Built and measured; `busy` because by the builder's own eye not every kind is known from before at 60 px (the table below), because
+from 60 m the four silhouettes are told apart only with the lens drawn in (through the eye's own lens a starling is a fleck 8 px wide and a swallow, 6 px, is not seen), and because the owner has not looked yet.
+
+**What a build can have now.** Waders (`waders.js`; `BASE` names each number): a tail of its own length and lift (`tln`, `tup`), a body carried level for a runner (`run`), a stride (`str`), thighs (`thw`), a head of its
+own (`head`: a raptor's, with a hooked bill), a crest of quills or a shag (`crest`), and one make-up of plumage for all (`plumage`: a stripe down the neck, streaks, flecks, spangles, a belly patch, a brow, a hen's
+colours); the head is painted across from before and behind, and the knee swings with the foot. Birds on the water (`swimmers.js`): a hen's plumage of her own (`femp` in `nature.js`: mottling, scallops, an eye line),
+a mask, a breast spot and a wing patch, a wedge for a bird that tips up, and what is painted from before and behind (one back, the stern, the head and the bill across). Birds in the air (`fliers.js`): long feathers
+as broad strokes that overlap, an arm as broad at the wrist as at the body, a round hand as one dab, and builds of their own for the gulls (heavy and slight), the crows (`corvid`), the chough, and the four small
+birds of a cloud.
+
+| Kind | What it has now | Would the builder know it without its name? |
+| --- | --- | --- |
+| Secretarybird | Build `secretary`: an eagle's head with a hooked bill and a bare orange face, a crest of black quills, black thighs, two long tail feathers | Side 250 and 60: yes. Before 250: weak, a thin grey column under a crest. Before 60: no |
+| Greater roadrunner | Build `roadrunner`: a level body on running legs, a shaggy crest, a long tail cocked up with a white tip, streaks down the breast | Side 250 and 60: yes, by crest and tail. Before 250: fair. Before 60: no, a small streaked bird |
+| Pacific golden plover, dunlin | A plover's short bill, large head and upright stand, a back spangled with gold, a black face and breast with a white border; the dunlin's long bill that droops at the tip, a rufous back, a black patch on the belly | Side 250: yes, both. Side 60: the dunlin by its belly patch, the plover a small upright wader. Before: fair at 250, no at 60 |
+| Eurasian curlew | The neck carried forward, streaked, a long bill curved down | Side 250 and 60: yes, by the bill. From before the bill points at the eye and is gone: no |
+| Common crane | A white stripe from the eye down the black neck, a red crown, the bustle of long feathers over the tail | Yes in all four views; from before at 60 fair |
+| Common ostrich | A thicker neck, a larger head, heavy thighs, a longer stride at a faster walk (1.1 m/s); the hen grey-brown (it was a cock in another colour) | Yes at both sizes from the side; cock and hen are told apart. Before 250: yes. Before 60: fair |
+| The ducks' hens (mallard, eider, king eider, mandarin, goldeneye, tufted duck, long-tailed duck, blue-winged teal, pintail) | Each her own: the mallard mottled with a dark line through the eye and a blue wing patch, the eiders barred and warm brown with a wedge of a head, the mandarin grey with a white ring and line at the eye and pale spots, the goldeneye a brown head on a grey body, the tufted duck dark with a tuft, the long-tailed duck a white face with a dark cheek, the teal a small mallard with a pale blue forewing, the pintail long in the neck with a plain head | Side 250: mandarin, goldeneye, tufted and long-tailed duck yes; mallard and teal by the wing patch; eider and king eider are much alike (as they are); the pintail fair. Side 60: goldeneye, long-tailed and mandarin yes, the others brown ducks told by size. Before 60: no, lumps with a head |
+| Lesser whistling duck | A frame of its own: a thick upright neck, a dark crown, a back of chestnut scallops, chestnut flanks | Side 250: fair to yes; its neck is still pale and looks thin. Side 60: fair |
+| Egyptian goose | A frame of its own, long in the neck and high in the stern; a brown patch about the eye, a brown spot on the breast, a white wing patch edged black, pink bill | Yes in all four views |
+| A duck that tips up | A wedge: broad at the water line, narrowing to the tail in the air, the wings pulled in | Yes at both sizes |
+| Birds on the water from before and behind | The wings along the body fade out; one back mass across, the stern across from behind, the head and the bill across | 250: yes, a duck coming on. 60: a body with a head |
+| The wake | The arms broader and a little stronger the lower the eye is over the water | Reads from low now; on pale water it is still faint |
+| Soaring birds near by (vulture, eagle, buzzard, stork, crane) | The long feathers are broad flat strokes that overlap, alternately a little darker; the fingers stay | One wing with one back edge, yes. The edge is stepped where the strokes end square |
+| Gulls against crows | Gull: long narrow wings bent at the wrist and pointed, a short square tail, heavier in body and bill than before; the hooded gulls slighter. Crow (`corvid`): broad wings with five spread fingers, a fanned or wedge tail, a heavy bill, a longer head | Told apart by shape at 250 and at 60, from below and from the side: yes. Among the crows (rook: pale bill, wedge tail; large-billed crow: deep bill; chough: yellow bill, six fingers; raven: long wedge tail and neck) the differences are mild; among the gulls it is mostly colour and size still |
+| The small birds of a cloud | Starling: pointed triangular wings, a short tail. Quelea: pale below, a heavy red bill, rounder wings. Red-winged blackbird: a long fanned tail, red at the shoulder. Snow bunting: white with black wing tips, a notched tail. The swallow is pale below now | From below at 250: yes, each. At 60: starling against blackbird by the tail, fair; bunting and swallow yes. The arm of their wing shows as two or three square blocks behind |
+| Cranes in the air | New flock kinds: common, sandhill and white-naped cranes fly in a V, 34 to 60 m up, neck stretched out before and legs behind past the tail, at 15 m/s and 2.6 to 2.8 beats a second | Yes: a crane and no goose (the legs) and no stork (grey, dark flight feathers). The three differ by colour only |
+
+**From 60 m** (`s28-far-60m.jpg`, `far` in `tools/sheet.js`; a screen 1080 high): through the eye's own lens a herring gull is 27 px wide and reads as a gull, a rook 17 px, a dark bar with a faint body, a starling 8 px, a fleck, a
+swallow 6 px, not seen. With the lens drawn in 8 times (216, 139, 62, 51 px) gull and rook are plain, the starling is a dark dart with a short tail, the swallow pale below with swept wings; its streamers hardly show. No bird
+was painted wider than it is to be seen (the owner's rule of true size).
+
+**Measured** (pane: a tundra plain and a tundra bay at noon; node; Firefox):
+
+| | Before | After |
+| --- | --- | --- |
+| Pace (`tools/paces.mjs`, which reads a wader's stride now): steps a second, ours (the true one) | grey heron 1.53 (1.2), common crane 2.13 (1.8), red-crowned 1.90 (1.8), crowned crane 2.23 (1.9), white stork 2.27 (1.9), ostrich 1.85 at 0.93 m/s (1.4 at 1.1) | 1.20, 1.79, 1.59, 1.87, 1.91, ostrich 1.58 at 1.10 m/s. Dunlin 5.4 (9: a small bird, left). In the air: cranes 15 m/s, 2.56 to 2.76 beats (2.6 to 2.8); brown-headed gull 3.4 (3.4); rook 4.1 (3.8), chough 4.4 (4.5), small birds 6 m/s and 3 beats as before. 305 lines, none marked |
+| Contact and calm: ten waders walking about for 100 s at 30 frames a second (secretarybird, roadrunner, plover, dunlin, curlew, crane, ostrich, heron, stork, oystercatcher) | not taken | a planted foot moves 0; largest acceleration 0.80 m/s² (ostrich), turn 0.80 rad/s, change of the acceleration in a frame 0.074 (may be 1.0, 0.8, 0.2) |
+| The scan with the kinds large: waders and birds in the air, 80 views; birds on the water, 48 views | not taken | below zero 0, over four 0, the brightest 1.77; on the water 0, 0, 3.7 (the bay's water: the same with a dunlin alone) |
+| The black light, the same views | not taken | nothing shines (0) |
+| A click on every name (`tools/visits.mjs`), worlds 29, 168, 30 | 70 names, 67 links; no link: rose-ringed parakeet and brown-headed gull (29), white tern (168) | the same 67 of 70, the same three without. With 43, 8 and 4 (cranes in the air): 147 of 151; the fourth is the Arctic tern of 43 (not compared: the old code gives another world there). Worst on the way there: speed 7.76, acceleration 3.05, turn 7.11 °/s, times the lens 7.3 (a flock of common cranes); back 5.3, 1.6, 6.26, 6.29: all under the limits |
+| The eye over 900 s (`tools/closer.mjs`): speed, acceleration, pan, tilt, turn times the lens, change of the pan, the lens; looks | 29, 168, 30: 3.67, 1.30, 1.83, 1.70, 6.49, 1.91, 0.15; 5 to 7 looks | 29, 168, 30, 43, 8, 4: 3.67, 1.30, 1.83, 1.82, 6.46, 1.77, 0.15; 5 to 8 looks |
+| The world: 300 seeds beside the commit before the step | | each seed the same world twice; **58 seeds give another world**, all of them where and when the new cranes fly (below); no other seed changed |
+| A frame in Firefox at `mp=2.07` (`tools/bench.html`, a profile of its own, on the mains, `nv`), **one world to a window, the eye held where the world begins** (`still=1`, new in this step): the mangrove 29, the palm shore 168, the savanna delta 30 | 10.2, 10.2 / 9.9, 9.8 / 6.8, 6.8 ms (the code before the step, taken in turn with the new) | 10.3, 10.2 / 9.8, 9.9 / 6.8, 6.8 ms: **within 0.1 ms** |
+| The same three opened one after the other in one page, as the N key does (`same=1`, new), the eye held still | 10.2, 10.2 / 10.1, 10.9 / 6.7, 6.7 | 10.2, 10.2 / 10.0, 10.0 / 7.1, 6.7 |
+| The three as the bench took them until now: each in a page of its own in one window, the eye drifting | at the start 6.0, 9.4 / 8.4, 8.9 / 7.8, 6.9; in turn with the new 5.7, 9.4, 6.8 / 10.9, 10.9, 8.2 / 7.1, 9.3, 6.5 | 9.8, 9.8, 5.4 / 8.4, 10.9, 7.8 / 7.3, 9.3, 6.3. One version gives the mangrove 5.4 and 9.8: since step 26 the eye goes to its own looks by its own dice and the picture after 40 s is another in each run. This figure cannot show half a millisecond |
+| The three each in a page of its own in one window, the eye held still | 10.2 / 10.1, 10.8, 10.1, 12.3 / 6.8, 6.8, 6.8, 7.9 | 10.2 / 13.9, 12.8, 11.5, 12.0 / 10.9, 9.9, 9.5, 7.4: the second and third page of a window came out 2 to 4 ms dearer in all four runs of the new code and in one of four of the old. With two pages (29, then 30) neither did (6.8 and 6.8, twice each); not explained (below) |
+| Garbage a frame makes (node, nothing drawn; the heap's growth summed over 900 frames) in 29, 168, 30 | 2.55, 3.17, 3.29 MB | 2.50, 3.14, 3.32 MB |
+
+**Seeds that changed** (commit 14b1569). A flock of cranes in the air was added to five regions, each only in the seasons cranes travel there: common cranes over the boreal forest and the Mediterranean in spring and
+autumn, sandhill cranes over the tundra and the prairie in spring and autumn, white-naped cranes over Japan in autumn. A world's kinds are drawn from those of its region and season, so every world of those regions and
+seasons draws anew: of the first 300 seeds 58 (2, 4, 8, 21, 36, 43, 49, 53, 54, 56, 63, 64, 65, 72, 81, 82, 87, 90, 99, 100, 105, 108, 109, 115, 117, 120, 126, 128, 143, 147, 154, 158, 165, 175, 178, 179, 188, 191, 193,
+196, 214, 218, 221, 230, 234, 242, 248, 257, 261, 264, 268, 270, 277, 285, 286, 289, 298, 299). Nothing else of those worlds was touched by hand: land, sky and season are as before, the kinds and their places are drawn
+again. What the cranes eat is on the ground under them where they stand (the standing cranes were there already); a flock in the air needs none.
+
+**Tools**: `tools/sheet.js` takes waders, birds on the water and birds in the air (from below), and has `far` (birds in the air as the eye has them from 60 m); `tools/paces.mjs` reads a wader's stride (`str`) and knows the
+cranes' flight. The `kind` skill says how.
+
+**Weak, and what was not done**:
+- From before, a secretarybird is a thin column, a curlew has no bill, a roadrunner and the small waders are lumps at 60 px. A head across helps at 250 px only.
+- The whistling duck's neck is pale and looks thin; eider and king eider hens are alike; hens at 60 px are brown ducks.
+- The wake's arms are faint on pale water from any height.
+- A soaring bird's back edge is stepped: the long feathers end square. The arm of a small bird's wing is two or three blocks.
+- The crows differ mildly from one another, the gulls mostly by colour; the three cranes in the air by colour only.
+- From 60 m through the eye's own lens a starling and a swallow do not read (8 and 6 px). The eye must draw its lens in, and it cannot follow them calmly (the row "Small birds that wheel").
+- The cranes in the air are in a world for the whole of its season and fly their rounds over it, as the geese do: they do not pass through and are gone. By night they fly too.
+- The starling cloud (commit ff93108) was not taken up: at 6 m/s it is a form of its own and a step of its own.
+- **Three pages in one window** (the bench as it was used until now) gave the new code 2 to 4 ms more in the second and third world in four runs of four, the old code in one of four. One world to a window, and three worlds
+  in one page, give the two versions the same frame to 0.1 ms, twelve and four runs; a wader's, a duck's and a flier's frame and plumage have one make-up each for all kinds (checked in node), and a frame makes as much
+  garbage as before. So the step is taken to keep the frame; why pages that follow one another in a window differ was not found (the pages before are still in memory then: a watcher never has that).
+- Not measured: the strokes of each bird, and a frame in the pane with the birds and without (the animals' strokes in the first picture of 30 were counted: 2617, and 2635 before). The pictures in the worlds were set by hand; the eye's own look at these birds was measured (`tools/closer.mjs`), not looked at.
+
+**To look for**: world 127 or 219 (a secretarybird), 91 or 138 (ostriches, cock and hens), 253 (roadrunners), 163 (golden plovers), 114 (dunlins, eiders and their hens, glaucous gulls), 124 (curlews, starlings, swallows, a buzzard), 19 (a crane,
+mallards), 72 (red-crowned cranes, large-billed crows, white-naped cranes in the air), 43 (goldeneyes, common cranes in the air), 143 (sandhill cranes in the air), 57 (whistling ducks, brown-headed gulls), 138 (Egyptian geese,
+queleas, vultures), 159 (long-tailed ducks, snow buntings), 13 (mandarins), 44 (tufted ducks, choughs), 362 (teal, pintails), 243 (herring gulls), 109 (Franklin's gulls, red-winged blackbirds), 112 (rooks, ravens). Click a name: the eye goes
+close. Is each what it is? Is a hen her own kind? Does a duck coming toward the eye stay one bird? Do the wings in the air have an edge? Is a V of cranes worth looking up for?
+
 ## 29. The weakest of the sea: dolphins, whales, fish, turtles
 
 By `/kind`. A splash, soft and gone in two seconds, where a leaping dolphin falls back: at its true pace it goes in without one. Dolphins with a melon and a beak near by; the shape of a whale or a dolphin to be seen under clear water before
@@ -957,14 +1037,14 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Raccoon dog | Reworked in step 27 (short dark legs, a long coat, a mask, a hanging bushy tail): may be taken for a raccoon; its height (0.34 m) was not looked up again | 5, 27 | `beasts.js` |
 | Marmot | Reworked in step 27 (low and stout at 0.2 m, a dark crown, sits bolt upright): sitting up it is a thin column, its paws hardly show; a lump from before when small; no burrow | 5, 27 | `beasts.js` |
 | Muskox | Reworked in step 27 (a skirt of hair, a saddle, horns down the cheeks and up): the skirt is as even as a comb; the hump does not stand out | 5, 27 | `beasts.js` |
-| Secretarybird | A grey heron with an orange face; no eagle's head or hooked bill | 6 | `waders.js` |
-| Roadrunner | A small brown bird with a tail | 6 | `waders.js` |
-| Golden plover, dunlin | Generic small waders near by | 6 | `waders.js` |
-| Curlew, common crane, ostrich | Neck carried too upright; no white stripe on the black neck; neck too thin | 6 | `waders.js` |
-| Female ducks | Plain brown and much alike | 11 | `swimmers.js` |
-| Whistling duck, Egyptian goose | Generic | 11 | `swimmers.js` |
-| Ducks tipping up | A column more than a wedge | 11 | `swimmers.js` |
-| Birds on the water, from the front | Folded wings are two small flaps; the wake's arms are thin lines from low over the water | 11 | `swimmers.js` |
+| Secretarybird | Reworked in step 28 (an eagle's head, a hooked bill, a crest of quills, black thighs, long tail feathers): from before a thin grey column under a crest | 6, 28 | `waders.js` |
+| Roadrunner | Reworked in step 28 (a level body on running legs, a shaggy crest, a long cocked tail, streaks): from before at 60 px a small streaked lump | 6, 28 | `waders.js` |
+| Golden plover, dunlin | Reworked in step 28 (the plover's short bill, spangled back and black face; the dunlin's drooping bill and black belly): at 60 px the plover is a small upright wader; from before both are lumps | 6, 28 | `waders.js` |
+| Curlew, common crane, ostrich | Reworked in step 28 (the curlew's neck forward and its long curved bill; the crane's white stripe, red crown and bustle; the ostrich heavier, the hen grey-brown): from before the curlew's bill is gone | 6, 28 | `waders.js` |
+| Female ducks | Reworked in step 28 (a plumage of her own for nine hens): eider and king eider hens are alike; at 60 px most are brown ducks told by size | 11, 28 | `swimmers.js` |
+| Whistling duck, Egyptian goose | Reworked in step 28 (a frame and marks of its own for each): the whistling duck's neck is pale and looks thin | 11, 28 | `swimmers.js` |
+| Ducks tipping up | Reworked in step 28: a wedge, broad at the water line, at both sizes. The owner has not looked yet | 11, 28 | `swimmers.js` |
+| Birds on the water, from the front | Reworked in step 28 (one back, a head and a bill across; the wake's arms broader from low): the wake is faint on pale water | 11, 28 | `swimmers.js` |
 | Manta | From the side, wings up, a dark triangle like a shark's fin | 14 | `gliders.js` |
 | Turtles | Front flipper a blade more than a paddle; plain head; soft edge to the shell | 14 | `gliders.js` |
 | Jellyfish | Threads are straight thin lines; the moon jelly's arms are faint | 14 | `gliders.js` |
@@ -973,9 +1053,9 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Seals, sea lion | Long plain bodies with a round head | 13 | `fishes.js` |
 | Sunfish | Its disc is made of strokes that cross | 13 | `fishes.js` |
 | Round reef fish, moorish idol, batfish | Fins are blades with gaps, not a membrane; corners of the bands stand off the body | 13 | `fishes.js` |
-| Soaring birds, near by | Long feathers and fingers read as a row of lumps | 12 | `fliers.js` |
-| Small birds in a cloud (starling, quelea, blackbird, bunting) | All one generic shape | 12 | `fliers.js` |
-| Gulls; crows, rook, chough | Differ by colour alone | 12 | `fliers.js` |
+| Soaring birds, near by | Reworked in step 28 (long feathers as broad strokes that overlap: one back edge): the edge is stepped where the strokes end square | 12, 28 | `fliers.js` |
+| Small birds in a cloud (starling, quelea, blackbird, bunting) | Reworked in step 28 (a wing, a tail and a bill of its own for each): the arm of the wing is two or three square blocks; from 60 m through the eye's own lens a starling is a fleck of 8 px and a swallow is not seen | 12, 28 | `fliers.js` |
+| Gulls; crows, rook, chough | Reworked in step 28 (a gull's narrow pointed wing against a crow's broad fingered one, tails and bills of their own): crows differ mildly from one another, gulls mostly by colour and size | 12, 28 | `fliers.js` |
 | Dolphins, near by | Long flat bodies, small beak and melon; a leap goes in without a splash | 15 | `whales.js` |
 | Humpback | From far off the blow reads like a lamp; fluke edge smooth where it is ragged | 15 | `whales.js` |
 | Sperm whale, head-on | Soft at its corners | 15 | `whales.js` |
@@ -1018,7 +1098,9 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
 | Small four-legged animals walking (fox, jackal, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height for their builds. Cats, hares, monkeys, the marmot and the raccoon dog have a stride of their own since step 27 (`str`) | 25, 27 | `beasts.js` (`BUILD`) |
 | Fox, jackal, wolf, hyena, boar, bear | The head is a flick with a soft dab across its end: a tube from beside it, most on the fox and the boar. `HEAD` in `beasts.js` is how the cats lost theirs | 27 | `beasts.js` (`HEAD`) |
-| Heron, crane, stork walking | Step 15 to 30% more often than they do: the stride is bound by the reach of the leg as it is drawn | 25 | `waders.js` |
+| Heron, crane, stork walking | Mended in step 28 (a stride of their own, `str`: heron 1.20 steps a second, cranes 1.6 to 1.9, stork 1.9, as the real ones); the red-crowned crane now steps a little too seldom (1.59 for 1.8). Not looked at by the owner | 25, 28 | `waders.js` |
+| Cranes in the air | New in step 28: the three kinds differ by colour only; they fly their rounds over a world all season and by night, where real ones pass through | 28 | `fliers.js`, `nature.js` |
+| Waders seen from before | A thin column or a lump: what is painted across the head shows at 250 px only (secretarybird, curlew, the small waders) | 28 | `waders.js` |
 | Fast birds in the air, clicked (jaeger, Franklin's gull, flamingo, lapwing) | No link, or one only at the second search: at 11 to 14 m/s the eye finds few places where they pass slowly enough | 25 | `visit.js` (`birds`) |
 
 ## Later, perhaps
@@ -1027,8 +1109,14 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - (→ 36) A cheetah's spots and a lynx's flecks by their size on the picture: they are painted at 20 px, where none can be seen (step 27).
 - (→ 35) A marmot at its burrow, a hare in its form, monkeys that groom and climb: step 27 gave them the sitting only.
 - (→ 36) `tools/bench.html` stops at a seed that is named twice in a row (the frame does not load again): step 27 lost a run to it.
-- (→ 28) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
-  (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one.
+- (→ 36) `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
+  do not have it. Find what the pages before leave behind, or make `same=1` the only way.
+- (→ 36) A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.
+- (→ 35) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
+  (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one. Step 28 gave the starling its shape and left the cloud.
+- (→ 35) Cranes that pass: a V that crosses the sky once in a while and is gone, by day, in place of a flock that flies its rounds over the world all season (step 28).
+- (→ 36) A feather edge for the wing: the long feathers of a soaring bird end square, and a small bird's arm is two or three blocks; a stroke with one slanted end would give both a clean back edge (step 28).
+- (→ 36) What a wader shows from before: a breast and a face across, as the birds on the water have since step 28 (`fr` in `swimmers.js`).
 - (step 26 tried: see its record) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
   seconds (`SPAN` in `visit.js`). Step 25 left starlings, swallows and queleas at 6 m/s for this, and twelve names of 491 without a link.
 - (→ 35) How long a whale, a loon or a diving duck stays under, as it really does (step 25 left the times: they are far shorter than true).
