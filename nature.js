@@ -557,7 +557,7 @@ Object.assign(FAUNA,{
  blackbear:Q('American black bear','Ursus americanus',.95,[1,2],'wood',G(.05,.04,.04),G(.1,.08,.07),{...bear,groups:[1,1]}),
  ibex:Q('Alpine ibex','Capra ibex',.9,[4,10],'crag',G(.4,.31,.22),G(.52,.43,.32),{deep:.54,neck:.3,na:.6,horn:2,groups:[1,2]}),
  chamois:Q('Chamois','Rupicapra rupicapra',.78,[4,10],'crag',G(.3,.2,.12),G(.56,.46,.34),{neck:.34,na:.7,horn:1,groups:[1,2]}),
- marmot:Q('Alpine marmot','Marmota marmota',.28,[3,9],'meadow',G(.44,.33,.2),G(.56,.45,.3),{len:1.4,deep:.7,leg:.3,neck:.16,na:.6,head:.44,thick:1,groups:[1,3]}),
+ marmot:Q('Alpine marmot','Marmota marmota',.2,[3,9],'meadow',G(.4,.31,.2),G(.54,.42,.27),{len:2.1,deep:.8,leg:.2,neck:.1,na:.3,head:.5,thick:1,muz:G(.43,.36,.26),groups:[1,3]}),
  tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55,mark:'stripe',muz:G(.88,.84,.74)}),
  chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2],eats:'browse'}),
  rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,face:G(.66,.42,.34),groups:[1,1]}),
