@@ -1267,7 +1267,10 @@ figure is owed**: the owner's Firefox held a quarter of the GPU. One sheet befor
 - (→ 36) A cheetah's spots and a lynx's flecks by their size on the picture: they are painted at 20 px, where none can be seen (step 27).
 - (→ 35) A marmot at its burrow, a hare in its form, monkeys that groom and climb: step 27 gave them the sitting only.
 - (→ 36) `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
-  do not have it. Find what the pages before leave behind, or make `same=1` the only way.
+  do not have it. Find what the pages before leave behind, or make `same=1` the only way. *2026-12-17: the bench only sent its frame to the next address, so the page before stayed in the frame's history, where Firefox may keep it whole, with its WebGL context and its buffers at the
+  measured size; two such behind the third fits what step 28 saw (not with two pages, not with `same=1`). Now a page is taken down first (`gone` in `tools/bench.html`: the context given up, the canvas emptied, the frame itself replaced). That this was
+  the cause is read from the code, not shown. One run in Firefox (`seeds=30,29,168,30&still=1&mp=2.07`, shared profile, on mains, the owner's Firefox open beside it): the savanna delta 6.8 ms as the first page and 6.8 as the fourth
+  (29: 9.8, 168: 8.2). The fault came in some runs only, so one clean run does not prove it gone: take three more when the machine is free.*
 - (→ 36) A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.
 - (→ 35) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
   (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one. Step 28 gave the starling its shape and left the cloud.
