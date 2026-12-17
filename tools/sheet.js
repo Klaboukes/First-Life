@@ -26,7 +26,8 @@ function label(g,t,X,Y,big){g.font=(big?'bold 15px':'12px')+' sans-serif';const 
 async function send(c,name){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return(await fetch('/shot?name='+encodeURIComponent(name),{method:'POST',body:blob})).text()}
 /* one kind alone in the line-up. A bird on the water with feed (upend, dabble, dive, scoop) feeds so; alt: how high over the ground a bird in the air holds (parade's up) */
 const one=(k,x,z,o)=>{const q={...o,...((o.kinds||{})[k]||{})},a=PW.census.parade([k],x,z,{h:q.h||0,graze:q.graze,sit:q.sit,male:q.male,walk:q.walk,v:q.v,wet:q.wet,up:q.alt,s:q.s})[0];
- if(q.feed&&a.g!==undefined&&PW.census.parade){PW.run(.1,15);if(a.tr!==undefined){a.fm=q.feed;a.kk=0;a.gt=0}}
+ /* a bird on the water takes its first stroke before it can be told what to do: to feed, or (walk) to paddle straight on */
+ if(a.g!==undefined&&(q.feed||q.walk)){PW.run(.1,15);if(a.tr!==undefined){if(q.feed){a.fm=q.feed;a.kk=0;a.gt=0}else{a.st=1;a.t=0;a.tx=a.x+Math.cos(a.h)*1e4;a.tz=a.z+Math.sin(a.h)*1e4}}}
  PW.run(q.walk?4:(q.sec||1.5),15);return a};
 export async function sheet(name,keys,x,z,o={}){const lens=o.lens||8,W1=660,W2=320,W3=250,RH=400,c=document.createElement('canvas'),F=await import('/nature.js');
  c.width=W1+W2+W3;c.height=RH*keys.length;const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);

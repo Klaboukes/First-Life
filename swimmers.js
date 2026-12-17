@@ -175,18 +175,19 @@ function across(a,A){at(a,A+.3);const x1=PA[0],z1=PA[1];at(a,Math.max(0,A-.3));c
 
 /* WHAT THE WATER TAKES: a wake behind a bird that paddles, the water parted at its breast, a soft line round it where it floats, and
    rings where it went under, came up or tipped up. Wl is a layer of soft strokes that lie on the water */
-function water(Wl,a,d,B,T,time,near,hor){const L=B.bl*T,vn=B.pace*Math.sqrt(T),bw=B.bw*T,y=SEA+.015,h=a.h,c=Math.cos(h),s=Math.sin(h),sp=smooth(.06,.5,a.v/vn)*(1-a.dv);
+function water(Wl,a,d,B,T,time,near,hor,lo){const L=B.bl*T,vn=B.pace*Math.sqrt(T),bw=B.bw*T,y=SEA+.015,h=a.h,c=Math.cos(h),s=Math.sin(h),sp=smooth(.06,.5,a.v/vn)*(1-a.dv);
  const pale=cap(mix3(hor,[LIGHT.pale[0]*LIGHT.tint[0],LIGHT.pale[1]*LIGHT.tint[1],LIGHT.pale[2]*LIGHT.tint[2]],.45)),dk=mul(hor,.7);let id=0;
  const W=(x0,z0,x1,z1,x2,z2,w,c1,c2,shape,dry,op)=>{if(op<=.004)return;const i=put(Wl,x0,y,z0,x1,y,z1,x2,y,z2,w,c1,c2,shape,BT,dry,OP*op*near,(a.sd+(id++)*.0613)%1);lie(Wl,i,UPN)};
  /* where it floats: a soft ring round the body, darker where the water is in its shade */
  if(a.dv<.9){const k=(1-a.dv),fx=c,fz=s;W(a.x-fx*L*.62,a.z-fz*L*.62,a.x,a.z,a.x+fx*L*.58,a.z+fz*L*.58,bw*2.7,dk,pale,4,.3,.22*k);
   /* the water parted at its breast */
   if(sp>0){const bx=a.x+fx*L*.5,bz=a.z+fz*L*.5;W(bx-s*bw*1.25-fx*L*.08,bz+c*bw*1.25-fz*L*.08,bx+fx*L*.1,bz+fz*L*.1,bx+s*bw*1.25-fx*L*.08,bz-c*bw*1.25-fz*L*.08,T*.05,pale,pale,1,.4,.5*sp)}}
- /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves */
+ /* the wake: two arms that open out behind it, as far as where it was four seconds ago, and the furrow it leaves. From low over the water (lo) an arm that lies flat is a thin line: it is
+    painted broader there, as the low eye sees the swell of it */
  if(sp>0&&a.tn>2){const A1=1.6,A2=4,sx=a.x-c*L*.45,sz=a.z-s*L*.45;
   at(a,A1);const p1x=PA[0],p1z=PA[1];across(a,A1);const n1x=PN[0],n1z=PN[1];at(a,A2);const p2x=PA[0],p2z=PA[1];across(a,A2);const n2x=PN[0],n2z=PN[1];
   const s1=bw*.9+.42*Math.hypot(p1x-sx,p1z-sz),s2=bw*.9+.42*Math.hypot(p2x-sx,p2z-sz);
-  for(let sg=-1;sg<=1;sg+=2)W(sx-s*sg*bw*.8,sz+c*sg*bw*.8,p1x+n1x*sg*s1,p1z+n1z*sg*s1,p2x+n2x*sg*s2,p2z+n2z*sg*s2,T*.15,pale,mix3(pale,hor,.5),4,.6,.26*sp);
+  for(let sg=-1;sg<=1;sg+=2)W(sx-s*sg*bw*.8,sz+c*sg*bw*.8,p1x+n1x*sg*s1,p1z+n1z*sg*s1,p2x+n2x*sg*s2,p2z+n2z*sg*s2,T*(.15+.22*lo),pale,mix3(pale,hor,.5),4,.6,(.26+.12*lo)*sp);
   at(a,1.6);W(sx,sz,(sx+PA[0])*.5,(sz+PA[1])*.5,PA[0],PA[1],bw*1.3,pale,hor,4,.3,.25*sp)}
  /* rings: they go out and fade in three seconds */
  for(const r of a.rg){const age=time-r[2];if(age>3||age<0)continue;const R=r[3]+age*.18*Math.sqrt(T),op=.3*(1-age/3)**2*smooth(0,.4,age);
@@ -198,7 +199,7 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
  const vx=cam.x-a.x,vy=cam.y-OY,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;EX=vx/dist*T;EY=vy/dist*T;EZ=vz/dist*T;
  /* the water's colours: the low sky it mirrors, on the side toward the sun or away from it */
  const hv=Math.hypot(vx,vz)||1,sside=clamp(.5-.5*(vx*SUNH[0]+vz*SUNH[2])/hv,0,1),hor=mix3(LIGHT.sky[0],LIGHT.sky[1],Math.pow(sside,1.6));
- if(wnear>0)water(Wl,a,d,B,T,time,wnear,hor);
+ if(wnear>0)water(Wl,a,d,B,T,time,wnear,hor,1-smooth(.08,.4,Math.abs(vy)/dist));
  if(a.dv>.985)return;   /* under water */
  /* how large it stands on the picture: nb the masses, n1 what shows from some 16 px of bird, n2 from 40 px */
  const ks=T/dist*.4663/Math.tan(cam.fov*PI/360),nb=smooth(.008,.013,ks),n1=smooth(.02,.036,ks),n2=smooth(.05,.09,ks),far=nb<=0;
