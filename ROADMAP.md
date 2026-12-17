@@ -4,7 +4,8 @@ What is still to be done. Steps that are built are in `ROADMAP-ARCHIVE.md`, each
 the sweep was added on 2026-12-15. Steps 8 and 21 are built but just miss their goal. Step 26, which was to end them, is built and misses part of its own (its record says by how much); step 18 met its numbers through it and is in the archive.
 
 **A step that paints a family** begins with "By `/kind`". The `kind` skill (first named `repaint`) is the one standard for that
-work: a line-up, a frame for each build, the measures, and a picture of every kind for the owner. All of it belongs to the
+work: a line-up, a frame for each build and the measures (a picture of every kind was part of it until the owner
+scrapped that on 2026-12-17). All of it belongs to the
 step's "Done when" and is not written out again here; a step says only what is its own.
 
 | # | Step | Status | After |
