@@ -61,7 +61,9 @@ const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],t
 const KIND={Caesio:'fusilier',Chromis:'damsel',Hypsypops:'damsel',Pseudanthias:'anthias',Paracanthurus:'tang',Zebrasoma:'tang',Zanclus:'banner',Heniochus:'banner',
  Chaetodon:'butterfly',Caranx:'jack',Seriola:'jack',Trachurus:'jack',Thunnus:'tuna',Sphyraena:'barracuda',Cetoscarus:'wrasse',Cheilinus:'wrasse',Bodianus:'wrasse',
  Oxyjulis:'wrasse',Platax:'batfish',Paralabrax:'bass',Stereolepis:'bass',Epinephelus:'bass',Girella:'chub',Medialuna:'chub',Sardinops:'herring',Carcharhinus:'shark',
- Triakis:'shark',Prionace:'shark',Rhincodon:'shark',Mola:'mola',Phoca:'seal',Zalophus:'sealion',Physeter:'whale',Balaenoptera:'whale',Delphinus:'dolphin'};
+ Triakis:'shark',Prionace:'shark',Rhincodon:'shark',Mola:'mola',Phoca:'seal',Zalophus:'sealion',Physeter:'whale',Balaenoptera:'whale',Delphinus:'dolphin',
+ /* those of the surface, for a line-up under water (parade in fauna.js): how they swim there */
+ Megaptera:'whale',Eschrichtius:'whale',Balaena:'whale',Delphinapterus:'dolphin',Monodon:'dolphin',Tursiops:'dolphin',Stenella:'dolphin',Lagenorhynchus:'dolphin',Phocoena:'dolphin',Orcaella:'dolphin'};
 const GEN={Zanclus:{sn:.13,tail:'lunate',tsp:.75,tw:.22},
  Hypsypops:{tsp:.32,tw:.45},
  Zebrasoma:{tail:'trunc',sn:.06,dor:[[.2,.86,.36,0]],anal:[[.46,.86,.32,0]]},

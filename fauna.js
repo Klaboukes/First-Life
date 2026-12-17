@@ -252,7 +252,7 @@ export const groups=()=>ALL;
 export function aloft(G,t0,n,st){const d=G.d,g=G.g,o=[];let y=G.y;if(d.form==='soar'){if(y===null)y=Math.max(H(g.cx,g.cz),SEA)*.7+g.alt;for(let i=0;i<n;i++)o.push(y);return o}
  for(let i=0;i<n;i++){lead(G,d,t0+i*st,P0);const gy=Math.max(H(P0[0],P0[1]),SEA)*.8+g.alt;y=y===null?gy:y+(gy-y)*(1-Math.exp(-.25*(i?st:0)));o.push(y)}return o}
 export const census=()=>ALL.map(G=>({name:G.d.name,form:G.d.form,n:G.list.length,x:G.x,z:G.z,air:G.g.air?[G.g.cx,G.g.cz,G.g.rad,G.g.alt]:null,first:G.list[0]&&[G.list[0].x,G.list[0].y,G.list[0].z]}));
-census.seen=SEEN;
+census.seen=SEEN;census.kinds=FAUNA;
 /* for measuring a scene: what it holds (crossing.js) */
 census.scene=scene;
 /* for measuring step 12: the groups of birds in the air (fly in fliers.js puts each where it is at a given time) */
@@ -292,9 +292,10 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:true,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;a.hx=x;a.hz=z;a.hy=a.y;
    ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true},list:[a],x,z,rad:1,t:1e9,y:null,show:gl&&o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
   /* fish hang at a depth too, side by side along x, and swim where they are (o.walk: straight on) */
-  if(d.form==='school'){const half=d.size*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
+  /* under water a whale or a dolphin of the surface is swum as a fish is, whole: to look at how it is built */
+  if(d.form==='school'||UNDER&&(d.form==='whale'||d.form==='dolphin')){const fd=d.form==='school'?d:(d._sub||(d._sub={...d,form:'school',speed:whaleFrame(d).v,_w:null,_f:null})),half=d.size*(o.s||1)*.55,up=o.up!==undefined?o.up:1.5+d.size*.6;x+=half;
    const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,ph:1,x,z,y:H(x,z)+up,t:0,st:0};a.y0=a.y;
-   ALL.push({d,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
+   ALL.push({d:fd,g:{cx:x,cz:z,rad:o.rad||1,alt:up,air:true,r:.5,ph:0,dir:1},list:[a],x,z,rad:1,t:1e9,y:a.y,show:o.walk?2:1,pat:[]});out.push(a);x+=half+(o.gap||.6);continue}
   /* whales and dolphins swim along x at the surface where the water is deep enough, moved along z or on along x until it is: rolling where
      they are (o.walk: on along their way), breathing twice and diving, again and again; o.leap: every breath that may be a leap is one */
   if(d.form==='whale'||d.form==='dolphin'){const L=d.size,half=L*.55,need=L>=5?4:2.5,ok=(u,v)=>H(u,v)<SEA-need;x+=half;let zz=z,i=0;
