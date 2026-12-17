@@ -36,7 +36,7 @@ const BUILD={deer:{},
  bison:{up:-.15,nl:1,stf:.05,hk:.45,croup:.8,dip:0,tuck:.62,nbu:.66,face:-1.15,hdd:.78,mz:.6,nk:.95,arm:.2,gask:.24,can:.07,lat:.11,tail:'tuft',ear:.5,earup:0,pace:0.97,hq:.86,sq:1.15},
  ox:{up:.15,nl:1,croup:.97,dip:.02,tuck:.92,nbu:.72,face:-.8,hdd:.6,mz:.62,nk:.78,arm:.18,gask:.2,can:.075,lat:.11,tail:'tuft',ear:1.1,earup:0,pace:0.93},
  gnu:{pace:1.12,up:.2,nl:1.05,croup:.8,dip:0,tuck:.66,nbu:.72,face:-1.02,hdd:.46,mz:.66,nk:.68,arm:.12,gask:.15,can:.045,tail:'switch',earup:0,ear:.7,hq:.8,sq:1.15,swn:1.3,swt:.13,swf:-.6},
- muskox:{up:-.1,nl:1,croup:.92,dip:0,tuck:1,nbu:.62,face:-1.1,hdd:.75,mz:.6,nk:.95,arm:.26,gask:.26,can:.11,lat:.11,tail:'none',ear:.4,earup:0,pace:0.84},
+ muskox:{up:-.1,nl:1,croup:.9,dip:0,tuck:1,nbf:.43,nbu:.6,face:-.72,hdd:.8,mz:.62,nk:1,arm:.24,gask:.24,can:.11,lat:.11,tail:'none',ear:.4,earup:0,pace:0.84,head:'muskox'},
  moose:{pace:0.95,up:.5,nl:1.2,croup:.93,dip:.02,tuck:.8,nbu:.74,face:-.75,hdd:.5,mz:.85,nk:.6,arm:.13,gask:.17,can:.06,ear:1.1},
  elephant:{up:.25,nl:1,croup:.93,dip:.035,tuck:1,nbu:.86,face:-1.3,hdd:.8,nk:1,arm:.25,gask:.27,can:.17,fh:.05,lat:.13,lift:.05,tail:'thin',pace:0.63,turn:.45,foot:'pad',dk:.86,col:.9},
  giraffe:{up:1.25,nl:1.05,croup:.8,dip:0,tuck:.7,nbu:.9,face:-.45,hdd:.5,nk:.75,arm:.12,gask:.15,can:.055,tail:'tuft',ear:.8,pace:0.66},
@@ -249,6 +249,8 @@ export function beast(Ly,op,bt,a,d,time){if(d.wint&&W.season==='winter')d=d._wd|
  const far=nb<=0;
  /* THE BODY: a barrel from the rump to the chest */
  ID=0;{const q0=-.45,q1=-.02,q2=.4;K(-.49*L,(T(q0)+Bo(q0))*.5*S,0,q1*L,(T(q1)+Bo(q1))*.5*S,0,.44*L,(T(q2)+Bo(q2))*.5*S,0,(T(q1)-Bo(q1))*S*1.1,cb1,cb2,2,.25,0,1)}
+ /* a muskox's long hair: its body reaches down over its legs */
+ if(kind==='muskox')K(-.46*L,(Bo(-.45)+.03)*S,0,-.02*L,(Bo(0)+.02)*S,0,.43*L,(Bo(.4)+.03)*S,0,.24*S,cb1,cb1,2,.3,0,1);
  /* the hump over the shoulders */
  if(hump>.04){const wh=(.16+hump*.8)*S;K(-.1*L,(T(-.1)-.05)*S,0,.2*L,S-wh*.5,0,.47*L,(B.nbu+.02)*S,0,wh,cc1,cc2,2,.3,0,1)}
  /* THE NECK AND THE HEAD: up when it looks about, down in the grass when it grazes */
@@ -391,8 +393,16 @@ const HEAD={
   ID=206;Hd(.3,.3,-.32,.37,.34,0,.3,.3,.32,.2,cm,cm,3,.35,.03+.02*FRN,n1);
   for(let s=-1;s<=1;s+=2){Hd(.54,.12,s*.2,.42,.02,s*.4,.24,-.22,s*.54,.22,ck,ck,2,.35,.04+.012*FRN,n1);
    Hd(.02,.3,s*.36,-.02,.47,s*.44,-.05,.62,s*.44,.3,ch1,cd,2,.35,.03,n1)}
-  Hd(.86,-.11,0,.9,-.135,0,.94,-.18,0,.17,ck,ck,2,.4,.05,n1)}};
-
+  Hd(.86,-.11,0,.9,-.135,0,.94,-.18,0,.17,ck,ck,2,.4,.05,n1)},
+ /* a muskox: a broad head carried low in its long hair, pale about the nose */
+ muskox(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const ck=C(BLACK,kn),cm=C(d.muz||mul(headA,3),kn);ID=200;
+  Hd(-.2,0,0,.3,.07,0,.82,-.02,0,1.04,ch1,ch2,2,.25,.02,1);
+  Hd(.6,-.04,0,.82,-.05,0,1.03,-.06,0,B.mz,ch1,cm,0,.3,.03,1);
+  if(nb<=0)return;
+  Hd(.3,0,-.5,.35,.03,0,.3,0,.5,1.1,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(.9,-.06,-.28,.95,-.06,0,.9,-.06,.28,B.mz,cm,cm,3,.3,.035+.02*FRN,nb*FRN);
+  if(n2<=0)return;
+  ID=206;for(let s=-1;s<=1;s+=2)Hd(.5,.12,s*.4,.53,.12,s*.41,.56,.11,s*.4,.09,ck,ck,3,.3,.06,n2);
+  Hd(.97,.02,-.14,1,-.02,0,.97,.02,.14,.12,ck,ck,2,.4,.05+.02*FRN,n2)}};
 
 /* a wildebeest: a lank black mane along the neck and over the withers, a pale beard down its throat (the white-bearded ones of East Africa),
    dark stripes down its neck and shoulders */
@@ -442,6 +452,11 @@ function tanukiCoat(a,d,B,S,L,D,n1,kn,C){const T=B.top,Bo=B.bot,ck=C(mul(d.coat,
  K(-.36*L,(T(-.36)-.06)*S,0,-.05*L,(T(-.05)-.05)*S,0,.26*L,(T(.26)-.06)*S,0,D*.14,ck,ck,2,.4,.02,n1*.8);
  K(.22*L,(T(.22)-.05)*S,0,.25*L,lerp(Bo(.25),T(.25),.6)*S,0,.29*L,lerp(Bo(.29),T(.29),.3)*S,0,D*.14,ck,ck,1,.4,.02,n1*.8);
  K(.36*L,(Bo(.36)+.06)*S,0,.42*L,(Bo(.42)+.05)*S,0,.47*L,(Bo(.45)+.12)*S,0,D*.22,cc,cc,2,.4,.015,n1)}
+/* a muskox: long hair that hangs from its flanks nearly to the ground, a pale saddle behind the hump, and horns that come down beside the cheeks from a broad base and turn up at the tip */
+function muskoxCoat(a,d,B,S,L,D,n1,n2,side,kn,C,cb1){const T=B.top,Bo=B.bot,sd=a.sd,cs=C(d.saddle||mul(d.coat2,2.4),kn),ch=C(mul(d.coat,.8),kn),fl=side*B.lat*S*1.15;ID=170;
+ K(-.32*L,(T(-.32)-.07)*S,0,-.15*L,(T(-.15)-.06)*S,0,.02*L,(T(.02)-.08)*S,0,D*.3,cs,cs,3,.25,.03,n1);
+ for(let i=0;i<11;i++){const q=lerp(-.45,.43,i/10)+(hh(sd,i)-.5)*.03,sway=Math.sin(a.cl*TAU*2+i*1.3)*.012*S*Math.min(1,a.v*2/S),top=lerp(Bo(q),T(q),.55)*S,bot=(.11+.09*hh(sd,i+9))*S;
+  K(q*L,top,fl*.6,q*L-.01*S+sway*.5,(top+bot)*.5,fl,q*L-.025*S+sway,bot,fl,D*(.3+.12*hh(sd,i+20)),cb1,i%2?cb1:ch,1,.3,.012,n1)}}
 /* what a kind has besides: horns and antlers, a mane, a beard, a trunk, the marks of its coat */
 function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL,HD}=h,T=B.top,Bo=B.bot,kind=B.kind,grown=a.male&&a.s>.8;
  /* a place on the skull: back (-) or forward along the animal, up, and out to the side, turning with the head as it is lowered */
@@ -452,7 +467,7 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
   else if(kind==='ox'&&d.horn>1)horn(0,.02,.1,-.06,-.04,.62,-.1,.36,.8,HL*.17,dark,1);
   else if(kind==='ox')horn(0,.1,.1,-.3,.5,.16,-.62,.92,.2,HL*.09,dark,1);
   else if(kind==='gnu'){const m=a.male?1:.84,dark=C([.05,.045,.04],kn);horn(.03,.03,.07,.04,-.03,.26*m,.05,-.1,.44*m,HL*.16,dark,1);horn(.05,-.1,.42*m,.04,.08*m,.58*m,-.07,.36*m,.44*m,HL*.11,dark,1)}   /* out and down from the boss, then up and in */
-  else if(kind==='muskox')horn(0,.02,.1,.02,-.12,.5,.1,.22,.6,HL*.12,dark,1);
+  else if(kind==='muskox'){const base=C(d.boss||[.4,.36,.28],kn);horn(-.03,.05,.06,-.06,-.16,.46,.08,-.5,.5,HL*.22,base,1);horn(.06,-.46,.5,.2,-.6,.56,.36,-.4,.62,HL*.09,dark,1)}
   else if(d.horn>1){if(d.latin.startsWith('Ovis'))horn(0,.12,.12,-.5,.3,.42,-.2,-.22,.5,HL*.2,pale,1);else horn(0,.12,.1,-.5,.78,.26,-1.05,.42,.42,HL*.13,pale,1)}
   else if(kind==='goat')horn(.02,.1,.1,0,.5,.14,-.2,.62,.18,HL*.07,dark,1);
   else horn(.02,.1,.1,-.2,.62,.3,-.1,1.2,.2,HL*.07+.012,dark,1)}
@@ -462,6 +477,7 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
  /* the neck from the withers to the poll, for what grows along it */
  const wf=.22*L,wu=(T(.22)-.02)*S;
  if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);else if(B.tail==='ape')apeCoat(a,d,B,S,L,D,time,n1,kn,C,h.cb1);else if(B.tail==='bush'){bushTail(a,d,B,S,L,D,time,n1,kn,C,h.cb1);if(kind==='tanuki')tanukiCoat(a,d,B,S,L,D,n1,kn,C)}
+ else if(kind==='muskox')muskoxCoat(a,d,B,S,L,D,n1,n2,side,kn,C,h.cb1);
  else if(d.mane){const cm=C(d.mane,kn);ID=110;K(wf+S*.06,wu,0,(wf+S*.06+pf)*.5-D*B.nk*.05,(wu+pu)*.5+D*B.nk*.05,0,pf-HL*.02,pu+HL*.04,0,S*.07,cm,cm,0,.45,.05,n1);
   if(kind==='horse'&&!d.mark)K(pf-HL*.05,pu+HL*.08,0,pf+cf*HL*.18-sf*HD*.3,pu+sf*HL*.18+cf*HD*.3,side*HD*.1,pf+cf*HL*.36-sf*HD*.2,pu+sf*HL*.36+cf*HD*.2,side*HD*.15,S*.06,cm,cm,1,.5,.07,n1)}
  if(kind==='bison'||(kind==='goat'&&d.horn>1&&d.latin.startsWith('Capra'))){const cbd=C(mul(h.headA,.7),kn),bf=c0f+cf*HL*.72+sf*HD*.32,bu=c0u+sf*HL*.72-cf*HD*.32,ln=HL*(kind==='bison'?.5:.3);ID=114;

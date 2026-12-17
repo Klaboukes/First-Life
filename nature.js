@@ -398,7 +398,8 @@ Object.assign(LOW,{
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest).
+   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest),
+   saddle (the pale patch on a muskox's back), legc (legs of another colour).
    wint: its coat in winter, where that turns white (the mountain hare).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
@@ -440,7 +441,7 @@ export const FAUNA={
  bison:Q('American bison','Bison bison',1.85,[6,16],'meadow',G(.09,.055,.035),G(.17,.1,.06),{len:1.3,deep:.6,leg:.42,neck:.2,na:-.15,head:.4,hump:.3,horn:1,groups:[1,2],spread:1.3}),
  pronghorn:Q('Pronghorn','Antilocapra americana',.95,[4,10],'meadow',G(.56,.36,.17),G(.88,.82,.72),{horn:1,pale:1,groups:[1,2]}),
  elk:Q('Elk','Cervus canadensis',1.5,[4,9],'meadow',G(.42,.3,.17),G(.5,.38,.24),{antler:'branch',darkneck:G(.13,.08,.05),groups:[1,2]}),
- muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.22,.17,.11),{len:1.3,deep:.74,leg:.3,neck:.12,na:-.1,head:.36,hump:.14,horn:1,thick:1,bare:1,groups:[1,2]}),
+ muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.11,.08,.055),{len:1.35,deep:.72,leg:.3,neck:.2,na:-.1,head:.36,hump:.2,horn:1,thick:1,bare:1,legc:G(.46,.42,.36),saddle:G(.34,.28,.19),muz:G(.42,.39,.34),groups:[1,2]}),
  polarbear:Q('Polar bear','Ursus maritimus',1.4,[1,2],'shore',G(.86,.84,.76),G(.76,.73,.64),{len:1.5,deep:.6,leg:.42,neck:.34,na:.1,head:.36,thick:1,groups:[1,1]}),
  brownbear:Q('Brown bear','Ursus arctos',1.25,[1,2],'shore',G(.2,.11,.06),G(.28,.17,.09),{len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,hump:.1,groups:[1,1]}),
  arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,groups:[1,2]}),
