@@ -270,7 +270,7 @@ census.food=()=>{const o={down:0,snow:0,at:0,bad:[],patches:0,open:[],list:[]};
    if(G.pat.some(p=>p.o>.5&&Math.hypot(p.x-x,p.z-z)<p.r)){o.at++;o.list.push([d.name,+x.toFixed(1),+z.toFixed(1)])}else o.bad.push({name:d.name,x,z,g:a.g,st:a.st,pat:a.pat?[a.pat.o,Math.hypot(a.pat.x-x,a.pat.z-z)/a.pat.r]:null})}}
  return o};
 /* for looking at how the kinds are painted: the named four-legged kinds and waders in a row from (x, z), nose to tail along x, instead of the
-   animals of this world. o: walk (they walk on), graze (heads down), live (each rests, feeds and walks about within rad), h (which way they
+   animals of this world. o: walk (they walk on), graze (heads down), sit (one that sits up does), live (each rests, feeds and walks about within rad), h (which way they
    face), male, s (how large), gap; up: how high over the floor fish, turtles, rays and jellyfish hang; wet: a wader is moved a little along z, or else on along x, until it stands in water of that depth (a share of its size, -.17 if true; not a bird of the dry plains).
    A bird on the water is always moved so, until it floats where its kind may swim.
    It gives the animals back */
@@ -309,7 +309,7 @@ census.parade=(keys,x,z,o={})=>{ALL=[];const out=[];
   if(sw){let i=0;for(;i<=200;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(fits(d,x,t)){zz=t;break}}if(i>200)for(let j=0;j<=400;j++){const t=x+j*.1;if(fits(d,t,z)){x=t;break}}}
   if(wd&&o.wet&&d.hab!=='meadow'){const want=o.wet===true?-.17:o.wet,ok=(u,v)=>Math.abs((H(u,v)-SEA)/d.size-want)<.09;let i=0;
    for(;i<=120;i++){const t=z+(i%2?1:-1)*Math.ceil(i/2)*.1;if(ok(x,t)){zz=t;break}}if(i>120)for(let j=0;j<=300;j++){const t=x+j*.1;if(ok(t,z)){x=t;break}}}
-  const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,t:o.live?1:1e9,st:0,gz:o.graze?1:0,g:o.graze?1:0,walk:0,ph:1,x,z:zz,y:H(x,zz),tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
+  const a={s:o.s||1,sd:.37,r:.5,r2:.5,male:o.male!==false,h:o.h||0,t:o.live?1:1e9,st:0,gz:o.graze?1:0,g:o.graze?1:0,up:o.sit?1:0,walk:0,ph:1,x,z:zz,y:H(x,zz),tx:0,tz:0,sc:null,sn:UP,sx:1e9,sz:0,sv:1};
   if(wd||sw)a.g=0;
   if(o.walk){a.st=1;a.t=0;a.tx=x+Math.cos(a.h)*1e4;a.tz=zz+Math.sin(a.h)*1e4}
   ALL.push({d,g:{x,z:zz,rad:1,air:false,sp:{def:d},v:d.form==='quad'&&o.walk?o.v:0,h:a.h},list:[a],x,z:zz,rad:o.rad||1,t:1e9,y:null,show:1,pat:[]});out.push(a);x+=half+(o.gap||.6)}
