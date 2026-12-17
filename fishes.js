@@ -55,8 +55,8 @@ const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],t
  herring:{mx:.4,wd:.5,dor:[[.4,.52,.28,.01]],anal:[[.68,.78,.12,0]],tsp:.6,amp:.07},
  shark:{eye:.018,mx:.33,wd:.8,hd:'snout',dor:[[.33,.45,.8,.06],[.68,.73,.3,.02]],anal:[[.7,.74,.25,.02]],tail:'het',tl:.26,tw:.28,amp:.09,bp:1.4,h0:.08,kw:4,gill:1,pec:[.27,.2,0,'wing']},
  mola:{eye:.035,mx:.5,wd:.3,tl:.07,tail:'clavus',dor:[[.56,.7,.5,.07]],anal:[[.56,.7,.5,.07]],swing:1,amp:0,stride:.5,idle:.7,pec:[.36,.08,.6,'']},
- seal:{eye:.04,mx:.45,wd:1,hd:'seal',tail:'flip',tl:.16,tsp:.3,tw:.38,dor:[],anal:[],amp:.12,bp:2.5,kw:2.5,stride:.9,pec:[.24,.11,0,'flip']},
- sealion:{eye:.035,mx:.4,wd:.95,hd:'seal',tail:'flip',tl:.14,tsp:.25,tw:.35,dor:[],anal:[],row:1.3,amp:.025,bp:3,stride:1,pec:[.28,.24,1.3,'flip']},
+ seal:{eye:.04,mx:.4,wd:1,hd:'seal',tail:'flip',tl:.16,tsp:.3,tw:.38,dor:[],anal:[],amp:.12,bp:2.5,kw:2.5,stride:.9,pec:[.24,.11,0,'flip']},
+ sealion:{eye:.035,mx:.4,wd:.95,hd:'seal',muz:1,tail:'flip',tl:.14,tsp:.25,tw:.35,dor:[],anal:[],row:1.3,amp:.025,bp:3,stride:1,pec:[.28,.24,1.3,'flip']},
  whale:{eye:.01,plane:1,mx:.33,wd:.95,hd:'rostrum',tail:'fluke',tl:.13,tsp:1,tw:.35,dor:[[.66,.71,.18,.02]],anal:[],amp:.06,bp:2.5,h0:.03,kw:2.5,stride:1,pec:[.26,.12,0,'flip']},
  dolphin:{eye:.02,plane:1,mx:.38,wd:.9,hd:'melon',tail:'fluke',tl:.13,tsp:1,tw:.35,dor:[[.42,.55,.75,.07]],anal:[],amp:.07,bp:2.5,h0:.03,kw:2.5,stride:1,pec:[.27,.13,0,'flip']}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
@@ -261,7 +261,12 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.5
    ID=16;side(K(.27,.3,sg*wd*.4,.315,.0,sg*wd*.5,.26,-.33,sg*wd*.4,S*.014,dark,dark,1,.4,.006,n1*so),.29)}}
  else if(h==='flat'){ID=18;flat(K(-.01,.05,0,.06,.1,0,.2,.1,0,wd*1.15,ct,cu,0,.3,.006,nb*smooth(.25,.6,Math.abs(nw(0,1,0)))),.1);
   ID=19;side(K(-.008,-.1,-wd*.4,-.012,-.1,0,-.008,-.1,wd*.4,D*.06,mul(cs,.35),mul(cs,.35),1,.4,.006,n1*smooth(.5,.8,Math.abs(nw(1,0,0)))),0)}
- else if(h==='seal'){ID=18;side(K(-.02,.03,0,.07,.08,0,.2,.06,0,D*.8,cs,cu,2,.3,.002,nb),.06);ID=19;side(K(-.035,-.02,0,-.02,-.03,0,.01,-.03,0,D*.32,mix3(cs,cb,.4),cs,3,.3,.004,nb),0)}
+ else if(h==='seal'){/* a seal's: round, with no neck: a mass that runs into the body, the short muzzle low on it and the dark nose; a sea lion's (muz) long and pointed, a dog's */
+  const mz=B.muz,un=mz?-.058:-.04;
+  ID=18;side(K(-.012,.02,0,.08,.07,0,.27,.04,0,D*(mz?.62:.72),cs,cu,2,.3,.002,nb),.08);
+  if(mz){ID=19;side(K(.04,-.02,0,-.01,-.04,0,-.055,-.05,0,D*.34,mix3(cs,cb,.3),cs,1,.3,.004,nb),0)}
+  else{ID=19;side(K(-.032,-.04,0,-.012,-.05,0,.02,-.05,0,D*.32,mix3(cs,cb,.4),cs,3,.3,.004,nb),0)}
+  ID=17;side(K(un-.006,-.035,0,un,-.04,0,un+.006,-.045,0,D*.11,dark,dark,3,.3,.006,n1),0)}
 }
 /* A FIN on the back (up 1) or the belly (-1): [from, to, height, how far back its tip lies]. A tall one is a stroke from its base up to its tip,
    broad at the base; a long low one lies along the back. A sunfish's beat from side to side with the tail's clock */
