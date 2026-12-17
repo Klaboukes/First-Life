@@ -21,7 +21,7 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    up); bow: how far the neck is bent out when it is shorter than its length (a swan's S); kink: how far each half of it bends besides;
    hl, hd: the head's length and depth; bk, bkw: the bill's length and its depth at the base; bill: its form; face: which way the head
    points (0 level, less: down); pace: how fast it paddles (times the root of its size, in m/s: the pace the real one swims at when it goes somewhere, a mallard 0.5 m/s, a swan 0.7, a loon 0.7); turn: how fast it may turn at that pace (rad/s);
-   feed: how it feeds (upend: tips up, the tail in the air; dabble: the bill on the surface; dive: goes under; scoop: a pelican's bill and
+   chase: under water it chases fish (else it feeds on the bottom); feed: how it feeds (upend: tips up, the tail in the air; dabble: the bill on the surface; dive: goes under; scoop: a pelican's bill and
    pouch through the water); nod: how far the head goes to and fro with each stroke of the feet (a coot) */
 const BASE={bl:.6,bh:.17,bw:.13,stern:.45,tl:.08,tup:.35,nbf:.34,nbu:.6,nl:.13,nw:.13,nt:.11,up:[.07,.15],rest:[.03,.08],bow:.1,kink:.03,
  hl:.14,hd:.11,bk:.11,bkw:.035,bill:'duck',face:-.12,pace:.65,turn:.7,feed:'upend',nod:0};
@@ -30,8 +30,8 @@ const BUILD={dabbler:{},
  goose:{bl:.56,bh:.19,bw:.12,stern:.5,tl:.07,tup:.35,nbf:.38,nbu:.6,nl:.3,nw:.065,nt:.045,up:[.05,.28],rest:[.02,.14],bow:.25,kink:.05,hl:.09,hd:.06,bk:.07,bkw:.03,bill:'goose',face:-.15,pace:.64,feed:'dabble'},
  diver:{bl:.62,bh:.13,bw:.15,stern:-.1,tl:.07,tup:.05,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.13],rest:[.02,.07],bow:0,kink:0,hl:.15,hd:.12,bk:.09,bkw:.04,face:-.08,pace:.72,feed:'dive'},
  eider:{bl:.64,bh:.15,bw:.16,stern:.15,tl:.06,tup:.2,nbf:.34,nl:.11,nw:.13,nt:.11,up:[.06,.12],rest:[.02,.07],bow:0,kink:0,hl:.16,hd:.09,bk:.1,bkw:.045,bill:'wedge',face:-.22,pace:.78,feed:'dive'},
- loon:{bl:.7,bh:.09,bw:.12,stern:-.2,tl:.03,tup:0,nbf:.36,nbu:.5,nl:.16,nw:.095,nt:.07,up:[.08,.12],rest:[.04,.07],bow:.1,kink:.02,hl:.12,hd:.068,bk:.12,bkw:.025,bill:'dagger',face:-.02,pace:.8,turn:.55,feed:'dive'},
- grebe:{bl:.5,bh:.13,bw:.13,stern:.25,tl:0,tup:0,nbf:.38,nbu:.6,nl:.3,nw:.045,nt:.035,up:[.04,.3],rest:[0,.13],bow:.15,kink:.05,hl:.1,hd:.055,bk:.11,bkw:.02,bill:'dagger',face:-.05,pace:.8,feed:'dive'},
+ loon:{bl:.7,bh:.09,bw:.12,stern:-.2,tl:.03,tup:0,nbf:.36,nbu:.5,nl:.16,nw:.095,nt:.07,up:[.08,.12],rest:[.04,.07],bow:.1,kink:.02,hl:.12,hd:.068,bk:.12,bkw:.025,bill:'dagger',face:-.02,pace:.8,turn:.55,feed:'dive',chase:1},
+ grebe:{bl:.5,bh:.13,bw:.13,stern:.25,tl:0,tup:0,nbf:.38,nbu:.6,nl:.3,nw:.045,nt:.035,up:[.04,.3],rest:[0,.13],bow:.15,kink:.05,hl:.1,hd:.055,bk:.11,bkw:.02,bill:'dagger',face:-.05,pace:.8,feed:'dive',chase:1},
  coot:{bl:.62,bh:.2,bw:.14,stern:.45,tl:.04,tup:.3,nbf:.36,nbu:.6,nl:.13,nw:.11,nt:.09,up:[.06,.14],rest:[.03,.09],bow:.1,kink:.02,hl:.13,hd:.09,bk:.07,bkw:.035,bill:'coot',face:-.1,pace:.7,feed:'dive',nod:.5},
  pelican:{bl:.5,bh:.2,bw:.14,stern:.3,tl:.05,tup:.2,nbf:.36,nbu:.6,nl:.24,nw:.085,nt:.065,up:[.0,.17],rest:[-.05,.12],bow:.6,kink:.06,hl:.07,hd:.055,bk:.3,bkw:.05,bill:'pouch',face:-.38,pace:.52,turn:.5,feed:'scoop'}};
 /* which frame a kind is built on, by its genus; and what a genus has besides */
@@ -111,8 +111,9 @@ export function paddle(G,a,d,dt,fits,time){const T=d.size*a.s,B=frame(d);if(a.tr
   /* time to move on: once the head is up and it is on the surface */
   if(a.t<=0&&a.g<.1&&a.dv<.02&&a.dvt===0){a.fm=null;a.gt=0;if(pick(G,a,d,B,T,fits,a.blk?1:0))a.blk=0;else a.t=3}}
  if(a.st===3){
-  /* under water: it swims on, unseen and faster than it paddles (a diving duck 0.7 m/s, a loon 1.1), and then comes up */
-  want=vn*1.5;kt=Math.sin(time*.2+a.ph*3)*.5*kmax;
+  /* under water, unseen: a loon and a grebe chase fish, faster than they paddle (a loon 1.1 m/s), and come up some way on; a diving duck, an eider and a coot go down to the
+     bottom and come up near where they went under */
+  want=vn*(B.chase?1.5:.22);kt=Math.sin(time*.2+a.ph*3)*.5*kmax;
   if((a.lk-=dt)<=0){a.lk=.4;const q=2.4/kmax+a.v*2;if(!fits(d,a.x+Math.cos(a.h)*q,a.z+Math.sin(a.h)*q))a.kk=Math.min(a.kk,0)}
   a.kk-=dt;if(a.kk<=0){a.st=0;a.dvt=0;a.kk=3+rnd()*6;ring(a.x,a.z,B.bw*T)}}
  /* eased in two steps, so that not even the change of speed or of turn jumps */
