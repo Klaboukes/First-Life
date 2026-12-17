@@ -49,7 +49,8 @@ const BASE={bb:.13,bf:.07,bd:.05,bw:.045,nl:.04,na:0,nw:.035,tuck:0,hl:.05,hd:.0
 const BUILD={small:{c0:.2,c1:.18,c2:.06,af:.15,hb:.32,tl:.13,amp:.55,fq:3},
  goose:{bb:.14,bf:.11,bd:.06,bw:.055,nl:.13,na:.04,nw:.03,hl:.055,hd:.035,bk:.035,bkw:.016,bill:'goose',tl:.06,tw:.04,rw:.05,c0:.19,c1:.17,c2:.05,af:.1,hb:.3,
   hold:[.02,-.04],mid:0,amp:.45,hamp:.28,fold:.35,fq:5},
- gull:{bb:.12,bf:.08,bd:.05,bw:.045,nl:.03,hl:.05,hd:.035,bk:.035,bkw:.011,tl:.09,tw:.05,rw:.035,ar:.45,c0:.15,c1:.13,c2:.035,af:.3,hb:.55,
+ /* a large gull: a heavy body, a stout bill, long wings bent at the wrist, the hand swept back to a point; a hooded gull (GEN) is slighter, its wings narrower and more bent, its bill thin */
+ gull:{bb:.12,bf:.085,bd:.055,bw:.05,nl:.03,nw:.04,hl:.055,hd:.04,bk:.04,bkw:.015,tl:.095,tw:.05,rw:.035,ar:.45,c0:.16,c1:.14,c2:.035,af:.3,hb:.55,
   hold:[.13,-.2],mid:.1,amp:.45,hamp:.3,lag:.12,fold:.5,fq:3.2,mode:'flap',gl:.5,fg:.7},
  tern:{bb:.1,bf:.07,bd:.035,bw:.035,nl:.03,hl:.045,hd:.03,bk:.045,bkw:.009,bc:.1,tl:.16,tw:.06,tail:'fork',rw:.03,ar:.42,c0:.12,c1:.11,c2:.02,af:.3,hb:.65,
   hold:[.1,-.16],mid:.12,amp:.65,hamp:.3,lag:.12,fold:.5,fq:3.6,mode:'flap',gl:.3,fg:.9},
@@ -76,7 +77,9 @@ const BUILD={small:{c0:.2,c1:.18,c2:.06,af:.15,hb:.32,tl:.13,amp:.55,fq:3},
  pelican:{bb:.12,bf:.08,bd:.06,bw:.06,tuck:1,nl:.04,na:.5,nw:.045,hl:.05,hd:.035,bk:.16,bkw:.025,bill:'pouch',tl:.06,tw:.05,c0:.23,c1:.22,c2:.13,fing:4,fl:.035,af:.04,hb:.08,
   hold:[.02,-.03],mid:.04,amp:.38,fq:4,mode:'flap',gl:.6,fg:.3,form:'line'},
  cormorant:{bb:.12,bf:.09,nl:.13,na:.08,nw:.025,hl:.05,hd:.03,bk:.04,bkw:.01,bill:'hook',tl:.14,tw:.05,tail:'wedge',c0:.18,c1:.17,c2:.06,af:.1,hb:.25,amp:.45,fq:5.4},
- corvid:{c0:.21,c1:.21,c2:.1,fing:5,fl:.05,af:.06,hb:.15,tl:.15,tw:.06,bk:.04,bkw:.016,bill:'heavy',amp:.5,fq:3.9},
+ /* a crow: broad wings held straight out, the tip blunt with its long feathers spread, the head and its heavy bill well before the wing, a long round tail. All that a gull is not */
+ corvid:{bb:.14,bf:.08,bd:.055,bw:.05,nl:.05,nw:.04,hl:.06,hd:.042,bk:.045,bkw:.018,bill:'heavy',tl:.17,tw:.05,tail:'fan',rw:.045,ar:.44,c0:.22,c1:.23,c2:.13,fing:5,fl:.055,af:.04,hb:.08,
+  hold:[.03,-.03],amp:.5,hamp:.25,fq:3.9},
  owl:{bb:.12,bf:.08,bd:.07,bw:.07,nl:0,hl:.07,hd:.07,bk:.015,bkw:.015,bill:'hook',tl:.11,tw:.07,c0:.25,c1:.26,c2:.15,fing:4,fl:.035,af:.04,hb:.12,
   hold:[.02,-.02],amp:.5,fq:3.5,mode:'flap',gl:.4,fg:.3},
  skua:{bb:.11,bd:.045,bw:.045,bk:.025,bill:'hook',tl:.12,tw:.04,tail:'pins',pin:.22,c0:.15,c1:.14,c2:.03,af:.2,hb:.5,hold:[.04,-.06],amp:.4,fq:4.1,mode:'flap',gl:.5,fg:.5},
@@ -106,9 +109,11 @@ const GEN={Ciconia:{nl:.15,mode:'soar',gl:.95,fg:.12},
  Terathopius:{tl:.04,tw:.06,tail:'square',hold:[.24,.02],rock:.15,c0:.24,c1:.25,c2:.12,fing:4,fl:.05,af:.12,hb:.3,nl:.03,hd:.045},
  Parabuteo:{tl:.2,tw:.07,tail:'square',hold:[.04,0]},
  Haliastur:{tail:'fan',tl:.15},
- Chroicocephalus:{bk:.028},Leucophaeus:{bk:.028},
+ Chroicocephalus:{bd:.042,bw:.04,hl:.045,hd:.032,bk:.03,bkw:.009,c0:.13,c1:.115,c2:.025,af:.33,hb:.64,ar:.42,tl:.1,tw:.045,hold:[.1,-.17],fq:3.4},
+ Leucophaeus:{bd:.042,bw:.04,hl:.045,hd:.032,bk:.03,bkw:.009,c0:.13,c1:.115,c2:.025,af:.33,hb:.64,ar:.42,tl:.1,tw:.045,hold:[.1,-.17],fq:3.4},
  Gygis:{tail:'fork',tl:.12},Anous:{tail:'wedge',tl:.14,tw:.04},
- Pyrrhocorax:{bk:.03,bkw:.01,tl:.13}};
+ /* a chough: the wing broadest at the wrist, its tip deeply fingered, a small head with a thin bill; it sails and tumbles more than a crow */
+ Pyrrhocorax:{bk:.03,bkw:.01,bc:.15,bill:'spear',hl:.05,hd:.036,nl:.035,tl:.15,tw:.055,c0:.2,c1:.25,c2:.15,fing:6,fl:.07,af:.07,hb:.12,hold:[.06,-.02]}};
 function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'small',B={...BASE,...BUILD[kind],...(GEN[g]||{}),kind,genus:g};
  /* what one kind has of its own (a raven's wedge of a tail) */
  if(d.fr)Object.assign(B,d.fr);
