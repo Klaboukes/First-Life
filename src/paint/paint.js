@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import {WS,HN,RG,RS,NR,HALF,AH,TAU,SEA,clamp,lerp,smooth,mix3,mul,mkRng,vn,fbm,groundAt,woodAt,fieldAt,LAYOUTS} from '../world/world.js';
 import {NF,layer,put,lie,more,U,commonGLSL,strokeMesh,strokeMat,plainMat,weather,FINE,fine} from './brush.js';
+import {paintPeaks} from './peaks.js';
 
 export const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 export const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -139,7 +140,7 @@ export function nrm(x,z){const e=1.6,dx=H(x-e,z)-H(x+e,z),dz=H(x,z-e)-H(x,z+e),l
    water and under it, snow in winter. FIELDS: the low plants that colour the ground where they stand in numbers (flora.js plants them there) */
 export let FIELDS=[];
 const SNOW=[.92,.92,.97],BEDC=[.1,.15,.2];
-let CANOPY=[.06,.12,.05];   /* the woods seen from far off, as one tone: what this world's trees have for leaves */
+export let CANOPY=[.06,.12,.05];   /* the woods seen from far off, as one tone: what this world's trees have for leaves */
 export const colOf=d=>d.col&&!Array.isArray(d.col)?(d.col[W.season]||d.col.all):d.col;
 export function fieldMask(f,x,z,e){if(e<1.1)return 0;const B=W.biomeDef;
  return smooth(f.th,f.th+.07,fieldAt(W,x,z,f.k))*smooth(1.1,2.4,e)*(1-.85*smooth(B.woodAt-.02,B.woodAt+.1,woodAt(W,x,z))*Math.min(1,B.cover*1.2))}
@@ -291,8 +292,8 @@ hang(new THREE.Mesh(new THREE.SphereGeometry(6000,48,24),plainMat(COMMON,
 const skyM=hang(strokeMesh(SKY,strokeMat(COMMON,['SKY'],{blend:true,depthTest:false,minPx:3}),6),1);
 const farM=hang(strokeMesh(FARL,strokeMat(COMMON,['WORLD','FAR'],{blend:true,depthTest:false,minPx:3}),4),2);
 /* far ranges: rows of broad strokes that run along the skyline, the crest first and the foot in the haze last, hardly more than a
-   breath of colour. Each world has its own, some none at all. */
-function paintFar(){const R=mkRng(W.seed*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;
+   breath of colour. Each world has its own, some none at all. Where a world has real mountains round it (W.peaks) those stand there instead. */
+function paintFar(){const R=mkRng(W.seed*17+3),rr=(a,b)=>a+(b-a)*R();FARL.n=0;if(W.peaks){paintPeaks(FARL,W);farM.sync();return}
  for(let q=0;q<W.far;q++){const g={az:SUNAZ+rr(-3.1,3.1),wd:rr(.3,.9),d:rr(1700,3200),h:rr(90,220)*W.farH},n=Math.max(5,Math.round(g.wd*24));
   const hf=f=>f<=0||f>=1?0:g.h*Math.pow(Math.sin(Math.PI*f),.7)*(.45+.8*fbm((g.az+(f-.5)*g.wd)*9+g.d,3,3));
   let da=SUNAZ-g.az;da-=Math.round(da/TAU)*TAU;const sg=da<0?1:-1;

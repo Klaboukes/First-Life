@@ -482,6 +482,8 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
  W.treeH=0;for(const f of W.flora)if(!f.def.small&&!f.def.solo)W.treeH=Math.max(W.treeH,f.def.h[1]*.9);
  plant(W,R);
+ /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there are no trees and the snow stays. Dice of their own */
+ W.peaks=null;if(B.peaks&&L.out===1&&lay!=='valley'){const Q=mkRng(seed*6151+41);W.peaks={x:Q()*900,z:Q()*900,h:lerp(470,640,Q()),tree:lerp(105,140,Q()),snow:lerp(330,390,Q())-(W.season==='summer'?0:90)}}
  animals(W,R);begin(W);dips(W,opt.view==='low'||opt.view==='high'?opt.view:mkRng(seed*4271+23)()<DIP.low?'low':'high');skyOf(W,opt.sky);
  W.title=B.titles&&B.titles[lay]||B.title;W.sub=[S.name||W.season,hour(W)].join(', ');W.where=B.where;
  return W}

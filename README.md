@@ -156,7 +156,8 @@ A world also has a shape, and a region has the shapes that suit it:
 | valley | A valley floor with mountains standing round it, snow on the tops |
 | reef, bank | Under water: coral heads on a sandy floor, or a rise of the sea floor |
 
-In all but the first row the land goes on past what the eye visits, to the horizon.
+In all but the first row the land goes on past what the eye visits, to the horizon. In the Alps a chain of mountains stands there,
+far behind the pastures and the rivers of the foothills.
 
 ## The files
 
@@ -172,6 +173,7 @@ In all but the first row the land goes on past what the eye visits, to the horiz
 | `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
+| `src/paint/peaks.js` | The mountains far off round the gentle land of the Alps |
 | `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |
 | `src/plants/trees.js` | The trees with a crown (broadleaf trees and birches, pines, spruces and firs, umbrella thorns, the baobab): the frame of each genus, how its trunk divides, where its crown carries its mass and how its leaf hangs, and how it is painted as masses of leaf on limbs |
 | `src/plants/shrubs.js` | The plants that carry no crown on a trunk (palms, bamboo, cacti, cypresses and the boojum, the ocotillo, shrubs): the frame of each genus, a palm's stems and fronds, a cactus's arms, branches or pads, a shrub by its habit, and how each is painted with the hand of `trees.js` |

@@ -721,7 +721,7 @@ for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frig
 /* PARTS OF THE EARTH. seasons: how often each is drawn; season: what a season changes (its name, the colours of the ground, snow,
    the looks of the light it favours). layouts: the shapes its worlds can have (world.js has them), titles: what such a world is called.
    hill: how high the land rises, from and to. cover: how thick the woods are, woodAt: how much of the land they take (lower: more).
-   far: how many ranges stand on the horizon. treeN, shrubN, flowerN, faunaN: how many kinds one world takes, from and to.
+   far: how many ranges stand on the horizon. peaks: real mountains stand round it far off instead (peaks.js), but where the sea is in the way. treeN, shrubN, flowerN, faunaN: how many kinds one world takes, from and to.
    under: a part of the sea, seen from below the surface: how far above the floor the surface lies, and how fast the light goes out.
    sky: its weather: how much more or less often than elsewhere each kind of sky comes (SKIES in world.js: noon, grey, mist, rain, storm, snow, night ...;
    0 for never), for the region and again for a season. sunTop: the highest the sun stands there, in degrees. */
@@ -811,7 +811,7 @@ export const BIOMES={
   fauna:['bison','pronghorn','elk','baldeagle','sandhill','canadagoose','trumpeter','coyote','mallard','whitetail','muledeer','swiftfox','wolf','moose','blackbear','redtail','swainson','goldeneagle','ampelican','greatblue','avocet','snowgoose','whooping','redwing','franklin','teal','pintail','turkeyvulture','sandhillflight'],faunaN:[8,12]},
  alpine:{title:'Alpine valley',where:'the Alps',seasons:{spring:2,summer:3,autumn:2.5,winter:1.2},
   season:{spring:{name:'spring',ground:{grassA:G(.22,.4,.09),grassB:G(.32,.42,.12)},away:['griffon']},summer:{name:'summer'},autumn:{name:'autumn',ground:{grassA:G(.4,.36,.1),grassB:G(.5,.36,.1)}},winter:{name:'winter',snow:1,sky:{noon:0,snow:1.2},looks:{silver:2,rose:2,azure:1},away:['marmot','brownbear','griffon']}},
-  layouts:{valley:3,hills:.8,river:.5},titles:{hills:'Alpine pasture',river:'River in the foothills'},
+  peaks:1,layouts:{valley:3,hills:.8,river:.5},titles:{hills:'Alpine pasture',river:'River in the foothills'},
   hill:[8,16],looks:{golden:1.2,rose:1.3,silver:1.4,azure:1.6,jade:.8,ember:.6},sky:{mist:1.5,noon:1.2,grey:.8},
   ground:{sand:G(.56,.52,.44),rock:G(.36,.35,.35),rock2:G(.5,.48,.46),grassA:G(.18,.34,.08),grassB:G(.28,.36,.1)},far:[2,5],cover:.9,woodAt:.47,boulders:70,
   trees:['spruce','eularch','arolla','silverfir','beech','sycamore','rowan','birch','greyalder'],treeN:[4,7],shrubs:['mugo','greenalder','alpenrose','juniper'],
