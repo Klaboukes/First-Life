@@ -259,26 +259,28 @@ export function flier(Ly,Lf2,op,bt,a,d,time){const B=frame(d),S=d.span*(a.s||1),
   ID=2+k*20;{at(W0,CA,c0,.4,Q0);at(W1,CA,c1,.42,Q1);at(W2,CB,c2,.3,Q2);const i=K3(Q0,Q1,Q2,(c0+c1)*.42,cw,P.tip?ct:cw,1,.25,lk,Math.max(fo,.02));lay(i,NA)}
   if(nb<=0)continue;
   /* the arm: its long feathers from the body out to a little past the wrist, and over their front half the coverts (the lining below).
-     A broad wing is painted in bands along it, side by side, so that no stroke is wider than half its length */
+     A broad wing is painted in bands along it, side by side, so that no stroke is wider than half its length. The bands are as broad at the wrist as at the body (they were flicks that
+     ended in a point there: a wing pinched in two at the wrist, seen wherever the bird is too small for its long feathers) */
   const ex=LA*.07,rw=B.rw*S,ca=(c0+c1)*.5;
   {const m=Math.min(3,Math.ceil(ca/(LA*.6)));for(let j=0;j<m;j++){const q=(j+.5)/m;ID=3+k*20+j;
     at(W0,CA,c0,q,Q0);Q0[0]-=DA[0]*rw;Q0[1]-=DA[1]*rw;Q0[2]-=DA[2]*rw;at(W1,CA,c1,q,Q2);Q2[0]+=DA[0]*ex;Q2[1]+=DA[1]*ex;Q2[2]+=DA[2]*ex;mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,ca/m*1.3,cb,mul(cb,.96),1,.2,lk,nb);lay(i,NA)}
+    const i=K3(Q0,Q1,Q2,ca/m*1.3,cb,mul(cb,.96),0,.2,lk,nb);lay(i,NA)}
    const m2=Math.min(2,Math.ceil(ca*.45/(LA*.6)));for(let j=0;j<m2;j++){const q=.06+.4*(j+.5)/m2;ID=6+k*20+j;
     at(W0,CA,c0,q,Q0);at(W1,CA,c1,q,Q2);Q2[0]+=DA[0]*ex*.5;Q2[1]+=DA[1]*ex*.5;Q2[2]+=DA[2]*ex*.5;mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,ca*.46/m2*1.25,cf,mul(cf,1.04),m2>1?1:2,.2,lk+.008,nb);lay(i,NA)}}
-  /* the hand: pointed, or blunt with its long feathers spread like fingers at the end; in bands too where it is broad */
+    const i=K3(Q0,Q1,Q2,ca*.46/m2*1.25,cf,mul(cf,1.04),m2>1?0:1,.2,lk+.008,nb);lay(i,NA)}}
+  /* the hand: pointed; or blunt with its long feathers spread like fingers at the end, in bands where it is broad; or round (a lapwing's, a quelea's): one round dab */
   const fg=B.fing,blunt=fg>0||B.c2>.06,he=fg>0?.72:1,LH=Math.hypot(W2[0]-W1[0],W2[1]-W1[1],W2[2]-W1[2]),chh=lerp(c1,c2,he*.5);
-  {const m=blunt?Math.min(3,Math.ceil(chh/(LH*he*.6))):1,tipped=P.tip&&!fg;mid(W1,W2,Q3,he);const che=lerp(c1,c2,he);
+  {const round=blunt&&!fg,m=blunt&&fg>0?Math.min(3,Math.ceil(chh/(LH*he*.6))):1,tipped=P.tip&&!fg;mid(W1,W2,Q3,he);const che=lerp(c1,c2,he);
    for(let j=0;j<m;j++){const q=m>1?(j+.5)/m:.45;ID=8+k*20+j;at(W1,CB,c1,q,Q0);Q0[0]-=DH[0]*ex*1.5;Q0[1]-=DH[1]*ex*1.5;Q0[2]-=DH[2]*ex*1.5;at(Q3,CB,che,m>1?q:.4,Q2);mid(Q0,Q2,Q1);
-    const i=K3(Q0,Q1,Q2,m>1?chh/m*1.35:c1*1.02,ch,tipped?mix3(ch,ct,.3):ch,1,.2,lk+.002,nb);lay(i,NH)}}
-  /* NEAR BY: the long feathers, each from the front edge of the wing back to its own tip, side by side along the arm and the hand, so
-     that the back edge of the wing is the row of their tips; those of the hand fan out a little toward the tip */
-  if(n1>0){const fw=(J0,J1,c,dir,cA,cB,from,to,col,lift,fan)=>{const L=Math.hypot(J1[0]-J0[0],J1[1]-J0[1],J1[2]-J0[2]),w=(cA+cB)*.5*.3,m=Math.min(7,Math.max(2,Math.ceil(L/(w*.8))));
+    const i=K3(Q0,Q1,Q2,m>1?chh/m*1.35:round?(c1+c2)*.56:c1*1.02,ch,tipped?mix3(ch,ct,.3):ch,round?3:1,.2,lk+.002,nb);lay(i,NH)}}
+  /* NEAR BY: the long feathers, each from the middle of the wing back to its own tip, side by side along the arm and the hand. Each is a flat stroke as broad as one and a half of
+     the step to the next, so that they overlap and the back edge of the wing is one line, a little scalloped (they were flicks, each ending in a point: a row of teeth); those of the
+     hand fan out a little toward the tip. Not on the small birds: their wing is its bands alone, a clean outline */
+  if(n1>0&&!B.small){const fw=(J0,J1,c,dir,cA,cB,from,to,col,lift,fan)=>{const L=Math.hypot(J1[0]-J0[0],J1[1]-J0[1],J1[2]-J0[2]),w=(cA+cB)*.5*.3,m=Math.min(7,Math.max(2,Math.ceil(L/(w*.8))));
      for(let j=0;j<m;j++){const t=from+(to-from)*(j+.5)/m,cc=lerp(cA,cB,t),f=fan*t;mid(J0,J1,Q3,t);
       const gx=c[0]+dir[0]*f,gy=c[1]+dir[1]*f,gz=c[2]+dir[2]*f,gl=Math.hypot(gx,gy,gz);at(Q3,c,cc,.42,Q0);
       Q2[0]=Q0[0]+gx/gl*cc*.62;Q2[1]=Q0[1]+gy/gl*cc*.62;Q2[2]=Q0[2]+gz/gl*cc*.62;mid(Q0,Q2,Q1);
-      const i=K3(Q0,Q1,Q2,Math.min(w,cc*.4)*1.2,col,mul(col,.93),1,.2,lift,n1);lay(i,c===CA?NA:NH)}};
+      const i=K3(Q0,Q1,Q2,Math.max(L/m*1.55,Math.min(w,cc*.4)*1.2),j%2?col:mul(col,.95),mul(col,.92),0,.2,lift,n1);lay(i,c===CA?NA:NH)}};
    ID=100+k*20;Q0[0]=W1[0]+DA[0]*ex;Q0[1]=W1[1]+DA[1]*ex;Q0[2]=W1[2]+DA[2]*ex;const wx=[Q0[0],Q0[1],Q0[2]];
    fw(W0,wx,CA,DA,c0,c1,.1,1,cb,lk+.004,0);
    const tp=fg>0?mid(W1,W2,[0,0,0],he):[W2[0],W2[1],W2[2]];

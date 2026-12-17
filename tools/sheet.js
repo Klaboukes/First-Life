@@ -5,7 +5,8 @@
 //   await S.strip('hare-walk','brownhare',x,z,{n:8,v:.6})              one kind walking on, n frames across one stride, from the side
 //   await S.poses('lynx-poses','lynx',x,z)                             one kind: head up, grazing, from above, from behind, at a walk
 // Each kind stands alone when it is taken, so that no neighbour is in its picture; px is the height at its shoulder on a screen 768 high, through the long lens (8 degrees). The sheet is
-// written by the server (tools/serve.py) as <name>.jpg outside the repo; the call gives the path back. o: h (which way they face), up (how steeply the eye looks down, radians: .17),
+// written by the server (tools/serve.py) as <name>.jpg outside the repo; the call gives the path back. A bird on the water is px long; one in the air px from tip to tip, and its large picture is
+// from below (its outline), its wings level. o: h (which way they face), up (how steeply the eye looks down, radians: .17),
 // graze, sit (it sits up, if its kind does: give sec 5, it takes that long), px (250: the large pictures), hi (the eye aims that much of its height higher), male, lens, sec (how long each stands
 // before it is taken: 1.5), kinds (o.kinds[key] = options for that kind alone). poses with sit: the last picture is of it sitting up, not with its head down.
 import {SEA} from '/world.js';
@@ -28,14 +29,23 @@ async function send(c,name){const blob=await new Promise(r=>c.toBlob(r,'image/jp
 const one=(k,x,z,o)=>{const q={...o,...((o.kinds||{})[k]||{})},a=PW.census.parade([k],x,z,{h:q.h||0,graze:q.graze,sit:q.sit,male:q.male,walk:q.walk,v:q.v,wet:q.wet,up:q.alt,s:q.s})[0];
  /* a bird on the water takes its first stroke before it can be told what to do: to feed, or (walk) to paddle straight on */
  if(a.g!==undefined&&(q.feed||q.walk)){PW.run(.1,15);if(a.tr!==undefined){if(q.feed){a.fm=q.feed;a.kk=0;a.gt=0}else{a.st=1;a.t=0;a.tx=a.x+Math.cos(a.h)*1e4;a.tz=a.z+Math.sin(a.h)*1e4}}}
- PW.run(q.walk?4:(q.sec||1.5),15);return a};
+ PW.run(q.walk?4:(q.sec||1.5),15);
+ /* a bird in the air is taken with its wings level, in the middle of the stroke down (beat: where in the beat, 0 the top), or its outline changes from picture to picture */
+ if(a.cl!==undefined&&a.am!==undefined&&!q.walk){const want=q.beat===undefined?.3:q.beat;for(let i=0;i<400;i++){const p=a.cl-Math.floor(a.cl);if(Math.abs(p-want)<.03)break;PW.run(1/240,240)}}
+ return a};
 export async function sheet(name,keys,x,z,o={}){const lens=o.lens||8,W1=660,W2=320,W3=250,RH=400,c=document.createElement('canvas'),F=await import('/nature.js');
  c.width=W1+W2+W3;c.height=RH*keys.length;const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);
- keys.forEach((k,i)=>{const d=F.FAUNA[k];if(!d)return;const a=one(k,x,z,o),Y=i*RH,q={...o,...((o.kinds||{})[k]||{})},air=d.form==='flock'||d.form==='soar';
-  /* a bird in the air is seen from a little below, and its fifth picture is from under it: its outline */
-  const up=q.up===undefined?(air?-.3:.17):q.up,hi=q.hi!==undefined?q.hi:q.sit?.3:0,px=q.px||250;aim(a,d,Math.PI/2,up,px,lens,hi);take(g,0,Y,W1,RH);aim(a,d,0,up,px,lens,hi);take(g,W1,Y,W2,RH);
-  aim(a,d,Math.PI/2,up,60,lens,hi);take(g,W1+W2,Y,W3,110);aim(a,d,0,up,60,lens,hi);take(g,W1+W2,Y+110,W3,110);aim(a,d,air?Math.PI/2:Math.PI/4,air?-1.25:up,120,lens,hi);take(g,W1+W2,Y+220,W3,180);
-  label(g,d.name+' ('+d.latin+'), '+(d.size||d.span)+' m'+(q.male===false?' · female':'')+(q.note?' · '+q.note:''),6,Y+6,1);label(g,'side '+px+' px',6,Y+RH-22);label(g,'front '+px,W1+6,Y+RH-22);label(g,'side 60',W1+W2+6,Y+4);label(g,'front 60',W1+W2+6,Y+114);label(g,air?'from below at 120':'3/4 at 120',W1+W2+6,Y+224);
+ keys.forEach((k,i)=>{const d=F.FAUNA[k];if(!d)return;const q={...o,...((o.kinds||{})[k]||{})},air=d.form==='flock'||d.form==='soar',Y=i*RH;
+  /* a bird in the air holds so high that the eye under it, where it is 60 px wide, is over the ground still */
+  const a=one(k,x,z,air&&q.alt===undefined?{...o,alt:Math.max(20,d.span*768/(120*TAN(lens))*.96+6)}:o);
+  const up=q.up===undefined?(air?-.3:.17):q.up,hi=q.hi!==undefined?q.hi:q.sit?.3:0,px=q.px||250,name=d.name+' ('+d.latin+'), '+(d.size||d.span)+' m'+(q.male===false?' · female':'')+(q.note?' · '+q.note:'');
+  /* a bird in the air is known by its outline from below: that is its large picture (px from tip to tip), then from the side, a little from below; small: both at 60 px, and from before at 120 */
+  if(air){const B=-1.25;aim(a,d,Math.PI/2,B,px,lens,hi);take(g,0,Y,W1,RH);aim(a,d,Math.PI/2,up,px,lens,hi);take(g,W1,Y,W2,RH);
+   aim(a,d,Math.PI/2,B,60,lens,hi);take(g,W1+W2,Y,W3,110);aim(a,d,Math.PI/2,up,60,lens,hi);take(g,W1+W2,Y+110,W3,110);aim(a,d,0,up,120,lens,hi);take(g,W1+W2,Y+220,W3,180);
+   label(g,name,6,Y+6,1);label(g,'from below '+px+' px',6,Y+RH-22);label(g,'side '+px,W1+6,Y+RH-22);label(g,'below 60',W1+W2+6,Y+4);label(g,'side 60',W1+W2+6,Y+114);label(g,'from before at 120',W1+W2+6,Y+224);g.strokeStyle='#000';g.strokeRect(0,Y,c.width,RH);return}
+  aim(a,d,Math.PI/2,up,px,lens,hi);take(g,0,Y,W1,RH);aim(a,d,0,up,px,lens,hi);take(g,W1,Y,W2,RH);
+  aim(a,d,Math.PI/2,up,60,lens,hi);take(g,W1+W2,Y,W3,110);aim(a,d,0,up,60,lens,hi);take(g,W1+W2,Y+110,W3,110);aim(a,d,Math.PI/4,up,120,lens,hi);take(g,W1+W2,Y+220,W3,180);
+  label(g,name,6,Y+6,1);label(g,'side '+px+' px',6,Y+RH-22);label(g,'front '+px,W1+6,Y+RH-22);label(g,'side 60',W1+W2+6,Y+4);label(g,'front 60',W1+W2+6,Y+114);label(g,'3/4 at 120',W1+W2+6,Y+224);
   g.strokeStyle='#000';g.strokeRect(0,Y,c.width,RH)});
  return send(c,name)}
 /* one kind walking on (o.v m/s, else its own pace by amble), n frames spread over o.span seconds (else one stride at its pace), from the side at px (200) */
@@ -48,3 +58,14 @@ export async function poses(name,k,x,z,o={}){const F=await import('/nature.js'),
  const V=[['side',Math.PI/2,.12,0],['three quarters',Math.PI/4,.17,0],['from before',0,.12,0],['from above',Math.PI/2,.8,0],['from behind',Math.PI*.8,.17,0],o.sit?['sits up',Math.PI/2,.12,0,1]:['head down',Math.PI/2,.12,1]];
  V.forEach((v,i)=>{const a=one(k,x,z,{...o,graze:v[3],sit:v[4],sec:v[4]?5:o.sec});aim(a,d,v[1],v[2],px,lens,v[4]?.3:0);take(g,(i%3)*cw,(i/3|0)*ch,cw,ch);label(g,v[0],(i%3)*cw+4,(i/3|0)*ch+ch-20)});
  label(g,d.name+(o.note?' · '+o.note:''),6,6,1);return send(c,name)}
+/* birds in the air as the eye has them from o.dist metres (60): a column for each kind, each picture as large as it stands on a screen 1080 high. From below through the eye's own lens (50
+   degrees) and, under that, the same picture o.zoom (5) times enlarged; then from below and from the side through the lens drawn in as far as the eye draws it in by itself (o.z: 8 times, OWN.zmax in
+   visit.js). What is painted of a bird goes by how large it stands on the picture, so this is what the eye gets there */
+export async function far(name,keys,x,z,o={}){const F=await import('/nature.js'),dist=o.dist||60,zoom=o.zoom||5,Z=o.z||8,T25=TAN(50),long=Math.atan(T25/Z)*360/Math.PI,CW=300,CH=250,c=document.createElement('canvas');c.width=CW*keys.length;c.height=CH*4+24;
+ const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ keys.forEach((k,i)=>{const d=F.FAUNA[k];if(!d)return;const a=one(k,x,z,{...o,alt:o.alt||dist+12}),S=d.span*(a.s||1),X=i*CW,kk=1080/cv().height,side=o.up===undefined?-.3:o.up;
+  const shot=(up,lens,row,mag,t)=>{aim(a,d,Math.PI/2,up,S*768/(dist*2*TAN(lens)),lens,0);PW.paint.render(PW.now,0);const cn=cv(),Y=24+row*CH,w=CW/kk/mag,h=CH/kk/mag;
+   g.drawImage(cn,(cn.width-w)/2,(cn.height-h)/2,w,h,X,Y,CW,CH);label(g,t,X+4,Y+4);g.strokeStyle='#000';g.strokeRect(X,Y,CW,CH)};
+  shot(-1.25,50,0,1,'from below, '+dist+' m, the eye\'s own lens');shot(-1.25,50,1,zoom,'the same, '+zoom+' times enlarged');shot(-1.25,long,2,1,'from below, the lens drawn in '+Z+' times');shot(side,long,3,1,'from the side, the lens drawn in '+Z+' times');
+  label(g,d.name+', '+d.span+' m: '+Math.round(S*1080/(dist*2*T25))+' px wide, '+Math.round(S*1080*Z/(dist*2*T25))+' drawn in',X+2,2,1)});
+ return send(c,name)}
