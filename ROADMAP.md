@@ -1,7 +1,7 @@
 # Roadmap
 
 What is still to be done. Steps that are built are in `ROADMAP-ARCHIVE.md`, each with its record and what it measured; a step keeps its number there. Begun on 2026-12-14;
-the sweep was added on 2026-12-15. Steps 8, 18 and 21 are built but just miss their goal: step 26 is what ends them.
+the sweep was added on 2026-12-15. Steps 8 and 21 are built but just miss their goal. Step 26, which was to end them, is built and misses part of its own (its record says by how much); step 18 met its numbers through it and is in the archive.
 
 **A step that paints a family** begins with "By `/kind`". The `kind` skill (first named `repaint`) is the one standard for that
 work: a line-up, a frame for each build, the measures, and a picture of every kind for the owner. All of it belongs to the
@@ -10,11 +10,10 @@ step's "Done when" and is not written out again here; a step says only what is i
 | # | Step | Status | After |
 | --- | --- | --- | --- |
 | 8 | A closer look that shows the herd | busy | 2, 6 |
-| 18 | The eye begins at the world's best place | busy | |
 | 21 | Two lists, and a click takes the eye there | busy | 19 |
 | | **The sweep** | | |
 | 25 | Every animal at its true pace | busy | |
-| 26 | The eye finds its own look the way a click does | to do | 21 |
+| 26 | The eye finds its own look the way a click does | busy | 21 |
 | 27 | The weakest four-legged animals | to do | |
 | 28 | The weakest birds | to do | 25 |
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | to do | 25 |
@@ -103,61 +102,8 @@ The cost: the test of one herd a frame, 0.03 to 0.15 ms on the average, under 0.
 To look for: the head turned far to the side on the coral islands (flamingos, 3, 6, 7), whether that is calm; the eye that slows sooner as it
 turns; a look that lets go half-way when a tree comes between.
 
-## 18. The eye begins at the world's best place
-
-The owner asked for a better place to begin in each world, one that shows the beauty of the world and of what grows and
-lives in it. Now the loop begins at a chance point (`start` in `track`, `world.js`), and the first picture may be open water or
-bare ground. The world picks its own beginning: of the places along its loop, the one where the first picture holds the most
-of it: land and sky both, plants near and far, and the ground of a herd, a flock or a school in view. It is chosen from the
-seed, in `world.js`, so the same seed still begins at the same place.
-
-Done when: over 50 worlds, land and under water, the first picture has plants in the near ground and the ground of at least
-one group of animals in view, and is neither mostly water nor mostly sky; the owner finds the beginning of ten worlds in a
-row good.
-
-2026-12-15, built while the owner was away. `begin` in `world.js` reckons with the picture from 78 places along the world's loop, ten
-seconds apart: where the eye is and looks there (`eyeAt`, moved from `main.js` so that there is one sum for it), how much is land, water
-and sky, the plants near and far, flowers on the ground, and each group: whether its ground lies in the picture, how large one of
-its animals would stand there, and whether a rise or a crown hides it. A place counts by what the eye sees there as the land is laid on (a
-fifth), ten seconds later when the animals have come (half), and at half a minute (the rest); a crown or a kelp close before the lens in the first
-forty seconds counts heavily against it, birds in the sky count for little. No dice are thrown: over 300 seeds the world is the
-same as before in all but the start, and twice the same. A flock and a school go by their own time from the moment the world opens
-(`fauna.js`), not by the page's clock: before, where they were in the first picture depended on how long the page had been open. The way of
-a school (`way`, `weave`) moved from `fishes.js` to `world.js`, so that the start can count on it.
-
-The goal in numbers, in a picture of 16 by 9 twelve seconds after the world opens: three or more trees, shrubs or corals within 70 units
-(30 under water); a group whose middle is in the picture with nothing before it and whose animals stand 8 px or more on a screen 768 high (a cloud of forty small
-fish under water: 2 px; whales do not count); at most 40% water and 50% sky. Under water the eye looks level, so that over half of every
-picture is open water: there at most two thirds. Measured by the geometry in node, with finer lines than `begin` uses:
-
-| | Before | After |
-| --- | --- | --- |
-| The first 35 worlds on land and 15 under water, all of it met | 34 of 50 | 48 of 50 |
-| 100 worlds on land | 82 | 96 |
-| of these, plants near by; a group in view; a group on the ground or the water, not only birds in the air | 90; 92; 64 | 99; 97; 93 |
-| 50 worlds under water | 19 | 48 |
-| of these, plants near by; a school, ray or jellyfish in view | 27; 38 | 48; 50 |
-| The same 20 and 30 seconds after the opening: land of 100, under water of 50 | 81, 81; 24, 22 | 93, 94; 46, 42 |
-
-In the pane, 14 seconds after opening, the animals counted in the picture in the same 50 worlds: one at 24 px or more in 37 worlds (18 before),
-5.1 of them on the average (0.8), at 8 px or more 30 in the middle world (13).
-
-The step stays `busy`: 48 of the 50 the goal asks for. It can be looked at as it is. **Not met: the coral islands 3 and 6** (and 84, beyond the first 50). Their only animals on the ground or the water are waders and plovers on the shore and
-dolphins at sea, and from the loop the eye looks across the middle of the island: nowhere on the loop does one of them stand 8 px high in the picture
-(7 and 27 have only birds in the air). World 3 is a closed wood with a few tropicbirds over it in the pane, 6 a meadow and a wood without an animal. In the pane world 9, a coral
-bay, had none either: its flock was not where it was reckoned. 110, 153 and 263 have one or two plants near by instead of three (110 in the picture: a lake among autumn woods).
-
-`makeWorld` takes 96 ms on the average where it took 85 (node, 270 worlds, in turn). The eye over a whole loop (3, 29, 15, 14): 2.2 units/s, 0.36 units/s², pan 1.4 °/s, tilt 1.1,
-turn times the lens 5.3. It looks closer at least once a loop in all 20 worlds of step 8. The page at 1366x768: nothing scrolls, the keys work. Looked at as the page
-begins: some 60 worlds of all regions, 17 of them at 5, 13, 22 and 30 seconds. `PW.census.seen` had left out the four-legged animals since they got a file of their own (step 5): put
-right, which makes the counts of the ground in steps 4 to 9 too low.
-
-The weakest beginnings: savanna 25 (round crowns fill the lower half for twenty seconds), 3 (wood from edge to edge), 45 (a reef with much bare sand in front), 284 (a bare
-slope of the seamount). Pictures: `sheet-step18-begin-land.jpg`, `sheet-step18-begin-under.jpg` and `sheet-step18-before-after.jpg` in
-`%TEMP%\painted-world-shots`.
-
-To look for: ten worlds in a row with N; whether the first half minute is as good as the first picture; whether you would rather begin toward the sun or with it behind you (it
-does not count now), and on a coral island at the shore with its flamingos, which takes a turn of the head the loop does not make.
+2026-12-17 (step 26): the eye now goes to a place from which the herd stands clear, instead of turning its head from the loop. Still `busy`: in two runs of ten looks each an animal was hidden over a quarter in 5 of 47 and 0 of 42 views
+on the savanna (30), 0 of 44 and 4 of 37 on the prairie (8), 0 of 139 and 1 of 148 on the reef (14); and it looks closer twice or more in every 400 seconds in 11 of 20 worlds, not in all. Step 26's record has the rest.
 
 ## 21. Two lists, and a click takes the eye there
 
@@ -225,6 +171,9 @@ Not looked at in motion: that is yours. To look for: whether the way there is to
 `ds` how far, `es` how high; `fr` and `f` how large); whether 14 seconds is the short pause you meant (`LOOK`); whether the birds are worth their few seconds; swimming beside a school (bannerfish in reef 14, sea lions in kelp 5).
 The weakest: small birds that wheel in a cloud are seen for four seconds or not at all; a whale or a dolphin shows for five seconds in a minute, and the eye looks at empty water between; what is painted plainly (marmot, hares, lynx) shows it now; a small flower's surroundings are bare from so near.
 Pictures: `sheet-step21-1.jpg` and `sheet-step21-2.jpg` in `%TEMP%\painted-world-shots`.
+
+2026-12-17 (step 26): still `busy`. Of 491 names in 20 worlds 10 have no link (9 before: all birds in the air), and of the 481 links 3 do not bring their kind to 60 px for three seconds (5 of 482 before): a barn swallow for which no
+place was found when it was clicked, a great crested grebe that dives, a raccoon dog that walked into a thicket. A second, looser search for a fast bird was tried and taken out again; birds that wheel were not given a look of their own. Step 26's record says why.
 
 ## The sweep
 
@@ -694,6 +643,63 @@ into the picture, which the loop never does; the beginning of a world (`begin`) 
 Done when: in ten looks in a row on the savanna (30), the prairie (8) and a reef (14) no animal is hidden for more than a quarter while the eye looks; two looks at least in 400 seconds, also under water, at different kinds;
 the beginning meets step 18's numbers in 50 of 50 worlds, 3 and 6 with them; and every name with a line brings its kind to 60 px for three seconds. Then 8, 18 and 21 go to `look`.
 
+### Built on 2026-12-17: `busy`
+
+Built while the owner was away. **The eye's own look** (`wander` in `main.js`): by itself the eye now goes to what it looks at. `visit.js` finds the place as it does for a click (`fancy`: the kinds near by, the one not looked at for
+longest first), and asks more of it (`OWN`): within 60 units of where the eye leaves its loop (30 under water); a turn of the head of 1.2 radians at most; all of the animal in sight, down to a fifth of its height through grass and reeds (`legs`);
+the others of its herd in the picture in sight too, or kept out of it by a longer lens (`tight`); no crown close before the lens (`veiled`); under water so far from a fish that it crosses the gaze at .02 radians a second at most. The eye goes
+there and comes back as calmly as it goes its loop (`CALM` in `eye.js`: 3.2 units a second there, 1.6 back, the head 1.7 degrees a second), looks for 18 seconds through a lens of up to 8, and lets go when the animal or one of its herd goes
+behind something (`hid`, `mates`) or walks off faster than the head follows (`fast`). Then it waits 25 to 50 seconds, and does not take the same kind again within three minutes. Whales, dolphins and birds in the air are left to a click.
+Where a scene plays (the river crossing, 113) it looks from its loop as before (`closer`). **How far and how often it leaves is in `OWN` (`visit.js`) and `CALM` (`eye.js`): `OWN.roam = 0` keeps it on its loop everywhere.**
+
+**A world that begins off its loop** (`first` in `world.js`, `park` in `eye.js`): where the largest animal on the ground or the water in the loop's own first picture stands under some 10 px (`FIRST.under`), the world begins at a place near a
+group, as near the loop as may be, from which the picture holds plants near by and the group and is not mostly water or sky. The eye looks closer there after 15 seconds (`OWN.first`) and then makes for its loop. It is reckoned from the seed, no
+dice: 24 of 300 seeds begin so (3, 4, 6, 7, 9, 11, 17, 27, 29, 70, 72, 84, 101, 112, 124, 131, 137, 140, 164, 181, 214, 226, 244, 250: the coral islands, and worlds whose herds stand far from the loop), and in 11 of them the sun or the moon
+stands elsewhere too, since it is placed by where the eye first looks. The other 276 are what they were, and every seed gives the same world twice. None of the README's pictures is among the 24.
+
+| | Before | After |
+| --- | --- | --- |
+| An animal hidden over a quarter while the eye looks, ten looks in a row (`tools/hidden.js` in the pane, from the picture itself: each animal in it, 2, 8 and 14 s after the lens is in) | savanna 30: 0 of 26 views. Prairie 8: 5 of 34, and 0 of 25 in a second run. Reef 14: 0 of 483 | two runs each. Savanna: 5 of 47, 0 of 42. Prairie: 0 of 44, 4 of 37. Reef: 0 of 139, 1 of 148 |
+| How high an animal stood in those views, in rows of the pane's picture | savanna 20 to 60 | savanna 60 to 440 |
+| How long ten looks took | 6314 s (30), 3473 s (8), 3649 s (14) | 1390 and 1994 s, 1445 and 1556 s, 928 and 1069 s |
+| Looks with the lens in for five seconds or more, in 1200 s (`tools/closer.mjs`: 9 worlds before, 20 after) | 0 to 4 | 3 to 10, 7.5 on the average |
+| The fewest in any 400 s | 0 in all nine | 2 or more in 11 of 20 (under water in all four: 14, 5, 10, 48); 1 in six (2, 11, 23, 29, the coral islands 3 and 6); 0 in three (9, 22, 27) |
+| The fewest kinds in any 400 s | 0 | 2 or more in 7 of 20 |
+| Kinds looked at in 1200 s | 30: three; 8: two; 14: four | 30: five; 8: three; 14: eight (a turtle and an eagle ray among them, in every run of ten looks) |
+| The eye over those runs, the worst: speed, acceleration, pan, tilt, turn times the lens, change of the pan, the lens | 2.97, 0.79, 1.74, 1.09, 5.73, 1.14, 0.15 | 3.67, 1.48, 1.87, 1.70, 6.98, 2.05, 0.15 (at most: 5, 6, 2, 2, 8, 3, 0.25) |
+| The beginning meets step 18's numbers (`tools/begins.mjs`: 35 worlds on land, 15 under water) | 48 of 50 (not 3 and 9) | 50 of 50 |
+| Names without a link, of 491 in 20 worlds (`tools/visits.mjs`) | 9 | 10 |
+| Links that do not bring their kind to 60 px for three seconds | 5 of 482 | 3 of 481 |
+| The eye sent by a click, the worst: speed, acceleration, turn, turn times the lens | 7.73, 3.42, 7.09, 7.46 | 7.71, 3.19, 7.08, 7.46 (at most: 8, 6, 8, 8) |
+| A frame in Firefox, back to back, at `mp=2.07` (`tools/bench.html?seeds=29,30,14`, a profile of its own, on the mains, `nv`), 40 s after the world opens: mangrove 29, savanna 30, reef 14 | 10.3, 7.0 (and 7.0), 6.1 ms | 9.8, 7.9, 5.8 ms; a second run 6.3, 6.5, 5.4 |
+| The same with the lens in (`&look=1`) | 29: no look came; 30 at a goose, lens 7.1: 7.2 ms; 14 at a batfish, lens 6.4: 9.5 | 29 at a boar, lens 6.4: 5.8 ms; 30 at a giraffe, lens 6.5: 5.8; 14 at a wrasse, lens 2.5: 6.4 |
+
+The frame: nothing that paints was touched, and with `PW.near.off` the picture is the one it was. The figures above are not like for like: 40 seconds after a world opens the eye is now at its first look or on its way there, and
+world 29 begins elsewhere, so each run measures another picture (the 7.9 of the savanna was measured with a test in node running beside it; alone it gave 6.5). The heaviest picture met was the mangrove's old beginning, 10.3 ms, of the 25 a frame may cost.
+
+**Not met, so the step stays `busy`, and 8 and 21 with it** (18 is met and in the archive):
+- *No animal hidden over a quarter*: not in every run. What still hides one is mostly another of the herd: a lion lying in the grass (the sight test reckons with an animal on its legs), a giraffe or a bison half behind a crown (five lines of sight
+  to each, a crown reckoned as a post). The runs differ by the eye's own dice: 0 to 5 views of some 45 (the first of the two runs was made before the last small change, which lets the eye stand nearer to a small animal).
+- *Two looks in 400 seconds, at different kinds*: in 11 of 20 worlds; at two kinds in 7. A look takes two minutes and more from leaving the loop until the eye is back (the head turns at 1.7 degrees a second), and on a coral island the
+  waders stand more than 60 units from most of the loop: 3 to 6 looks in 20 minutes there (none before). `roam=90` and `roam=120` were tried (`tools/closer.mjs 3 roam=90`): 7 in place of 6, with the eye away from its loop still longer.
+- *Every name with a line at 60 px for three seconds*: 3 of 481 do not, and 10 names have no link. Tried and taken out: a second search for a fast bird that is content with 3.4 seconds and 65 px as reckoned gave 6 of the 9 names a link,
+  but 5 of those looks kept the bird at 60 px for one to three seconds only (the strokes of a bird stand smaller than its span), and a link that held before (red-tailed hawk) then fell short. Not built: birds that wheel, shown as a flock
+  from further off. At 60 px a bird of 30 cm is 40 units from the eye through its longest lens, where at 6 m/s it crosses the gaze ten times faster than the eye may turn; a look at the whole cloud would bring no bird to 60 px, which is what
+  a link is measured by. Their beat stays as it is (the owner, 2026-12-16).
+
+What else is weak: a third of the looks let go early (of 155: 106 ran their time, 26 ended for one of the herd, 11 for an animal that walked off, 9 for the animal hidden, 3 never got the lens in). To have a herd's legs clear of the grass
+the eye often looks down on it from rather high. In a rich world the eye is at a look for 380 to 560 of 1200 seconds, the way back not counted: it is on its loop less than half the time. The first picture of a world that begins off its
+loop is reckoned as `begin` reckons, not looked at one by one: 3 (a moonlit shore with flamingos) is good; the other 23 were not looked at.
+
+Also done: `tools/bench.html?look=1` waits for the eye's own look. `PW.near.off` set while a world waits where it began sends the eye to its loop. The measures of two runs of `tools/visits.mjs` differ a little (a search is cut in
+slices by the clock): one click in some 480 comes to nothing in one run and not in the next.
+
+Pictures, in `%TEMP%\painted-world-shots`: `step26-island3-begins.jpg` (coral island 3 as it opens now), `step26-island3-first-look.jpg` (its first look: flamingos in the shallows), `step26-savanna30-look.jpg` (giraffes and
+wildebeest, from above), `step26-reef14-look.jpg` (a humphead wrasse).
+
+To look for: whether the eye leaves its loop too often or goes too far for a picture that is to be restful (`OWN.every`, `OWN.roam`, `OWN.again`; `OWN.roam = 0` is the old eye without its looks); the way back, which is slow on
+purpose; whether animals seen from so near are nice enough to look at (what is painted plainly shows it: steps 27 to 29); the coral islands as they open; a herd seen from above; and whether 18 seconds is long enough (`OWN.look`).
+
 ## 27. The weakest four-legged animals
 
 By `/kind`. Their plain painting shows more now that a click brings the eye close. In this order: lynx and bobcat (a pig's head), hares, macaques and the baboon, the marmot, the raccoon dog, the muskox; then the snouts of the cheetah and the tiger.
@@ -944,7 +950,9 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Grass tufts, from a few metres | The soft shade at a tuft's foot is a dark patch cut off straight below; the ground between plants is bare strokes | 21 (17) | `herbs.js` |
 | The shadow of a tree, through a long lens | Lies .28 over the ground: a small animal in it has it before its legs and looks veiled (the eye avoids those now) | 21 | `flora.js` (`castShade`) |
 | Looking at a dolphin or a whale | Shown for seconds, then empty water; nothing of it shows under the surface | 21 (15) | `whales.js`, `visit.js` |
-| Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds | 21 | `visit.js` (`birds`) |
+| Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds. Step 26 did not change it | 21 | `visit.js` (`birds`) |
+| The eye's own look at a herd among trees or in tall grass | One of the herd half hidden in the picture in 0 to 5 of some 45 views (a lion lying down, a giraffe behind a crown); a third of the looks let go early; seen from rather high | 26 | `visit.js` (`tight`, `legs`, `stands`), `sight.js` |
+| The eye's own look on a coral island | 3 to 6 in twenty minutes: the waders stand further from the loop than the eye goes | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
 | Small four-legged animals walking (fox, hare, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height at every size | 25 | `beasts.js` (`strideOf`) |
 | Heron, crane, stork walking | Step 15 to 30% more often than they do: the stride is bound by the reach of the leg as it is drawn | 25 | `waders.js` |
@@ -954,15 +962,13 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 - (→ 28) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
   (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one.
-- (→ 26) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
+- (step 26 tried: see its record) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
   seconds (`SPAN` in `visit.js`). Step 25 left starlings, swallows and queleas at 6 m/s for this, and twelve names of 491 without a link.
 - (→ 35) How long a whale, a loon or a diving duck stays under, as it really does (step 25 left the times: they are far shorter than true).
 - (→ 36) The true paces and beats in `tools/paces.mjs` are mostly from memory or reckoned from size: look them up kind by kind, and correct the code where one is off.
 - (→ 36) The flicker count of the `check` skill takes paint that moves for flicker (step 25): a count that leaves out what moves with an animal would say more.
 - (→ 36) The reef of world 14 costs 0.6 ms more a frame since the fish cruise (step 25: 5.5 → 6.1 ms), with as many strokes: find where it goes.
 - (→ 36) A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
-- (→ 26) A closer look by itself (`closer` in `main.js`) could go by the same finding as a click: leave the loop a little for a herd, instead of only turning to what can be seen from it (step 21).
-
 - (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
   `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
@@ -977,8 +983,6 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 - (→ 36) The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not.
   `between` and `high` in `eye.js` could serve the loop too (found 2026-12-15, in step 19).
-- (→ 26) On a coral island the eye's loop never has the waders of the shore in its picture: it looks across the middle. An eye that looks along the shore
-  on small islands would show them (found 2026-12-15, in step 18).
 - Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
   the down of a fireweed) in the next season (found 2026-12-15, in step 17).
 - (→ 36) The cut of a region in pieces (`CELLS` in `flora.js`), each drawing only what its own nearest plant keeps, is used under water only; the trees and shrubs of a wood near
@@ -1001,15 +1005,10 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - (→ 35) Browsers lower their heads as grazers do, where a moose or a giraffe would reach into a shrub or a tree. Waders keep to their depth when
   they wade, but not to still water (step 9 places them there).
 
-- (→ 26) After a closer look the eye waits until the head is back within a few thousandths of a degree (`near.c` in `main.js`) before it may look
-  again; with a slow turn that takes some 100 to 150 s, so under water a 400 s stretch holds one or two looks (step 7 found it).
 - (→ 35) Blacksmith (Chromis punctipinnis) hang in great clouds in the kelp, picking plankton, as the chromis on the reef do; here they swim as a
   travelling school (`hover` in `nature.js`, a kind's change for `/kind`). And the chromis' patch is 6 to 14 m wide, so its cloud is thin
   where on a reef it stands over one coral head (found 2026-12-15, in step 7).
 
-- (→ 26) Under water the eye did not look closer at a fish in 400 seconds of reef 14 after step 13 (once at an eagle ray). Hovering fish now
-  swim at 0.1 to 0.3 m/s (the eye's rule `spd/d` lets it follow them from some 7 m), schools at 1.2 to 3 m/s; a cloud of chromis over a
-  coral is the slowest and most numerous thing to look at (step 7). Found 2026-12-15, in step 13.
 - A moray eel (Gymnothorax javanicus) would show a reef's eel; the fish frames can bend all along, but it lives in holes in the reef
   (step 10 or a new kind). Found 2026-12-15, in step 13.
 - (→ 28) A crane in the air: the cranes (Grus, Antigone, Balearica) are waders on the ground only; they fly in a V, neck and legs stretched out,
@@ -1022,14 +1021,10 @@ Begun on 2026-12-15; the sections of the steps say more on each.
   with snow on its top, seen from above: in tundra 129 in winter they look just so (found 2026-12-15, in step 4).
 - A key to keep the eye from looking closer, for those who want the wide view only.
 - (→ 35) A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
-- (→ 26) Under water the eye seldom looks closer at a turtle or a ray: in 350 seconds of reef 14 it did not once. Its reach there is a fifth
-  of how far one sees (65 m), and what it looks at must be off its gaze by less than 0.5 and far enough off to follow calmly (31 m for
-  a turtle, 50 for a manta); few are both (step 7). Found 2026-12-15, in step 14.
-- (→ 26) On the savanna (30) most closer looks are at a pair of Egyptian geese on the water (6 of 10 in one run): small on the picture
-  (20 to 70 px), as the grass hides the herds. Thomson's gazelles and impalas in red oat grass are hidden from all but high up. Herons at 90
-  to 100 m through the lens are 30 to 60 px high. Found 2026-12-15, in step 8.
-- (→ 26) A look that lets go half-way when a tree comes between the eye and the herd (on savanna 30 up to 6 of 16 tries; the old eye 10 of 20): the
-  head turns most of the way and back. Found 2026-12-15, in step 8.
+- A look of the eye's own that lets go early (step 26: a third of them, most for one of the herd that goes behind something): a place could be judged by where the herd is walking to, not only by where it stands.
+- An animal that lies down is reckoned as standing by the sight test (`thing` in `visit.js`, `shown` in `sight.js`): a lion lying in the grass counts as seen. The posture would have to come from the animal's own file.
+- The eye's own look on a coral island and in other worlds whose animals stand far from the loop: a loop that passes the shore (`track` in `world.js`), or a look from the loop through the long lens where the sight is clear (step 26).
+- The eye is away from its loop for more than half the time in a rich world (step 26). If that is too much: `OWN.every` longer, or a look only at what lies within 30 units.
 - (→ 35) Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
   water only swim. Birds on the water stay on open water in winter, where much of it would be frozen. Found 2026-12-15, in step 11 (the
   American white pelican no longer winters on the prairie: step 10). The water itself does not freeze in winter: in the taiga, the tundra

@@ -39,6 +39,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 23 | What grows under water | done | 16 |
 | 19 | An eye that goes where it is steered | done | |
 | 20 | More skies: weather, the height of the sun, night | done | |
+| 18 | The eye begins at the world's best place | look | |
 
 ## 1. Animals at their true size
 
@@ -1011,3 +1012,64 @@ stand still; the storm's wind in the trees (a third stronger, 1.5 at most); mist
 seen from above (11) lacks the lit land that makes the picture; the band of light under the stars reads as smudges. Which animals are about at night belongs to step 10: under "Later, perhaps".
 Pictures, in `%TEMP%\painted-world-shots`: `sheet-step20-skies-1.jpg` and `sheet-step20-skies-2.jpg` (each sky with its name and seed, as the world opens), and the same a minute on
 (`sheet-step20-skies-1-a-minute-on.jpg`, `sheet-step20-skies-2-a-minute-on.jpg`).
+
+## 18. The eye begins at the world's best place
+
+The owner asked for a better place to begin in each world, one that shows the beauty of the world and of what grows and
+lives in it. Now the loop begins at a chance point (`start` in `track`, `world.js`), and the first picture may be open water or
+bare ground. The world picks its own beginning: of the places along its loop, the one where the first picture holds the most
+of it: land and sky both, plants near and far, and the ground of a herd, a flock or a school in view. It is chosen from the
+seed, in `world.js`, so the same seed still begins at the same place.
+
+Done when: over 50 worlds, land and under water, the first picture has plants in the near ground and the ground of at least
+one group of animals in view, and is neither mostly water nor mostly sky; the owner finds the beginning of ten worlds in a
+row good.
+
+2026-12-15, built while the owner was away. `begin` in `world.js` reckons with the picture from 78 places along the world's loop, ten
+seconds apart: where the eye is and looks there (`eyeAt`, moved from `main.js` so that there is one sum for it), how much is land, water
+and sky, the plants near and far, flowers on the ground, and each group: whether its ground lies in the picture, how large one of
+its animals would stand there, and whether a rise or a crown hides it. A place counts by what the eye sees there as the land is laid on (a
+fifth), ten seconds later when the animals have come (half), and at half a minute (the rest); a crown or a kelp close before the lens in the first
+forty seconds counts heavily against it, birds in the sky count for little. No dice are thrown: over 300 seeds the world is the
+same as before in all but the start, and twice the same. A flock and a school go by their own time from the moment the world opens
+(`fauna.js`), not by the page's clock: before, where they were in the first picture depended on how long the page had been open. The way of
+a school (`way`, `weave`) moved from `fishes.js` to `world.js`, so that the start can count on it.
+
+The goal in numbers, in a picture of 16 by 9 twelve seconds after the world opens: three or more trees, shrubs or corals within 70 units
+(30 under water); a group whose middle is in the picture with nothing before it and whose animals stand 8 px or more on a screen 768 high (a cloud of forty small
+fish under water: 2 px; whales do not count); at most 40% water and 50% sky. Under water the eye looks level, so that over half of every
+picture is open water: there at most two thirds. Measured by the geometry in node, with finer lines than `begin` uses:
+
+| | Before | After |
+| --- | --- | --- |
+| The first 35 worlds on land and 15 under water, all of it met | 34 of 50 | 48 of 50 |
+| 100 worlds on land | 82 | 96 |
+| of these, plants near by; a group in view; a group on the ground or the water, not only birds in the air | 90; 92; 64 | 99; 97; 93 |
+| 50 worlds under water | 19 | 48 |
+| of these, plants near by; a school, ray or jellyfish in view | 27; 38 | 48; 50 |
+| The same 20 and 30 seconds after the opening: land of 100, under water of 50 | 81, 81; 24, 22 | 93, 94; 46, 42 |
+
+In the pane, 14 seconds after opening, the animals counted in the picture in the same 50 worlds: one at 24 px or more in 37 worlds (18 before),
+5.1 of them on the average (0.8), at 8 px or more 30 in the middle world (13).
+
+The step stays `busy`: 48 of the 50 the goal asks for. It can be looked at as it is. **Not met: the coral islands 3 and 6** (and 84, beyond the first 50). Their only animals on the ground or the water are waders and plovers on the shore and
+dolphins at sea, and from the loop the eye looks across the middle of the island: nowhere on the loop does one of them stand 8 px high in the picture
+(7 and 27 have only birds in the air). World 3 is a closed wood with a few tropicbirds over it in the pane, 6 a meadow and a wood without an animal. In the pane world 9, a coral
+bay, had none either: its flock was not where it was reckoned. 110, 153 and 263 have one or two plants near by instead of three (110 in the picture: a lake among autumn woods).
+
+`makeWorld` takes 96 ms on the average where it took 85 (node, 270 worlds, in turn). The eye over a whole loop (3, 29, 15, 14): 2.2 units/s, 0.36 units/s², pan 1.4 °/s, tilt 1.1,
+turn times the lens 5.3. It looks closer at least once a loop in all 20 worlds of step 8. The page at 1366x768: nothing scrolls, the keys work. Looked at as the page
+begins: some 60 worlds of all regions, 17 of them at 5, 13, 22 and 30 seconds. `PW.census.seen` had left out the four-legged animals since they got a file of their own (step 5): put
+right, which makes the counts of the ground in steps 4 to 9 too low.
+
+The weakest beginnings: savanna 25 (round crowns fill the lower half for twenty seconds), 3 (wood from edge to edge), 45 (a reef with much bare sand in front), 284 (a bare
+slope of the seamount). Pictures: `sheet-step18-begin-land.jpg`, `sheet-step18-begin-under.jpg` and `sheet-step18-before-after.jpg` in
+`%TEMP%\painted-world-shots`.
+
+To look for: ten worlds in a row with N; whether the first half minute is as good as the first picture; whether you would rather begin toward the sun or with it behind you (it
+does not count now), and on a coral island at the shore with its flamingos, which takes a turn of the head the loop does not make.
+
+2026-12-17 (step 26): met. A world whose loop shows no animal on the ground or the water at 10 px or more now begins beside a herd, off its loop (`first` in `world.js`; step 26's record in `ROADMAP.md` says how, and which
+24 of 300 seeds). The measure is kept as `tools/begins.mjs` (the one this record was made with was not kept; "nothing before it" is read there as: the middle of the group shows, or half of its animals do, since a shrub may stand on
+the very middle of a herd of sixteen). The first 35 worlds on land and 15 under water, twelve seconds after the opening: 48 of 50 from the loop (not 3 and 9), **50 of 50** now, 3 and 6 with them. Status `look`: the owner has not yet
+said whether ten beginnings in a row are good. To look for, besides the above: the coral islands 3, 6, 7, 9 and 27 as they open (the shore with its waders), and whether the way from there to the loop, after the first closer look, is calm.
