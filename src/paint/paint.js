@@ -209,7 +209,7 @@ const N0=GLV[0].n**2,N1=GLV[1].n**2,N2=GLV[2].n**2,G0=layer(NR*N0);G0.n=NR*N0;
 const groundMat=[strokeMat(COMMON,['WORLD'],{blend:true,minPx:2}),
  strokeMat(COMMON,['WORLD','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(100,135)}}}),
  strokeMat(COMMON,['WORLD','LOD'],{blend:true,minPx:2,uniforms:{uLod:{value:new THREE.Vector2(46,62)}}})];
-const g0M=hang(strokeMesh(G0,groundMat[0],4),4);
+const g0M=hang(strokeMesh(G0,groundMat[0],4),4);hang(strokeMesh(layer(1),groundMat[1],4),4.1);   /* empty: it has the brush of the finer ground built in the first frame (flora.js) */
 /* the regions: those of the map, and a rim round it (rim) that is painted only in a world whose land goes on past the map (off: not in this one) */
 export const reg=[];for(let k=0;k<NR;k++){const cx=(k%RG+.5)*RS-AH,cz=((k/RG|0)+.5)*RS-AH;reg.push({k,cx,cz,cy:0,rad:44,lo:0,hi:0,d:0,l1:null,l2:null,pl:null,work:null,land:false,rim:Math.abs(cx)>HALF||Math.abs(cz)>HALF,off:false})}
 function coprime(n){let s=Math.round(n*.618);const g=(a,b)=>b?g(b,a%b):a;while(g(s,n)!==1)s++;return s}
