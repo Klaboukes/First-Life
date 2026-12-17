@@ -216,19 +216,21 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
  /* THE BODY, as much of it as is out of the water. The flank turned to the eye, from the round breast to the stern; over it the body as
     it shows from above, as wide as the bird when the eye looks down on it and no higher than the flank when it looks across; the breast,
     which shows when the bird swims toward the eye or away; the stern, raised or low */
- const el=Math.abs(vy)/dist,ae=smooth(.45,.95,1-Math.abs(sd));
+ const el=Math.abs(vy)/dist,ae=smooth(.45,.95,1-Math.abs(sd)),ke=a.pm==='upend'?ez(a.g):0;
  ID=0;K(X(.46,r*.08),Y(.46,r*.08),ns*.6,X(0,-r*.04),Y(0,-r*.04),ns*1.1,X(-.44,r*st*.7),Y(-.44,r*st*.7),ns*.4,bh*1.8,cfl,mul(cfl,1.04),1,.25,0,1);
  if(far){ID=10;K(Bf,Bu,0,Mf,Mu,0,Pf,Pu,0,B.nw*S*1.1,cnk,chd,1,.3,0,1);ID=12;K(Pf-hf*HL*.2,Pu-hu*HL*.2,0,Pf+hf*HL*.5,Pu+hu*HL*.5,0,Pf+hf*(HL+BK),Pu+hu*(HL+BK),0,HD*1.1,chd,cbill,1,.3,0,1);return}
  const ctop=mix3(cfl,cbk,.25+.5*el);
  ID=1;K(X(.42,r*.4),Y(.42,r*.4),0,X(-.02,r*.48),Y(-.02,r*.48),0,X(-.48,r*(.42+st*.45)),Y(-.48,r*(.42+st*.45)),0,lerp(bh*.85,bw*2,el),ctop,mul(ctop,1.05),1,.3,.004,nb);
  if(ae>0){ID=2;K(X(.32,r*.38),Y(.32,r*.38),-bw*.75,X(.4,r*.42),Y(.4,r*.42),0,X(.32,r*.38),Y(.32,r*.38),bw*.75,bh*1.05,cbr,mul(cbr,1.05),2,.3,.008,nb*ae)}
+ /* TIPPED UP: what stands out of the water is the hind half of the body, broad where it meets the water and narrowing to the tail: a wedge */
+ if(ke>0){const cw=mix3(cst,cfl,.5);ID=39;K(X(.03,r*.15),Y(.03,r*.15),ns*.5,X(-.22,r*.2),Y(-.22,r*.2),ns*.5,X(-.5,r*(.2+st*.3)),Y(-.5,r*(.2+st*.3)),ns*.3,bh*1.9,cw,cst,1,.25,.01,nb*ke)}
  ID=3;K(X(-.24,r*.25),Y(-.24,r*.25),ns*.8,X(-.42,r*(.3+st*.45)),Y(-.42,r*(.3+st*.45)),ns*.6,X(-.53,r*(st+.08)),Y(-.53,r*(st+.08)),ns*.3,bh*.85,cst,mul(cst,1.04),1,.3,.008,nb);
  /* a patch on the flank (a teal's white spot, the cream before a pintail's stern) */
  if(P.patch){const cp=C(P.patch,kn);ID=4;K(X(-.36,r*.22),Y(-.36,r*.22),ns*1.02,X(-.29,r*.27),Y(-.29,r*.27),ns*1.02,X(-.22,r*.22),Y(-.22,r*.22),ns*1.02,bh*.55,cp,cp,2,.3,.012,nb)}
  /* the folded wings, on each side of the back, from the shoulder to over the tail: the far one first, in its shade; the long feathers at
     their tips; the bright patch on them; a mandarin's sail */
- for(let k=0;k<2;k++){const sg=k?(sd<0?-1:1):(sd<0?1:-1),kk=kw(sg),cw=C(P.bk,kk),ss=sg*bw*.5+ns*.25,lft=.016*(.5+.5*sg*sd);ID=5+k*2;
-  K(X(.22,r*.6),Y(.22,r*.6),ss,X(-.14,r*.76),Y(-.14,r*.76),ss*1.1,X(-.54,r*(.66+st*.45)),Y(-.54,r*(.66+st*.45)),ss*.6,bh*.72,cw,mul(cw,1.06),2,.3,lft,nb);
+ for(let k=0;k<2;k++){const sg=k?(sd<0?-1:1):(sd<0?1:-1),kk=kw(sg),cw=C(P.bk,kk),ss=(sg*bw*.5+ns*.25)*(1-.5*ke),lft=.016*(.5+.5*sg*sd),wy=1-.45*ke;ID=5+k*2;
+  K(X(.22,r*.6*wy),Y(.22,r*.6*wy),ss,X(-.14,r*.76*wy),Y(-.14,r*.76*wy),ss*1.1,X(-.54,r*(.66+st*.45)*wy),Y(-.54,r*(.66+st*.45)*wy),ss*.6,bh*.72*(1-.3*ke),cw,mul(cw,1.06),2,.3,lft,nb);
   if(P.prim){const cp=C(P.prim,kk);K(X(-.3,r*(.74+st*.25)),Y(-.3,r*(.74+st*.25)),ss*.9,X(-.45,r*(.72+st*.38)),Y(-.45,r*(.72+st*.38)),ss*.7,X(-.6,r*(.66+st*.48)),Y(-.6,r*(.66+st*.48)),ss*.4,bh*.42,cp,mul(cp,1.1),1,.3,lft+.004,nb)}
   if(P.spec&&n1>0){const cs=C(P.spec,kk);K(X(-.14,r*.56),Y(-.14,r*.56),ss*1.1,X(-.22,r*.59),Y(-.22,r*.59),ss*1.1,X(-.3,r*.62),Y(-.3,r*.62),ss*1.05,bh*.26,cs,cs,2,.3,lft+.005,n1)}
   if(P.sail&&n1>0){const cs=C(P.sail,kk);K(X(-.1,r*.75),Y(-.1,r*.75),ss,X(-.15,r*1.0),Y(-.15,r*1.0),ss*1.1,X(-.21,r*1.2),Y(-.21,r*1.2),ss,bh*.4,cs,mul(cs,.9),1,.3,lft+.006,n1)}}
