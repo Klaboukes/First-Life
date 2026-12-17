@@ -21,7 +21,7 @@ const hash=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
 /* THE FRAMES. Lengths in shares of the kind's length (nature.js: size), heights in shares of its depth.
    deep: how deep the body is; wd: how broad, in shares of its depth; mx: where it is deepest; h0: how deep the snout is (a sperm whale's
    box: nearly all); ped: the tail stock; tl: how long the flukes are from notch to tip, span: from tip to tip; head: its kind (rostrum,
-   narrow, bow, box, melon, round), beak: how far a beak reaches before the melon, knob: a humpback's knobs; dor: the fin on the back
+   narrow, bow, box, melon, round), beak: how long a beak is, ns: where the body begins behind it (the crease under the melon), mel: how far the forehead bulges, knob: a humpback's knobs; rag: flukes with a ragged edge; dor: the fin on the back
    [from, to, height, how far behind its base the tip is raked]; hump: a low hump before it or in its place; knuck: how many knuckles
    along the tail stock; ridge: a low ridge on the back; tusk: a narwhal's; pec: the flippers [where, how long (of the length), pale];
    blow: its kind (bush, column, low, heart, v, slant, puff) and bh how tall (metres); hole: where the blowhole is.
@@ -29,7 +29,7 @@ const hash=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
    breath, nb how many breaths before a dive, ib the seconds between them, dive how long it stays down, dang how steeply it dives, fl how
    far the tail lifts as it does (radians: the flukes show), leap how often a breath is a leap, lh how high, spin how often it turns over
    in the air */
-const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',beak:0,knob:0,dor:null,hump:0,knuck:0,ridge:0,tusk:0,pec:[.27,.1,0],
+const BASE={deep:.18,wd:.95,mx:.34,h0:.12,ped:.1,tl:.12,span:.25,head:'rostrum',beak:0,ns:0,mel:0,rag:0,knob:0,dor:null,hump:0,knuck:0,ridge:0,tusk:0,pec:[.27,.1,0],
  blow:'',bh:0,hole:.2,v:1.6,a:15,show:.3,nb:[3,5],ib:14,dive:[50,80],dang:35,fl:0,leap:0,lh:0,spin:0};
 const BUILD={
  humpback:{deep:.24,mx:.36,h0:.1,knob:1,dor:[.64,.7,.14,.025],hump:.12,pec:[.3,.31,1],span:.33,blow:'bush',bh:4,hole:.22,v:1.7,a:17,show:.33,nb:[3,5],ib:13,dive:[55,85],dang:62,fl:.85},
@@ -38,13 +38,13 @@ const BUILD={
  gray:{deep:.21,mx:.38,h0:.1,head:'narrow',hump:.1,knuck:8,span:.26,blow:'heart',bh:3.5,v:1.9,a:15,show:.3,ib:14,dive:[45,70],dang:50,fl:.65},
  bowhead:{deep:.32,mx:.42,h0:.22,head:'bow',span:.36,blow:'v',bh:5,hole:.24,v:1.2,a:12,show:.42,nb:[3,6],dive:[55,85],dang:55,fl:.7},
  sperm:{deep:.22,wd:.72,mx:.22,h0:.44,head:'box',dor:[.62,.7,.07,.01],knuck:5,span:.26,pec:[.3,.06,0],blow:'slant',bh:4,hole:.02,fl:.6},
- beluga:{deep:.24,mx:.4,h0:.2,head:'melon',beak:.03,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.5,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
- narwhal:{deep:.23,mx:.4,h0:.3,head:'round',ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.5,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
- dolphin:{deep:.22,mx:.38,h0:.08,head:'melon',beak:.07,dor:[.42,.54,.42,.08],span:.27,pec:[.27,.13,0],hole:.12,v:2.4,a:18,show:.5,nb:[1,3],ib:6,dive:[10,20],dang:30,leap:.25,lh:.8},
- spinner:{deep:.19,beak:.11,dor:[.44,.54,.45,.02],v:2.6,leap:.5,lh:1.1,spin:1},
- whitesided:{beak:.04,dor:[.41,.54,.52,.13],v:2.6,leap:.35,lh:.9},
- porpoise:{deep:.24,mx:.42,h0:.3,head:'round',beak:0,dor:[.46,.56,.3,.02],span:.25,v:1.6,a:20,show:.45,nb:[2,4],ib:5,dive:[8,14],leap:0},
- irrawaddy:{deep:.25,mx:.4,h0:.32,head:'round',beak:0,dor:[.56,.64,.18,.05],v:1.3,a:16,show:.4,nb:[2,3],ib:6,dive:[10,18],leap:0}};
+ beluga:{deep:.24,mx:.4,h0:.5,ped:.2,head:'melon',beak:.025,ns:.025,mel:.3,ridge:1,span:.2,pec:[.22,.1,0],blow:'puff',bh:1.1,hole:.12,v:1.5,a:18,show:.4,nb:[2,4],ib:8,dive:[25,40],dang:30},
+ narwhal:{deep:.23,mx:.4,h0:.42,ped:.2,head:'round',mel:.12,ridge:1,tusk:1,span:.23,pec:[.2,.08,0],blow:'puff',bh:1,hole:.12,v:1.5,a:18,show:.36,nb:[2,4],ib:8,dive:[25,40]},
+ dolphin:{deep:.24,mx:.38,h0:.34,ped:.19,head:'melon',beak:.065,ns:.065,mel:.2,dor:[.42,.54,.42,.08],span:.27,pec:[.27,.13,0],hole:.12,v:2.4,a:18,show:.5,nb:[1,3],ib:6,dive:[10,20],dang:30,leap:.25,lh:.8},
+ spinner:{deep:.19,beak:.105,ns:.105,mel:.16,dor:[.44,.54,.45,.02],v:2.6,leap:.5,lh:1.1,spin:1},
+ whitesided:{deep:.25,beak:.03,ns:.03,mel:.14,dor:[.41,.54,.52,.13],v:2.6,leap:.35,lh:.9},
+ porpoise:{deep:.26,mx:.42,h0:.46,head:'round',beak:0,ns:0,mel:.1,dor:[.46,.56,.3,.02],span:.25,v:1.6,a:20,show:.45,nb:[2,4],ib:5,dive:[8,14],leap:0},
+ irrawaddy:{deep:.25,mx:.4,h0:.5,head:'round',beak:0,ns:0,mel:.22,dor:[.56,.64,.18,.05],v:1.3,a:16,show:.4,nb:[2,3],ib:6,dive:[10,18],leap:0}};
 /* which frame a genus is built on (and the frame of its own that it has besides), and a species that differs from its genus */
 const KIND={Megaptera:['humpback'],Balaenoptera:['rorqual'],Eschrichtius:['gray'],Balaena:['bowhead'],Physeter:['sperm'],Delphinapterus:['beluga'],Monodon:['narwhal'],
  Tursiops:['dolphin'],Delphinus:['dolphin'],Stenella:['dolphin','spinner'],Lagenorhynchus:['dolphin','whitesided'],Phocoena:['dolphin','porpoise'],Orcaella:['dolphin','irrawaddy']};
@@ -56,7 +56,7 @@ export const whaleFrame=frame;
 export const isWhale=d=>d.form==='whale'||d.form==='dolphin'||(d.form==='school'&&!!KIND[d.latin.split(' ')[0]]);
 
 /* half the depth of the body at u (in shares of its depth): from the snout it fills out to mx, then tapers to the tail stock */
-function hd(B,u){const e=1-B.tl;if(u<B.mx)return .5*lerp(B.h0,1,Math.pow(Math.sin(PI/2*Math.max(u,0)/B.mx),.7));
+function hd(B,u){const e=1-B.tl;if(u<B.mx)return .5*lerp(B.h0,1,Math.pow(Math.sin(PI/2*Math.max(u-B.ns,0)/(B.mx-B.ns)),.7));
  if(u<e){const t=(u-B.mx)/(e-B.mx);return .5*(1-(1-B.ped)*Math.pow(t,1.6))}return .5*B.ped}
 /* half its breadth at u, in metres: the tail stock is narrow from side to side */
 const hw=(B,u,D)=>hd(B,u)*D*B.wd*(u>B.mx?lerp(1,.4,smooth(B.mx,1-B.tl,u)):1);
@@ -215,17 +215,18 @@ export function cetacean(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*(a.s||1),D
  if(nb<=0)return;
  /* THE MASSES. The flank in three along the spine, deepest at mx; the back over it, from above as broad as the body; the belly */
  /* the flank: five broad strokes, each as deep as the body where it lies, overlapping along the spine; the last tapers to the tail stock */
- for(let k=0;k<5;k++){const um=lerp(.1,e-.1,k/4),u0=um-.13,u1=um+(k===4?.15:.13),h=hd(B,um);ID=10+k;
+ const ns=B.ns,fr=u=>ns>0&&u<ns?ns:u;   /* behind a beak the body begins at the crease under the melon */
+ for(let k=0;k<5;k++){const um=fr(lerp(.1,e-.1,k/4)-.04)+.04,u0=fr(um-.13)-(ns>0?.012:0),u1=um+(k===4?.15:.13),h=hd(B,um);ID=10+k;
   side(K(u0,0,0,um,0,0,u1,0,0,D*h*2*(k===4?1.05:.97),k%2?cs:mix3(cs,cu,.25),cu,k===4?1:0,.22,0,nb),um)}
  for(let k=0;k<3;k++){const um=[.2,.46,.7][k],u0=um-.24,u1=um+.24,h=hd(B,um);
-  ID=15+k;const lo=nw(um,0,1,0)<0,hv=lo?-.85:.85;flat(K(u0+.02,hd(B,u0+.02)*hv,0,um,h*hv,0,u1-.02,hd(B,u1-.02)*hv,0,hw(B,um,D)*1.85,lo?cb:ct,lo?cb:cu,2,.3,.003,nb*smooth(.15,.5,aU)),um);
-  ID=18+k;side(K(u0+.03,-h*.55,0,um,-h*.6,0,u1-.03,-h*.5,0,D*h*.95,cb,mix3(cb,cs,.25),2,.3,.004,nb),um)}
+  ID=15+k;const lo=nw(um,0,1,0)<0,hv=lo?-.85:.85;flat(K(fr(u0+.02),hd(B,fr(u0+.02))*hv,0,um,h*hv,0,u1-.02,hd(B,u1-.02)*hv,0,hw(B,um,D)*1.85,lo?cb:ct,lo?cb:cu,2,.3,.003,nb*smooth(.15,.5,aU)),um);
+  ID=18+k;side(K(fr(u0+.03),-h*.55,0,um,-h*.6,0,u1-.03,-h*.5,0,D*h*.95,cb,mix3(cb,cs,.25),2,.3,.004,nb),um)}
  /* a dark cape over the back (a spinner's, a white-sided dolphin's, a porpoise's) */
- if(cap0){for(let k=0;k<2;k++){const u0=k?.42:.05,u1=k?.85:.5,um=(u0+u1)/2,h=hd(B,um);ID=24+k;side(K(u0,h*.45,0,um,h*.55,0,u1,h*.4,0,D*h*.9,cap0,cap0,2,.3,.005,nb),um)}}
+ if(cap0){for(let k=0;k<2;k++){const u0=k?.42:fr(.05),u1=k?.85:.5,um=(u0+u1)/2,h=hd(B,um);ID=24+k;side(K(u0,h*.45,0,um,h*.55,0,u1,h*.4,0,D*h*.9,cap0,cap0,2,.3,.005,nb),um)}}
  /* the line of the back: narrower strokes along its top, so that what shows over the water is the solid middle of a stroke and its
     edge is the outline of the back; on it, the sky in the wet skin */
- for(let k=0;k<4;k++){const um=lerp(.12,e-.08,k/3),u0=um-.12,u1=um+.12,h=hd(B,um);ID=26+k;side(K(u0,hd(B,u0)*.6,0,um,h*.62,0,u1,hd(B,u1)*.6,0,h*D*.95,mix3(cs,ct,.45),cu,0,.22,.002,nb),um)}
- if(sky&&n1>0){const cl=mix3(ct,mul(sky,1.05),.3);for(let k=0;k<2;k++){const u0=k?.42:.06,u1=k?e-.06:.48,um=(u0+u1)/2;ID=21+k;side(K(u0,hd(B,u0)*.84,0,um,hd(B,um)*.9,0,u1,hd(B,u1)*.84,0,hd(B,um)*D*.2,cl,ct,1,.4,.005,n1*.8),um)}}
+ for(let k=0;k<4;k++){const um=lerp(.12,e-.08,k/3),u0=fr(um-.12),u1=um+.12,h=hd(B,um);ID=26+k;side(K(u0,hd(B,u0)*.6,0,um,h*.62,0,u1,hd(B,u1)*.6,0,h*D*.95,mix3(cs,ct,.45),cu,0,.22,.002,nb),um)}
+ if(sky&&n1>0){const cl=mix3(ct,mul(sky,1.05),.3);for(let k=0;k<2;k++){const u0=k?.42:fr(.06),u1=k?e-.06:.48,um=(u0+u1)/2;ID=21+k;side(K(u0,hd(B,u0)*.84,0,um,hd(B,um)*.9,0,u1,hd(B,u1)*.84,0,hd(B,um)*D*.2,cl,ct,1,.4,.005,n1*.8),um)}}
  /* head-on: its depth, across */
  ID=23;across(K(mx,-.47,0,mx-.02,0,0,mx,.47,0,hw(B,mx,D)*2,cu,cs,2,.3,.005,nb*smooth(.75,.95,aF)),mx);
  head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls);
@@ -240,11 +241,11 @@ export function cetacean(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*(a.s||1),D
  flippers(d,B,S,D,cs,cb,sg,Ls);
  marks(a,d,B,S,D,Ls,cs,sg);
  /* an eye, on the side turned to the eye that looks */
- if(n2>0){const ue=B.head==='box'?.3:B.head==='bow'?.31:B.head==='melon'||B.head==='round'?.1:.24,ve=B.head==='box'?-.3:B.head==='bow'?-.05:-.08,r=S*(B.head==='melon'||B.head==='round'?.012:.006);
+ if(n2>0){const ue=B.head==='box'?.3:B.head==='bow'?.31:B.head==='melon'||B.head==='round'?ns+.07:.24,ve=B.head==='box'?-.3:B.head==='bow'?-.05:B.head==='melon'||B.head==='round'?-.045:-.08,r=S*(B.head==='melon'||B.head==='round'?.012:.006);
   ID=45;side(K(ue-r/S,ve,sg*hw(B,ue,D)*.95,ue,ve,sg*hw(B,ue,D)*1.02,ue+r/S,ve,sg*hw(B,ue,D)*.95,r*1.4,mul(cs,.25),mul(cs,.2),3,.3,.008,n2*smooth(.25,.55,Math.abs(eR))),ue)}}
 
 /* THE HEAD, by its kind */
-function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw(B,.12,D),sideOn=smooth(.25,.55,Math.abs(nw(.15,0,0,1)));
+function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,ns=B.ns,dark=mul(cs,.55),w0=hw(B,.12,D),sideOn=smooth(.25,.55,Math.abs(nw(.15,0,0,1)));
  if(h==='rostrum'||h==='narrow'){/* flat and pointed from above, the ridge before the blowholes, the line of the mouth */
   ID=50;flat(K(-.005,B.h0*.4,0,.12,hd(B,.12)*.85,0,.26,hd(B,.26)*.9,0,w0*(h==='narrow'?1.3:1.8),ct,cu,2,.3,.004,nb),.12);
   ID=51;side(K(.17,hd(B,.17)*.9,0,.2,hd(B,.2)*1.02,0,.23,hd(B,.23)*.95,0,D*.12,cu,ct,3,.3,.006,n1),.2);
@@ -260,10 +261,18 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,Ls){const h=B.head,dark=mul(cs,.55),w0=hw
   ID=52;flat(K(.0,.42,0,.15,.47,0,.3,.45,0,w0*1.8,ct,cu,0,.3,.004,nb*smooth(.2,.5,Math.abs(nw(.15,0,1,0)))),.15);
   ID=53;side(K(.06,-.44,0,.16,-.47,0,.27,-.42,0,D*.09,mix3(cb,GLINT,.4),cb,1,.35,.006,nb),.16);
   if(n1>0)for(let k=0;k<4;k++){const u=.36+k*.06;ID=54+k;side(K(u,.3,0,u+.012,0,0,u,-.3,0,S*.008,mul(cs,.8),mul(cs,.8),1,.45,.006,n1*.7),u)}}
- else if(h==='melon'){/* the melon, and a beak before it */
-  ID=50;side(K(.02,.1,0,.07,.17,0,.13,.14,0,D*(B.kind==='beluga'?.85:.6),cu,ct,3,.3,.003,nb),.07);
-  if(B.beak>0){ID=51;side(K(.06,-.1,0,.02-B.beak*.3,-.12,0,-B.beak,-.13,0,D*.22,d.beakc?C(d.beakc,Ls):cs,mix3(cs,cb,.4),1,.3,.003,nb),0)}}
- else if(h==='round'){ID=50;side(K(-.01,0,0,.05,.08,0,.12,.1,0,D*.82,cu,ct,3,.3,.002,nb),.05)}
+ else if(h==='melon'||h==='round'){/* a dolphin's head: the forehead (the melon) rises steeply from the crease behind the beak and runs into the back; the beak before it, the upper jaw dark
+    and the lower one paler and a little longer, with the line of the mouth between them turning up toward the eye. A porpoise and a narwhal have the forehead without the beak.
+    From before: the round of the head, and the beak as a pale dot low in it */
+  const bk=B.beak,vb=-.07,fa=smooth(.6,.9,Math.abs(nw(.1,1,0,0))),top=hd(B,ns+.12)*.92;
+  ID=50;side(K(ns-.004,vb+.03,0,ns+.018,B.mel,0,ns+.13,top,0,D*(.2+B.mel*.9),cu,ct,2,.3,.003,nb),ns+.05);
+  if(bk>0){const bw=D*lerp(.19,.105,clamp((bk-.03)/.075,0,1)),cj=d.beakc?C(d.beakc,Ls):cs,cl=mix3(d.beakc?cj:cs,cb,.6);
+   ID=51;side(K(.004,vb,0,bk*.5,vb+.005,0,bk+.045,vb+.03,0,bw,cj,cs,0,.2,.004,nb),bk*.5);
+   ID=52;side(K(-.004,vb-.085,0,bk*.5,vb-.09,0,bk+.05,vb-.1,0,bw*.7,cl,mix3(cl,cb,.4),0,.2,.0035,nb),bk*.5)}
+  /* the line of the mouth */
+  {const o=n1*sideOn;ID=53;side(K(bk>0?.006:ns+.002,vb-.05,sg*w0*.5,ns+.03,vb-.058,sg*w0*.8,ns+.062,vb-.02,sg*w0*.95,D*.028,dark,dark,1,.35,.007,o),ns+.03)}
+  ID=54;across(K(ns+.03,-.3,0,ns+.02,.02,0,ns+.03,top*.95,0,hw(B,ns+.1,D)*2,cu,ct,3,.3,.004,nb*fa),ns+.03);
+  if(bk>0){ID=55;across(K(.004,vb-.12,0,0,vb-.04,0,.004,vb+.04,0,D*.17,mix3(cs,cb,.45),cs,3,.3,.007,nb*fa),0)}}
  /* a narwhal's tusk, on the left of its upper jaw, held a little up: a male's */
  if(B.tusk&&a.male&&d.tusk){const c=C(d.tusk,Ls,1.1);ID=60;K(.01,-.02,-D*.12,-.25,.2,-D*.12,-.52,.55,-D*.12,S*.018,c,mul(c,.9),1,.35,.004,nb)}}
 /* THE FLUKES, flat, from the notch out to their tips and swept back; from below (a humpback's) pale */
