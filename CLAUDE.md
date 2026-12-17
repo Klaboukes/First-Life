@@ -13,7 +13,7 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   animal down to make it restful. The calm comes from the eye and from pictures that do not flicker.
 - **Rough brush strokes**: an impression of living things, a handful of strokes each, not models.
 - **Animals at their true size.** None is painted larger to be seen: far off it may be small, or hidden. To show them the eye
-  looks closer at a herd now and then, through a longer lens (`closer` in `main.js`); one that stands large on the picture
+  looks closer at a herd now and then, through a longer lens (`wander` in `main.js`); one that stands large on the picture
   gets more strokes. That is only worth it if they are nice to look at: the owner found them not so on 2026-12-14.
 - **Real plants and animals**, with their scientific names (`nature.js`). No invented forms.
 - **Worlds that differ**, each fixed by its seed: in region, in shape (islands, shores, plains, hills, a valley, wetlands, under
@@ -21,8 +21,8 @@ The game this grew from (evolution, stories, saves) was dropped on 2026-12-14 an
   (`few` and `crowd` in `world.js`).
 - **A world that could be.** The owner asks of a picture what the animals in it eat. A kind is there only in the seasons it
   really is; land where little grows, or under snow, feeds few (`lean`); hunters and herds stand apart (`hunt`).
-- **Scenes where something happens** (asked for on 2026-12-16; the first is the wildebeest crossing a river with crocodiles, `crossing.js`). There the
-  animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
+- **Scenes where something happens** (asked for on 2026-12-16). The first, the wildebeest crossing a river, was dropped on 2026-12-17: the brush is poor at one animal
+  doing one fast thing (tag `river-crossing-2026-12-17`). There is none now, and none is planned. In a scene the animals may run, crowd and be caught: the calm asked for above does not hold for them. The eye keeps its own limits, and nothing may flicker or pop.
 - **Gentle land** where the eye travels: beaches, plains, low hills. Mountains were asked for as one kind of world (the valley):
   they stand round it. Steep ground anywhere else reads as a fault.
 - **Nothing in the way of the picture.** Anything on it is hidden until the mouse moves. No screen may need scrolling, also on

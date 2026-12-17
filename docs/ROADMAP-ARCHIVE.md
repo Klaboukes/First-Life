@@ -2097,3 +2097,83 @@ Weak. Sea grass closes only from some way off: near by there are too few tufts f
 Seen from 4 m straight above, a coral shows what is under it (the struts through the plate, the far side of a brain coral): strokes near the eye are let go; from 9 m they are whole. Left untouched: lobe coral, the puffball sponge, the net of the sea fans, the crusts.
 
 To look for: whether a reef and a kelp forest are the better for having fewer of the small kinds, or now too bare (`cover` in `nature.js`, a commit of its own); the sea grass from afar and near; the floor of the deep without its yellow; the two corals.
+
+## 44. The river crossing (dropped)
+
+Taken out on 2026-12-17 at the owner's word: it did not work well enough in this style, after two versions. The code is at tag `river-crossing-2026-12-17`. Kept in the project: the wildebeest and the zebra with their gallop
+(`beasts.js`), and the painting of one that stands small (`mote` in `fauna.js`). With it went `crossing.js`, `crocs.js` and the crocodile, the brown running water, and the closer look from the loop (`closer` in `main.js`), which only
+a scene still used. Of the first 700 seeds the 13 that held it are other savannas now; the other 687 are the same.
+
+Built on 2026-12-16; status `look`: the owner has not seen it in motion yet. Blue wildebeest (280 to 340) and plains zebras (16 to 30) cross a river of the savanna in the dry season, and four to six
+Nile crocodiles hunt them (`crossing.js`, `crocs.js`; `ford` and `wornAt` in `world.js`). About three savannas in ten hold it (`SCENES`): of the first 700 seeds 42, 73 (at night), 91, 113, 138, 217, 249,
+309, 424, 436, 448, 549 and 644; no other seed changed. `?scene=crossing` gives it to every world of a visit.
+
+What it does: the column comes at a walk (1.55 m/s) on a worn trail, gathers on a bank trodden bare, and goes when four in ten of the herd stand there and a while has passed: the one nearest the water
+first, the others as the wave reaches them (5.5 m/s). They gallop down (9.5 m/s; `step` in `beasts.js` goes from the walk's order of feet through a trot to a gallop, and `travel` steers one to a place at a pace),
+splash through the shallows, swim (1.9 m/s, carried down a little by the river, head up, the body cut by the water in the layer of the swimming birds), come out at a run and walk on; whoever has gone the whole
+way comes again from where the column comes from, softly at both ends. A crocodile lies in wait at its place, closes in under water (2.5 m/s) and lunges (7.5 m/s); one time in three that its jaws reach an animal it
+holds it, and drags it under. Dust behind the gallop, thrown-up water, foam, a pale line where a body lies in the water: all from the world's light.
+
+Measured, world 113 unless said. A run about every two minutes, lasting one; over 20 minutes 5 to 9 runs, 33 to 46 lunges, 3 to 10 animals taken. A planted hoof moved 0 in 2.3 million foot-frames, the gallop and
+the swim among them; the greatest pace 10.0 m/s, the greatest gain of pace 6.5 m/s2 (out of the water). The eye's loop alone: 0.42 units/s, 0.04 units/s2, pan 0.69 deg/s, tilt 0.21, never under 6.4 over the
+ground. With its closer looks, the animals moving, 20 minutes: pan 1.7 deg/s, tilt 1.3, turn times the lens 4.1, change of the pan 0.34 deg/s2, the lens 0.15 a second; 9 looks, 5 at the herd where it happens, 2 at a
+crocodile lying in wait, 2 at a marabou. (Before the place it follows was held to half a metre a second: pan 4.3.) The picture scan in 30 views during a run: nothing below zero, nothing over 3.70; in a black light
+nothing shines, with dust, spray, foam and a strike in the picture. A click on each name: wildebeest, zebra and crocodile at 60 px or more for 11 to 14 s, the eye within the limits of a steered one (7.3 units/s,
+2.2 units/s2, turn 6.8 deg/s); the zebra took 93 s to stand at 60 px. In Firefox at the pixels of a 1920x1080 screen, back to back, in one sitting: the crossing 8.7 ms a frame, the savanna delta (30) 7.1, the
+mangrove (29) 10.4. `makeWorld` 96 to 101 ms.
+
+Weak, to say so: a crocodile is only ever in the water (none lies on a bank), and lives only at a crossing; its head is small in the picture when it strikes, and the jaws read only near by. Swimmers seen
+from near are rough: a back, a neck, the horns. The herd wades in files that bunch nose to tail. The eye catches a strike only when it happens near where it already looks. No calves, no animal that
+turns back at the edge, none that drowns or is trampled, and the far bank is no steeper than the near one. Zebras are painted like the wildebeest in the water, save their stripes.
+
+The wildebeest, built anew the same day: the owner saw the crossing and said they look like horses. They did: a level back, a horse's head held out, horns that showed from the front only, a horse's tail.
+Now (`gnu` in `beasts.js`, `gnuCoat`): withers high over a low rump (croup .8, hump .2), a light haunch under a heavy shoulder, a long dark face carried low with a blunt muzzle, horns that go out and down from
+the boss and hook up and in (they show from the side), a lank black mane along the neck and over the withers, the pale beard of the white-bearded ones of East Africa under the throat, dark stripes down neck
+and shoulder (from 40 px of body), a thin tail with a long switch that streams out at a gallop. One that swims holds its head clear and its face down, the rump awash; no stripe stands out of the water (the
+zebra's neither). Fewer of those that wait graze on the bare bank (2 in 10, was 5). Looked at beside zebra, buffalo and eland: side, front, behind and above, at 7, 45 and 130 units, standing, grazing, walking,
+at a gallop and swimming. Measured: a planted hoof moved 0 at a walk and at a gallop; the scan with the herd large in 8 views, picture and mirror: nothing below zero, nothing over 1.70; in a black light
+nothing; in Firefox the crossing 8.0 ms a frame, the savanna delta 7.7; no seed changed. Weak: the stripes and the beard show near by only; cow, bull and calf differ in the horns' span alone; the face is
+one dark stroke with no brow.
+
+The swim, mended the same day, from the owner's recording: swimmers stood still in knots in mid-river and the river carried the knots off; others stood waiting in the shallows. An animal held back
+behind another came to a stop, and so did every one behind that; stopped, the current took it out of its lane (20 m and more), and the knot came loose only one animal at a time. Now none stands and
+waits in the water: it swims on at seven tenths of its pace at the least, and makes for the open water beside the one in its way (on land it still holds back). In worlds 113, 309 and 549 (rivers 33, 33 and
+48 m wide), 4 to 22 minutes each: no swimmer under 0.6 m/s at any moment (it was 102 of 175 at once in 309), the longest in the water 22, 22 and 32 s (some were still there after 50), none further
+than 10 m from the middle of the way. The crocodiles had lived on the stalled ones: at first 1 lunge in 25 held. A lunge now aims at where the animal will be, and is decided the moment the jaws are
+at it: in 20 minutes on 113, 7 runs, 28 lunges, 5 taken. The eye, the hooves and the speed were not measured again: `travel` and `step` are as they were.
+
+Built anew on 2026-12-17, one good try: the owner watched the first many times and doubted that a scene of action works in this style (splashes and fast strikes), found the herds small, the
+world too big for it, the crocodiles planks and the zebras bad; "if it doesn't work we should drop the idea of action scenes". From two films of real crossings: brown opaque water, earth bluffs
+cut by gullies, a packed carpet of backs, seen from the bank. Now:
+- **A world of its own** (`W.gorge`, the river of a crossing in `land`; `ford` no longer searches): a river 26 to 32 m wide in a cut 5 to 6.4 m under the plain, steep bluffs over a narrow strand,
+  a gully 20 m long where the herd comes down and one of 13 m, 7 to 11 m down the river, where it climbs out; stones at the foot of the bluffs. 3.5% of world 113's land is steeper than 20 degrees: the bluffs.
+- **Brown, running water** (`W.silt`, `uSilt`, `uFlow` in the shaders): the colour of the bank's earth in this light at any depth, mirroring a quarter as much; the flecks lie along the flow and go with it at 1.5 to 2.1 m/s.
+- **A horde**: 1100 to 1300 wildebeest (`HORDE`) and 30 to 54 zebras. They mass on the bluff; when 27% of the herd stands there one goes, and the rest leave nearest first, twelve a second (`POUR`),
+  so a pour lasts a minute or more; about one in eight stays for the next. The column marches at 2.1 m/s. One that stands under 2% of the picture high is three or four strokes (`mote` in `fauna.js`) and is
+  moved without its feet (`go` in `crossing.js`); the whole animal is painted over it before it goes.
+- **The eye** near and low: a loop of 27 to 36 round the ford, 4 to 10 over the ground, looking at the ford; while the herd pours it looks closer at nothing else.
+- **Spray** as short narrow strokes, with the river's earth in them, in place of soft blobs. **The crocodile**: its back as wide as it is when seen from above, a tail that sweeps twice as wide with the hind body going with it; 3 to 5 of them.
+- **The zebra** (`zebraCoat` in `beasts.js`): stripes that go round the body from the spine to the belly on both flanks, bands over the haunch, bars down the legs, a striped upright mane, a dark muzzle.
+
+Measured, world 113: the same seed the same world (14 seeds, four of them crossings); `makeWorld` 100 ms. A pour: 160 to 190 swimming at once for some 170 s at nine a second (not measured again at twelve),
+then the bluff fills. The eye over 600 s with its closer looks: pan 1.5 deg/s, tilt 0.6, turn times the lens 2.7, change of the pan 0.8, the lens 0.1. In a black light, during a pour with dust and spray:
+nothing (six views from the loop). In Firefox at `mp=2.07`, 40 s after the opening, in one sitting: the crossing 13.4 and 16.4 ms a frame, the savanna delta (30) 10.2. In the pane the herd's paint went from 23 ms a frame to 4.9 with the far form, its moving from 4.9 to 2.7.
+
+Weak, to say so: between two pours the river is empty for a minute or two. The crocodile is still slight in the picture and its strike short. The far form has no horns and its legs are two touches; a zebra
+far off is a pale grey shape. The stones on the strand are dark and round. The far gully was not looked at from near; nothing was looked at at night, nor in a second seed; no flicker count and no picture scan
+were made. The bench's longest frames (83 and 141 ms in the two runs; 58 in world 30) were not looked into. Swimming zebras were not seen with the new coat.
+
+Long legs, mended the same day (the owner's picture): those that galloped down the gully rode up to 0.9 of their height over their lowest foot, 0.3 to 0.4 over the ground under them. The body followed the height of its
+feet with a third of a second's lag (`step` in `beasts.js`), and at 9 m/s down 20 degrees the ground falls 3 m in a second. Now it follows sooner the faster it runs (from 2 m/s; at a walk as it was): of those crossing,
+0.9% stand more than 0.3 over their lowest foot (was 18%), none more than 0.6 (was 4%); what is left is the fore foot reaching down the slope. Other kinds that run were not looked at again.
+
+Done when: the owner has watched a whole crossing, in Firefox, and finds it good. If not: scenes of action are dropped (the owner, 2026-12-17).
+
+## 45. Salmon up a waterfall, and the bears that fish (dropped, not begun)
+
+Dropped on 2026-12-17 at the owner's word, with the crossing. What was planned:
+
+The owner's second scene (2026-12-16). Not begun. It needs what the crossing did not: water at two heights with a fall between them (one water level holds everywhere now: `uSea`, the mirror), a region
+where it happens (the coast of Alaska or Kamchatka: brown bear, sockeye salmon, gulls, bald eagle), fish that leap clear of the water, and bears that stand in the fall, wait and catch.
+
+Done when: it is seen in a named world, at 30 frames a second within the budget, and the owner finds it good.

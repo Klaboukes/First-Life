@@ -9,7 +9,7 @@ function go(sec,fps,each){const m={v:0,a:0,min:1e9};let p,v,t=0;for(;t<sec;t+=1/
   if(p){const w=n.map((q,i)=>(q-p[i])*fps);m.v=Math.max(m.v,Math.hypot(...w));if(v){const a=Math.hypot(...w.map((q,i)=>(q-v[i])*fps));if(a>m.a){m.a=a;m.at=+t.toFixed(1)}}v=w}p=n;m.min=Math.min(m.min,clearOf())}m.t=t;return m}
 const f=m=>`v ${m.v.toFixed(1)} a ${m.a.toFixed(1)} least ${m.min.toFixed(2)}`;
 PW.run(1.3,10);
-for(const s of process.argv.slice(2)){PW.another(+s);PW.run(1.2,10);up();let got=false;for(let i=0;i<6000&&!got;i++){PW.live(.1,10);got=PW.W.scene?PW.near.c>.95:V.own&&V.ph==='look'&&V.zoom>1.5&&V.t>5}
+for(const s of process.argv.slice(2)){PW.another(+s);PW.run(1.2,10);up();let got=false;for(let i=0;i<6000&&!got;i++){PW.live(.1,10);got=V.own&&V.ph==='look'&&V.zoom>1.5&&V.t>5}
  const Z=()=>E.zoom,z0=Z(),h0=clearOf(),y0=c.y;key(1,'KeyW');PW.live(1.5,30);const z1=Z(),y1=c.y;PW.live(3,30);const z2=Z();up();
  console.log(s,PW.W.biome,PW.W.layout,got?'look':'no look','| take: height over ground',h0.toFixed(1),'y',y0.toFixed(2),'>',y1.toFixed(2),'>',c.y.toFixed(2),'pitch',c.pitch.toFixed(2),'lens',z0.toFixed(2),'>',z1.toFixed(2),'>',z2.toFixed(2));
  for(let i=0;i<12;i++)paint_wheel(1);E.gp.c=0;go(4,30);key(1,'KeyW');const l=go(15,30);up();   /* level, lens open */

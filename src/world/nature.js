@@ -715,9 +715,6 @@ Object.assign(FAUNA,{
  loggerhead:Gl('Loggerhead sea turtle','Caretta caretta',1.5,[1,2],G(.4,.26,.14),{shell:G(.42,.24,.11),belly:G(.82,.68,.4),mark:G(.3,.15,.07),pale:G(.76,.6,.34),alt:[20,40]}),
  mauvestinger:Je('Mauve stinger','Pelagia noctiluca',.1,[14,34],G(.8,.45,.7),{wart:G(.92,.66,.86),tent:G(.72,.36,.62),arm:G(.86,.52,.76),alt:[10,35],long:1}),
 });
-/* A crocodile: size is its length, snout to tail; its frame is in crocs.js. col its back, col2 its flanks and belly, band the dark bars over its tail.
-   It lives at the crossing (a scene, world.js) and not yet in the other waters of the savanna */
-FAUNA.crocodile={name:'Nile crocodile',latin:'Crocodylus niloticus',form:'croc',size:4.2,n:[4,6],hab:'water',col:G(.055,.058,.038),col2:G(.21,.19,.105),band:G(.024,.024,.017),hunt:1};
 /* birds of the air that keep to the water */
 for(const[k,n]of Object.entries({tern:'water',whitetern:'sea',pelican:'sea',frigatebird:'sea',flamingoflight:'water',eagle:'water'}))FAUNA[k].needs=n;
 

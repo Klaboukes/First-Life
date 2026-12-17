@@ -75,8 +75,6 @@ export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.
 export function wheel(k){const top=Math.log(ZMAX);V.quick=1.5;
  if(V.ph==='go'||V.ph==='look'){V.by=clamp(V.w+V.by+k,0,top)-V.w;if(V.ph==='look')V.hold=Math.max(V.hold,8)}
  else{take();V.mine=clamp((V.mine??V.lens.c)+k,0,top)}}
-/* the lens with which the eye looked closer from its loop (closer in main.js) becomes the hand's: z its length, v how fast ln of it changes */
-export function handOver(z,v){V.lens.d+=Math.log(z);V.lens.c+=Math.log(z);V.lens.v+=v;V.zoom=Math.exp(V.lens.d)}
 /* Space: an eye that stops on the way stops there; what is at its end is left to what is pressed next */
 export function space(){if(V.ph==='stay'){quit('space');eye.idle=WAIT-1;return}V.stay=false}
 
@@ -170,10 +168,10 @@ function lowWide(d,h){const g=d.latin.split(' ')[0];if(UNDER)return /Porolithon|
 
 const SEAF={school:1,glide:1,jelly:1},AIRF={flock:1,soar:1},CETF={whale:1,dolphin:1};
 /* an animal as a thing to look at: its place, how high and how long it is */
-const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}else if(CETF[f]){o[0]=a.P[15];o[1]=SEA+d.size*.03;o[2]=a.P[17]}else{const s=d.size*(a.s||1);o[0]=a.x;o[1]=f==='croc'?SEA+s*.02:f==='swim'?SEA+s*.18:(a.by!==undefined&&f==='wader'?a.by:a.y)+s*.55;o[2]=a.z}return o};
+const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}else if(CETF[f]){o[0]=a.P[15];o[1]=SEA+d.size*.03;o[2]=a.P[17]}else{const s=d.size*(a.s||1);o[0]=a.x;o[1]=f==='swim'?SEA+s*.18:(a.by!==undefined&&f==='wader'?a.by:a.y)+s*.55;o[2]=a.z}return o};
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water through the reeds (1: all of that line comes through) */
 const legs=(t,x,y,z)=>UNDER||!(t.grass||t.reed)?1:through(t.x,t.z,t.y+t.h*.2,x,y,z);
-const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='croc'?{x:a.x,y:SEA,z:a.z,h:s*.08,w:s,reed:true}:f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s*tallNow(a,d),w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};   /* (one that beasts.js moves: as high as it is in the posture it has now) */
+const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s*tallNow(a,d),w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};   /* (one that beasts.js moves: as high as it is in the posture it has now) */
 function* beasts(e){let all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
  if(past.length&&!own){const o=all.filter(G=>!past.some(p=>p.G===G));if(o.length)all=o}   /* clicked once more: another group first, or another animal of this one (still) */
  /* one name may stand for two: lesser flamingos that wade and lesser flamingos in the air. Those on the ground first */
@@ -188,12 +186,12 @@ function* still(Gs){const c=[],tick=slow(),sea=UNDER;
  /* some of each group, those at rest before those that walk; of fish that hover those in the middle of their cloud; of a group that is out of sight its place */
  for(const G of Gs){const d=G.d,L=G.list.filter(a=>!SEAF[d.form]||a.px!==undefined),st=Math.max(1,Math.floor(L.length/(d.form==='school'?14:6)));
   for(let i=0;i<L.length;i+=st){if(tick())yield;const a=L[i];if(past.length&&!own&&past.some(p=>p.a===a))continue;const x=SEAF[d.form]?a.px:a.x,z=SEAF[d.form]?a.pz:a.z;let m=0;if(d.form==='school')for(const b of L)if(Math.hypot(b.px-x,b.pz-z,b.py-a.py)<1.3)m++;
-   c.push({G,a,k:Math.sqrt(far2(x,z))*.02+(a.st?.5:0)+(1.1-a.s)*.8+(sea||d.form==='swim'||d.form==='croc'?0:(1-light(x,z))*(d.size<.6?1.2:.4))-Math.min(m,10)*.12-(V.p&&V.p.G===G?V.p.a===a?1.5:1:0)})}
+   c.push({G,a,k:Math.sqrt(far2(x,z))*.02+(a.st?.5:0)+(1.1-a.s)*.8+(sea||d.form==='swim'?0:(1-light(x,z))*(d.size<.6?1.2:.4))-Math.min(m,10)*.12-(V.p&&V.p.G===G?V.p.a===a?1.5:1:0)})}
   if(!L.length&&!own&&!fresh)c.push({G,a:G.list[0],k:Math.hypot(G.g.cx-eye.x,G.g.cz-eye.z)*.02+1,blind:true})}
  c.sort((p,q)=>p.k-q.k);let best=null,n=0;
  for(const q of c){if(best&&(q.k>best.w||n>6)||n>30)break;n++;if(tick())yield;const G=q.G,d=G.d;let t;
   if(q.blind){const g=G.g,y=Math.min(groundAt(W,g.cx,g.cz)+g.alt,SURF-3);t={x:g.cx,y,z:g.cz,h:.3,w:.3}}else t=thing(q.a,d);
-  const S=(d.size||d.span)*(q.a.s||1),b=sea?clamp(S*9,3.4,sight()*.3):clamp(S*12,8,38),swim=d.form==='swim'||d.form==='croc',fr=sea?clamp(.15+S*.1,.25,.32):swim?.33:d.form==='wader'?.3:lerp(.19,.25,smooth(.3,1,S));   /* a bird on the water is measured from bill to tail, and shows little more than half of that */
+  const S=(d.size||d.span)*(q.a.s||1),b=sea?clamp(S*9,3.4,sight()*.3):clamp(S*12,8,38),swim=d.form==='swim',fr=sea?clamp(.15+S*.1,.25,.32):swim?.33:d.form==='wader'?.3:lerp(.19,.25,smooth(.3,1,S));   /* a bird on the water is measured from bill to tail, and shows little more than half of that */
   const s=yield* stands(t,S,{ds:[b,b*1.4,b*.75,b*2,b*3,b*5,b*8],f:fr,least:LEAST*(swim?2.6:sea?1:d.form==='wader'?1.8:1.3),bias:q.k,es:sea?[.08,.25,-.12]:swim?[.2,.12,.3]:[.18,.1,.28,.4,.55],top:sea?.5:.62,best:sea?.08:S<.5?.28:.18,side:d.form==='jelly'?undefined:q.a.h,near:sea?(d.form==='jelly'?glideSpeed(d):fishSpeed(d))/OWN.rate:0,mates:own&&!sea?G.list.filter(b=>b!==q.a).slice(0,24).map(b=>thing(b,d)):null});   /* (by itself: also the swimmers beside it must show) */
   if(s&&(!best||s.w<best.w)){best={...s,mode:'still',G,a:q.a,S,f:fr,t,def:d,aim:o=>q.blind&&best.a.px===undefined?(o[0]=t.x,o[1]=t.y,o[2]=t.z):spotOf(best.a,d,o)};if(q.blind)best.look=true}}
  return best}

@@ -11,7 +11,7 @@
 // Everything that is steered goes by one rule: what is wanted moves a carrot, at a speed that is held down, and the eye goes after the carrot
 // like a weight on a damped spring (follow). So its acceleration never jumps, however the keys are hammered; it is never faster than the carrot was;
 // and where the carrot stands is exactly where the eye will come to rest, which is how it knows beforehand what it would run into.
-import {eyeAt,trackAt,gazeAt,highAt,swellAt,groundAt,SEA,TAU,RS,RG,AH,clamp,lerp,smooth} from '../world/world.js';
+import {eyeAt,trackAt,dipAt,DIP,gazeAt,highAt,swellAt,groundAt,SEA,TAU,RS,RG,AH,clamp,lerp,smooth} from '../world/world.js';
 
 /* how fast: steered over land and under water (nearer the floor, in water one sees less far through), on the way back (the loop's own 2.8 comes to it), and up
    or down; units a second (faster to a place it is sent to, in ride: never more than 8 with its speed over the ground). RUNSEA: beside fish that go faster than it does itself. TAUP: how slowly it gathers and loses speed: .74 of the top speed over this is the most it accelerates, with keys hammered at the worst
@@ -102,8 +102,9 @@ function leave(){const e=eye,b=e.base;if(b){const f=[e.px,e.pz,e.gy,e.gp];for(le
 /* and to it again: of all its places the one that is near, lies the way the loop goes, and asks for little turning of the head. The loop goes on from there
    while the eye comes nearer, so it slides into it as a car does into a road. The head turns to where the loop will have it, not to a place it passes */
 function bearing(t){const [x,z,,lx,lz,ly]=spot(t);return[x,z,Math.atan2(lx-x,-(lz-z)),Math.atan2(ly-eye.y,Math.hypot(lx-x,lz-z)),ly,lx-x,lz-z]}
-const known=t=>{const h=.5,A=bearing(t-h),B=bearing(t),C=bearing(t+h),w=(v,i)=>i===2?B[2]+wrap(v[2]-B[2]):v[i],v=[],a=[];
- for(let i=0;i<5;i++){v.push((w(C,i)-w(A,i))/2/h);a.push((w(C,i)-2*B[i]+w(A,i))/h/h)}return{r:B,v,a,v2:true}};
+const slowed=t=>1-DIP.slow*dipAt(W,eye.dir*t*TAU/eye.period);
+const known=t=>{const h=.5,q=slowed(t),A=bearing(t-h),B=bearing(t),C=bearing(t+h),w=(v,i)=>i===2?B[2]+wrap(v[2]-B[2]):v[i],v=[],a=[];
+ for(let i=0;i<5;i++){v.push((w(C,i)-w(A,i))/2/h*q);a.push((w(C,i)-2*B[i]+w(A,i))/h/h*q*q)}return{r:B,v,a,v2:true}};
 function join(){const e=eye,N=156;let best=1e9,bt=e.t;
  for(let i=0;i<N;i++){const t=i/N*e.period,th=e.dir*t*TAU/e.period,[x,z]=trackAt(W,th),[x1,z1]=track(t+1),dx=x-e.px.c,dz=z-e.pz.c,d=Math.hypot(dx,dz),[lx,lz]=gazeAt(W,th);
   const c=d/(W.under?BACKSEA:BACK)+6*smooth(2,30,d)*(1-(dx*(x1-x)+dz*(z1-z))/(d*Math.hypot(x1-x,z1-z)||1))+.35*Math.abs(wrap(Math.atan2(lx-x,-(lz-z))-e.gy.c))/HOME;
@@ -122,6 +123,7 @@ export function ride(dt,pace=1){const e=eye,U=W.under,[kr,ka,ku]=e.push,pushed=k
  if(e.held||e.keys||e.goal)e.idle=0;else e.idle+=dt;if(pushed||e.calm&&e.goal&&(e.turn[0]||e.turn[1]))take();else if(e.goal)e.hand=false;
  if((e.hand||e.goal&&!e.pause)&&!e.free){leave();left=true}
  else if(e.free&&!pushed&&!e.goal&&!e.pause&&e.idle>WAIT&&e.zoom<1.45)join();
+ pace*=slowed(e.t);   /* low over the land it goes slower (reckoned once it is known where on the loop it is) */
  let X=0,Z=0,want=0,lv=null;
  if(!e.free){
   /* Space: the loop comes to a stop as softly as all else */
@@ -189,9 +191,7 @@ function look(dt,zoom){const e=eye,g=e.gaze;if(e.held||e.turn[0]||e.turn[1]||g.o
 /* a hand on the picture turns it at once */
 export function drag(dy,dp){const e=eye;if(e.calm&&e.goal||e.near>1.03)take();   /* while it looks closer by itself: from here on it is the hand's */
  e.gy.d+=dy;e.gy.c+=dy;const p=clamp(e.gp.c+dp,e.free?-1.1:-.9,e.free?.8:.9)-e.gp.c;e.gp.c+=p;e.gp.d+=p}
-/* is it on its loop, its head where the loop has it, and nobody at the keys: then it may look closer at something */
-export const home=()=>!eye.free&&!eye.over&&!eye.held&&!eye.keys&&!eye.pause&&Math.hypot(eye.px.d,eye.pz.d)<.3&&Math.abs(eye.gy.d)<.02;
-/* is it back on its loop after it was away, near enough for it to leave again by itself: its place and its head need not be the loop's to the last hair, as they must for a closer look that only turns the head */
+/* is it back on its loop after it was away, near enough for it to leave again by itself */
 export const back=()=>!eye.free&&Math.hypot(eye.px.d,eye.pz.d)<2&&Math.hypot(eye.gy.d,eye.gp.d)<.06;
 /* A WORLD THAT BEGINS OFF THE LOOP (first in world.js): the eye stands at (x, z) at height y, its head turned as given, calm, and stays (goal.park) until main.js lets it go: then it makes for its loop */
 export function park(x,z,y,yaw,pitch){const e=eye;leave();e.calm=true;nearBy=all.filter(p=>Math.abs(p.x-x)<85&&Math.abs(p.z-z)<85);
