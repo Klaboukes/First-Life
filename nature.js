@@ -215,12 +215,12 @@ Object.assign(FLORA,{
  bluecoral:T('Blue coral','Heliopora coerulea','dome',.6,1.4,1.4,ev(G(.3,.42,.62)),G(.2,.3,.45),{knobs:1}),
  organpipecoral:T('Organ pipe coral','Tubipora musica','dome',.4,.9,1.5,ev(G(.72,.12,.1)),G(.5,.1,.08)),
  leathercoral:T('Toadstool leather coral','Sarcophyton trocheliophorum','umbrella',.7,1.4,1.3,ev(G(.7,.62,.4)),G(.6,.52,.36)),
- carnation:Sh('Carnation coral','Dendronephthya mucronata',.5,1.1,1,ev([G(.92,.3,.5),G(.95,.5,.2),G(.8,.2,.6)]),{trunk:G(.9,.8,.8),solo:0,lush:1}),
+ carnation:Sh('Carnation coral','Dendronephthya mucronata',.5,1.1,1,ev([G(.92,.3,.5),G(.95,.5,.2),G(.8,.2,.6)]),{trunk:G(.9,.8,.8),solo:0,cover:.3,lush:1}),
  seafan:T('Giant sea fan','Annella mollis','fan',1.4,3,1.1,ev([G(.85,.3,.12),G(.9,.45,.1)]),G(.5,.2,.1)),
  knotfan:T('Knotted fan coral','Melithaea ochracea','fan',.8,1.8,1.1,ev([G(.9,.2,.15),G(.95,.7,.15)]),G(.6,.2,.12)),
  barrelsponge:T('Giant barrel sponge','Xestospongia testudinaria','dome',1.2,2.4,.9,ev(G(.42,.22,.2)),G(.3,.16,.14),{tall:1}),
  seawhip:T('Sea whip','Junceella fragilis','wands',1.2,2.6,.3,ev(G(.85,.8,.7)),G(.86,.8,.7),{twigs:5,thick:1.2}),
- anemone:Sh('Magnificent sea anemone','Heteractis magnifica',.4,.8,1.6,ev([G(.75,.6,.78),G(.5,.7,.5)]),{trunk:G(.7,.3,.5),solo:0,lush:1}),
+ anemone:Sh('Magnificent sea anemone','Heteractis magnifica',.4,.8,1.6,ev([G(.75,.6,.78),G(.5,.7,.5)]),{trunk:G(.7,.3,.5),solo:0,cover:.3,lush:1}),
  /* A KELP FOREST of the coast of California */
  giantkelp:T('Giant kelp','Macrocystis pyrifera','kelp',14,26,.12,ev(G(.5,.42,.1)),G(.4,.33,.1),{cover:1.5}),
  bullkelp:T('Bull kelp','Nereocystis luetkeana','kelp',10,18,.1,ev(G(.42,.36,.12)),G(.36,.3,.1),{bulb:1}),
@@ -230,7 +230,7 @@ Object.assign(FLORA,{
  goldengorgonian:T('California golden gorgonian','Muricea californica','fan',.5,1.2,1,ev(G(.62,.42,.12)),G(.4,.28,.1),{stray:2}),
  hydrocoral:T('California hydrocoral','Stylaster californicus','dome',.4,.9,1.4,ev([G(.6,.3,.7),G(.9,.45,.6)]),G(.4,.2,.45),{knobs:1,stray:2}),
  puffball:T('Orange puffball sponge','Tethya californiana','dome',.3,.7,1.3,ev(G(.92,.5,.1)),G(.6,.3,.08),{stray:2}),
- greenanemone:Sh('Giant green anemone','Anthopleura xanthogrammica',.3,.6,1.6,ev(G(.2,.7,.4)),{trunk:G(.2,.4,.3),solo:0,lush:1}),
+ greenanemone:Sh('Giant green anemone','Anthopleura xanthogrammica',.3,.6,1.6,ev(G(.2,.7,.4)),{trunk:G(.2,.4,.3),solo:0,cover:.3,lush:1}),
  /* THE DEEP: a seamount of the Azores */
  blackcoral:T('Black coral','Antipathella wollastoni','wands',.8,1.8,.8,ev(G(.75,.75,.7)),G(.78,.76,.7),{twigs:9,thick:1.3}),
  whipcoral:T('Whip coral','Viminella flagellum','wands',1.5,3,.25,ev(G(.9,.85,.6)),G(.92,.86,.6),{twigs:4,thick:1.2}),
