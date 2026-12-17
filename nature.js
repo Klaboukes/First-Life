@@ -398,7 +398,7 @@ Object.assign(LOW,{
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top).
+   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat).
    wint: its coat in winter, where that turns white (the mountain hare).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
@@ -508,7 +508,7 @@ export const FAUNA={
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
 const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
-const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.45,deep:.5,leg:.42,neck:.12,na:.6,head:.42,ear:2.4},monkey={len:1.15,deep:.52,leg:.5,neck:.2,na:.5,head:.42,tail:1,nograze:1,ear:.5};
+const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.45,deep:.5,leg:.42,neck:.12,na:.6,head:.42,ear:2.4},monkey={len:1.15,deep:.5,leg:.5,neck:.14,na:.5,head:.34,tail:1,nograze:1,ear:.5};
 /* under water. A fish (and a seal, a sea lion, a whale or a dolphin that swims under water): size is its length, deep how deep its body is as a share
    of that, alt how far above the floor it swims, rad how wide its round is, speed (m/s: the pace it cruises at, a length or two a second for a small fish and less for a large one, not the dash it can make), hover (it stays about one place); col its back, col2 its belly
    or its marks, belly (when col2 is for its marks), tail, finc (its fins); mk its marks (fishes.js): ['b', from, to, slant] a band across, ['v', how
@@ -526,7 +526,7 @@ Object.assign(FAUNA,{
  wolf:Q('Grey wolf','Canis lupus',.8,[2,5],'meadow',G(.34,.32,.3),G(.5,.48,.44),{...dog,groups:[1,1]}),
  redfox:Q('Red fox','Vulpes vulpes',.42,[1,2],'meadow',G(.56,.24,.07),G(.7,.4,.2),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  mountainhare:Q('Mountain hare','Lepus timidus',.3,[1,3],'meadow',G(.4,.33,.26),G(.52,.45,.36),{...hare,ear:2,wint:G(.86,.86,.84),groups:[1,3]}),
- lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.2,deep:.42,leg:.6,tail:0,fleck:G(.2,.14,.08),muz:G(.8,.76,.68)}),
+ lynx:Q('Eurasian lynx','Lynx lynx',.65,[1,1],'wood',G(.5,.38,.24),G(.6,.5,.36),{...cat,len:1.2,deep:.42,leg:.6,tail:0,fleck:G(.2,.14,.08),muz:G(.72,.68,.6)}),
  roe:Q('Roe deer','Capreolus capreolus',.72,[2,5],'meadow',G(.44,.26,.13),G(.52,.34,.2),{antler:'branch',groups:[1,3],eats:'browse'}),
  boar:Q('Wild boar','Sus scrofa',.8,[3,8],'wood',G(.14,.11,.09),G(.2,.16,.13),{...pig,hump:.08,groups:[1,2],eats:'wood'}),
  brownhare:Q('European hare','Lepus europaeus',.32,[1,3],'meadow',G(.5,.38,.24),G(.6,.5,.36),{...hare,scut:G(.06,.05,.045),groups:[1,3]}),
@@ -537,7 +537,7 @@ Object.assign(FAUNA,{
  hippo:Q('Hippopotamus','Hippopotamus amphibius',1.5,[2,6],'shore',G(.3,.24,.24),G(.42,.32,.32),{len:1.5,deep:.74,leg:.3,neck:.1,na:-.05,head:.46,thick:1,ear:.45,groups:[1,1]}),
  cheetah:Q('Cheetah','Acinonyx jubatus',.8,[1,3],'meadow',G(.68,.52,.28),G(.09,.065,.04),{...cat,deep:.42,leg:.6,head:.3,mark:'spot',muz:G(.86,.8,.66),groups:[1,1]}),
  hyena:Q('Spotted hyena','Crocuta crocuta',.8,[2,5],'meadow',G(.5,.42,.3),G(.26,.2,.14),{len:1.3,deep:.5,leg:.56,neck:.3,na:.4,head:.4,hump:.08,mark:'spot',nograze:1,groups:[1,1]}),
- baboon:Q('Olive baboon','Papio anubis',.6,[6,14],'meadow',G(.3,.28,.18),G(.4,.37,.25),{...monkey,groups:[1,1]}),
+ baboon:Q('Olive baboon','Papio anubis',.6,[6,14],'meadow',G(.3,.28,.18),G(.4,.37,.25),{...monkey,len:1.2,deep:.42,leg:.58,head:.36,face:G(.1,.09,.085),ruff:G(.36,.34,.24),groups:[1,1]}),
  eland:Q('Common eland','Taurotragus oryx',1.6,[4,10],'meadow',G(.56,.44,.3),G(.66,.56,.42),{deep:.56,neck:.3,na:.4,head:.34,hump:.1,horn:1,groups:[1,1]}),
  jackal:Q('Black-backed jackal','Lupulella mesomelas',.42,[1,2],'meadow',G(.56,.36,.18),G(.2,.19,.18),{...dog,groups:[1,2]}),
  mouflon:Q('Mouflon','Ovis gmelini',.72,[4,10],'meadow',G(.42,.26,.14),G(.8,.76,.68),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
@@ -545,10 +545,10 @@ Object.assign(FAUNA,{
  javelina:Q('Collared peccary','Dicotyles tajacu',.5,[4,10],'meadow',G(.22,.2,.18),G(.34,.31,.28),{...pig,groups:[1,2],eats:'browse'}),
  kitfox:Q('Kit fox','Vulpes macrotis',.3,[1,2],'meadow',G(.6,.5,.36),G(.72,.64,.5),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  jackrabbit:Q('Black-tailed jackrabbit','Lepus californicus',.32,[1,3],'meadow',G(.46,.4,.3),G(.58,.52,.4),{...hare,ear:3,scut:G(.05,.045,.04),groups:[1,3]}),
- bobcat:Q('Bobcat','Lynx rufus',.5,[1,1],'meadow',G(.52,.4,.28),G(.62,.52,.4),{...cat,len:1.25,deep:.44,leg:.58,tail:0,fleck:G(.15,.1,.065),bars:1,muz:G(.8,.76,.68)}),
+ bobcat:Q('Bobcat','Lynx rufus',.5,[1,1],'meadow',G(.52,.4,.28),G(.62,.52,.4),{...cat,len:1.25,deep:.44,leg:.58,tail:0,fleck:G(.15,.1,.065),bars:1,muz:G(.72,.68,.6)}),
  arctichare:Q('Arctic hare','Lepus arcticus',.34,[4,14],'meadow',G(.9,.9,.88),G(.8,.8,.78),{...hare,ear:2,groups:[1,2]}),
  arcticwolf:Q('Arctic wolf','Canis lupus arctos',.8,[2,5],'meadow',G(.86,.85,.8),G(.74,.73,.68),{...dog,groups:[1,1]}),
- macaque:Q('Japanese macaque','Macaca fuscata',.5,[5,12],'wood',G(.42,.36,.3),G(.52,.46,.4),{...monkey,tail:0,groups:[1,1]}),
+ macaque:Q('Japanese macaque','Macaca fuscata',.5,[5,12],'wood',G(.42,.36,.3),G(.52,.46,.4),{...monkey,tail:0,face:G(.66,.2,.16),groups:[1,1]}),
  serow:Q('Japanese serow','Capricornis crispus',.75,[1,2],'wood',G(.2,.19,.2),G(.34,.33,.33),{deep:.54,neck:.3,na:.5,horn:1,groups:[1,2],eats:'browse'}),
  moonbear:Q('Asian black bear','Ursus thibetanus',1.0,[1,1],'wood',G(.045,.04,.04),G(.09,.08,.08),bear),
  tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.36,.3,.24),G(.16,.13,.11),{len:1.4,deep:.56,leg:.36,neck:.2,na:.2,head:.4,brush:1,groups:[1,2],eats:'wood'}),
@@ -560,7 +560,7 @@ Object.assign(FAUNA,{
  marmot:Q('Alpine marmot','Marmota marmota',.28,[3,9],'meadow',G(.44,.33,.2),G(.56,.45,.3),{len:1.4,deep:.7,leg:.3,neck:.16,na:.6,head:.44,thick:1,groups:[1,3]}),
  tiger:Q('Bengal tiger','Panthera tigris tigris',1.0,[1,1],'shore',G(.75,.4,.08),G(.06,.05,.04),{...cat,len:1.55,mark:'stripe',muz:G(.88,.84,.74)}),
  chital:Q('Chital','Axis axis',.9,[6,16],'shore',G(.56,.32,.14),G(.86,.8,.68),{antler:'branch',pale:1,mark:'spot',groups:[1,2],eats:'browse'}),
- rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,groups:[1,1]}),
+ rhesus:Q('Rhesus macaque','Macaca mulatta',.5,[5,12],'shore',G(.5,.4,.28),G(.6,.5,.38),{...monkey,face:G(.66,.42,.34),groups:[1,1]}),
  /* more birds on the wing */
  starling:F('Common starling','Sturnus vulgaris',.4,[30,70],G(.06,.06,.07),{glide:.2,swirl:1,alt:[12,34]}),
  rook:F('Rook','Corvus frugilegus',.9,[8,20],G(.04,.04,.05),{glide:.3,alt:[14,30]}),

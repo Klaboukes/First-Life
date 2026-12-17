@@ -28,7 +28,7 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    sit: it sits up where it rests (how often), sita: how far its trunk turns up about its hips, sitb, sitd: how far its hips go back and down, sitn: how much of the turn its neck
    takes back, sitv: how fast; hand: where its fore feet go meanwhile (knee: onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground) */
 const BASE={croup:1.02,dip:.03,tuck:.78,nbf:.4,nbu:.8,face:-.55,graze:-1.35,hdd:.5,mz:0,nk:.62,nl:1.3,up:.95,arm:.13,gask:.17,can:.05,fh:.07,lat:.085,lift:.075,pace:1.05,turn:.8,
- tail:'flag',ear:1,earup:1,hq:1,sq:1,foot:'hoof',str:.9,sw:.27};
+ tail:'flag',ear:1,earup:1,hq:1,sq:1,foot:'hoof',str:.9,sw:.27,sitn:0};
 const BUILD={deer:{},
  antelope:{pace:1.15,up:1.05,arm:.11,gask:.15,can:.042,nk:.5,tuck:.74},
  goat:{pace:0.97,up:.75,nl:1.1,croup:1,dip:.01,tuck:.92,hdd:.55,arm:.14,can:.055,ear:.8,nk:.66},
@@ -54,19 +54,26 @@ const BUILD={deer:{},
   th:.42,sh:.44,hft:.42,hipf:-.3,hipd:.28,hfo:.33,fj:(Lq,br,wt,fh)=>[[.22*Lq,.92*wt],[.39*Lq,br+.2],[.19*Lq,br+.02],[.3*Lq,fh+.06],[.3*Lq,fh]],ffx:[0,.2,.5,-.6],str:1.3,sw:.5,ord:[0,.5,.04,.58],hop:.11,
   sit:.5,sita:.38,sitb:0,sitd:0,sitn:.2,sitv:2.2},
  marmot:{pace:0.82,up:.6,nl:1,croup:1.05,dip:-.05,tuck:1.03,nbu:.7,face:-.2,hdd:.75,mz:.6,nk:.95,arm:.2,gask:.24,can:.14,fh:.04,tail:'brush',ear:.3,foot:'paw'},
- monkey:{pace:1.05,up:.6,nl:1,croup:.9,dip:0,tuck:.8,nbu:.82,face:-.35,hdd:.85,mz:.6,nk:.8,arm:.14,gask:.17,can:.1,fh:.04,tail:'long',ear:.4,foot:'paw'}};
+ /* a monkey: arms as long as its legs, both long and straight under a short body, the feet set down whole; a round head with a bare face. It goes hind foot, then the fore foot
+    of the other side, and sits where it rests, hands on its knees. A baboon: the shoulders higher than the rump, a long muzzle like a dog's, the tail up from its root and then down */
+ monkey:{pace:1,up:.5,nl:1,croup:.97,dip:-.01,tuck:.86,nbf:.42,nbu:.82,face:-.45,hdd:.95,mz:.5,nk:.8,arm:.14,gask:.16,can:.085,fh:.04,lat:.08,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.62,
+  th:.4,sh:.41,hft:.2,hipf:-.33,hipd:.16,hfo:.2,fj:(Lq,br,wt,fh)=>[[.25*Lq,.92*wt],[.39*Lq,br+.16],[.26*Lq,fh+(br+.1-fh)*.52],[.3*Lq,fh+.05],[.3*Lq,fh]],ffx:[0,.2,.5,-.5],fhi:3.2,str:1.05,sw:.33,ord:[0,.75,.5,.25],
+  sit:.85,sita:.95,sitb:.4,sitd:.5,sitn:.45,sitv:2,hand:'knee',hgf:.05,hgu:.04},
+ baboon:{pace:1.12,up:.3,nl:1,hs:1.15,croup:.87,dip:0,tuck:.8,nbf:.42,nbu:.84,face:-.5,hdd:.7,mz:.5,nk:.8,arm:.125,gask:.145,can:.08,fh:.04,lat:.085,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.75,
+  th:.37,sh:.38,hft:.21,hipf:-.33,hipd:.14,hfo:.2,fj:(Lq,br,wt,fh)=>[[.25*Lq,.92*wt],[.39*Lq,br+.16],[.26*Lq,fh+(br+.1-fh)*.52],[.3*Lq,fh+.05],[.3*Lq,fh]],ffx:[0,.2,.5,-.5],fhi:3.2,str:1.15,sw:.35,ord:[0,.75,.5,.25],
+  sit:.8,sita:.9,sitb:.36,sitd:.42,sitn:.45,sitv:2,hand:'knee',hgf:.05,hgu:.04}};
 /* which frame a kind is built on, by its genus */
 const KIND={Bison:'bison',Ovibos:'muskox',Syncerus:'ox',Taurotragus:'ox',Connochaetes:'gnu',Alces:'moose',Equus:'horse',Loxodonta:'elephant',Giraffa:'giraffe',
  Eudorcas:'antelope',Aepyceros:'antelope',Antilocapra:'antelope',Ovis:'goat',Capra:'goat',Rupicapra:'goat',Capricornis:'goat',Ursus:'bear',Vulpes:'dog',Canis:'dog',Lupulella:'dog',
- Nyctereutes:'dog',Crocuta:'hyena',Lynx:'lynx',Panthera:'cat',Acinonyx:'cheetah',Sus:'pig',Phacochoerus:'pig',Dicotyles:'pig',Hippopotamus:'hippo',Lepus:'hare',Marmota:'marmot',Papio:'monkey',Macaca:'monkey'};
+ Nyctereutes:'dog',Crocuta:'hyena',Lynx:'lynx',Panthera:'cat',Acinonyx:'cheetah',Sus:'pig',Phacochoerus:'pig',Dicotyles:'pig',Hippopotamus:'hippo',Lepus:'hare',Marmota:'marmot',Papio:'baboon',Macaca:'monkey'};
 
 /* a leg as a chain of bones, from where they lie when the animal stands (J: the joints, along the body and up). Each bone keeps its angle to
    the line from the first joint to the last; flex is what the joints do besides when the foot is carried forward */
-function bones(J,flex){const n=J.length-1,ax=Math.atan2(J[n][1]-J[0][1],J[n][0]-J[0][0]),len=[],beta=[];
+function bones(J,flex,hi){const n=J.length-1,ax=Math.atan2(J[n][1]-J[0][1],J[n][0]-J[0][0]),len=[],beta=[];
  for(let i=0;i<n;i++){const dx=J[i+1][0]-J[i][0],dy=J[i+1][1]-J[i][1];len.push(Math.hypot(dx,dy));const b=Math.atan2(dy,dx)-ax;beta.push(Math.atan2(Math.sin(b),Math.cos(b)))}
- return{n,len,beta,flex,rf:J[0][0],ru:J[0][1],ff:J[n][0]+.005}}
+ return{n,len,beta,flex,rf:J[0][0],ru:J[0][1],ff:J[n][0]+.005,hi:hi||2}}
 function build(d){const kind=KIND[d.latin.split(' ')[0]]||'deer',B={...BASE,...BUILD[kind],kind},Lq=d.len,hump=d.hump||0,cr=B.croup,w0=B.wt||1,br=w0-d.deep*(B.dk||1),wt=w0-hump*.45;
- if(d.brush)B.tail='brush';else if(d.tail===0&&B.tail!=='bob')B.tail='stub';
+ if(d.brush)B.tail='brush';else if(d.tail===0&&B.tail==='flag')B.tail='stub';
  /* the line of the back and the line of the belly, from the rump (-.5) to the chest (.45) */
  const rump=B.rump||0;B.top=q=>{const t=clamp((q+.47)/.72,0,1),x=(q-.2)/.3,b=Math.max(0,1-x*x);return lerp(cr,wt,t)-B.dip*4*t*(1-t)+hump*.45*b*b-rump*smooth(.26,.5,-q)};
  const fu=B.top(-.3)-d.deep*(B.dk||1)*B.tuck,bm=Math.min(fu,br)-.012;
@@ -74,7 +81,7 @@ function build(d){const kind=KIND[d.latin.split(' ')[0]]||'deer',B={...BASE,...B
  B.br=br;B.fu=fu;B.wt=wt;
  const fh=B.fh,eu=br+.03,su=fu+.03+(B.stf||0),col=B.col||0;
  /* the fore leg: top of the shoulder blade, point of the shoulder, elbow, knee, fetlock. The hind leg: hip, stifle, hock, fetlock */
- B.fore=B.fj?bones(B.fj(Lq,br,wt,fh),B.ffx):bones([[.25*Lq,.9*wt],[lerp(.4,.32,col)*Lq,br+.2],[lerp(.265,.28,col)*Lq,eu],[.285*Lq,fh+(eu-fh)*.47],[.285*Lq,fh]],[0,.15,.45,-.75]);
+ B.fore=B.fj?bones(B.fj(Lq,br,wt,fh),B.ffx,B.fhi):bones([[.25*Lq,.9*wt],[lerp(.4,.32,col)*Lq,br+.2],[lerp(.265,.28,col)*Lq,eu],[.285*Lq,fh+(eu-fh)*.47],[.285*Lq,fh]],[0,.15,.45,-.75],B.fhi);
  B.hind=B.th?{n:3,plant:1,rf:B.hipf*Lq,ru:cr-B.hipd,th:B.th,sh:B.sh,ft:B.hft,hh:fh}:bones([[-.33*Lq,cr-.17],[lerp(-.25,-.33,col)*Lq,su],[lerp(-.43,-.365,col)*Lq,fh+(su-fh)*(B.hk||.5)],[lerp(-.395,-.355,col)*Lq,fh]],[.2,-.3,.4]);
  B.hf=[B.th?B.hipf*Lq+B.hfo:lerp(-.385,-.35,col)*Lq,B.fore.ff];   /* where the hind feet and the fore feet stand, along the body */
  return B}
@@ -84,7 +91,7 @@ const frame=d=>d._b||(d._b=build(d));
    far the foot is into being carried (0 on the ground, 1 at the top of its swing). The joints come out in JF and JU */
 const JF=new Float64Array(5),JU=new Float64Array(5);let EVX=0,EVY=0;
 function reach(ch,q,k){EVX=0;EVY=0;for(let i=0;i<ch.n;i++){const t=k*(ch.beta[i]+q*ch.flex[i]);EVX+=ch.len[i]*Math.cos(t);EVY+=ch.len[i]*Math.sin(t)}return Math.hypot(EVX,EVY)}
-function fold(ch,q,rf,ru,tf,tu){const dx=tf-rf,dy=tu-ru,dist=Math.hypot(dx,dy);let lo=0,hi=2,k;
+function fold(ch,q,rf,ru,tf,tu){const dx=tf-rf,dy=tu-ru,dist=Math.hypot(dx,dy);let lo=0,hi=ch.hi,k;
  if(reach(ch,q,0)<=dist)k=0;else if(reach(ch,q,hi)>=dist)k=hi;else{for(let it=0;it<10;it++){k=(lo+hi)/2;if(reach(ch,q,k)>dist)lo=k;else hi=k}k=(lo+hi)/2}
  reach(ch,q,k);const rot=Math.atan2(dy,dx)-Math.atan2(EVY,EVX);let f=rf,u=ru;JF[0]=f;JU[0]=u;
  for(let i=0;i<ch.n;i++){const t=rot+k*(ch.beta[i]+q*ch.flex[i]);f+=ch.len[i]*Math.cos(t);u+=ch.len[i]*Math.sin(t);JF[i+1]=f;JU[i+1]=u}}
@@ -92,7 +99,8 @@ function fold(ch,q,rf,ru,tf,tu){const dx=tf-rf,dy=tu-ru,dist=Math.hypot(dx,dy);l
 /* a leg that stands on the whole of its foot: thigh and shank reach from the hip (rf, ru) to the heel, the knee before them, and the foot lies from the heel to its ball (tf, tu): flat
    while it stands, the heel up as it is carried (q), and up as far as the leg must stretch to reach. The joints come out in JF and JU: hip, knee, heel, ball */
 function plant(ch,q,rf,ru,tf,tu){const L1=ch.th,L2=ch.sh,Lf=ch.ft,mx=(L1+L2)*.985;let ang=q*.8,hf=0,hu=0,d=0;
- for(let it=0;it<8;it++){hf=tf-Lf*Math.cos(ang);hu=tu+ch.hh+Lf*Math.sin(ang);d=Math.hypot(hf-rf,hu-ru);if(d<=mx)break;ang+=.2}
+ const at=g=>{hf=tf-Lf*Math.cos(g);hu=tu+ch.hh+Lf*Math.sin(g);return d=Math.hypot(hf-rf,hu-ru)};
+ if(at(ang)>mx){let lo=ang,hi=ang+1.5;if(at(hi)<=mx)for(let it=0;it<9;it++){const m=(lo+hi)/2;if(at(m)>mx)lo=m;else hi=m}at(hi)}
  if(d>mx){hf=rf+(hf-rf)*mx/d;hu=ru+(hu-ru)*mx/d;d=mx}
  const dd=Math.max(d,Math.abs(L1-L2)+1e-3),t1=Math.atan2(hu-ru,hf-rf)+Math.acos(clamp((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1));
  JF[0]=rf;JU[0]=ru;JF[1]=rf+L1*Math.cos(t1);JU[1]=ru+L1*Math.sin(t1);JF[2]=hf;JU[2]=hu;JF[3]=tf;JU[3]=tu+ch.hh*.6}
@@ -145,7 +153,8 @@ export function travel(a,d,dt,tx,tz,want,acc,up){const S=d.size*a.s,B=frame(d);i
 export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,S,B);
  const vn=B.pace*1.15*Math.sqrt(S),Lc=B.str*S,snow=food&&food.on;let want=0;a.t-=dt;
  if(a.st){const ex=a.tx-a.x,ez=a.tz-a.z,dd=Math.hypot(ex,ez);
-  if(dd<.3*S||a.t<-90){if(a.st===1){a.gz=d.nograze?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30;a.up=B.sit&&!a.gz&&rnd()<B.sit?1:0}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
+  if(dd<.3*S||a.t<-90){if(a.st===1){/* one that sits up does so at some of its rests, a grazer at fewer; the others it grazes at, three in four */
+   a.up=B.sit&&!snow&&rnd()<B.sit*(d.nograze?1:.45)?1:0;a.gz=d.nograze||a.up?0:rnd()<.75?1:0;a.cr=a.gz?1+(rnd()*5|0):0;a.t=a.gz?2+rnd()*6:6+rnd()*30}else{a.t=a.cr>0?3+rnd()*8:5+rnd()*20;if(snow)a.gz=1}a.st=0;if(snow)wait(a,food)}
   else{let dh=Math.atan2(ez,ex)-a.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));
    a.w+=(clamp(dh*1.2,-B.turn,B.turn)-a.w)*Math.min(1,dt*2);
    want=vn*(a.st===2?.25:1)*smooth(.25,.9,Math.cos(dh))*Math.min(1,.2+dd/(1.5*S));
@@ -298,33 +307,34 @@ export function beast(Ly,op,bt,a,d,time){if(d.wint&&W.season==='winter')d=d._wd|
  /* hooves */
  if(B.foot==='hoof'){const chf=C(mul(legA,.4),kn);for(let i=0;i<4;i++){ID=80+i;K(FF[i]-B.fh*S*.1,FU[i]+B.fh*S*.6,FS[i],FF[i],FU[i]+B.fh*S*.3,FS[i],FF[i]+B.fh*S*.15,FU[i],FS[i],B.can*S*1.45,chf,chf,0,.3,.02,n1)}}
  if(kind==='elephant'){const cn=C([.6,.56,.5],kn);for(let i=0;i<4;i++){ID=84+i*3;for(let k=-1;k<=1;k++){const f=FF[i]+(k*.04+.05)*S;K(f,FU[i]+.006*S,FS[i],f,FU[i]+.02*S,FS[i],f,FU[i]+.034*S,FS[i],S*.028,cn,cn,3,.3,.05,n1)}}}
- extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,{pf,pu,c0f,c0u,cf,sf,HL,HD,ph,g,nbF,nbU,ch1,cdk,coat,headA})}
+ extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,{pf,pu,c0f,c0u,cf,sf,HL,HD,ph,g,nbF,nbU,ch1,cdk,coat,headA,cb1})}
 
 /* A HEAD OF ITS OWN (a cat's here): painted from the skull out, in the head's own measure: x along the face in head lengths (0 under the poll, 1 the nose), y up
    from that line in head depths, z out to the side in head depths, and a width in head depths too. The masses first, then what lies across them, so that the head
    has its breadth from before; then what shows from near by */
-let HX0=0,HY0=0,HCF=1,HSF=0,HLN=1,HDP=1,FRN=0;const BLACK=[.05,.045,.04];   /* FRN: how far the eye is before it or behind it, not beside it: there what lies across the head comes before what runs along it */
+let HX0=0,HY0=0,HCF=1,HSF=0,HLN=1,HDP=1,FRN=0;const BLACK=[.05,.045,.04];   /* FRN: how far the eye is before it or behind it, not beside it: there what lies across the head comes before what runs along it,
+   and only there the dab across the muzzle is painted: from beside it that dab is a ring at the end of the nose */
 function Hd(x0,y0,z0,x1,y1,z1,x2,y2,z2,w,c1,c2,shape,dry,lift,op){K(HX0+HCF*HLN*x0-HSF*HDP*y0,HY0+HSF*HLN*x0+HCF*HDP*y0,z0*HDP,HX0+HCF*HLN*x1-HSF*HDP*y1,HY0+HSF*HLN*x1+HCF*HDP*y1,z1*HDP,
  HX0+HCF*HLN*x2-HSF*HDP*y2,HY0+HSF*HLN*x2+HCF*HDP*y2,z2*HDP,w*HDP,c1,c2,shape,dry,lift,op)}
 const HEAD={
  /* a cat: a round skull, a short blunt muzzle set low on it, a small dark nose, ears round and wide apart. A lynx has tufts on its ears and a ruff under its
     cheeks; a cheetah a dark line from the eye to the mouth; a tiger white cheeks and dark bars over the brow */
- cat(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const k=B.kind,lynx=k==='lynx',chee=k==='cheetah',tig=d.mark==='stripe',mz=B.mz,ck=C(BLACK,kn),cm=C(d.muz||mul(headA,1.25),kn),cr=C(mix3(headA,d.muz||headA,.55),kn),ce=C(mul(headA,lynx||tig?.4:.72),kn);ID=200;
-  Hd(-.2,0,0,.2,.1,0,.66,-.03,0,1.04,ch1,ch2,2,.25,.02,1);
-  Hd(.46,-.19,0,.72,-.2,0,1,-.19,0,mz,cm,cm,0,.3,.03,1);
+ cat(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const k=B.kind,lynx=k==='lynx',chee=k==='cheetah',tig=d.mark==='stripe',mz=B.mz,ck=C(BLACK,kn),cm=C(d.muz||mul(headA,1.25),kn),cr=C(mix3(headA,d.muz||headA,.55),kn),ce=C(mul(headA,lynx||tig?.4:.72),kn),mx=lynx||chee?.88:.97;ID=200;
+  Hd(-.2,0,0,.2,.1,0,.7,-.03,0,1.04,ch1,ch2,2,.25,.02,1);
+  Hd(.46,-.19,0,(.46+mx)*.5,-.2,0,mx,-.19,0,mz,mix3(ch1,cm,.4),cm,0,.3,.03,1);
   if(nb<=0)return;
-  Hd(.3,0,-.42,.37,.04,0,.3,0,.42,1,ch1,ch2,0,.3,.012+.03*FRN,nb);Hd(.82,-.2,-.25,.9,-.19,0,.82,-.2,.25,mz*.9,cm,cm,0,.3,.035+.02*FRN,nb);
+  Hd(.3,0,-.5,.37,.04,0,.3,0,.5,1.1,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(mx-.17,-.21,-.29,mx-.11,-.2,0,mx-.17,-.21,.29,mz*.85,cm,cm,3,.3,.035+.02*FRN,nb*FRN);
   if(n1<=0)return;
   const eh=lynx?.92:.78;
   for(let s=-1;s<=1;s+=2){ID=206+(s+1)*4;
    Hd(.04,.28,s*.3,-.01,.3+(eh-.3)*.55,s*.4,-.05,eh,s*.43,lynx?.3:.36,ch1,ce,2,.35,.03,n1);
    if(lynx){const tf=d.bars?.6:1;Hd(-.045,eh-.06,s*.43,-.07,eh-.06+.16*tf,s*.44,-.1,eh-.06+.3*tf,s*.45,.075,ck,ck,1,.4,.035,n1);
-    Hd(.34,-.1,s*.38,.26,-.38,s*.5,.13,-.66,s*.46,.52,cr,mul(cr,.85),1,.4,.026,n1);if(n2>0)Hd(.27,-.3,s*.53,.21,-.46,s*.53,.14,-.64,s*.49,.08,ck,ck,1,.4,.03,n2)}
+    Hd(.36,-.08,s*.38,.27,-.34,s*.5,.16,-.58,s*.46,.7,ch1,cr,2,.4,.026,n1);if(n2>0)Hd(.25,-.3,s*.53,.2,-.42,s*.53,.15,-.55,s*.49,.07,ce,ce,1,.4,.03,n2)}
    }
-  ID=216;Hd(.87,.0,0,.93,-.03,0,.985,-.1,0,.19,ck,ck,2,.4,.05,n1);
+  ID=216;Hd(mx-.1,.0,0,mx-.04,-.03,0,mx+.015,-.1,0,.19,ck,ck,2,.4,.05,n1);
   if(n2<=0)return;
   for(let s=-1;s<=1;s+=2){Hd(.45,.13,s*.31,.48,.135,s*.32,.51,.12,s*.31,.09,ck,ck,3,.3,.06,n2);
-   if(chee)Hd(.52,.08,s*.31,.68,-.1,s*.3,.86,-.36,s*.25,.065,ck,ck,1,.3,.06,n2);
+   if(chee)Hd(.52,.08,s*.31,.65,-.08,s*.3,.78,-.28,s*.26,.065,ck,ck,1,.3,.06,n2);
    if(tig)Hd(.33,-.24,s*.47,.27,-.34,s*.5,.22,-.47,s*.46,.06,ck,ck,1,.3,.035,n2)}
   if(tig)for(let i=0;i<3;i++)Hd(.06+i*.13,.4,-.2,.09+i*.13,.47,0,.06+i*.13,.4,.2,.065,ck,ck,2,.3,.04,n2)},
  /* a hare: a long head with a full cheek, a large eye set high on its side, and long ears with black tips: up when it looks about, laid back as it feeds or goes */
@@ -336,10 +346,28 @@ const HEAD={
   for(let s=-1;s<=1;s+=2){const ea=Math.min(2,lerp(1.45,.05,er)-Math.atan2(HSF,HCF))-(s===side?0:.22),ex=-Math.sin(ea)*B.hdd*el,ey=Math.cos(ea)*el,z0=s*.22,z2=s*(.22+.22*er),lf=s===side?.03:.004;ID=204+(s+1)*2;
    Hd(.02,.3,z0,.02+ex*.5-.03*er,.3+ey*.5+.05*(1-er),(z0+z2)*.5,.02+ex,.3+ey,z2,.42,ch1,ce,2,.3,lf,nb);
    if(n1>0)Hd(.02+ex*.82,.3+ey*.82,lerp(z0,z2,.82),.02+ex*.91,.3+ey*.91,lerp(z0,z2,.91),.02+ex,.3+ey,z2,.22,ck,ck,2,.35,lf+.006,n1)}
-  ID=210;Hd(.3,0,-.4,.36,.04,0,.3,0,.4,1,ch1,ch2,0,.3,.012+.03*FRN,nb);Hd(.8,-.1,-.24,.86,-.1,0,.8,-.1,.24,B.mz*.9,ch1,ch2,0,.3,.035+.02*FRN,nb);
+  ID=210;Hd(.3,0,-.48,.36,.04,0,.3,0,.48,1.1,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(.8,-.1,-.28,.86,-.1,0,.8,-.1,.28,B.mz,ch1,ch2,3,.3,.035+.02*FRN,nb*FRN);
   if(n1<=0)return;
   for(let s=-1;s<=1;s+=2)Hd(.36,.2,s*.42,.41,.2,s*.43,.46,.19,s*.42,.19,ck,ck,3,.3,.06,n1);
-  Hd(.88,.04,0,.925,.0,0,.96,-.07,0,.15,C(mul(headA,.45),kn),ck,2,.4,.05,n2)}};
+  Hd(.88,.04,0,.925,.0,0,.96,-.07,0,.15,C(mul(headA,.45),kn),ck,2,.4,.05,n2)},
+ /* a monkey: a round head of fur about a bare face that slopes from the brow to the mouth (a macaque's is red or pink); a baboon's muzzle is long and dark, under a heavy brow */
+ ape(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const bab=B.kind==='baboon',ck=C(BLACK,kn),cf=C(d.face||mul(headA,.6),kn),cf2=C(mul(d.face||mul(headA,.6),.8),kn);ID=200;
+  Hd(-.26,.04,0,.14,.14,0,.62,0,0,1.04,ch1,ch2,2,.25,.02,1);
+  /* the bare face is flat on the front of the head: narrow from beside it, broad from before it */
+  if(bab)Hd(.4,-.08,0,.72,-.14,0,1.02,-.2,0,.5,cf,cf2,0,.3,.03,1);else{Hd(.46,.22,0,.56,-.03,0,.6,-.32,0,lerp(.22,.62,FRN),cf,cf2,2,.3,.03,1);Hd(.5,-.15,0,.61,-.19,0,.71,-.25,0,.3,cf,cf2,0,.3,.032,1)}
+  if(nb<=0)return;
+  Hd(.12,.05,-.5,.18,.1,0,.12,.05,.5,1.12,ch1,ch2,3,.3,.012+.03*FRN,nb);
+  if(bab)Hd(.9,-.19,-.21,.95,-.19,0,.9,-.19,.21,.46,cf,cf2,3,.3,.035+.02*FRN,nb*FRN);
+  if(n1<=0)return;
+  /* a baboon's brow; small ears at the sides of the head; the eyes, close together */
+  ID=206;if(bab)Hd(.36,.25,-.3,.43,.29,0,.36,.25,.3,.13,C(mul(headA,.55),kn),ch1,0,.35,.04+.02*FRN,n1);
+  for(let s=-1;s<=1;s+=2){Hd(.14,.12,s*.48,.12,.03,s*.52,.14,-.07,s*.48,.12,cf2,cf2,2,.35,.022,n1);
+   Hd(.49,.1,s*.15,.52,.1,s*.16,.55,.09,s*.15,.1,ck,ck,3,.3,.07,n1)}
+  if(n2<=0)return;
+  if(bab)Hd(.93,-.13,0,.98,-.15,0,1.02,-.2,0,.16,ck,ck,2,.4,.05,n2)}};
+
+
+
 
 /* a wildebeest: a lank black mane along the neck and over the withers, a pale beard down its throat (the white-bearded ones of East Africa),
    dark stripes down its neck and shoulders */
@@ -370,6 +398,15 @@ function lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C){const T=B.top,Bo=B.bot,cf=C(
 function hareCoat(a,d,B,S,L,n1,kn,C){const t0=-.45*L,tu=(B.top(-.45)-.06)*S,cw=C(d.scutw||[.8,.78,.74],kn);ID=170;
  K(t0+.1*S,tu-.05*S,0,t0+.01*S,tu+.02*S,0,t0-.07*S,tu+.1*S,0,S*.12,cw,cw,2,.35,.01,n1);
  if(d.scut){const ct=C(d.scut,kn);K(t0+.09*S,tu-.01*S,0,t0+.01*S,tu+.055*S,0,t0-.06*S,tu+.125*S,0,S*.06,ct,ct,2,.35,.02,n1)}}
+/* a monkey: its tail, and the bare skin under it. A baboon carries its tail up from the root and lets the rest hang; a rhesus macaque's hangs, a Japanese macaque has a stub.
+   One that sits has it on the ground behind it */
+function apeCoat(a,d,B,S,L,D,time,n1,kn,C,cb1){const bab=B.kind==='baboon',si=a.si||0,sw=Math.sin(time*1.1+a.ph)*S*.03*(1-si),tl=d.tail===0?.14:bab?1:.62,gr=a.by-OY+.03*S;ID=170;
+ turn(-.47*L,(B.croup-.06)*S);const f0=QF,u0=QU,was=SIT;SIT=0;
+ if(bab){const f1=f0-lerp(.1,.16,si)*S,u1=lerp(u0+.12*S,gr+.03*S,si),f2=f0-lerp(.15,.45,si)*S,u2=lerp(u0-.3*S,gr,si);
+  K(f0+.03*S,u0-.02*S,0,(f0+f1)*.5-.02*S,(u0+u1)*.5+.03*S*(1-si),sw*.3,f1,u1,sw*.5,S*.06,cb1,cb1,0,.3,0,1);K(f1+.01*S,u1+.01*S,sw*.5,(f1+f2)*.5-.05*S,(u1+u2)*.5+.04*S,sw,f2,u2,sw*1.6,S*.05,cb1,cb1,1,.3,0,1)}
+ else{const f2=f0-lerp(.2,.5,si)*S*tl,u2=lerp(u0-.52*S*tl,Math.max(gr,u0-.52*S*tl),si);K(f0+.03*S,u0,0,f0-.14*S*tl,lerp(u0-.12*S*tl,(u0+u2)*.5-.02*S,si),sw*.5,f2,u2,sw*1.5,S*(tl<.3?.07:.05),cb1,cb1,tl<.3?0:1,.3,0,1)}
+ SIT=was;
+ if(d.face&&n1>0){const cr=C(mul(d.face,.85),kn);ID=174;K(-.485*L,(B.croup-.14)*S,0,-.49*L,(B.croup-.2)*S,0,-.475*L,(B.croup-.27)*S,0,D*.2,cr,cr,2,.4,.02,n1)}}
 /* what a kind has besides: horns and antlers, a mane, a beard, a trunk, the marks of its coat */
 function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL,HD}=h,T=B.top,Bo=B.bot,kind=B.kind,grown=a.male&&a.s>.8;
  /* a place on the skull: back (-) or forward along the animal, up, and out to the side, turning with the head as it is lowered */
@@ -389,7 +426,7 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
   else{horn(-.02,.1,.14,-.35,.85,.5,.05,1.45,.7,wa,ac,1);horn(-.18,.6,.4,.08,.75,.5,.34,1.0,.5,wa*.8,ac,1);horn(-.22,.9,.55,-.4,1.1,.62,-.52,1.38,.62,wa*.75,ac,1);horn(0,.2,.16,.2,.3,.2,.4,.52,.22,wa*.75,ac,1)}}
  /* the neck from the withers to the poll, for what grows along it */
  const wf=.22*L,wu=(T(.22)-.02)*S;
- if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);
+ if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);else if(B.tail==='ape')apeCoat(a,d,B,S,L,D,time,n1,kn,C,h.cb1);
  else if(d.mane){const cm=C(d.mane,kn);ID=110;K(wf+S*.06,wu,0,(wf+S*.06+pf)*.5-D*B.nk*.05,(wu+pu)*.5+D*B.nk*.05,0,pf-HL*.02,pu+HL*.04,0,S*.07,cm,cm,0,.45,.05,n1);
   if(kind==='horse'&&!d.mark)K(pf-HL*.05,pu+HL*.08,0,pf+cf*HL*.18-sf*HD*.3,pu+sf*HL*.18+cf*HD*.3,side*HD*.1,pf+cf*HL*.36-sf*HD*.2,pu+sf*HL*.36+cf*HD*.2,side*HD*.15,S*.06,cm,cm,1,.5,.07,n1)}
  if(kind==='bison'||(kind==='goat'&&d.horn>1&&d.latin.startsWith('Capra'))){const cbd=C(mul(h.headA,.7),kn),bf=c0f+cf*HL*.72+sf*HD*.32,bu=c0u+sf*HL*.72-cf*HD*.32,ln=HL*(kind==='bison'?.5:.3);ID=114;
