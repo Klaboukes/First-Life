@@ -154,6 +154,12 @@ export function travel(a,d,dt,tx,tz,want,acc,up){const S=d.size*a.s,B=frame(d);i
  const kg=Math.min(1,dt*3.2);a.g1+=(0-a.g1)*kg;a.g+=(a.g1-a.g)*kg;a.hu=(a.hu||0)+((up||0)-(a.hu||0))*Math.min(1,dt*1.6);a.st=1;a.walk+=(1-a.walk)*Math.min(1,dt*1.2);if(a.si>0){const k=Math.min(1,dt*3);a.si1-=a.si1*k;a.si+=(a.si1-a.si)*k}
  step(a,d,S,B,dt,vn,Lc)}
 
+/* HOW HIGH ITS BACK IS AS IT IS NOW, of the height it is said to stand: for the eye's sight test (sight.js, visit.js), which took every animal to stand that high. One on
+   all fours has its back at its shoulders or its croup (a hare crouches: .8); one that sits up (a.si) has its shoulders where the turn about its hips carries them,
+   as the painting has it (beast: sita, sitd): a marmot upright is taller than it stands, a baboon on its haunches lower */
+export function tallNow(a,d){const B=d._b;if(!B)return 1;const on4=Math.max(B.top(.2),B.top(-.47)),si=a.si||0;if(si<=0||!B.sit)return on4;
+ const th=B.sita*si,h=B.hind,up=h.ru+(.25*d.len-h.rf)*Math.sin(th)+(B.top(.2)-h.ru)*Math.cos(th)-B.sitd*si;return Math.max(up,on4*(1-si))}
+
 /* WHAT IT DOES: it rests, and grazes if its kind does, moving on a step or two with its head down; then it walks to another place on its
    group's ground. It starts and stops slowly, and turns no faster than it walks. fits(d, x, z) says whether its kind may stand there */
 export function amble(G,a,d,dt,fits,food){const S=d.size*a.s,B=frame(d);if(!a.ft)stand(a,d,S,B);

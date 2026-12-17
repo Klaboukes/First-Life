@@ -20,6 +20,7 @@ import {plots} from './flora.js';
 import {groups,aloft} from './fauna.js';
 import {birdAt} from './fliers.js';
 import {breaths,sails} from './whales.js';
+import {tallNow} from './beasts.js';
 import {fishSpeed} from './fishes.js';
 import {glideSpeed} from './gliders.js';
 import {TAN25,shown,around,tall,through} from './sight.js';
@@ -166,7 +167,7 @@ const SEAF={school:1,glide:1,jelly:1},AIRF={flock:1,soar:1},CETF={whale:1,dolphi
 const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}else if(CETF[f]){o[0]=a.P[15];o[1]=SEA+d.size*.03;o[2]=a.P[17]}else{const s=d.size*(a.s||1);o[0]=a.x;o[1]=f==='croc'?SEA+s*.02:f==='swim'?SEA+s*.18:(a.by!==undefined&&f==='wader'?a.by:a.y)+s*.55;o[2]=a.z}return o};
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water through the reeds (1: all of that line comes through) */
 const legs=(t,x,y,z)=>UNDER||!(t.grass||t.reed)?1:through(t.x,t.z,t.y+t.h*.2,x,y,z);
-const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='croc'?{x:a.x,y:SEA,z:a.z,h:s*.08,w:s,reed:true}:f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s,w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};
+const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='croc'?{x:a.x,y:SEA,z:a.z,h:s*.08,w:s,reed:true}:f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s*tallNow(a,d),w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};   /* (one that beasts.js moves: as high as it is in the posture it has now) */
 function* beasts(e){let all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
  if(past.length&&!own){const o=all.filter(G=>!past.some(p=>p.G===G));if(o.length)all=o}   /* clicked once more: another group first, or another animal of this one (still) */
  /* one name may stand for two: lesser flamingos that wade and lesser flamingos in the air. Those on the ground first */
