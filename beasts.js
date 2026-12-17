@@ -48,7 +48,7 @@ const BUILD={deer:{},
  cheetah:{pace:1,up:.45,nl:.95,croup:.98,dip:.045,tuck:.56,nbu:.84,face:-.25,hdd:.86,mz:.5,nk:.56,arm:.12,gask:.165,can:.065,fh:.05,lat:.075,lift:.06,tail:'long',ear:.45,foot:'paw',head:'cat',hq:.9,sq:.9,str:1.07,sw:.33},
  dog:{pace:1.3,up:.55,nl:1.1,croup:.97,dip:.02,tuck:.66,nbu:.82,face:-.2,hdd:.6,mz:.45,nk:.66,arm:.12,gask:.16,can:.07,fh:.05,tail:'brush',ear:.9,foot:'paw',head:'dog'},
  hyena:{pace:1.17,up:.55,nl:1.1,croup:.8,dip:0,tuck:.7,nbu:.8,face:-.3,hdd:.7,mz:.6,nk:.92,arm:.14,gask:.16,can:.08,fh:.05,tail:'tuft',ear:.6,foot:'paw',head:'dog'},
- bear:{up:.1,nl:1,croup:.98,dip:-.02,tuck:.95,nbu:.74,face:-.35,hdd:.75,mz:.55,nk:.9,arm:.27,gask:.28,can:.16,fh:.04,lat:.1,lift:.05,tail:'none',ear:.5,pace:1.02,foot:'pad',col:.35},
+ bear:{up:.1,nl:1,croup:.98,dip:-.02,tuck:.95,nbu:.74,face:-.35,hdd:.75,mz:.55,nk:.9,arm:.27,gask:.28,can:.16,fh:.04,lat:.1,lift:.05,tail:'none',ear:.5,pace:1.02,foot:'pad',col:.35,head:'bear'},
  pig:{pace:1.08,up:-.1,nl:1,croup:.95,dip:-.02,tuck:1,nbu:.66,face:-.6,hdd:.62,mz:.5,nk:.9,arm:.17,gask:.2,can:.08,tail:'thin',ear:.8,head:'pig'},
  hippo:{up:-.05,nl:1,croup:.98,dip:-.02,tuck:1.02,nbu:.7,face:-.5,hdd:.85,mz:1,nk:1,arm:.28,gask:.28,can:.2,fh:.04,lat:.13,lift:.04,tail:'thin',ear:.4,pace:0.71,turn:.45,foot:'pad',col:.7},
  /* a hare: a back arched over long hind legs that are folded under it, a round rump, short fore legs, long ears. It hops: both hind feet, then the fore feet */
@@ -372,6 +372,16 @@ const HEAD={
   if(n2<=0)return;
   for(let s=-1;s<=1;s+=2)Hd(.3,.14,s*.36,.33,.145,s*.37,.36,.13,s*.36,.075,ck,ck,3,.3,.06,n2);
   if(d.tusk>1||(d.tusk&&a.male&&a.s>.8)){const iv=C([.8,.76,.62],kn),t=d.tusk>1?1.6:1;ID=218;for(let s=-1;s<=1;s+=2)Hd(.74,-.34,s*.26,.76,-.34+.14*t,s*(.3+.1*t),.7,-.34+.3*t,s*(.3+.16*t),.07,iv,iv,1,.3,.05,n2)}},
+ /* a bear: a broad skull, a short muzzle set low before it, paler on the black bears, small round ears wide apart. A polar bear's head is longer and has no stop */
+ bear(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const pol=d.latin==='Ursus maritimus',ck=C(BLACK,kn),cm=C(d.muz||mul(headA,1.15),kn),ce=C(mul(headA,.75),kn);ID=200;
+  Hd(-.26,0,0,.14,.1,0,.66,-.03,0,1.08,ch1,ch2,2,.25,.02,1);
+  if(pol)Hd(.25,-.03,0,.64,-.08,0,1,-.13,0,B.mz*1.7,ch1,cm,0,.3,.03,1);else Hd(.46,-.1,0,.72,-.13,0,.96,-.16,0,B.mz*1.6,mix3(ch1,cm,.5),cm,0,.3,.03,1);
+  if(nb<=0)return;
+  Hd(.24,0,-.54,.3,.04,0,.24,0,.54,1.12,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(.8,-.18,-.25,.85,-.18,0,.8,-.18,.25,B.mz*.9,cm,cm,3,.3,.035+.02*FRN,nb*FRN);
+  if(n1<=0)return;
+  for(let s=-1;s<=1;s+=2){ID=206+(s+1)*2;Hd(0,.36,s*.42,-.02,.46,s*.47,-.04,.56,s*.5,.3,ch1,ce,3,.35,.03,n1)}
+  ID=212;Hd(.9,-.08,0,.95,-.11,0,.99,-.18,0,.2,ck,ck,2,.4,.05,n1);
+  if(n2>0)for(let s=-1;s<=1;s+=2)Hd(.42,.1,s*.3,.45,.105,s*.31,.48,.09,s*.3,.07,ck,ck,3,.3,.06,n2)},
  /* a hare: a long head with a full cheek, a large eye set high on its side, and long ears with black tips: up when it looks about, laid back as it feeds or goes */
  hare(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const ck=C(BLACK,kn),er=clamp(.75-a.g*.6-a.walk*.3+(a.si||0)*.7,0,1),el=.42*(d.ear||2.3)/B.hdd,ce=C(mul(headA,.8),kn);ID=200;
   Hd(-.2,.02,0,.22,.12,0,.74,-.05,0,1.02,ch1,ch2,2,.25,.02,1);

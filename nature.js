@@ -513,7 +513,7 @@ export const FAUNA={
 };
 
 /* builds that many kinds share: a dog, a cat, a bear, a pig, a hare, a monkey */
-const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6};
+const dog={len:1.45,deep:.42,leg:.56,neck:.32,na:.35,head:.36,brush:1,nograze:1},cat={len:1.5,deep:.44,leg:.54,neck:.24,na:.25,head:.34,tail:1,nograze:1,ear:.75},bear={len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,ear:.6,muz:G(.32,.24,.16)};
 const pig={len:1.4,deep:.6,leg:.4,neck:.14,na:-.1,head:.42,thick:1,ear:.8},hare={len:1.45,deep:.5,leg:.42,neck:.12,na:.6,head:.42,ear:2.4},monkey={len:1.15,deep:.5,leg:.5,neck:.14,na:.5,head:.34,tail:1,nograze:1,ear:.5};
 /* under water. A fish (and a seal, a sea lion, a whale or a dolphin that swims under water): size is its length, deep how deep its body is as a share
    of that, alt how far above the floor it swims, rad how wide its round is, speed (m/s: the pace it cruises at, a length or two a second for a small fish and less for a large one, not the dash it can make), hover (it stays about one place); col its back, col2 its belly
