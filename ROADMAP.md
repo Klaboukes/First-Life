@@ -16,7 +16,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 26 | The eye finds its own look the way a click does | busy | 21 |
 | 27 | The weakest four-legged animals | busy | |
 | 28 | The weakest birds | busy | 25 |
-| 29 | The weakest of the sea: dolphins, whales, fish, turtles | to do | 25 |
+| 29 | The weakest of the sea: dolphins, whales, fish, turtles | busy | 25 |
 | 30 | The weakest trees and shrubs | to do | |
 | 31 | Meadows that close, and flowers that stand out | to do | |
 | 32 | The weakest corals, and who covers the sea floor | to do | |
@@ -863,6 +863,88 @@ fins of the round reef fish as a membrane, the wrasse, the sea bass and grouper,
 
 Done when: as step 27; the splash and the shapes under water pass the flicker measure.
 
+### Built on 2026-12-17: `busy`
+
+Built while the owner was away, by `/kind`, kind by kind in the order above, a commit for each. Built and measured; `busy` because by the builder's own eye not every kind is known from before at 60 px (the table below: a
+flat fish seen from before is a sliver, as it is), because the manta from the side with its wings up is still a triangle, and because the owner has not looked yet. The splash and the shapes under the water leave the flicker count where it was, within what two runs differ by (the table).
+
+**What is new in the water** (`whales.js`, `fauna.js`):
+- **A splash** where a leaping dolphin falls back (`splash`): seven soft jets thrown up and out from where the snout went in, each on its own arc under gravity (a bottlenose's go up at 2.7 to 4.5 m/s, rise 0.4 to 1 m and are back in under a second; a larger animal's
+  are larger), thinning as they fall, with a thin drop flung further than each; under them a patch of foam on the water that spreads to 1.6 m and is gone 2.1 seconds after the entry. It is
+  drawn on over 0.16 s and fades: nothing appears or goes in one frame. Its colours are the light's.
+- **The shape under the water** (`shade`): a whale or a dolphin less than 6 m under the surface shows through it, out to 330 m from the eye, as soft strokes that lie on the water where the eye sees each part of it through the
+  surface (the ray is bent as water bends it, 1.33): the body in three, the flukes, a humpback's pale flippers. How strong: by how much of the sky the water mirrors at that angle (from a low eye little is seen, from above
+  much), by the length of water the light goes through (the red goes first: a shape is dark and blue-green, a pale flipper turquoise), and it fades out as the back comes through the surface, so the shape passes into the
+  animal without a step. The colour is the animal's own under the world's light, mixed toward the world's water colour.
+- `visit.js` was not touched (the eye, and how a whale or a fish moves, are as they were): a look at a whale still begins nine seconds before the breath; in those seconds the shape is there now.
+
+| Kind | What it has now | Would the builder know it without its name? |
+| --- | --- | --- |
+| Bottlenose dolphin | A deeper body and tail stock, a forehead (the melon) that rises from a crease, a short beak of an upper and a paler lower jaw, the line of the mouth | Side 250 and 60: yes, a dolphin. Before 250: a round head with a fin and flippers, a dolphin or a porpoise. Before 60: no, a dot with a fin |
+| Spinner dolphin | The same head with a long thin beak; slender | Side 250: yes, by the beak. Side 60: a slender dolphin. Leaping in its world it is known by the beak (sheet 1) |
+| Pacific white-sided dolphin | A short thick beak, a low forehead; its tall two-coloured fin and flank stripes as before | Side 250: yes. Side 60: fair, by the fin |
+| Harbour porpoise | No beak: a blunt round head, a low forehead | Side 250: fair to yes, a small blunt dolphin. Side 60: a small dolphin |
+| Beluga | A round melon over a very short beak, in one with the body where a ball stood on it | Yes at both sizes from the side; from before a white oval |
+| Narwhal, Irrawaddy dolphin | The round head of the same make (no beak) | Side 250: fair, both: a pale mottled whale with a blunt head, its tusk thin and pale against the water; a blunt grey dolphin with a small fin. Side 60: a pale shape and a grey one |
+| Humpback whale | Flukes with teeth of unequal length along their trailing edge (they show when it lifts them to dive, pale below); the blow six thin streaks that fan up to unequal heights, the sky showing through, with no stem and no ball; its body was not touched | The flukes: yes, a whale's tail, ragged. The blow: a spout of spray and no lamp. From the side under water: fair, as before |
+| Sperm whale | A flat face down the front of the box from the side; from before a crown and an underside across the face | Side 250 and 60: yes. Head-on: fair, a barrel with a flat top |
+| Yellow tang, blue tang | A disc: one round mass with the fins on the back and the belly as a membrane against it, no gap; the blue tang's fins lower (0.22 and 0.2 of its depth, were 0.3 and 0.28), the yellow tang's a sail | Side 250 and 60: yes, both. Before: a sliver, no (they are that thin) |
+| Moorish idol, schooling bannerfish | The same disc and membrane; a band is a mass that ends in a point inside the outline (it was a square whose corners stood off) | Side 250 and 60: yes. A band is a spindle now: the idol's hind band does not run on into the fins as it should |
+| Threadfin butterflyfish | The same | Side 250: yes. Side 60: fair |
+| Longfin batfish | The same; its fins lower (0.45 and 0.42 of its depth, were 0.6 and 0.55: an adult's) and broader bands (`nature.js`) | Side 250: fair to yes, a pale disc with two dark bands between tall fins. Its body is pale and soft at the edge. Side 60: fair |
+| Humphead wrasse | The forehead rises steeply from the mouth to a hump over the eye; thick pale lips with the mouth between; a larger tail and pointed ends to its fins. From above the hump is the head, broad, and no lump of its own (not looked at from above on a sheet: the sheet has no such view for a fish) | Side 250: fair to yes. Side 60: fair, a blue-green fish with a bump. Before: an almond, no |
+| Giant sea bass, dusky grouper | A head: a heavy lower jaw longer than the upper, a lip, the edge of the gill cover; a low spiny fin before the soft one; the giant's back higher | Side 250: yes, a grouper's kind; the two differ by colour, spots and the back. Side 60: fair. The kelp bass, on the same frame, was left as it was |
+| Harbor seal, California sea lion | The head runs into the body (a round mass that ends inside it, a fuller neck); the seal's short muzzle with a nose, the sea lion's long and pointed | Side 250: seal fair (a spotted torpedo with a dog's head), sea lion fair to yes. Side 60: fair, both |
+| Ocean sunfish | One round mass, its back and belly along the edge of the disc | Yes at both sizes from the side; from before a tall sliver |
+| Green and loggerhead turtle | The front flipper a paddle: a narrow arm and a broad blade that is widest behind the wrist and pointed; from the side the dome has an edge; the head a darker crown over a pale throat | From above: yes, as before. Side 250: yes. Side 60: fair. The head is still small and plain at 60 |
+| Reef manta ray | The pale underside of a lifted wing takes the light from the side it is turned to | From above: yes, as before. **From the side, wings up: still a triangle**, paler on the near wing. Not solved |
+| Moon jellyfish, sea nettle, mauve stinger | A thread is two strokes near by with a slow wave that goes down it; the moon jelly's four arms are narrower, paler ribbons, stronger | Yes, all three, at both sizes |
+
+**Measured** (pane 1024 x 768: a tropical bay and a coral bank at noon, seed 7; node; Firefox):
+
+| | Before | After |
+| --- | --- | --- |
+| Flicker, eye still (`flicker` in `tools/sheet.js`: pixels of 786 thousand that go up and down again by 4 levels from frame to frame; the mean of a frame over 5 s, and the most in one frame), **five dolphins leaping past at 30 m**, the same leaps (seeded), two runs | while they pass 42 and 36 (most 675, 244); the 15 s after 1 to 5 | 46 and 45 (most 131, 164); after 1 to 4 |
+| The same, **a humpback from 60 m** through a lens of 2.5 times, the 15 s before it comes up and the 5 s in which it does and blows, two runs | under 3 to 10 (most 1010); coming up 43 and 41 (most 161) | under 2 to 8 (most 1006); coming up 48 and 36 (most 957). A single frame of a thousand is a fleck of the water: before and after have it |
+| The scan with the kinds large, three sides of each: 31 kinds under water, 372 views; eight whales and dolphins at the surface, leaping and breathing, 222 views with the mirror | not taken | below zero 0, over four 0; the brightest 1.61 and 1.96 |
+| The black light, the same kinds (186 and 222 views) | not taken | nothing shines: the picture 0, every stroke's colour 0 but the shape under the water, which has the black light's own water colour (0.00001) |
+| Pace (`tools/paces.mjs`) | 282 lines, none marked | the same file to the letter |
+| The world: 17 seeds beside the commit before the step (region, season, shape, the first 50 plants, every group's kind, place and number) | | each the same world twice; **no seed changed** |
+| A click on every name (`tools/visits.mjs`), worlds 104, 119, 60, 80: links; how long the kind stood 60 px or more | 7 of 8, 9 of 9, 11 of 11, 12 of 12. Humpback 9 s, 9 s; gray whale 10 s; bottlenose 6, 5, 6 s; spinner 4, 6 s; white-sided 6 s | the same links. Humpback 10, 10 s; gray whale 11 s; bottlenose 4, 5, 6 s; spinner 4, 5 s; white-sided 5 s: every one 3 s or more, as before (the tool throws its own dice: a second differs from run to run). Worst on the way there: speed 7.65 (was 7.65), acceleration 3.3 (3.0), turn 7.04 °/s (7.0), times the lens 7.29 (7.29); back 5.69, 1.78, 6.29: under the limits (8, 6, 8) |
+| The eye under water over 900 s (`tools/closer.mjs`), worlds 14, 5, 10, 48, two runs of each version: pan, tilt, turn times the lens, change of the pan, the lens; looks | 1.87, 1.70, 6.55, 2.04, 0.15; 8 to 10 looks (8.5 on average); the fewest in any 400 s: 3 in seven of eight, 2 in one | 1.87, 1.69, 6.53, 2.03, 0.15; 7 to 9 looks (8.5 on average); the fewest in any 400 s: 2 in six of eight, 3 in two. The eye and how the swimmers move were not touched, and the tool throws its own dice: taken as spread, not proven |
+| A frame in Firefox at `mp=2.07` (`tools/bench.html`, a profile of its own, on the mains, `nv`), one world to a window, the eye held where the world begins (`still=1`): the reef 14, the deep 48, the palm shore 104 at the start of the step 5.6, 5.7 / 4.5, 4.6 / 12.7, 13.1 ms; taken again an hour later, straight after the new code's runs: 5.4, 5.4 / 4.2, 4.0 / 12.1, 12.0 | 5.4, 5.3 / 4.3, 4.3 / 12.0, 12.0 ms: beside the old code's runs of the same hour **within 0.1 ms** on the reef and the palm shore, 0.1 to 0.3 over in the deep. Where world 104 begins its whales and dolphins are 270 to 350 m from the eye: this says what the step costs a picture without them near |
+| The same world with the eye sent to its names (`visit=1`), two runs: a frame while it looks at the humpback through the lens; drifting; the pace kept | lens 3 times 5.4 ms, 5 times 4.1 ms; 12.0, 11.9 ms; 30.0 frames a second | lens 6 times 4.4 ms, 5 times 4.1 ms; 12.0, 12.0 ms; 30.0. The picture differs with the lens and with where the whale is; no cost shows |
+
+**Pictures** (the shots folder; all by the pane, 1024 x 768): `s29-sheet-1-whales.jpg` to `s29-sheet-5-under-the-water.jpg`, each kind in a world where it lives, six to a sheet, the seed under each; `s29-pair-whales.jpg`, `-whales2`,
+`-reeffish`, `-reeffish2`, `-bigfish`, `-seals`, `-gliders`, `-jellies`: the line-up before and after, with a kind that was not touched on each but the first whale sheet and the first reef sheet (minke, parrotfish, kelp bass, trevally, eagle
+ray, bat ray); `s29-after-narwhal.jpg`; `s29-leap-3.jpg` and `s29-leap-4.jpg`: a bottlenose's and a spinner's leap and splash, from half a second before the entry to 1.2 s after; `s29-rise-1.jpg`: a humpback's shape
+under the water from 6 s before it comes up; `s29-dive-1.jpg`: its flukes; `s29-blow-1.jpg`: its blow.
+
+**The reef's 0.6 ms of step 25** (5.5 to 6.1 ms): not found as a cost. With the eye held still the reef took 5.6 and 5.7 ms on the code before this step, which has step 25's true paces in it, and 5.3 to 5.4 on both versions an hour later: no 6.1. Step
+25's figures were the fourth world of four in one window, the eye drifting: step 28 found that the later pages of a window come out dearer in some runs. Whether that is all of it was not shown: the code before step 25 was
+not taken again the new way.
+
+**Tools**: `tools/sheet.js` takes what swims; `watch` gives frames about a leap, a breath or a dive from an eye that stays; `flicker` counts with the animals moving. `census.parade` shows a whale or a dolphin whole under
+water. The `kind` and `check` skills say how.
+
+**Weak, and what was not done**:
+- From before, every flat fish is a sliver and a dot at 60 px; a dolphin from before at 60 px is a dot with a fin.
+- The manta from the side with its wings up: a triangle still.
+- A band on a reef fish is a spindle; on the moorish idol and the bannerfish it should run on into the fins. The batfish is pale and soft at its edge.
+- Harbor seal: fair. It has no fore flipper worth the name from the side, and no whiskers.
+- The bodies of the dolphins are still bands of flat strokes along them; only the head, the tail stock and the depth were reworked. The humpback's body from the side was not touched.
+- **The smooth patches a pod leaves** where its tails went down (`water` in `whales.js`, from step 15) add up: eight dolphins that dive in one place leave a grey blot some 4 m wide, and through the long lens it is the
+  largest thing in the picture (sheet 1, the bottlenose). Found here, not mended.
+- Under the water a dolphin's shape is a few dark blue-green dashes: it says that something is there, not what. A humpback's is a dark shape as long as the whale with a pale flipper: that reads.
+- Through the long lens in dusk light (worlds 80, 11, 117) a dolphin's back is a small dark or peach thing: the pictures of sheet 1 are what a look gives there.
+- Not measured: a frame with a splash in it, and one with a pod's shapes near by (the humpback's alone, above); the strokes a pod adds (a splash is at most 15 strokes for two seconds, a shape 4 to 7 for each animal within 330 m and 6 m of the surface). The flicker
+  was taken on two views, at noon. The shape and the splash were not looked at by night or in a storm (the black light says their colours are the light's).
+
+**To look for**: world 104 or 119 (humpbacks, bottlenose and spinner dolphins: click the name, wait for the breath; the dark shape before it; a leap and its splash), 60 (a gray whale, bottlenose), 80 (white-sided dolphins),
+11 (porpoises), 117 (belugas), 48 (a sperm whale, common dolphins, a sunfish, a grouper, a loggerhead, mauve stingers), 14 (humphead wrasse, moorish idols, batfish, yellow tangs, butterflyfish, a manta, green turtles), 10 (blue
+tangs, bannerfish), 40 (a giant sea bass), 89 (harbor seals), 5 (sea lions, sea nettles), 38 (moon jellies), 146 (a sunfish). Is a dolphin a dolphin now? Does the splash belong to the leap, or is it a puff? Is the
+shape under the water worth the seconds before a breath? Do the reef fish hold together? Is the humpback's blow still a lamp?
+
 ## 30. The weakest trees and shrubs
 
 By `/kind`. Broadleaf crowns near by that read as broccoli are the most seen fault of all, so they come first; then spruce, fir and the Japanese conifers by their own outline, with snow that lies along the boughs; birch, gewa, the mangrove apple; bamboo as a
@@ -1045,20 +1127,21 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Whistling duck, Egyptian goose | Reworked in step 28 (a frame and marks of its own for each): the whistling duck's neck is pale and looks thin | 11, 28 | `swimmers.js` |
 | Ducks tipping up | Reworked in step 28: a wedge, broad at the water line, at both sizes. The owner has not looked yet | 11, 28 | `swimmers.js` |
 | Birds on the water, from the front | Reworked in step 28 (one back, a head and a bill across; the wake's arms broader from low): the wake is faint on pale water | 11, 28 | `swimmers.js` |
-| Manta | From the side, wings up, a dark triangle like a shark's fin | 14 | `gliders.js` |
-| Turtles | Front flipper a blade more than a paddle; plain head; soft edge to the shell | 14 | `gliders.js` |
-| Jellyfish | Threads are straight thin lines; the moon jelly's arms are faint | 14 | `gliders.js` |
-| Humphead wrasse | A heavy lump; from above the brow reads as a second one | 13 | `fishes.js` |
-| Giant sea bass, grouper | Plain | 13 | `fishes.js` |
-| Seals, sea lion | Long plain bodies with a round head | 13 | `fishes.js` |
-| Sunfish | Its disc is made of strokes that cross | 13 | `fishes.js` |
-| Round reef fish, moorish idol, batfish | Fins are blades with gaps, not a membrane; corners of the bands stand off the body | 13 | `fishes.js` |
+| Manta | Step 29 gave the lifted wing's pale underside its own light: from the side, wings up, still a triangle like a shark's fin | 14, 29 | `gliders.js` |
+| Turtles | Reworked in step 29 (a paddle on an arm, an edge to the dome, a darker crown over a pale throat): a modest gain; at 60 px the head is small and plain | 14, 29 | `gliders.js` |
+| Jellyfish | Reworked in step 29 (threads that hang with a slow wave down them, the moon jelly's arms four pale ribbons): reads to the builder; for the owner's eye | 14, 29 | `gliders.js` |
+| Humphead wrasse | Reworked in step 29 (a forehead that rises from thick lips to a hump over the eye): at 60 px a blue-green fish with a bump; head-on an almond; from above not looked at | 13, 29 | `fishes.js` |
+| Giant sea bass, grouper | Reworked in step 29 (a heavy lower jaw, a lip, the gill cover's edge, a spiny fin before the soft one): the two differ by colour, spots and back only; head-on an oval | 13, 29 | `fishes.js` |
+| Seals, sea lion | Reworked in step 29 (the head runs into the body; a short muzzle with a nose, a long pointed one): the bodies are still plain; no fore flipper to speak of from the side, no whiskers | 13, 29 | `fishes.js` |
+| Sunfish | Reworked in step 29 (one round mass, back and belly along its edge): smooth; for the owner's eye | 13, 29 | `fishes.js` |
+| Round reef fish, moorish idol, batfish | Reworked in step 29 (a disc with its fins as a membrane against it): a band is a spindle that ends inside the body and does not run on into the fins (idol, bannerfish); the batfish is pale and soft at its edge; from before every flat fish is a sliver, a dot at 60 px | 13, 29 | `fishes.js` |
 | Soaring birds, near by | Reworked in step 28 (long feathers as broad strokes that overlap: one back edge): the edge is stepped where the strokes end square | 12, 28 | `fliers.js` |
 | Small birds in a cloud (starling, quelea, blackbird, bunting) | Reworked in step 28 (a wing, a tail and a bill of its own for each): the arm of the wing is two or three square blocks; from 60 m through the eye's own lens a starling is a fleck of 8 px and a swallow is not seen | 12, 28 | `fliers.js` |
 | Gulls; crows, rook, chough | Reworked in step 28 (a gull's narrow pointed wing against a crow's broad fingered one, tails and bills of their own): crows differ mildly from one another, gulls mostly by colour and size | 12, 28 | `fliers.js` |
-| Dolphins, near by | Long flat bodies, small beak and melon; a leap goes in without a splash | 15 | `whales.js` |
-| Humpback | From far off the blow reads like a lamp; fluke edge smooth where it is ragged | 15 | `whales.js` |
-| Sperm whale, head-on | Soft at its corners | 15 | `whales.js` |
+| Dolphins, near by | Reworked in step 29 (a forehead and a beak of its kind, a deeper body, a splash): the body is still bands of flat strokes along it; from before at 60 px a dot with a fin; in dusk light through the long lens a small dark thing | 15, 29 | `whales.js` |
+| A pod's smooth patches | Where a pod dives in one place the patches its tails leave add up to a grey blot some 4 m wide: through the long lens the largest thing in the picture | 29 (15) | `whales.js` (`water`) |
+| Humpback | Step 29 gave it ragged flukes and a blow of thin streaks; its body from the side is a dark lump still (not touched) | 15, 29 | `whales.js` |
+| Sperm whale, head-on | Step 29 gave the box a flat face, a crown and an underside: head-on a barrel with a flat top | 15, 29 | `whales.js` |
 | Broadleaf crowns, near by (ash, cottonwood most) | Round lumps, like broccoli | 16 | `trees.js` |
 | Spruce, fir, Japanese conifers | Hard to tell apart; snow on a fir is a scatter of white dots | 16 | `trees.js` |
 | Birch, near by | A light, shapeless cloud | 16 | `trees.js` |
@@ -1091,7 +1174,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | The band of light under the stars | Reads as grey smudges more than as the Milky Way | 20 | `paint.js` (`paintStars`) |
 | Grass tufts, from a few metres | The soft shade at a tuft's foot is a dark patch cut off straight below; the ground between plants is bare strokes | 21 (17) | `herbs.js` |
 | The shadow of a tree, through a long lens | Lies .28 over the ground: a small animal in it has it before its legs and looks veiled (the eye avoids those now) | 21 | `flora.js` (`castShade`) |
-| Looking at a dolphin or a whale | Shown for seconds, then empty water; nothing of it shows under the surface | 21 (15) | `whales.js`, `visit.js` |
+| Looking at a dolphin or a whale | Since step 29 its shape shows through the water before it comes up (`shade`): a humpback's reads; a dolphin's is a few blue-green dashes that say something is there, not what | 21 (15), 29 | `whales.js`, `visit.js` |
 | Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds. Step 26 did not change it | 21 | `visit.js` (`birds`) |
 | The eye's own look at a herd among trees or in tall grass | One of the herd half hidden in the picture in 0 to 5 of some 45 views (a lion lying down, a giraffe behind a crown); a third of the looks let go early; seen from rather high | 26 | `visit.js` (`tight`, `legs`, `stands`), `sight.js` |
 | The eye's own look on a coral island | 3 to 6 in twenty minutes: the waders stand further from the loop than the eye goes | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
@@ -1122,7 +1205,13 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - (→ 35) How long a whale, a loon or a diving duck stays under, as it really does (step 25 left the times: they are far shorter than true).
 - (→ 36) The true paces and beats in `tools/paces.mjs` are mostly from memory or reckoned from size: look them up kind by kind, and correct the code where one is off.
 - (→ 36) The flicker count of the `check` skill takes paint that moves for flicker (step 25): a count that leaves out what moves with an animal would say more.
-- (→ 36) The reef of world 14 costs 0.6 ms more a frame since the fish cruise (step 25: 5.5 → 6.1 ms), with as many strokes: find where it goes.
+- (→ 36) The reef of world 14 costs 0.6 ms more a frame since the fish cruise (step 25: 5.5 → 6.1 ms), with as many strokes: find where it goes. Step 29, one world to a window and the eye held still, had 5.3 to 5.7 ms
+  on code with the cruise in it and no 6.1; step 25's figure was the fourth page of a window. Take the code before step 25 the new way, or drop this.
+- (→ 36) One smooth patch for a pod, or fainter ones (`water` in `whales.js`): eight dolphins that dive in one place leave a grey blot (step 29).
+- (→ 36) A band that runs on into the fins of a moorish idol and a bannerfish: since step 29 a band of a flat fish ends inside the body's outline (`marks` in `fishes.js`).
+- (→ 36) What a flat fish and a dolphin show from before: a face across, as the birds on the water have (step 29 left them a sliver and a dot).
+- (→ 35) A whale that breaches, a tail slap, a dolphin's bow wave: step 29 built the splash they would use (`splash` in `whales.js`).
+- (→ 36) `tools/sheet.js`: a view from above for a fish (the wrasse's hump from above was not looked at in step 29), and a pod near by in `tools/bench.html` (the frame with a splash and shapes in it was not measured).
 - (→ 36) A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
 - (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in

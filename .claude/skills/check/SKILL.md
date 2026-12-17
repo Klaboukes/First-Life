@@ -203,6 +203,10 @@ beating on the spot at 30 m, 120 at three beats a second and 262 at their true f
 the same pace and beat, or per metre a second. A row of animals to measure: `PW.census.parade(keys,x,z,{walk:1,v:1.4})` lets four-legged ones walk on at that pace, without
 `walk` birds beat on the spot.
 
+For something that happens (a leap, a splash, a whale coming up) `flicker(n)` in `tools/sheet.js` counts the same over `n` frames with the eye where it is and the animals moving: the mean of a frame and the most. On
+2026-12-17 (step 29), of 786 thousand pixels, eye still: a pod of five dolphins leaping past at 30 m, 36 to 46 in the five seconds they pass and 1 to 5 after; a humpback from 60 m, 2 to 10 while it is under and 36
+to 48 as it comes up and blows; a single frame may have a thousand (a fleck of the water). Take it twice: two runs of one version differ by 6.
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.

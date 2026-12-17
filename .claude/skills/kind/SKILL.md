@@ -57,6 +57,14 @@ It takes birds since step 28: a wader is px high (a small one long), a bird on t
 taken with its wings level (`beat`: where in the beat, .3) and held high enough for the eye to get under it (`alt`); its large picture is **from below**, its outline, then from the side, and small: from
 below and the side at 60 px, from before at 120. `S.far(name, keys, x, z, {dist, z})` shows birds in the air as the eye has them from `dist` (60) metres on a screen 1080 high: through its own lens, that picture
 enlarged, and with the lens drawn in `z` (8) times, from below and from the side. What is painted of a bird goes by its share of the picture, so a bird far off cannot be judged from a near one made small.
+It takes what swims since step 29: in a world under water (`PW.another(7,{biome:'reef',layout:'bank',sky:'noon'})`) a fish, a seal, a turtle, a ray or a jellyfish hangs 12 m over the floor (`alt`), the water is made clear for
+the sheet (`haze`), and a kind longer than 2 m is made 2 m long so that it fits (`big:1` keeps its size); a turtle, a ray and a jellyfish get a picture from above in place of the three-quarters one. A whale or a
+dolphin of the surface is shown there whole, swimming as a fish does (`census.parade` in `fauna.js` does that under water): its head, flukes and marks can be judged, its breathing cannot. For that there is
+`S.watch(name, key, x, z, {on, at})`, on land over deep water: frames about a moment, from an eye that stays where it stood at that moment. `on:'entry'` with `leap:1`: a leaping dolphin's snout goes back in (the
+splash); `on:'rise'`: a whale's back comes out after `down` (6) seconds under (the shape under the water before, the blow after); `on:'dive'`: the tips of the flukes are out and the snout is under; `at`: the
+seconds before and after to show. `S.flicker(n)` is the flicker measure of `/check` with the eye where it is and the animals moving: take it before and after on the same view (a seeded `Math.random` gives the same
+leaps twice). After a reload of the pane the page opens its own world some seconds later, over the one just asked for: a sheet taken at once is painted in the wrong world. Check `PW.W.seed` after the first sheet, and
+take that one again. A name's link (`PW.send`) is known only after the world has run some 30 s.
 
 What the sheets of step 27 taught about a head: a stroke faces the eye, so one that lies across the head is a sliver from beside it and a disc
 from before it, and a soft dab wider than long reads as a ring (the "tube snout"). A head is a skull and a muzzle along it, and what lies

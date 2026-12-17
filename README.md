@@ -129,8 +129,8 @@ by its own back, fin and blow: a humpback's knobbly head, small fin on a hump an
 and a tall straight blow; a minke's small faint one; a gray whale's mottled back with knuckles instead of a fin and a blow shaped like a
 heart; a bowhead's broad smooth back and a V; a beluga's white back and a narwhal's mottled one, with no fin, and a small puff. A blow
 rises in a moment, hangs and drifts off on the wind. Before a deep dive the back arches, and a humpback, a gray whale and a bowhead lift
-their flukes out of the water as they go down. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
-over in the air; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head. Each fish is built on the frame of its family, with its own fins, tail and marks, and bends where its family bends: a tuna at the
+their flukes out of the water as they go down, a humpback's ragged along their edge. Dolphins roll through the surface with their fins, and some leap clear, a spinner turning
+over in the air, and fall back with a splash that is gone in two seconds. One that swims just under the surface shows through the water as a dark shape before it comes up; a porpoise rolls quickly with its small fin, an Irrawaddy dolphin slowly with its round head. Each fish is built on the frame of its family, with its own fins, tail and marks, and bends where its family bends: a tuna at the
 tail alone, a jack in its rear half, a shark along most of its body; wrasses, damselfish and tangs row with their breast fins, a sea
 lion flies with its fore flippers, a whale and a dolphin beat their flukes up and down. A school weaves as one, each fish turning where
 the one ahead of it turned; fish that hover over a coral swim to a place, hang there a while with their fins working, and go on.
