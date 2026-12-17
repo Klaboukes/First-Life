@@ -1,8 +1,10 @@
 # Roadmap: what is built
 
 The steps of `ROADMAP.md` that are built, moved here on 2026-12-15 at the owner's word: what each was for, what was made, what it measured, and what to look for. All were marked `done` on
-2026-12-15 at the owner's word, without each having been looked at in motion: there was too much to look at. So "to look for" in a section is still worth a glance. A complaint brings a step back to `ROADMAP.md`. What is weak in them is in the table "Weakest, to
-rework" there, and the share of the frame each was given is under "The budget".
+2026-12-15 at the owner's word, without each having been looked at in motion: there was too much to look at. So "to look for" in a section is still worth a glance. A complaint brings a step back to `ROADMAP.md`. What is weak in them is in
+`ROADMAP-WEAKEST.md`, and the share of the frame each was given is under "The budget" there.
+
+Until 2026-12-17 a built step had the status `look` until the owner had looked at it; since then, at the owner's word, what is built is `done`. An older record may still say `look`.
 
 Begun on 2026-12-14, when the owner asked for the winter-food plan and the open suggestions of that day's work to be written
 down. Steps 1 to 3 and 5 are that day's work: built, measured and landed that night, and not yet looked at in motion. Steps 11 to 17
@@ -39,18 +41,21 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 23 | What grows under water | done | 16 |
 | 19 | An eye that goes where it is steered | done | |
 | 20 | More skies: weather, the height of the sun, night | done | |
-| 18 | The eye begins at the world's best place | look | |
-| 36 | Loose ends | look | |
-| 8 | A closer look that shows the herd | look | 2, 6 |
-| 21 | Two lists, and a click takes the eye there | look | 19 |
-| 25 | Every animal at its true pace | look | |
-| 26 | The eye finds its own look the way a click does | look | 21 |
-| 27 | The weakest four-legged animals | look | |
-| 28 | The weakest birds | look | 25 |
-| 29 | The weakest of the sea: dolphins, whales, fish, turtles | look | 25 |
-| 30 | The weakest trees and shrubs | look | |
-| 31 | Meadows that close, and flowers that stand out | look | |
-| 32 | The weakest corals, and who covers the sea floor | look | |
+| 18 | The eye begins at the world's best place | done | |
+| 36 | Loose ends | done | |
+| 8 | A closer look that shows the herd | done | 2, 6 |
+| 21 | Two lists, and a click takes the eye there | done | 19 |
+| 25 | Every animal at its true pace | done | |
+| 26 | The eye finds its own look the way a click does | done | 21 |
+| 27 | The weakest four-legged animals | done | |
+| 28 | The weakest birds | done | 25 |
+| 29 | The weakest of the sea: dolphins, whales, fish, turtles | done | 25 |
+| 30 | The weakest trees and shrubs | done | |
+| 31 | Meadows that close, and flowers that stand out | done | |
+| 32 | The weakest corals, and who covers the sea floor | done | |
+| 44 | The river crossing | dropped (the owner, 2026-12-17; the code is at tag `river-crossing-2026-12-17`, the record below) | |
+| 45 | Salmon up a waterfall, and the bears that fish | dropped (the owner, 2026-12-17, with the crossing) | |
+| 52 | High and low: the eye comes down over open land | done | |
 
 ## 1. Animals at their true size
 
@@ -1115,7 +1120,7 @@ To look for: a wood at some 80 and 180 units while the eye moves (pieces go to c
 
 ## The sweep, as it was built
 
-Moved here on 2026-12-17 at the owner's word, to keep `ROADMAP.md` readable. Steps 8, 21 and 25 to 32 are built and at `look`, but each misses part of its "Done when": its record says by how much, and the list "Left over from the sweep" in `ROADMAP.md` holds what is owed.
+Moved here on 2026-12-17 at the owner's word, to keep `ROADMAP.md` readable. Steps 8, 21 and 25 to 32 are built, but each misses part of its "Done when": its record says by how much, and the list "Left over from the sweep" in `ROADMAP-SWEEP.md` holds what is owed.
 
 ## 8. A closer look that shows the herd
 
@@ -2177,3 +2182,18 @@ The owner's second scene (2026-12-16). Not begun. It needs what the crossing did
 where it happens (the coast of Alaska or Kamchatka: brown bear, sockeye salmon, gulls, bald eagle), fish that leap clear of the water, and bears that stand in the fall, wait and catch.
 
 Done when: it is seen in a named world, at 30 frames a second within the budget, and the owner finds it good.
+
+## 52. High and low: the eye comes down over open land
+
+Asked for by the owner on 2026-12-17: some worlds open on a wide view, others low, and the eye comes down again now and then. Built that day; the owner has seen a prairie and a savanna, not the
+rule in all worlds. It came out of a trial of smaller worlds (a loop of 70 for 112), which was dropped: a frame cost about the same, for what it costs goes by what is near the eye, not by the size of the world.
+
+`dips` in `world.js`: up to three stretches of the loop where the land is open, 5 to 8.5 over the ground, down for some 50 s with 65 s to come down and to rise, a third slower there, looking 6.5 degrees down, so that
+the skyline stands about a third from the top. Not under water, in a valley, or where no stretch is open enough (closed mangrove). A die of its own (`DIP.low`) has half the worlds open low, where a
+low picture has what a beginning should (plants near by, a group in view, not mostly water or sky). Why so low: the finest touches of the low growth are painted within 17 of the eye (`NEARLOW`), so from the usual 25 to 35 they never are.
+
+Measured: over 300 seeds 159 of 244 land worlds have such stretches and 78 open low; land, plants and animals of every seed as before; `makeWorld` 108 to 117 ms. The first 50 beginnings and 24 low ones all hold what they should
+(`tools/begins.mjs`). The eye with its closer looks in 15 worlds, 900 s each: speed 3.67, acceleration 1.5, pan 1.87, tilt 1.7, turn times the lens 7.05. In Firefox, one run each, high and low: prairie 8 8.1 and 7.3 ms, prairie
+106 5.4 and 5.7, savanna 23 8.0 and 8.1.
+
+Weak: a closer look can cut a low stretch short; the ground near by is bare paint between the tufts (53). Flicker from low down was not counted.

@@ -116,8 +116,9 @@ Say what was measured and what was only looked at.
 ## 8. Tell the owner
 
 Open it in Firefox on a world where the family lives, and send the sheet before and after. Say what changed, what was
-measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put it on record in `docs/ROADMAP.md` with
-status `look`; it is done when the owner says so, kind by kind.
+measured, and **name the weakest kinds that remain**: the owner will see them anyway. Put them in `docs/ROADMAP-WEAKEST.md`, a row each. If it was a
+step of the roadmap, put it on record as the `roadmap` skill says, with status `done`. A row leaves
+`ROADMAP-WEAKEST.md` when the owner finds the kind good.
 
 ## Adding a kind
 
