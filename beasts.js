@@ -46,8 +46,8 @@ const BUILD={deer:{},
  /* a lynx: long legs under a short body, the rump higher than the shoulders, large paws, a bobbed tail; a cheetah: a deep chest and a waist drawn up, thin legs, a small head */
  lynx:{pace:1,up:.55,nl:.72,hs:1.08,croup:1.07,dip:.02,tuck:.82,nbu:.83,face:-.25,hdd:.88,mz:.5,nk:.86,arm:.2,gask:.25,can:.13,fh:.055,lat:.1,lift:.06,tail:'bob',ear:.6,foot:'paw',head:'cat',hq:1.1,str:1.05,sw:.33},
  cheetah:{pace:1,up:.45,nl:.95,croup:.98,dip:.045,tuck:.56,nbu:.84,face:-.25,hdd:.86,mz:.5,nk:.56,arm:.12,gask:.165,can:.065,fh:.05,lat:.075,lift:.06,tail:'long',ear:.45,foot:'paw',head:'cat',hq:.9,sq:.9,str:1.07,sw:.33},
- dog:{pace:1.3,up:.55,nl:1.1,croup:.97,dip:.02,tuck:.66,nbu:.82,face:-.2,hdd:.6,mz:.45,nk:.66,arm:.12,gask:.16,can:.07,fh:.05,tail:'brush',ear:.9,foot:'paw'},
- hyena:{pace:1.17,up:.55,nl:1.1,croup:.8,dip:0,tuck:.7,nbu:.8,face:-.3,hdd:.7,mz:.6,nk:.8,arm:.14,gask:.16,can:.08,fh:.05,tail:'tuft',ear:.6,foot:'paw'},
+ dog:{pace:1.3,up:.55,nl:1.1,croup:.97,dip:.02,tuck:.66,nbu:.82,face:-.2,hdd:.6,mz:.45,nk:.66,arm:.12,gask:.16,can:.07,fh:.05,tail:'brush',ear:.9,foot:'paw',head:'dog'},
+ hyena:{pace:1.17,up:.55,nl:1.1,croup:.8,dip:0,tuck:.7,nbu:.8,face:-.3,hdd:.7,mz:.6,nk:.92,arm:.14,gask:.16,can:.08,fh:.05,tail:'tuft',ear:.6,foot:'paw',head:'dog'},
  bear:{up:.1,nl:1,croup:.98,dip:-.02,tuck:.95,nbu:.74,face:-.35,hdd:.75,mz:.55,nk:.9,arm:.27,gask:.28,can:.16,fh:.04,lat:.1,lift:.05,tail:'none',ear:.5,pace:1.02,foot:'pad',col:.35},
  pig:{pace:1.08,up:-.1,nl:1,croup:.95,dip:-.02,tuck:1,nbu:.66,face:-.6,hdd:.62,mz:.5,nk:.9,arm:.17,gask:.2,can:.08,tail:'thin',ear:.8},
  hippo:{up:-.05,nl:1,croup:.98,dip:-.02,tuck:1.02,nbu:.7,face:-.5,hdd:.85,mz:1,nk:1,arm:.28,gask:.28,can:.2,fh:.04,lat:.13,lift:.04,tail:'thin',ear:.4,pace:0.71,turn:.45,foot:'pad',col:.7},
@@ -346,6 +346,19 @@ const HEAD={
    if(chee)Hd(.52,.08,s*.31,.65,-.08,s*.3,.78,-.28,s*.26,.065,ck,ck,1,.3,.06,n2);
    if(tig)Hd(.33,-.24,s*.47,.27,-.34,s*.5,.22,-.47,s*.46,.06,ck,ck,1,.3,.035,n2)}
   if(tig)for(let i=0;i<3;i++)Hd(.06+i*.13,.4,-.2,.09+i*.13,.47,0,.06+i*.13,.4,.2,.065,ck,ck,2,.3,.04,n2)},
+ /* a dog (wolf, fox, jackal): a skull with a stop before it, a long muzzle that tapers to a dark nose, pricked ears, larger on the small kinds. A hyena on the same
+    skull: a blunt dark muzzle and round ears */
+ dog(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const hy=B.kind==='hyena',ck=C(BLACK,kn),cm=C(d.muz||mul(headA,hy?.42:1.18),kn),ce=C(mul(headA,hy?.6:.5),kn),mw=B.mz*(hy?1:lerp(.82,1,clamp((d.size-.4)/.4,0,1))),
+   ek=(d.ear||clamp(1.75-d.size*1.2,.9,1.45))*B.ear;ID=200;
+  Hd(-.2,0,0,.14,.1,0,.54,-.03,0,.98,ch1,ch2,2,.25,.02,1);
+  if(hy)Hd(.3,-.08,0,.64,-.12,0,.98,-.16,0,mw*1.5,mix3(ch1,cm,.45),cm,0,.3,.03,1);else Hd(.3,-.06,0,.66,-.1,0,1,-.15,0,mw*1.55,ch1,cm,0,.3,.03,1);
+  if(nb<=0)return;
+  Hd(.22,0,-.46,.28,.04,0,.22,0,.46,1.02,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(.8,-.17,-.2,.86,-.17,0,.8,-.17,.2,mw*.8,cm,cm,3,.3,.035+.02*FRN,nb*FRN);
+  if(n1<=0)return;
+  for(let s=-1;s<=1;s+=2){ID=206+(s+1)*2;
+   if(hy)Hd(.04,.22,s*.36,0,.45,s*.46,-.03,.7,s*.5,.44,ch1,ce,2,.35,.03,n1);else Hd(.06,.2,s*.26,0,.28+.4*ek,s*.36,-.05,.28+.72*ek,s*.4,.36,ch1,ce,2,.35,.03,n1)}
+  ID=212;Hd(.94,-.1,0,.99,-.14,0,1.04,-.22,0,.17,ck,ck,2,.4,.05,n1);
+  if(n2>0)for(let s=-1;s<=1;s+=2)Hd(.37,.1,s*.33,.4,.105,s*.34,.43,.09,s*.33,.085,ck,ck,3,.3,.06,n2)},
  /* a hare: a long head with a full cheek, a large eye set high on its side, and long ears with black tips: up when it looks about, laid back as it feeds or goes */
  hare(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const ck=C(BLACK,kn),er=clamp(.75-a.g*.6-a.walk*.3+(a.si||0)*.7,0,1),el=.42*(d.ear||2.3)/B.hdd,ce=C(mul(headA,.8),kn);ID=200;
   Hd(-.2,.02,0,.22,.12,0,.74,-.05,0,1.02,ch1,ch2,2,.25,.02,1);

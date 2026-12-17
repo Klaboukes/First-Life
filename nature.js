@@ -445,7 +445,7 @@ export const FAUNA={
  muskox:Q('Muskox','Ovibos moschatus',1.3,[4,9],'meadow',G(.065,.045,.035),G(.11,.08,.055),{len:1.35,deep:.72,leg:.3,neck:.2,na:-.1,head:.36,hump:.2,horn:1,thick:1,bare:1,legc:G(.46,.42,.36),saddle:G(.34,.28,.19),muz:G(.42,.39,.34),groups:[1,2]}),
  polarbear:Q('Polar bear','Ursus maritimus',1.4,[1,2],'shore',G(.86,.84,.76),G(.76,.73,.64),{len:1.5,deep:.6,leg:.42,neck:.34,na:.1,head:.36,thick:1,groups:[1,1]}),
  brownbear:Q('Brown bear','Ursus arctos',1.25,[1,2],'shore',G(.2,.11,.06),G(.28,.17,.09),{len:1.4,deep:.64,leg:.4,neck:.26,na:.1,head:.36,thick:1,hump:.1,groups:[1,1]}),
- arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,groups:[1,2]}),
+ arcticfox:Q('Arctic fox','Vulpes lagopus',.42,[1,2],'meadow',G(.84,.84,.82),G(.72,.72,.7),{len:1.5,deep:.42,leg:.5,neck:.3,na:.3,head:.36,brush:1,ear:.8,groups:[1,2]}),
  coyote:Q('Coyote','Canis latrans',.62,[1,3],'meadow',G(.42,.33,.22),G(.56,.47,.34),{len:1.45,deep:.4,leg:.56,neck:.32,na:.35,head:.36,brush:1,groups:[1,1]}),
  bighorn:Q('Desert bighorn sheep','Ovis canadensis nelsoni',1.0,[3,8],'meadow',G(.4,.29,.2),G(.56,.45,.34),{deep:.52,neck:.3,na:.6,horn:2,pale:1,groups:[1,2]}),
  muledeer:Q('Mule deer','Odocoileus hemionus',1.0,[2,6],'meadow',G(.36,.27,.19),G(.48,.38,.28),{antler:'branch',pale:1,groups:[1,1],eats:'browse'}),
