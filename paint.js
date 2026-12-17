@@ -473,7 +473,7 @@ export function render(time,dt){NOW=time;const sight=UNDER?3.4/U.uHaze.value:1e9
  renderer.setRenderTarget(mirror);renderer.clear();renderer.render(scene,camera);seaM.visible=waterM.visible=true;g0M.coarse(0);if(hooks.mirror)hooks.mirror(false)}
  U.uMirror.value=1;U.uRes.value.set(picture.width,picture.height);snowM.visible=FALLS;
  for(const r of reg){if(r.off)continue;const v=r.d<sight+r.rad&&seen(r,false);if(r.l1){r.l1.M.visible=v&&r.d<135+r.rad;r.l1.M.coarse(0)}if(r.l2)r.l2.M.visible=v&&r.d<62+r.rad;
-  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut?p.d*zf<12?0:p.d*zf<45?1:2:r.d*zf<85?0:r.d*zf<190||FINE?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
+  if(r.pl){for(const p of r.pl.parts){p.M.visible=v&&p.M.geometry.instanceCount>0&&(!p.cut||pieceSeen(p));p.M.coarse(p.cut&&UNDER?p.d*zf<12?0:p.d*zf<45?1:2:p.cut?p.d*zf<75?0:p.d*zf<180||FINE?1:2:r.d*zf<85?0:r.d*zf<190||FINE?1:2)}if(r.pl.sm)r.pl.sm.visible=v&&r.d<330}
   for(const t of r.tiles)showTile(t,v,zf)}
  renderer.setRenderTarget(picture);renderer.clear();renderer.render(scene,camera);
  renderer.setRenderTarget(null);renderer.render(postScene,postCam)}

@@ -78,8 +78,9 @@ function farForm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf)||mix3(d.trunk,[.3,
 const LATE=.35,CELLS=4;
 hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,list=P.plantsIn[r.k],B=W.biomeDef;let c=0;
  /* under water, where the eye comes near, a region is cut in CELLS by CELLS pieces: all stand close by there and have many strokes, and each piece draws only those that
-    its own nearest plant still keeps */
- const N=W.under&&Math.hypot(r.cx-W.mid[0],r.cz-W.mid[1])-W.ring*1.36<110?CELLS:1,T1=[],S1=layer(Math.max(16,list.length+8)),lay1=(x,z)=>{const g=v=>Math.min(N-1,Math.max(0,Math.floor((v/RS+.5)*N))),k=N<2?0:g(z-r.cz)*N+g(x-r.cx);return T1[k]||(T1[k]=layer(Math.max(64,Math.ceil(list.length/N/N)*(W.under?N<2?12:60:r.rim?8:26))))};
+    its own nearest plant still keeps. On land too (step 36), where the eye can come within the 200 units in which a tree lets its strokes go: a piece is also left out when it is not in the picture,
+    and has its strokes as fine as its own distance asks (paint.js). In the mangrove that is 1.7 ms of a frame */
+ const N=(W.under||!r.rim)&&Math.hypot(r.cx-W.mid[0],r.cz-W.mid[1])-W.ring*1.36<(W.under?110:200)?CELLS:1,T1=[],S1=layer(Math.max(16,list.length+8)),lay1=(x,z)=>{const g=v=>Math.min(N-1,Math.max(0,Math.floor((v/RS+.5)*N))),k=N<2?0:g(z-r.cz)*N+g(x-r.cx);return T1[k]||(T1[k]=layer(Math.max(64,Math.ceil(list.length/N/N)*(W.under?N<2?12:60:r.rim?8:N<2?26:52))))};
  for(const p of list){if(!(c++%8)&&c>1)yield;TL=lay1(p.x,p.z);SL=S1;pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
   PB=Math.max(early?T0+4+pr()*4.5:0,NOW+LATE+pr()*1.5);
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
