@@ -113,6 +113,12 @@ const GEN={Ciconia:{nl:.15,mode:'soar',gl:.95,fg:.12},
  Leucophaeus:{bd:.042,bw:.04,hl:.045,hd:.032,bk:.03,bkw:.009,c0:.13,c1:.115,c2:.025,af:.33,hb:.64,ar:.42,tl:.1,tw:.045,hold:[.1,-.17],fq:3.4},
  Gygis:{tail:'fork',tl:.12},Anous:{tail:'wedge',tl:.14,tw:.04},
  /* a chough: the wing broadest at the wrist, its tip deeply fingered, a small head with a thin bill; it sails and tumbles more than a crow */
+ /* the small birds that fly in a cloud. A starling: a stout body, a short square tail, wings broad at the body and pointed: a small star. A quelea: short broad wings, a thick bill.
+    A red-winged blackbird: broad wings and a long round tail. A snow bunting: long pointed wings, a notched tail */
+ Sturnus:{bb:.13,bf:.09,bd:.055,bw:.05,hl:.055,hd:.04,bk:.045,bkw:.012,tl:.085,tw:.04,ar:.4,c0:.21,c1:.17,c2:.02,af:.1,hb:.42,amp:.5},
+ Quelea:{bb:.13,bf:.08,bd:.06,bw:.055,hl:.055,hd:.048,bk:.026,bkw:.022,bill:'heavy',tl:.11,tw:.04,ar:.46,c0:.21,c1:.21,c2:.06,af:.06,hb:.2,amp:.6},
+ Agelaius:{bb:.14,bf:.08,bd:.055,bw:.05,hl:.055,hd:.04,bk:.038,bkw:.015,tl:.2,tw:.05,tail:'fan',ar:.45,c0:.21,c1:.2,c2:.06,af:.07,hb:.24,amp:.55},
+ Plectrophenax:{bb:.13,bf:.08,hl:.05,hd:.04,bk:.016,bkw:.018,bill:'heavy',tl:.13,tw:.045,tail:'fork',c0:.19,c1:.16,c2:.03,af:.14,hb:.46},
  Pyrrhocorax:{bk:.03,bkw:.01,bc:.15,bill:'spear',hl:.05,hd:.036,nl:.035,tl:.15,tw:.055,c0:.2,c1:.25,c2:.15,fing:6,fl:.07,af:.07,hb:.12,hold:[.06,-.02]}};
 function build(d){const g=d.latin.split(' ')[0],kind=KIND[g]||'small',B={...BASE,...BUILD[kind],...(GEN[g]||{}),kind,genus:g};
  /* what one kind has of its own (a raven's wedge of a tail) */
