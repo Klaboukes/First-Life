@@ -37,11 +37,11 @@ const hh=(sd,i)=>{const v=Math.sin((sd*91+i)*12.9898)*43758.5453;return v-Math.f
    Every frame has every number (BASE names them all): a frame that lacks one costs Firefox time each time it is asked for (beasts.js, step 27) */
 const BASE={tib:.21,tar:.2,kh:.95,kx:.05,bl:.42,bd:.17,bw:.07,tilt:.45,lean:.5,drop:.05,nbf:.42,nbu:.2,nl:.5,nw:.05,nt:.032,up:[.06,.3],rest:[.02,.1],bow:.75,kink:.12,
  hl:.07,hd:.04,bk:.13,bkw:.02,bc:0,bill:'spear',face:-.1,feed:-1.3,fth:.35,tw:.016,toe:.075,lat:.04,lift:.05,pace:.32,turn:.8,bob:.9,hk:4,pr:2.2,mode:'stalk',tail:'short',tln:.7,tup:0,run:0,str:1.05,thw:2.6,head:'',crest:'',bald:0};
-const BUILD={heron:{},
+const BUILD={heron:{str:1.33},
  crane:{tib:.25,tar:.25,bl:.44,bd:.2,bw:.085,tilt:.12,lean:.35,nbf:.44,nbu:.3,nl:.42,nw:.06,nt:.035,up:[.03,.34],rest:[.06,.22],bow:-.25,kink:.04,hl:.075,hd:.045,bk:.1,bkw:.024,face:-.18,feed:-1.25,
-  fth:.3,tw:.018,toe:.07,pace:.6,bob:.8,mode:'peck',tail:'bustle'},
+  fth:.3,tw:.018,toe:.07,pace:.6,bob:.8,mode:'peck',tail:'bustle',str:1.25},
  stork:{tib:.22,tar:.23,bl:.47,bd:.22,bw:.1,tilt:.22,lean:.4,nbf:.42,nbu:.3,nl:.3,nw:.075,nt:.05,up:[.07,.22],rest:[.08,.13],bow:-.2,kink:.05,hl:.075,hd:.055,bk:.2,bkw:.045,bill:'heavy',face:-.5,feed:-1.35,
-  fth:.25,tw:.024,toe:.07,pace:.55,bob:.7,mode:'peck'},
+  fth:.25,tw:.024,toe:.07,pace:.55,bob:.7,mode:'peck',str:1.25},
  flamingo:{tib:.3,tar:.28,bl:.36,bd:.18,bw:.085,tilt:.05,lean:.2,drop:.03,nbf:.44,nbu:.3,nl:.6,nw:.036,nt:.03,up:[.07,.3],rest:[-.04,.12],bow:.9,kink:.2,hl:.055,hd:.042,bk:.085,bkw:.034,bc:.5,bill:'bent',face:-.55,feed:-2.3,
   fth:.12,tw:.014,toe:.05,pace:.4,bob:0,mode:'sweep'},
  ibis:{tib:.17,tar:.16,bl:.44,bd:.2,bw:.09,tilt:.18,lean:.5,nbf:.42,nbu:.25,nl:.36,nw:.055,nt:.04,up:[.1,.24],rest:[.06,.14],bow:.5,kink:.08,hl:.07,hd:.045,bk:.24,bkw:.022,bc:.7,bill:'curve',face:-.35,feed:-1.3,
