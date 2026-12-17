@@ -187,14 +187,13 @@ export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mk
  const blade=(rk,w,c,c2,k)=>{const a=B.turf?T()*TAU:a0+(k+T()*.8)*2.4,ln=hh*B.fan*q(.35,1.15),bx=x+q(-fx,fx),bz=z+q(-fx,fx),by=(B.turf?at(bx,bz):y0)-.04,bh=hh*q(.7,1.15)*(1-.25*B.fan*(1-B.stiff));
   const dx=Math.cos(a),dz=Math.sin(a),st=lerp(.2,.45,B.stiff);
   S(rk,[bx,by,bz],[bx+dx*ln*st,by+bh*lerp(.72,.56,B.stiff),bz+dz*ln*st],[bx+dx*ln,by+bh*lerp(.86,1,B.stiff),bz+dz*ln],w*(.75+.5*T()),c,c2,1,.45,0,bh*.3,.35,0,1.7)};
- if(!lv){/* the turf the tuft stands in: one low band of leafage along the ground, as long as the step to the next tuft and as high as the grass is thick, its foot in the ground. Near by it is flecks the
-   size of a blade, loose along its top, where the blades stand out of it; from some ten metres it is whole and soft, and band behind band the meadow closes. It stays the longest of the tuft (TURF) */
-  {const a=T()*TAU,dx=Math.cos(a),dz=Math.sin(a),th=Math.min(1,Math.max(.55,hh*1.3))*B.body,l=(.85+th*.4)*q(.8,1.2),k=q(.78,.9),dk=[c[0]*k,c[1]*k,c[2]*k],lt=[c[0]*1.1,c[1]*1.1,c[2]*1.02],ax=x-dx*l,az=z-dz*l,bx=x+dx*l,bz=z+dz*l,up=th*.3;
-   S(TURF*T(),[ax,at(ax,az)+up,az],[x+q(-.2,.2),y0+up+th*.1,z+q(-.2,.2)],[bx,at(bx,bz)+up,bz],th,dk,lt,leafage(2,th,.035+hh*.07),.3,0,0,.2,0,.25)}
+ if(!lv){/* the turf the tuft stands in: two low marks of leafage that face the eye, one at its foot and a smaller one toward the next tuft, each as broad as the step between tufts and as high as the grass
+   is thick, pointed above and below. Near by they are flecks the size of a blade, loose along the top, where the blades stand out; from some ten metres they are whole and soft, and mark behind
+   mark the meadow closes. They stay the longest of the tuft (TURF). Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens */
+  const turf=(rk,mx,mz,th,wd,k,lt)=>{const y=at(mx,mz)+th*.3,dk=[c[0]*k,c[1]*k,c[2]*k];S(rk,[mx,y-th*.5,mz],[mx+q(-.1,.1),y,mz+q(-.1,.1)],[mx,y+th*.5,mz],wd,dk,lt,leafage(2,wd,.03+hh*.04),.3,0,0,.2,0,.25)};
+  {const th=Math.min(1,Math.max(.55,hh*1.3))*B.body;turf(TURF*T(),x,z,th,(1.4+th*.65)*q(.8,1.2),q(.82,.92),[c[0]*1.06,c[1]*1.06,c[2]*1.02])}
+  {const aa=T()*TAU,o=q(.55,.95),th=Math.min(.9,Math.max(.5,hh*1.1))*B.body;turf(TURF+TURF*T(),x+Math.cos(aa)*o,z+Math.sin(aa)*o,th,(1.15+th*.65)*q(.8,1.2),q(.84,.96),c)}
   for(let k=0;k<B.n;k++)blade(T()*.62,(.035+hh*.055)*B.wide,k%2?c2:c,k%2?[c2[0]*1.12,c2[1]*1.12,c2[2]*1.1]:c2,k);
-  /* and a second, smaller band toward the next tuft, so that a meadow closes: from ten metres little ground is left between them */
-  {const aa=T()*TAU,o=q(.55,.95),mx=x+Math.cos(aa)*o,mz=z+Math.sin(aa)*o,a=T()*TAU,dx=Math.cos(a),dz=Math.sin(a),th=Math.min(.9,Math.max(.5,hh*1.1))*B.body,l=(.7+th*.4)*q(.8,1.2),k=q(.8,.94),dk=[c[0]*k,c[1]*k,c[2]*k],ax=mx-dx*l,az=mz-dz*l,bx=mx+dx*l,bz=mz+dz*l,up=th*.3;
-   S(TURF+TURF*T(),[ax,at(ax,az)+up,az],[mx,at(mx,mz)+up+th*.1,mz],[bx,at(bx,bz)+up,bz],th,dk,c,leafage(2,th,.035+hh*.07),.3,0,0,.2,0,.25)}
   /* the heads as one touch each: a sheen of their colour over the meadow */
   if(rip>0&&B.head)for(let i=0;i<B.hn;i++){const h=stalk(B,x,y0,z,hh,i,at);if(h.d>rip)continue;const hc=L(mix3(al,mul(B.hc,.8),.7),UPN(),q(.9,1.1));
    S(.3+.4*T(),along(h.b,h.m,h.t,.62),along(h.b,h.m,h.t,.82),h.t,(.02+hh*.05)*(B.head==='airy'||B.head==='nod'?1.7:B.head==='fingers'||B.head==='flag'?1.3:1),hc,light(hc),2,.6,hh*.2,hh*.33,.5,.1,.6,NEARGO)}
