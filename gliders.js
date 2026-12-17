@@ -188,6 +188,8 @@ function turtle(a,d,B,S,time){
  ID=0;K(-sl*.52,sh*.28,0,sl*.02,sh*.5,0,sl*.52,sh*.28,0,lerp(sh*1.25+sb*.4,sw*2,el),cme,mix3(cme,cst,.5),3,.25,.003,end);
  if(nb<=0){ID=10;const hx=B.nf*S;K(hx-.04*S,sh*.1,0,hx+B.hl*S*.4,0,0,hx+B.hl*S,-sh*.15,0,B.hw*S*1.4,cs,cs,2,.3,.004,1);return}
  ID=1;{const f=sl*B.taper*.12;K(f,sh*.3,-sw*(1-.1*B.taper),f+sl*.02,sh*.55,0,f,sh*.3,sw*(1-.1*B.taper),lerp(sh*1.5,sl*.8,el),cme,cst,3,.25,.004,nb*(1-smooth(.5,.85,aR))*(1-smooth(.35,.75,el)))}
+ /* from the side the dome has an edge: a mass along its top, where the round stroke under it ends soft */
+ ID=3;K(-sl*.53,sh*.2,0,0,sh*.98,0,sl*.53,sh*.2,0,sh*.55,cst,cme,2,.25,.0035,nb*end*(1-smooth(.3,.65,el)));
  /* the belly: a pale band under the shell from the side, an oval from below */
  ID=2;K(-sl*.44,-sb*.05,0,0,-sb*.2,0,sl*.44,-sb*.05,0,lerp(sb*1.05,sw*1.6,Math.max(0,-eU)),cb,mul(cb,1.05),2,.3,eU<0?.008:.001,nb*end*(1-smooth(.3,.6,eU)));
  /* THE FRONT FLIPPERS: both row at once. th goes round once a beat, slowly through the stroke down and back, faster up and forward;
@@ -204,7 +206,9 @@ function turtle(a,d,B,S,time){
   let pf=su*cs2,pu=ss*cf-sf*cs2,ps=-su*cf;   /* the flipper's normal, span times chord, turned up */
   if(pu<0){pf=-pf;pu=-pu;ps=-ps}
   const fe=nw(pf,pu,ps),cf1=mix3(mix3(csd,csu,.45),csu,smooth(-.15,.15,fe)),kk=nearS?1:.85;
-  ID=4+k*3;const i=K(r0f,r0u,r0s,m0,m1,m2,t0,t1,t2,B.fc*S,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
+  /* a blade on an arm: the arm from the shoulder narrow, the blade from before the wrist out to the tip, broadest behind the wrist and pointed */
+  ID=4+k*3;const i=K(r0f,r0u,r0s,lerp(r0f,m0,.6),lerp(r0u,m1,.6),lerp(r0s,m2,.6),lerp(m0,t0,.12),lerp(m1,t1,.12),lerp(m2,t2,.12),B.fc*S*.55,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.006:.002,nb);lay(i,pf,pu,ps,.45);
+  ID=6+k*3;const ib=K(lerp(r0f,m0,.55),lerp(r0u,m1,.55),lerp(r0s,m2,.55),lerp(m0,t0,.3),lerp(m1,t1,.3),lerp(m2,t2,.3),t0,t1,t2,B.fc*S*1.25,mul(cf1,kk),mul(cf1,kk*1.06),2,.15,nearS?.0062:.0022,nb);lay(ib,pf,pu,ps,.45);
   /* near by: the pale scales along its leading edge */
   if(n1>0){const lf=B.fc*S*.3;ID=5+k*3;const j=K(r0f+lf*.5*cf,r0u,r0s+lf*.5*cs2,m0+lf*cf,m1,m2+lf*cs2,t0+lf*.3*cf,t1,t2+lf*.3*cs2,B.fc*S*.3,mul(mix3(cf1,d.pale?C(d.pale,Ls):cf1,.5),kk),mul(cf1,kk),1,.35,nearS?.008:.003,n1);lay(j,pf,pu,ps,.45)}}
  /* THE HIND FLIPPERS, which steer */
@@ -216,6 +220,11 @@ function turtle(a,d,B,S,time){
   K(hf+hl*.2-bk*.5,-sh*.02-dn*.4,0,hf+hl*.6-bk,-sh*.08-dn*.8,0,hf+hl-bk*1.5,-sh*.18-dn,0,hw*1.45,csu,cs,2,.25,.006,1);
   /* head-on the head is round */
   K(hf+hl*.55-bk,-sh*.06-dn*.7,-hw*.45,hf+hl*.58-bk,-sh*.05-dn*.7,0,hf+hl*.55-bk,-sh*.06-dn*.7,hw*.45,hw*1.3,cs,csu,3,.3,.007,nb*smooth(.55,.85,aF));
+  /* near by the head has an upper and an under side: the crown darker, with its plates, and the pale throat and chin under it */
+  if(n1>0){const so=n1*(1-smooth(.7,.95,aF)),cc=mul(csu,.72),ct2=mix3(cb,cs,.3);
+   ID=40;K(hf+hl*.3-bk*.6,sh*.0-dn*.5+hw*.3,0,hf+hl*.62-bk,-sh*.06-dn*.8+hw*.34,0,hf+hl*.92-bk*1.4,-sh*.16-dn+hw*.2,0,hw*.6,cc,mix3(cc,csu,.4),2,.3,.008,so);
+   ID=41;K(hf+hl*.05,-sh*.02-dn*.3-hw*.3,0,hf+hl*.5-bk,-sh*.08-dn*.75-hw*.42,0,hf+hl*.95-bk*1.5,-sh*.18-dn-hw*.3,0,hw*.55,ct2,mix3(ct2,cb,.5),2,.3,.008,so)}
+  ID=13;
   /* near by: the beak and the eye, on the side turned to it */
   if(n2>0){const ce=mul(C(d.col,Ls),.15);K(hf+hl*.88-bk*1.4,-sh*.2-dn,0,hf+hl*.95-bk*1.5,-sh*.22-dn,0,hf+hl*1.02-bk*1.5,-sh*.24-dn,0,hw*.5,C(d.pale||d.belly||d.col,Ls),cs,1,.3,.009,n2);
    K(hf+hl*.62-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.64-bk,-sh*.02-dn*.75,side*hw*.5,hf+hl*.66-bk,-sh*.02-dn*.75,side*hw*.5,hw*.32,ce,ce,3,.3,.012,n2*(1-smooth(.7,.95,aF)))}}
