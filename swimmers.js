@@ -12,6 +12,7 @@ import {lit,SUNH,cam,LIGHT} from './paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};
+const hh=(sd,i)=>{const v=Math.sin((sd*91+i)*12.9898)*43758.5453;return v-Math.floor(v)};
 
 /* THE FRAMES. All in shares of the kind's size (nature.js: its length from the tip of the bill to the tip of the tail).
    bl, bh, bw: the body's length, how high it stands out of the water (how low the bird floats), half its width; stern: how high the stern
@@ -149,16 +150,19 @@ function K(f0,u0,s0,f1,u1,s1,f2,u2,s2,w,c1,c2,shape,dry,lift,op){const ex=EX*lif
   w,c1,c2,shape,BT,dry,OP*op,(SD+(ID++)*.0731)%1)}
 const UPN=[0,1,0];
 
-/* THE PLUMAGE of a kind: one table for the drake (or for both, where they are alike) and one for the duck, from nature.js:
+/* THE PLUMAGE of a kind, from nature.js: one table for the drake (or for both, where they are alike) and one for the duck.
    col the flanks, col2 the head; breast, back (and folded wings), stern, tail, bill, tip (of the bill), crown, cheek, ring (round the neck),
    throat, spec (the bright patch on the wing), patch (on the flank), crest, check (the white dots on a loon's back), shield, knob, pouch, feet,
    neckc (the neck, where it is not the head's), brow (a stripe over the eye), sail (a mandarin's), pin (the long tail feathers), ruff, eye, prim (the long feathers of the wing);
-   fem the duck's plumage, femh her head, femb her bill */
-function plumage(d,fem){const c=d.col,k=fem?'_pf':'_pm';if(d[k])return d[k];let p;
- if(fem&&d.fem){const f=d.fem;p={fl:f,hd:d.femh||mul(f,1.08),nk:d.femh||mul(f,1.05),br:mul(f,1.05),bk:mul(f,.78),st:mul(f,.9),tl:mul(f,.75),bill:d.femb||d.bill||[.2,.18,.16],spec:d.spec,feet:d.feet}}
- else{const hd=d.col2||c;p={fl:c,hd,nk:d.neckc||hd,br:d.breast||c,bk:d.back||mul(c,.9),st:d.stern||c,tl:d.tail||d.stern||mul(c,.85),bill:d.bill||[.2,.18,.16],tip:d.tip,crown:d.crown,cheek:d.cheek,ring:d.ring,
-  throat:d.throat,spec:d.spec,patch:d.patch,crest:d.crest,check:d.check,shield:d.shield,knob:d.knob,pouch:d.pouch,brow:d.brow,sail:d.sail,pin:d.pin,ruff:d.ruff,feet:d.feet,eye:d.eye,prim:d.prim}}
- return d[k]=p}
+   mott (the dark middles of the feathers of flank and back: a hen's mottling; pale: a mandarin hen's spots), scal (pale edges to the feathers of the back: a whistling duck's),
+   line (a dark line through the eye), mask (a patch round the eye: an Egyptian goose's), spot (a dark spot on the breast), wingbar (white along the folded wing).
+   fem the duck's flanks, femh her head, femb her bill, femp what else she has of her own, by the same names. Every plumage has every name, null where the kind has none: one make-up for all */
+const NONE={};
+function plumage(d,fem){const k=fem?'_pf':'_pm';if(d[k])return d[k];const c=d.col,f=fem&&d.fem?d.fem:null,q=f?d.femp||NONE:d,hd=f?d.femh||mul(f,1.08):d.col2||c;
+ return d[k]={fl:f||c,hd,nk:f?d.femh||mul(f,1.05):d.neckc||hd,br:q.breast||(f?mul(f,1.05):c),bk:q.back||(f?mul(f,.78):mul(c,.9)),st:q.stern||(f?mul(f,.9):c),tl:q.tail||q.stern||(f?mul(f,.75):mul(c,.85)),
+  bill:(f&&d.femb)||d.bill||[.2,.18,.16],tip:q.tip||null,crown:q.crown||null,cheek:q.cheek||null,ring:q.ring||null,throat:q.throat||null,spec:q.spec||d.spec||null,patch:q.patch||null,crest:q.crest||null,
+  check:q.check||null,shield:q.shield||null,knob:q.knob||null,pouch:q.pouch||null,brow:q.brow||null,sail:q.sail||null,pin:q.pin||null,ruff:q.ruff||null,feet:d.feet||null,eye:q.eye||null,prim:q.prim||null,
+  mott:q.mott||null,scal:q.scal||null,line:q.line||null,mask:q.mask||null,spot:q.spot||null,wingbar:q.wingbar||null}}
 
 /* the wake: where the bird was A seconds ago (into PA) and which way it was going (PN, across), from its trail */
 const PA=[0,0],PN=[0,0];
@@ -255,12 +259,22 @@ export function swimmer(Ly,Wl,op,bt,a,d,time,wnear){const T=d.size*a.s,B=frame(d
   /* a bill of two colours: its tip (a whooper's black one, a spot-billed duck's yellow one) */
   if(P.tip&&B.bill!=='pouch'){const ct=C(P.tip,kn),q=B.face>0?.1:0;ID=17;K(Hx(b0+L*.55,-.1+q*.5),Hy(b0+L*.55,-.1+q*.5),0,Hx(b0+L*.78,-.12+q*.75),Hy(b0+L*.78,-.12+q*.75),0,Hx(b0+L*1.01,-.13+q),Hy(b0+L*1.01,-.13+q),0,B.bkw*S*.95,ct,ct,B.bill==='dagger'||B.bill==='goose'?1:0,.3,.028,nb)}
   if(P.shield){const cw=C(P.shield,kn);ID=16;K(Hx(b0-.05,.02),Hy(b0-.05,.02),0,Hx(b0-.2,.2),Hy(b0-.2,.2),0,Hx(b0-.35,.3),Hy(b0-.35,.3),0,HD*.45,cw,cw,1,.3,.03,nb)}}
- if(n1<=0)return;
- /* NEAR BY. A cap, a patch on the cheek, a pale stripe over the eye, the throat; a crest, a grebe's ear tufts and ruff, a tufted duck's tuft */
- const up=(x,yy)=>[Hx(x,yy),Hy(x,yy)],ss=sd*HD*.3;ID=20;
+ const up=(x,yy)=>[Hx(x,yy),Hy(x,yy)],ss=sd*HD*.3;
  const dab=(x0,y0,x1,y1,x2,y2,w,col,shape,lift,o=n1,s=ss)=>{const p0=up(x0,y0),p1=up(x1,y1),p2=up(x2,y2);K(p0[0],p0[1],s,p1[0],p1[1],s,p2[0],p2[1],s,w,col,col,shape,.3,lift,o)};
+ /* what tells a kind from far: a dark patch round the eye and a dark spot on the breast (an Egyptian goose), white along the folded wing */
+ if(P.mask!==null){ID=40;dab(.2,.1,.47,.17,.74,.08,HD*.5,C(P.mask,kn),2,.03,nb)}
+ if(P.spot!==null){const cs=C(P.spot,kn);ID=41;K(X(.4,r*.5),Y(.4,r*.5),ns*.55,X(.43,r*.32),Y(.43,r*.32),ns*.6,X(.4,r*.14),Y(.4,r*.14),ns*.55,bh*.42,cs,cs,2,.3,.014,nb)}
+ if(P.wingbar!==null){const cw=C(P.wingbar,kn),s2=(sd<0?-1:1)*bw*.5+ns*.3;ID=42;K(X(.12,r*.5),Y(.12,r*.5),s2,X(-.1,r*.55),Y(-.1,r*.55),s2*1.05,X(-.34,r*(.56+st*.2)),Y(-.34,r*(.56+st*.2)),s2,bh*.3,cw,cw,2,.3,.022,nb*smooth(.15,.5,Math.abs(sd)))}
+ if(n1<=0)return;
+ /* NEAR BY. The dark middles of the feathers of the flank and the back (a hen's mottling), the pale edges of those of the back; a cap, a line through the eye, a patch on the cheek,
+    a pale stripe over the eye, the throat; a crest, a grebe's ear tufts and ruff, a tufted duck's tuft */
+ if(P.mott!==null||P.scal!==null){const cm=P.mott!==null?C(P.mott,kn):null,cs=P.scal!==null?C(P.scal,kn):null,sw=(sd<0?-1:1)*bw*.5+ns*.3,ms=n1*smooth(.15,.5,Math.abs(sd));ID=44;
+  if(cm!==null)for(let k=0;k<7;k++){const j=hh(a.sd,k),x=.3-k*.1+(j-.5)*.06,yy=r*((k%2?.13:.33)+(hh(a.sd,k+9)-.5)*.1),w=bh*(.15+.1*j);K(X(x,yy),Y(x,yy),ns*1.04,X(x-.03,yy-r*.03),Y(x-.03,yy-r*.03),ns*1.04,X(x-.065,yy-r*.1),Y(x-.065,yy-r*.1),ns*1.02,w,cm,cm,1,.35,.013,ms)}
+  ID=52;for(let k=0;k<4;k++){const x=.1-k*.14+(hh(a.sd,k+20)-.5)*.06,yy=r*(.74+st*.1*k),col=cs!==null?cs:cm;K(X(x,yy),Y(x,yy),sw,X(x-.035,yy-r*.02),Y(x-.035,yy-r*.02),sw,X(x-.075,yy-r*.08),Y(x-.075,yy-r*.08),sw,bh*.17,col,col,1,.35,.024,ms)}}
+ ID=20;
  if(P.crown)dab(-.15,.35,.3,.45,.8,.3,HD*.45,C(P.crown,kn),2,.03);
  if(P.cheek)dab(.35,-.05,.5,-.08,.65,-.1,HD*.55,C(P.cheek,kn),3,.034);
+ if(P.line!==null)dab(.05,.12,.45,.17,.9,.1,HD*.15,C(P.line,kn),1,.037);
  if(P.brow)dab(.0,.25,.35,.3,.7,.22,HD*.18,C(P.brow,kn),1,.036);
  if(P.ruff){const cr=C(P.ruff,kn);dab(.1,-.25,-.1,-.6,-.25,-.85,HD*.8,cr,2,.03,n1,ss*1.4)}
  if(P.crest){const cc=C(P.crest,kn);
