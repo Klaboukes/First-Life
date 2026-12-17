@@ -21,10 +21,10 @@ export const FLORA={
  bluespruce:{name:'White spruce',latin:'Picea glauca',form:'spire',h:[11,18],w:.19,leaf:{all:G(.05,.09,.085)},trunk:G(.2,.15,.12),tiers:8},
  larch:{name:'Siberian larch',latin:'Larix sibirica',form:'spire',h:[10,16],w:.2,leaf:{spring:G(.2,.36,.1),summer:G(.11,.22,.07),autumn:G(.78,.5,.07),winter:0},trunk:G(.2,.14,.1),tiers:7,airy:1},
  cypress:{name:'Italian cypress',latin:'Cupressus sempervirens',form:'column',h:[9,16],w:.085,leaf:{all:G(.028,.06,.035)},trunk:G(.2,.15,.11),stray:1.2},
- scotspine:{name:'Scots pine',latin:'Pinus sylvestris',form:'pine',h:[10,16],w:.3,leaf:{all:G(.045,.085,.06)},trunk:G(.17,.1,.07),trunk2:G(.5,.23,.09),lobes:4},
- ponderosa:{name:'Ponderosa pine',latin:'Pinus ponderosa',form:'pine',h:[12,19],w:.24,leaf:{all:G(.05,.095,.05)},trunk:G(.3,.16,.08),trunk2:G(.52,.3,.13),lobes:5,deep:1},
- stonepine:{name:'Stone pine',latin:'Pinus pinea',form:'pine',h:[9,14],w:.5,leaf:{all:G(.045,.1,.045)},trunk:G(.24,.15,.1),trunk2:G(.42,.24,.13),lobes:1,flat:1,stray:1},
- blackpine:{name:'Japanese black pine',latin:'Pinus thunbergii',form:'pine',h:[6,11],w:.42,leaf:{all:G(.035,.075,.045)},trunk:G(.1,.08,.07),trunk2:G(.16,.12,.1),lobes:3,lean:1,e:[.7,7],stray:1},
+ scotspine:{name:'Scots pine',latin:'Pinus sylvestris',form:'pine',h:[10,16],w:.3,leaf:{all:G(.045,.085,.06)},trunk:G(.17,.1,.07),trunk2:G(.5,.23,.09)},
+ ponderosa:{name:'Ponderosa pine',latin:'Pinus ponderosa',form:'pine',h:[12,19],w:.24,leaf:{all:G(.05,.095,.05)},trunk:G(.3,.16,.08),trunk2:G(.52,.3,.13)},
+ stonepine:{name:'Stone pine',latin:'Pinus pinea',form:'pine',h:[9,14],w:.5,leaf:{all:G(.045,.1,.045)},trunk:G(.24,.15,.1),trunk2:G(.42,.24,.13),stray:1},
+ blackpine:{name:'Japanese black pine',latin:'Pinus thunbergii',form:'pine',h:[6,11],w:.42,leaf:{all:G(.035,.075,.045)},trunk:G(.1,.08,.07),trunk2:G(.16,.12,.1),e:[.7,7],stray:1},
  /* broadleaf trees */
  oak:{name:'English oak',latin:'Quercus robur',form:'round',h:[9,14],w:.52,leaf:{spring:G(.3,.42,.09),summer:G(.085,.19,.045),autumn:[G(.5,.3,.06),G(.4,.3,.08)],winter:0},trunk:G(.13,.1,.08),stray:1},
  beech:{name:'European beech',latin:'Fagus sylvatica',form:'round',h:[12,18],w:.4,leaf:{spring:G(.36,.52,.1),summer:G(.09,.21,.05),autumn:[G(.68,.3,.05),G(.72,.42,.06)],winter:0},trunk:G(.3,.29,.27)},
@@ -105,13 +105,13 @@ Object.assign(FLORA,{
  candelabra:T('Candelabra tree','Euphorbia candelabrum','cactus',6,10,.07,ev(G(.1,.19,.09)),G(.1,.19,.09),{many:1,solo:1}),
  /* islands of the warm seas */
  pandanus:T('Screw pine','Pandanus tectorius','palm',4,7,.5,ev(G(.1,.22,.05)),G(.3,.26,.2),{stout:1,e:[.5,6],solo:1.5}),
- casuarina:T('Beach she-oak','Casuarina equisetifolia','pine',10,16,.3,ev(G(.09,.15,.09)),G(.2,.16,.13),{lobes:4,deep:1,e:[.6,8],stray:1.5}),
+ casuarina:T('Beach she-oak','Casuarina equisetifolia','pine',10,16,.3,ev(G(.09,.15,.09)),G(.2,.16,.13),{e:[.6,8],stray:1.5}),
  heliotrope:T('Tree heliotrope','Heliotropium arboreum','round',3.5,6,.75,ev(G(.2,.27,.17)),G(.3,.27,.23),{e:[.5,4],silver:1,solo:1.6}),
  barringtonia:T('Fish poison tree','Barringtonia asiatica','round',8,13,.6,ev(G(.05,.16,.04)),G(.26,.22,.18),{e:[.6,8]}),
  portia:T('Portia tree','Thespesia populnea','round',5,9,.6,ev(G(.07,.19,.05)),G(.22,.18,.15),{bloom:{summer:G(.95,.82,.25)},e:[.5,7],stray:1.5}),
  pisonia:T('Pisonia','Pisonia grandis','round',10,16,.55,ev([G(.1,.24,.06),G(.14,.28,.07)]),G(.5,.46,.4)),
  /* the Mediterranean */
- aleppopine:T('Aleppo pine','Pinus halepensis','pine',9,15,.4,ev(G(.08,.15,.06)),G(.3,.26,.22),{trunk2:G(.5,.4,.3),lobes:3,stray:1}),
+ aleppopine:T('Aleppo pine','Pinus halepensis','pine',9,15,.4,ev(G(.08,.15,.06)),G(.3,.26,.22),{trunk2:G(.5,.4,.3),stray:1}),
  corkoak:T('Cork oak','Quercus suber','round',7,12,.56,ev(G(.06,.11,.05)),G(.3,.2,.14),{gnarl:1,stray:1.5}),
  carob:T('Carob','Ceratonia siliqua','round',5,9,.62,ev(G(.035,.09,.035)),G(.2,.17,.14),{stray:1.2}),
  fig:T('Fig','Ficus carica','round',3.5,6,.7,dec(G(.09,.2,.05),G(.6,.5,.12)),G(.4,.39,.36),{solo:1.4}),
@@ -129,7 +129,7 @@ Object.assign(FLORA,{
  fanpalm:T('California fan palm','Washingtonia filifera','palm',9,15,.3,ev(G(.14,.24,.09)),G(.4,.33,.24),{stout:1,e:[.4,3],solo:1.4}),
  /* Japan */
  hinoki:T('Hinoki cypress','Chamaecyparis obtusa','spire',13,20,.17,ev(G(.035,.09,.04)),G(.36,.18,.1),{tiers:8}),
- redpine:T('Japanese red pine','Pinus densiflora','pine',9,15,.36,ev(G(.05,.1,.045)),G(.4,.17,.09),{trunk2:G(.62,.3,.14),lobes:4,stray:1}),
+ redpine:T('Japanese red pine','Pinus densiflora','pine',9,15,.36,ev(G(.05,.1,.045)),G(.4,.17,.09),{trunk2:G(.62,.3,.14),stray:1}),
  zelkova:T('Japanese zelkova','Zelkova serrata','round',11,17,.55,dec(G(.1,.23,.06),[G(.85,.45,.06),G(.75,.25,.05),G(.9,.66,.08)]),G(.3,.28,.26)),
  katsura:T('Katsura','Cercidiphyllum japonicum','round',10,16,.42,dec(G(.12,.26,.07),[G(.95,.72,.1),G(.9,.5,.2)]),G(.26,.22,.18)),
  ume:T('Japanese apricot','Prunus mume','round',4,7,.6,{spring:G(.3,.44,.1),summer:G(.11,.24,.06),autumn:G(.6,.45,.1),winter:0},G(.1,.08,.08),{bloom:{winter:[G(.98,.9,.92),G(.9,.3,.45)],spring:[G(.98,.9,.92),G(.9,.3,.45)]},solo:1.5}),
@@ -145,11 +145,11 @@ Object.assign(FLORA,{
  paperbirch:T('Paper birch','Betula papyrifera','birch',8,14,.25,dec(G(.14,.29,.07),G(.9,.7,.08)),G(.88,.86,.8),{trunk2:G(.08,.07,.07),stray:1}),
  chokecherry:T('Chokecherry','Prunus virginiana','round',3.5,6,.6,dec(G(.1,.22,.06),[G(.75,.25,.06),G(.85,.5,.08)]),G(.16,.12,.11),{bloom:{spring:G(.97,.97,.93)},solo:1.5}),
  rmjuniper:T('Rocky Mountain juniper','Juniperus scopulorum','column',5,9,.16,ev(G(.07,.12,.09)),G(.3,.2,.14),{stray:1.5}),
- lodgepole:T('Lodgepole pine','Pinus contorta','pine',11,17,.2,ev(G(.05,.1,.05)),G(.2,.15,.11),{trunk2:G(.4,.28,.18),lobes:5,deep:1}),
+ lodgepole:T('Lodgepole pine','Pinus contorta','pine',11,17,.2,ev(G(.05,.1,.05)),G(.2,.15,.11),{trunk2:G(.4,.28,.18)}),
  saskatoon:T('Saskatoon','Amelanchier alnifolia','round',3,5,.6,dec(G(.11,.23,.07),[G(.8,.4,.08),G(.75,.2,.06)]),G(.2,.17,.15),{bloom:{spring:G(.97,.97,.94)},solo:1.6}),
  /* the Alps */
  eularch:T('European larch','Larix decidua','spire',11,18,.2,{spring:G(.2,.36,.1),summer:G(.11,.22,.07),autumn:G(.8,.52,.07),winter:0},G(.24,.16,.12),{tiers:7,airy:1}),
- arolla:T('Swiss stone pine','Pinus cembra','pine',8,14,.3,ev(G(.035,.08,.055)),G(.2,.15,.12),{trunk2:G(.36,.24,.16),lobes:5,deep:1,stray:1}),
+ arolla:T('Swiss stone pine','Pinus cembra','pine',8,14,.3,ev(G(.035,.08,.055)),G(.2,.15,.12),{trunk2:G(.36,.24,.16),stray:1}),
  silverfir:T('Silver fir','Abies alba','spire',13,20,.18,ev(G(.03,.07,.05)),G(.34,.33,.32),{tiers:9}),
  sycamore:T('Sycamore maple','Acer pseudoplatanus','round',10,16,.52,dec(G(.09,.21,.055),[G(.85,.66,.1),G(.75,.5,.08)]),G(.3,.28,.26),{stray:1}),
  /* the mangrove forest of the Sundarbans: trees that stand in the tide */
