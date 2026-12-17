@@ -28,7 +28,9 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    sit: it sits up where it rests (how often), sita: how far its trunk turns up about its hips, sitb, sitd: how far its hips go back and down, sitn: how much of the turn its neck
    takes back, sitv: how fast; hand: where its fore feet go meanwhile (knee: onto its knees, hang: before its chest at hgf, hgu from the shoulder; else they stay on the ground) */
 const BASE={croup:1.02,dip:.03,tuck:.78,nbf:.4,nbu:.8,face:-.55,graze:-1.35,hdd:.5,mz:0,nk:.62,nl:1.3,up:.95,arm:.13,gask:.17,can:.05,fh:.07,lat:.085,lift:.075,pace:1.05,turn:.8,
- tail:'flag',ear:1,earup:1,hq:1,sq:1,foot:'hoof',str:.9,sw:.27,sitn:0};
+ tail:'flag',ear:1,earup:1,hq:1,sq:1,foot:'hoof',str:.9,sw:.27,sitn:0,
+ /* what only some builds have, named here too: every frame then has the same make-up, and the painter reads one as fast as another (step 27: the crossing cost 1 ms more a frame in Firefox without it) */
+ dk:0,hs:0,stf:0,hk:0,col:0,swn:0,swt:0,swf:0,wt:0,rump:0,head:'',th:0,sh:0,hft:0,hipf:0,hipd:0,hfo:0,fj:null,ffx:null,fhi:0,ord:null,hop:0,sit:0,sita:0,sitb:0,sitd:0,sitv:0,hand:'',hgf:0,hgu:0};
 const BUILD={deer:{},
  antelope:{pace:1.15,up:1.05,arm:.11,gask:.15,can:.042,nk:.5,tuck:.74},
  goat:{pace:0.97,up:.75,nl:1.1,croup:1,dip:.01,tuck:.92,hdd:.55,arm:.14,can:.055,ear:.8,nk:.66},
@@ -75,7 +77,7 @@ const KIND={Bison:'bison',Ovibos:'muskox',Syncerus:'ox',Taurotragus:'ox',Connoch
    the line from the first joint to the last; flex is what the joints do besides when the foot is carried forward */
 function bones(J,flex,hi){const n=J.length-1,ax=Math.atan2(J[n][1]-J[0][1],J[n][0]-J[0][0]),len=[],beta=[];
  for(let i=0;i<n;i++){const dx=J[i+1][0]-J[i][0],dy=J[i+1][1]-J[i][1];len.push(Math.hypot(dx,dy));const b=Math.atan2(dy,dx)-ax;beta.push(Math.atan2(Math.sin(b),Math.cos(b)))}
- return{n,len,beta,flex,rf:J[0][0],ru:J[0][1],ff:J[n][0]+.005,hi:hi||2}}
+ return{n,len,beta,flex,rf:J[0][0],ru:J[0][1],ff:J[n][0]+.005,hi:hi||2,plant:0,th:0,sh:0,ft:0,hh:0}}
 function build(d){const kind=KIND[d.latin.split(' ')[0]]||'deer',B={...BASE,...BUILD[kind],kind},Lq=d.len,hump=d.hump||0,cr=B.croup,w0=B.wt||1,br=w0-d.deep*(B.dk||1),wt=w0-hump*.45;
  if(d.brush&&B.tail!=='bush')B.tail='brush';else if(d.tail===0&&B.tail==='flag')B.tail='stub';
  /* the line of the back and the line of the belly, from the rump (-.5) to the chest (.45) */
@@ -86,7 +88,7 @@ function build(d){const kind=KIND[d.latin.split(' ')[0]]||'deer',B={...BASE,...B
  const fh=B.fh,eu=br+.03,su=fu+.03+(B.stf||0),col=B.col||0;
  /* the fore leg: top of the shoulder blade, point of the shoulder, elbow, knee, fetlock. The hind leg: hip, stifle, hock, fetlock */
  B.fore=B.fj?bones(B.fj(Lq,br,wt,fh),B.ffx,B.fhi):bones([[.25*Lq,.9*wt],[lerp(.4,.32,col)*Lq,br+.2],[lerp(.265,.28,col)*Lq,eu],[.285*Lq,fh+(eu-fh)*.47],[.285*Lq,fh]],[0,.15,.45,-.75],B.fhi);
- B.hind=B.th?{n:3,plant:1,rf:B.hipf*Lq,ru:cr-B.hipd,th:B.th,sh:B.sh,ft:B.hft,hh:fh}:bones([[-.33*Lq,cr-.17],[lerp(-.25,-.33,col)*Lq,su],[lerp(-.43,-.365,col)*Lq,fh+(su-fh)*(B.hk||.5)],[lerp(-.395,-.355,col)*Lq,fh]],[.2,-.3,.4]);
+ B.hind=B.th?{n:3,len:null,beta:null,flex:null,rf:B.hipf*Lq,ru:cr-B.hipd,ff:0,hi:0,plant:1,th:B.th,sh:B.sh,ft:B.hft,hh:fh}:bones([[-.33*Lq,cr-.17],[lerp(-.25,-.33,col)*Lq,su],[lerp(-.43,-.365,col)*Lq,fh+(su-fh)*(B.hk||.5)],[lerp(-.395,-.355,col)*Lq,fh]],[.2,-.3,.4]);
  B.hf=[B.th?B.hipf*Lq+B.hfo:lerp(-.385,-.35,col)*Lq,B.fore.ff];   /* where the hind feet and the fore feet stand, along the body */
  return B}
 const frame=d=>d._b||(d._b=build(d));
@@ -211,9 +213,10 @@ export function feed(G,a,d,S,food){food.done(a);a.snw=0;if(!a.gz||d.nograze)retu
 let LY=null,OP=1,BT=0,SD=0,ID=0,OX=0,OY=0,OZ=0,FX=1,FZ=0,EX=0,EY=0,EZ=0,SH=0,ROT=0,SIT=0,RC=1,RS=0,PF=0,PU=0,TF=0,TU=0,QF=0,QU=0;
 /* ONE THAT SITS UP: its trunk is turned about its hips (PF, PU) and moved (TF, TU), and all that is painted on the trunk with it (SIT); its legs stand in the world,
    and are painted with SIT off. turn: where a place on the trunk has gone */
-function turn(f,u){if(ROT){const d=f-PF,e=u-PU;QF=PF+d*RC-e*RS+TF;QU=PU+d*RS+e*RC+TU}else{QF=f;QU=u}}
+function spin(f,u){const d=f-PF,e=u-PU;QF=PF+d*RC-e*RS+TF;QU=PU+d*RS+e*RC+TU}
+function turn(f,u){if(ROT)spin(f,u);else{QF=f;QU=u}}
 function K(f0,u0,s0,f1,u1,s1,f2,u2,s2,w,c1,c2,shape,dry,lift,op){const ex=EX*lift,ey=EY*lift,ez=EZ*lift;
- if(SIT){let d=f0-PF,e=u0-PU;f0=PF+d*RC-e*RS+TF;u0=PU+d*RS+e*RC+TU;d=f1-PF;e=u1-PU;f1=PF+d*RC-e*RS+TF;u1=PU+d*RS+e*RC+TU;d=f2-PF;e=u2-PU;f2=PF+d*RC-e*RS+TF;u2=PU+d*RS+e*RC+TU}
+ if(SIT){spin(f0,u0);f0=QF;u0=QU;spin(f1,u1);f1=QF;u1=QU;spin(f2,u2);f2=QF;u2=QU}
  put(LY,OX+FX*f0-FZ*s0+ex,OY+u0+f0*SH+ey,OZ+FZ*f0+FX*s0+ez,OX+FX*f1-FZ*s1+ex,OY+u1+f1*SH+ey,OZ+FZ*f1+FX*s1+ez,OX+FX*f2-FZ*s2+ex,OY+u2+f2*SH+ey,OZ+FZ*f2+FX*s2+ez,
   w,c1,c2,shape,BT,dry,OP*op,(SD+(ID++)*.0731)%1)}
 const LF=new Float64Array(20),LU=new Float64Array(20),LS=new Float64Array(20),FF=new Float64Array(4),FU=new Float64Array(4),FS=new Float64Array(4);
