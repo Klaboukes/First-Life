@@ -8,9 +8,9 @@
 
 A painted world: a picture to leave open and look at now and then. It paints a small world in rough brush strokes: a sky, a sea, gentle land,
 the trees and flowers of one region of the Earth, and the animals that live there. A slow eye drifts round it, and now and
-then turns its head to a herd, or to waders in the shallows, that it can see over the grass, and looks closer. Some worlds lie
-under water: a reef, a kelp forest, the deep. There the eye all but stops to look closer, at a school that lingers near it or at a
-cloud of small fish over the reef.
+then leaves its way a little for a herd, or for waders in the shallows: it goes to a place from which they stand clear of the
+grass and the trees, looks closer, and drifts back. Some worlds lie under water: a reef, a kelp forest, the deep. There it
+swims over to a fish that hovers at its coral, a turtle or a cloud of small fish over the reef.
 
 <table>
 <tr>
@@ -165,10 +165,10 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 
 | File | What it holds |
 | --- | --- |
-| `index.html`, `main.js` | The page and its style, the keys, and how the eye looks closer at a herd |
+| `index.html`, `main.js` | The page and its style, the keys, and when the eye looks closer by itself |
 | `ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
 | `eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
-| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves |
+| `visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves. The eye's own closer look goes by the same finding, calmly: `OWN` says how far and how often |
 | `sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
 | `world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |

@@ -32,7 +32,8 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
  for(const c of on)if(!want.has(c)){on.delete(c);w.dispatchEvent(new w.KeyboardEvent('keyup',{code:c,key:'x'}))}}}
 (async()=>{for(const s of seeds){say('world '+s+' painting on');const [sd,sk]=s.split(':');f.src='../index.html?b='+sd+(sk?'&sky='+sk:'')+'#'+sd;await new Promise(r=>f.onload=r);
   const w=f.contentWindow;await sleep(40000);const d=w.PW.paint.debug;
-  if(look){const n=w.PW.near;say('world '+s+' waiting for a closer look');for(let i=0;i<300&&!(n.G&&n.c>.95);i++){w.PW.run(2,10);await sleep(0)}w.PW.eye.pause=true;n.hold=1e9}
+  if(look){const n=w.PW.near,v=w.PW.visit;say('world '+s+' waiting for a closer look');   /* the eye's own look (visit.js, OWN), or from its loop where a scene plays (closer in main.js) */
+   for(let i=0;i<600&&!(n.G&&n.c>.95||v.own&&v.ph==='look'&&v.zoom>.9*v.p.Z);i++){w.PW.run(1,10);if(i%4>2)await sleep(0)}w.PW.eye.pause=true;n.hold=1e9}
   /* at the window's full resolution, or at ?mp= megapixels: 2.07 is a screen of 1920x1080 when the window is smaller, 1.5 the size the page
      had on such a screen before 2026-12-15 */
   const px=w.innerWidth*w.innerHeight*Math.min(w.devicePixelRatio,1.5)**2;
@@ -46,7 +47,7 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
    for(let i=0;i<200&&!free();i++){P.run(1,10);if(i%10>8)await sleep(0)}
    say('world '+s+' keeping its pace');await sleep(2000);const k=await keep(w,40);P.send((can[1]||can[0]).name);out.push(s+' '+drift.toFixed(1)+'ms '+r.join(' ')+' keep '+k.split(' ')[0]+' sent '+(await keep(w,60)).split(' ')[0]);continue}
   const a=[];for(let i=0;i<3;i++){a.push(thr(w,60));await sleep(300)}a.sort((x,y)=>x-y);
-  let r=s+(look?'@'+(w.PW.near.G?w.PW.near.G.d.name.split(' ').pop()+'x'+w.PW.near.zoom.toFixed(1):'none'):'')+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
+  let r=s+(look?'@'+(w.PW.near.G?w.PW.near.G.d.name.split(' ').pop()+'x'+w.PW.eye.zoom.toFixed(1):'none'):'')+' '+d.picture.width+'x'+d.picture.height+' '+a[1].toFixed(1)+'ms fps';
   for(const k of [0,1,2,3]){say('world '+s+' load '+k);const q=await fps(w,k,5);r+=' '+q.fps+'/'+q.p99}out.push(r)}
  f.src='about:blank';   /* a world left open would go on painting, and slow whatever is measured next */
  say('done '+(gpu.includes('NVIDIA')?'nv':gpu.slice(0,20))+(mp?' mp='+mp:'')+' | '+out.join(' | '))})();
