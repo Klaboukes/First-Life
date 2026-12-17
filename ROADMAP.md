@@ -1008,6 +1008,11 @@ Left: moss campion and saxifrage as tight domes, lavender's foot, skunk cabbage'
 `ember` light toward the sun and not seen to glow; what would do it is `thru` in `brush.js`, which counts the light's tint a second time on a mark that lets light through (heads: .5). There the
 heather's sprays are what glows pink.
 
+2026-12-17, looked into (approved as a mend; not built, the cause is another): in that view (heather and red fescue from 4 m toward the `ember` sun) the tint in `thru` set to 1 changes no pixel by more than 5 levels of 255
+(1 853 of 1.2 million by 4 or more); `thru` taken away altogether leaves the sprays as pink (their red 12 levels lower on the average; 50 at the most anywhere in the picture). The tint is near 1 in every look by day and is there for the night
+(.4, .6, 1.1: it keeps leaves against the moon from glowing warm), so it stays. The sprays are pink because the stroke's own lit colour is: heather (.52, .2, .46) in a red sun (1.5, .6, .2) gives (.57, .10, .21), and a low
+mark is lit alike from every side, so against the sun it shows its lit side where a real one shows its shade.
+
 To look for: a meadow from the eye's own height in prairie 8 and alpine 17; poppies in 124 (temperate, spring) against green; a field of flowers from far off; flicker while the eye pans over grass.
 
 ## 32. The weakest corals, and who covers the sea floor
@@ -1220,7 +1225,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |
 | Grass, near and far | Step 31 gave each tuft two low marks of leafage (turf): the meadow closes from some 6 m. Nearer than 4 m the ground between is still bare paint and the marks are soft blocks; in the shade of a wood the turf is as light as in the sun | 17, 31 | `herbs.js` |
 | Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
-| Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
+| Heads of grass and heather's sprays in a red light, seen against the sun | Glow orange or pink: not the light's tint in `thru` (measured 2026-12-17: 5 levels of 255 at the most), but the stroke's lit colour, the same from every side, so the eye sees a lit side where there is shade | 17 | `herbs.js`, `brush.js` |
 | Fields of flowers | Since step 31 the ground keeps its green (a tenth of the flowers' colour, a fifth under cushions): to look at is whether a field still reads as a field from far off, past where its flowers are painted | 17, 31 | `paint.js` (`FIELDS`) |
 | Lobe coral, near by | Flat facets with hard edges more than round lobes | 23 | `seabed.js` |
 | Carnation coral | Reworked in step 32: a lobed crown on thick limbs. Its bunches are smooth caps with pale beads, more a toadstool than a bush of spiky polyps | 23, 32 | `seabed.js` |
