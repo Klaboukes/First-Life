@@ -14,6 +14,8 @@ import {FLORA,LOW} from '../world/nature.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.','RANK','CULL'],{uniforms:{uRank:{value:RANKD}}}),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
 const herbMat=strokeMat(COMMON,['WORLD','LENS 1.','THIN','RANK','HERB','CULL'],{blend:true,minPx:2,uniforms:{uLod:{value:LOWLOD},uRank:{value:RANKL}}});
+/* a brush is built when it is first drawn with, which holds up that frame for .1 to .2 s. A mesh without a stroke has these built with the rest, while the canvas is bare (in paint.js that of the finer ground) */
+for(const m of[treeMat,herbMat])hang(strokeMesh(layer(1),m),7);
 const SNOWC=[.92,.92,.97];
 
 /* the stroke being put down: into layer TL, at the second PB, with dice of the plant's own. RK: what the stroke is to the plant's form,
