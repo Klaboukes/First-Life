@@ -107,7 +107,7 @@ and shrubs, six grasses and flowers and ten animals, each only in the seasons it
 sleep, the cranes, most geese and ducks have flown, and the whales of the polar sea have gone out to the ice edge.
 The herds that stay graze where they have scraped the snow away with a
 hoof, and the lichen and the sedge under it show; muskoxen graze where the wind has blown the ground bare. Waders stalk through the
-shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes slowly, a
+shallows on feet that stay where they are put, and reach down to feed: a heron watches the water and strikes, a
 flamingo sweeps its bill upside down, an ibis probes; cranes in snow feed where the ground is blown bare. Birds on the water ride as low as
 their kind does and steer like boats: swans and dabbling ducks tip up, their tails in the air, divers, loons, grebes and coots go
 under and come up a little way on, pelicans scoop; a soft wake opens behind them and rings go out where they dive. Birds in the air fly
@@ -115,7 +115,9 @@ as their kind does: geese row on in a V, pelicans sail low in a line and each be
 glide between a few beats on wings bent at the wrist, swifts, swallows and starlings wheel in a loose cloud, storks and flamingos fly
 with neck and legs stretched out; vultures, eagles and buzzards circle on the warm air, banking into the turn, the long feathers at
 their wing tips spread like fingers, a vulture's wings held up in a shallow V, a turkey vulture rocking. A wing goes down slower than
-it comes up. Under water a
+it comes up. Each animal goes at the pace of the real one: a bison walks at 1.5 m/s and an elephant at 1.3, a crane takes two steps a second with its head held still in the air
+for the first part of each, a mallard paddles at half a metre a second, a greylag flies at 17 m/s and beats its wings four times a second, a sardine cruises at 0.8. Only the small
+birds are held back: a starling's wings beat three times a second, not eleven (`tools/paces.mjs` prints every kind's pace and beat beside the true one). Under water a
 turtle rows with its front flippers and steers with its hind ones, and where the floor is near one now and then settles on it to
 rest, a green turtle grazing in the sea grass; rays fly on wings that rise and fall in a wave, sail between beats and lean into
 their turns; a jellyfish's bell closes quickly and opens slowly, lifting it a little each time, and its arms and threads trail after.

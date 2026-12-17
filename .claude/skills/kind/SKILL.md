@@ -78,7 +78,13 @@ a wing that pushes down slower than it comes up; a fish that bends where its fam
 - The clock of the gait runs with the ground covered, not with time, so a slow animal steps slowly.
 - Speed and turn are eased in two stages, so that not even the acceleration jumps; an animal turns no faster than it walks.
 - It looks ahead, and stops in good time where it may not go; members of a herd do not choose the same spot.
-- Relaxing to watch comes first: slower than life is fine, sudden is not.
+- As fast as the real one: its walking pace, how often it steps or beats, how fast it swims and flies, how fast its head goes down and up. The
+  owner, 2026-12-15: reality goes before calm, an animal is not slowed to make it restful. Sudden is still not fine: nothing may jump, every
+  change of speed and of turn is eased. `tools/paces.mjs` (`node --import ./tools/headless.mjs tools/paces.mjs`) prints every kind's pace and
+  beat beside the true one and marks what is under three quarters of it: a new kind gets its true figures there.
+- The small birds are the exception (the owner, 2026-12-16: true wing beats for every bird would be overdone, the true pace is meant for the
+  larger animals): their wings beat three times a second at the most, not the real ten, no blurred wing is built, and those that wheel go
+  at 6 m/s, at which the eye can still show one. The small waders keep their slow pace for the same reason: their legs would be a blur.
 
 ## 6. Look, name the fault, mend it, look again
 
@@ -91,8 +97,11 @@ modules. Keep the set-up for the line-up in `localStorage` so a reload costs one
 - **Contact**: over 100 seconds for several animals, a planted foot moves 0. Log `a.ft` each frame, as `MEAS` did (step with
   `PW.run(1/30,30)` in one call: between two calls the page paints frames of its own, with a longer step, and those show as
   jumps that are not there).
-- **Calm**: the largest acceleration and turn of an animal, and their change from frame to frame. The four-legged ones:
-  under 0.5 m/s² and 0.45 rad/s.
+- **Calm**: the largest acceleration and turn of an animal, and their change from frame to frame. The four-legged ones at
+  their true pace (since 2026-12-16): 1.0 m/s² and 0.8 rad/s, the change of the acceleration under 0.2 m/s² a frame (at the
+  half pace they had before: 0.5 m/s² and 0.45 rad/s).
+- **Pace**: `tools/paces.mjs` (section 5): no line marked. And the eye: `tools/closer.mjs` and `tools/visits.mjs` on worlds
+  with the kind (`/check`, Eye): a faster animal turns the head faster after it.
 - **Speed**: a frame with every animal and with none (`PW.census.parade([],0,0)` empties the world), on seed 30.
 - **Picture**: the scan of `/check`, with the kinds large in the picture, and count values below zero too.
 - **The eye's own view**: let it find a herd itself (`/check`, Picture) and look at that, not only at the line-up.

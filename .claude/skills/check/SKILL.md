@@ -193,6 +193,12 @@ palm shore 168 from 7 units up, fronds and grass against the sky, fair 19911 / 1
 mist 17936 / 9454 / 194 (still: the wind's sway, and a storm has more wind). Toward the sun or the moon while turning: night 3570, a golden sun 3439, storm 2892; stars add nothing (no red on them in a picture
 of the pixels that count), and with the eye still the night sky has 25. Falling snow adds 10 to 40 (prairie 28: 1629 / 8843 / 665 with flakes, 1585 / 8827 / 656 without, 2247 / 13805 / 857 in fair weather).
 
+An animal that moves counts too, in proportion to how fast it goes: paint that moves is not flicker, but the count cannot tell them apart. On 2026-12-16 (step 25), eye still, ten
+four-legged animals walking past at 30 m gave 2186 at half their true pace and 3838 at the true one (some 2900 pixels for each metre a second, both times); sixteen large birds
+beating on the spot at 30 m, 120 at three beats a second and 262 at their true four to five; ten small birds 43 and 57, their beat unchanged. So compare views with animals only at
+the same pace and beat, or per metre a second. A row of animals to measure: `PW.census.parade(keys,x,z,{walk:1,v:1.4})` lets four-legged ones walk on at that pace, without
+`walk` birds beat on the spot.
+
 **Speed.** The weather may cost half a millisecond a frame at the most (the roadmap's budget). In Firefox (below) with `seeds=168:mist,29:mist,28:snow` against the same worlds as `:fair`, on mains power:
 on its battery the laptop's GPU runs four times slower and no figure counts. On 2026-12-15: mist 0.25 to 0.35 ms more, falling snow 0.35, rain far off or a night 0.15. Mist is compiled into the shaders only
 of a world that has it (`MIST`; `weather` in `brush.js`): a term of the air that every stroke reckons costs 0.3 ms in every world, even behind an `if` on a uniform.
@@ -231,6 +237,13 @@ Under water it looks closer too, at fish that are near, slow enough to follow, a
 Speed and acceleration of the eye were the same with and without. Letting go of a herd with one small last step of the head (0.09°) measured as 6 to 10 °/s²: the way back now runs out to nothing. It looked closer for 50 to 190 of 900 seconds; not at all in a mangrove wetland and on a small island, where no herd stood within reach and clear of trees.
 
 Since 2026-12-15 (step 8) it picks a herd it will see well from where it will be while it looks, may turn its head to the side and a little behind on land (slower the wider), and lets go once the animals walk into grass. Count the looks over one whole loop from the seed's start (`PW.drift`, a rising edge of `PW.near.on`) on 20 seeds of land: each should look closer at least once (1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18, 19, 20, 29, 30, 34 all did: 1 to 5 a loop, pan 1.6 °/s, tilt 1.3, turn times the lens 6.0, change of the pan 0.35, the lens 0.15). `PW.near.why` says why the last look ended (time, off, near, far, hid: trees in the way for six seconds, grass); `PW.seeing` has the tests it uses (`sees`, `hidden`, `through`, `clear`, `spot`).
+
+`tools/closer.mjs` measures the closer looks in node with the animals moving, nothing painted: `node --import ./tools/headless.mjs tools/closer.mjs 8 30 113 14 secs=900` gives for each world
+the looks, the lens, and the worst of each figure of the table above with the second it happened at. Since 2026-12-16 (step 25) the animals walk at their true pace, twice as fast as
+before: the lens goes by how fast a herd moves (`spd` in `herds`, `fauna.js`), and once a look has ended the place the eye looked at no longer chases the animals (before that mend a
+herd that walked off pulled the head after it at 4.4 °/s). On 2026-12-17 over 8, 30, 113, 11, 36, 34, 14, 5 and 48: pan 1.9 °/s, tilt 1.1, turn times the lens 6.0, change of
+the pan 1.2, the lens 0.16; 2 to 7 looks in 900 seconds. Runs differ a little from one to the next (the head's own dice): take a few. After a change to how fast a kind goes, also
+`tools/paces.mjs` (the `kind` skill) and `tools/visits.mjs` below: a bird that flies faster leaves the eye fewer places to wait for it.
 
 Whether grass or trees hide the animals looked at: at a look with `PW.near.c` over .9, render the picture four times (the frame as it is, without the plant meshes, render orders 7, 7.5 and 4.5, and that without the animal bodies too, orders 7.2, 7.25 and 7.3), read each as half floats as in the picture scan, and for each animal of `PW.herds(PW.near.G,PW.near.mem)[0].mem` take its rows on the picture: a pixel is the animal where the picture without plants differs from that without animals too (by .06 or more, the three colours summed); it shows where the frame as it is lies within half of that from the picture without plants. A row is hidden when less than half of its pixels show; water and ground do not count. Drive it with `PW.run(.5, 10)` so that the animals walk. On 2026-12-15, ten looks each: prairie 8, none of 33 views hidden over a quarter; savanna 30, one gazelle in one look of ten hidden 47 to 71% (it walked into grass taller than itself), the rest under a quarter.
 
