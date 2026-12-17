@@ -345,6 +345,12 @@ A Firefox window is seldom the whole screen: add `&mp=2.07` to measure at the pi
 (`mp=1.5` is the size the page had there before 2026-12-15, when it was held to 1.5 megapixels). Run one bench at a time, and nothing in
 the pane meanwhile: they share the GPU. Each run opens a window of its own; the title of the one that ran last says `mp=` when it was given.
 
+**To compare two versions, add `&still=1`** (since step 28): the eye stays where the world begins, the same picture in every run (a `=` after the seed in the title says so). Left to itself the eye goes to its own
+looks by its own dice (step 26), the picture after 40 seconds is another each time, and with it the frame: in step 28 one version gave the mangrove 5.4 and 9.8 ms in two runs. Take the versions in turn, a few runs
+of each, and the old one again in the same hour. **One world to a window** (`seeds=29`, a fresh Firefox for each), or `&same=1`: the worlds after the first are opened in the same page, as the N key does
+(a `+` after the seed). Several pages one after the other in one window cannot be trusted: in step 28 the second and third came out 2 to 4 ms dearer in some runs, for the old code too. On 2026-12-17, still, one to a
+window: the mangrove 29 10.2 ms, the palm shore 168 9.8, the savanna delta 30 6.8, the same to 0.1 ms from run to run.
+
 `seeds=28:snow,29:mist` gives a world a sky (the heaviest weather: falling snow, mist, a night with its stars).
 `done nv | 29 1921x880 7.9ms fps 120/8.3 88/33.3 47/25 32/33.3 | ...` is per world: the picture's size, the cost of a frame
 with frames rendered back to back, then frames a second / the slowest 1% in ms with 0, 1, 2 and 3 frames more each refresh.
