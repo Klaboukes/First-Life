@@ -14,7 +14,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | | **The sweep** | | |
 | 25 | Every animal at its true pace | busy | |
 | 26 | The eye finds its own look the way a click does | busy | 21 |
-| 27 | The weakest four-legged animals | to do | |
+| 27 | The weakest four-legged animals | busy | |
 | 28 | The weakest birds | to do | 25 |
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | to do | 25 |
 | 30 | The weakest trees and shrubs | to do | |
@@ -706,6 +706,68 @@ By `/kind`. Their plain painting shows more now that a click brings the eye clos
 
 Done when: each is known for what it is without its name, from the side and from before, at 60 and at 250 px; the owner finds them good.
 
+### Built on 2026-12-17: `busy`
+
+Built while the owner was away, by `/kind`, in the step's order. Built and measured; `busy` because by the builder's own eye not every kind is known from before at 60 px (the table below), and the owner has not looked yet.
+
+**What a build can have now** (`beasts.js`; the comment over `BASE` names each number): a head of its own (`HEAD`: a skull and a muzzle along it, and what lies across it lifted and faded in by how far the eye is before it, `FRN`;
+the old head was a flick with a soft dab across its end, which read as a tube); a hind leg that stands on the whole of its foot, folded under the body (`plant`: thigh and shank from the hip to the heel, the heel up as far as the leg
+must stretch); fore legs of its own joints (`fj`); a stride and a share of it in the air of its own (`str`, `sw`; it was 0.9 of the height for all); an order of the feet (`ord`) and a rock of the trunk (`hop`); a crouch (`wt`, `rump`);
+and sitting up (`sit`: the trunk turns about the hips, `ROT`, while the legs stay in the world; the hands go to the knees or before the chest; `amble` sits one up at some of its rests, and it comes down before it walks on).
+
+| Kind | What it has now | Would the builder know it without its name? |
+| --- | --- | --- |
+| Eurasian lynx, bobcat | Build `lynx`: long legs under a short body, a bobbed tail with a black tip, ear tufts, a ruff of cheek fur, a pale muzzle; flecks, and bars on the legs (the bobcat on all four, shorter tufts) | Side 250 and 60: yes, a lynx. Before 250: yes. Before 60: a pale cat with pointed ears, the tufts hardly show. The two are not told apart without their size |
+| Mountain, European, Arctic hare, jackrabbit | Build `hare`: a crouch over long folded hind legs with the whole foot on the ground, a round rump, a white scut (dark on top: European, jackrabbit), long ears with black tips: up when it looks about, laid back as it feeds or goes. It hops (hind feet together, then the fore feet) and sits up. The mountain hare is white in winter (`wint`, commit 3e9374c) | Yes in all four views. Mountain and European hare in summer are told apart by the scut only |
+| Japanese and rhesus macaque | Build `monkey`: arms as long as the legs, hind feet set down whole, a round furred head about a bare face (red, pink), a red seat, the Japanese one a stub of a tail; they sit where they rest, hands on their knees, 34 to 53% of the time | Sitting: yes, at both sizes. Walking, side 250 and 60: a monkey, yes. Walking, from before: no at 60, weak at 250 (the head is a brim of fur over a patch of face) |
+| Olive baboon | Build `baboon`: shoulders higher than the rump, a long dark muzzle under a brow, a mane, a dark seat, the tail up from its root and then down; sits like the macaques | Side 250 and 60: yes. Before 250: yes. Before 60: fair (a dark muzzle on a pale head) |
+| Alpine marmot | Build `marmot`, **at 0.2 m (it was 0.28)**: long, low and stout, a blunt head with a dark crown, a short bushy tail with a dark end; sits bolt upright on its haunches | Side 250: yes (a marmot or a groundhog). Side 60: a low stout rodent. Sitting up: yes. Before 250: fair. Before 60: no, a round lump |
+| Raccoon dog | Build `tanuki` (it was a dog): short dark legs under a long coat, dark patches over the eyes down to the cheeks, a pale muzzle and brow, small round ears, dark along the back and on the chest, a short bushy tail that hangs | Side 250: yes (or a raccoon). Side 60: fair, by the dark legs. Before 250: yes, by the mask. Before 60: fair |
+| Muskox | A skirt of hair to near the ground that sways as it walks, a pale saddle behind a higher hump, pale lower legs, a broad head carried low, horns down beside the cheeks from a pale base and up at the tip | Yes in all four views |
+| Cheetah | Build `cheetah`: slight, deep in the chest and tucked up, long thin legs, a small round head with the tear line, small round spots spread over the coat, rings on the tail | Yes, but from before at 60 it is a slim pale cat |
+| Bengal tiger, and the lion with them | The cat's head (`HEAD.cat`): a round skull, a short blunt muzzle, pale toward the mouth, a dark nose, round ears; the tiger bars on cheek and brow | Yes in all four views |
+
+**Measured** (pane, a tundra plain at noon, the fifteen kinds; `/kind` 7):
+
+| | Before | After |
+| --- | --- | --- |
+| Contact: a planted foot over 100 s, fifteen animals resting, feeding and walking about (30 frames a second, `a.ft` each frame) | not taken | moves 0 for every one (taken twice: before the last two commits and on the final code) |
+| Calm, the same 100 s: largest acceleration, turn, change of the acceleration in a frame (may be 1.0 m/s², 0.8 rad/s, 0.2) | not taken | 0.92, 0.80, 0.16; on the final code 0.91, 0.80, 0.15. A hare's trunk rocks at up to 1.2 rad/s as it hops (0.11 rad each way, 1.7 hops a second); sitting up or down takes some 2.5 s |
+| Pace and beat (`tools/paces.mjs`, which reads the build's stride now): strides a second, ours / the true one | lynx 1.58 / 1.36, bobcat 1.81 / 1.59, cheetah 1.43 / 1.20, lion 1.22 / 0.99, tiger 1.28 / 1.05, baboon 1.73 / 1.43, macaques 1.90 / 1.59, marmot 1.98 / 2.25 (at 0.28 m), raccoon dog 2.85 / 2.01 (it went at 0.87 m/s, the real one at 0.7), hares 2.41 to 2.57 / 2.01 to 2.16 | lynx 1.36, bobcat 1.55, cheetah 1.20, lion 1.02, tiger 1.06, baboon 1.45, macaques 1.55, marmot 2.44 / 2.76 (at 0.2 m), raccoon dog 1.88 (at 0.67 m/s), hares 1.67 to 1.78 (hops). No line marked, before or after |
+| Strokes of one animal at 250 px (and at 20) | 28 for lynx, bobcat, hares, monkeys, marmot, raccoon dog; lion 29, muskox 34, cheetah 48, tiger 69 | lynx 62 (33), bobcat 73 (33), hares 32 to 33, macaques 30, baboon 34, marmot 33, raccoon dog 35, muskox 49, lion 31, tiger 76, cheetah 115 (67) |
+| A frame with the row of fifteen in the picture, from 18.5 units, and with none | 2.70 and 2.59 ms (a pane of 1280x960) | 2.32 and 2.18 ms (the pane was 1024x768 by then: only the difference compares, 0.11 and 0.14) |
+| The scan with the kinds large (15 kinds, standing and sitting, 5 sides, 250 and 60 px: 300 views, picture and mirror) | not taken | below zero 0, over four 0, the brightest 1.38. On the final code, the fifteen walking about and sitting as they chose, from beside and before at 250 and 60 px, 180 views: 0, 0, 1.88 |
+| The black light, the same 300 views | not taken | nothing shines (0); the 180 views on the final code: 0 |
+| The eye over 300 s in worlds 127, 15, 167, 223 (`tools/closer.mjs`): speed, acceleration, pan, tilt, turn times lens, change of pan, at most | 3.65, 1.30, 1.77, 1.70, 6.90, 1.88 | 3.66, 1.26, 1.80, 1.69, 6.59, 1.51 |
+| A frame in Firefox at `mp=2.07` (`tools/bench.html`, a profile of its own, on the mains, `nv`), 40 s after the world opens: the crossing 113 | 8.1, 8.1, 8.0 ms; taken again beside each "after": 7.9, 7.9 and, in the last hour, 8.3, 8.2 | 8.1, 8.2 ms after commit f80c37d (without it 8.9, 9.0: see below). The final code in the last hour, two runs of two: 8.0, 8.3 and 8.5, 8.5: 0.1 ms over the old code of that hour. A run before those gave 9.4 and 9.6: not explained, and it did not come back |
+| The same, savanna delta 30 | 6.6, 6.5, 6.3, 6.5 ms; in the last hour 6.1, 6.4 | The final code in the last hour: 6.4, 6.3, 6.2, 6.4 (and 7.0 in the run that was not explained). Earlier in the step once 7.8 and once 8.0: the picture the eye has after 40 s is not the same in each run (step 26's record has the same two figures for the code before: 6.5 and 7.9) |
+| The world: 300 seeds, groups, their places, the eye's loop and beginning, land and sky, beside the commit before the step | | each seed the same world twice; **no seed changed** (also not by the marmot's size) |
+
+**What the speed taught** (commit f80c37d): with the new builds the crossing cost 0.9 ms more a frame in Firefox, and nothing more in the pane, with as many strokes. The painter asked each frame for what only some builds
+have (`sit`, `hop`, `head`, ...), and Firefox reads a thing that is not there slowly when the frames differ in their make-up; and the stroke (`K`) had grown by the turn of a sitting trunk. `BASE` names everything a build can have now,
+the two kinds of leg chain have one make-up, and the turn is a call of its own (`spin`). **A new number for one build goes into `BASE` too.**
+
+**A fault that was on the branch for four commits**: db57f22 (the cats and the hares) took the head and the neck off every kind that does not sit (0 times a number that was not there, in the neck's angle). It was seen when the
+muskox had no head, and is mended in 133235c. The sheets of this step have a kind that was not touched on each since then (`/kind` says so now).
+
+**Tools**: `tools/sheet.js` (new): the line-up on labelled sheets in the pane: a row for each kind from the side and from before at 250 and 60 px and three-quarters at 120 (`sheet`), the frames of a stride (`strip`), one kind
+from six sides (`poses`). `PW.census.parade` takes `sit`. `tools/paces.mjs` reads the stride of the build.
+
+**Weak, and what was not done**:
+- Macaques walking, seen from before: the head is a brim of fur over a patch of face. Their legs are plain sticks; no hands or feet that grip.
+- The muskox's skirt is a row of pointed strokes, even as a comb; the hump does not stand out from the dome of hair.
+- The marmot sitting up is a thin column, its fore paws hardly show; from before at 60 px it is a lump. It never stands at its burrow: there is none.
+- Lynx and bobcat differ by bars and tufts only; their hind legs are columns.
+- A hare from before is ears over a muddle; its fore legs are thin.
+- The cheetah's spots are painted at 20 px too, where they cannot be seen (67 strokes): few cheetahs, so it does not show in a frame.
+- The tiger from before has a black spike on its head (the stripes of its neck seen end-on); it had that before.
+- Fox, jackal, wolf, boar, bear and the hoofed kinds keep the old head (a flick and a soft dab): the fox's and the boar's snouts are the next tubes to go (see the rows below).
+- One Firefox run of the four on the final code gave the crossing 9.4 and 9.6 ms (1.2 over); the two runs after it and the old code between them gave 8.0 to 8.5. What made that run slow was not found.
+- The pictures of the kinds in their worlds were set by hand, closer and lower than the eye goes by itself; the eye's own look at them was measured (`tools/closer.mjs`) but not looked at.
+
+**To look for**: world 223 or 62 (macaques that sit), 127 (baboons), 15 (marmots: small, low in the grass), 183 or 13 (raccoon dogs), 167 (muskoxen), 17 (a lynx), 231 (a bobcat), 148 (a cheetah), 71 (a tiger), 170 (mountain hares; 33 in winter, white),
+59 (European hares), 50 (jackrabbits), 1 (Arctic hares). Click a name: the eye goes close. Does each read as what it is? Is the hare's hop a hop? Do the monkeys sit down and get up without a jolt?
+
 ## 28. The weakest birds
 
 By `/kind`. The secretarybird's head, the roadrunner, plover and dunlin, curlew, crane and ostrich; the female ducks and the whistling duck; ducks that tip up, and birds on the water from the front; soaring birds near by, whose feathers are a
@@ -888,13 +950,13 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
-| Hares (mountain, European, jackrabbit, Arctic) | A level barrel on four equal legs; no long hind legs, no crouch; ears like horns | 5 | `beasts.js` |
-| Macaques, olive baboon | Walk like a dog or a piglet; arms no longer than legs, a tube for a muzzle, no arched tail, never sit | 5 | `beasts.js` |
-| Lynx, bobcat | A pig's head (tube snout, small ears, no tufts), a piglet's body, no spots | 5 | `beasts.js` |
-| Cheetah, tiger | The same tube snout, less so | 5 | `beasts.js` |
-| Raccoon dog | A slim pinkish fox; no dark mask or legs, snout too long | 5 | `beasts.js` |
-| Marmot | A pale piglet on legs | 5 | `beasts.js` |
-| Muskox | A dark barrel; head and horns lost in it | 5 | `beasts.js` |
+| Hares (mountain, European, jackrabbit, Arctic) | Reworked in step 27 (a crouch, a hop, ears, they sit up): from before, ears over a muddle; fore legs thin; mountain and European hare alike in summer | 5, 27 | `beasts.js` |
+| Macaques, olive baboon | Reworked in step 27 (long arms, a bare face, they sit; the baboon's muzzle, mane and tail): a macaque walking, seen from before, is a brim of fur over a patch of face; legs are plain sticks | 5, 27 | `beasts.js` |
+| Lynx, bobcat | Reworked in step 27 (a cat's head, tufts, a ruff, long legs, a bobbed tail, flecks): the two differ by leg bars and tufts only; hind legs are columns | 5, 27 | `beasts.js` |
+| Cheetah, tiger | Reworked in step 27 (a cat's head; the cheetah a build of its own, round spots, the tear line): the tiger from before has a black spike on its head; the cheetah's spots are painted where they are too small to see | 5, 27 | `beasts.js` |
+| Raccoon dog | Reworked in step 27 (short dark legs, a long coat, a mask, a hanging bushy tail): may be taken for a raccoon; its height (0.34 m) was not looked up again | 5, 27 | `beasts.js` |
+| Marmot | Reworked in step 27 (low and stout at 0.2 m, a dark crown, sits bolt upright): sitting up it is a thin column, its paws hardly show; a lump from before when small; no burrow | 5, 27 | `beasts.js` |
+| Muskox | Reworked in step 27 (a skirt of hair, a saddle, horns down the cheeks and up): the skirt is as even as a comb; the hump does not stand out | 5, 27 | `beasts.js` |
 | Secretarybird | A grey heron with an orange face; no eagle's head or hooked bill | 6 | `waders.js` |
 | Roadrunner | A small brown bird with a tail | 6 | `waders.js` |
 | Golden plover, dunlin | Generic small waders near by | 6 | `waders.js` |
@@ -954,12 +1016,17 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | The eye's own look at a herd among trees or in tall grass | One of the herd half hidden in the picture in 0 to 5 of some 45 views (a lion lying down, a giraffe behind a crown); a third of the looks let go early; seen from rather high | 26 | `visit.js` (`tight`, `legs`, `stands`), `sight.js` |
 | The eye's own look on a coral island | 3 to 6 in twenty minutes: the waders stand further from the loop than the eye goes | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
-| Small four-legged animals walking (fox, hare, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height at every size | 25 | `beasts.js` (`strideOf`) |
+| Small four-legged animals walking (fox, jackal, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height for their builds. Cats, hares, monkeys, the marmot and the raccoon dog have a stride of their own since step 27 (`str`) | 25, 27 | `beasts.js` (`BUILD`) |
+| Fox, jackal, wolf, hyena, boar, bear | The head is a flick with a soft dab across its end: a tube from beside it, most on the fox and the boar. `HEAD` in `beasts.js` is how the cats lost theirs | 27 | `beasts.js` (`HEAD`) |
 | Heron, crane, stork walking | Step 15 to 30% more often than they do: the stride is bound by the reach of the leg as it is drawn | 25 | `waders.js` |
 | Fast birds in the air, clicked (jaeger, Franklin's gull, flamingo, lapwing) | No link, or one only at the second search: at 11 to 14 m/s the eye finds few places where they pass slowly enough | 25 | `visit.js` (`birds`) |
 
 ## Later, perhaps
 
+- (→ 36) A head of its own for the dog, the pig and the bear builds, and a stride of their own for the builds that still step too often (step 27 did both for the kinds it reworked: `HEAD`, `str`).
+- (→ 36) A cheetah's spots and a lynx's flecks by their size on the picture: they are painted at 20 px, where none can be seen (step 27).
+- (→ 35) A marmot at its burrow, a hare in its form, monkeys that groom and climb: step 27 gave them the sitting only.
+- (→ 36) `tools/bench.html` stops at a seed that is named twice in a row (the frame does not load again): step 27 lost a run to it.
 - (→ 28) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
   (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one.
 - (step 26 tried: see its record) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
