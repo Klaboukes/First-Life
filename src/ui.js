@@ -1,7 +1,6 @@
 // What lies over the picture: the buttons, the panels that open above them, and the card that tells what the mouse rests on: light frosted glass with dark letters (the style is in index.html).
 // main.js says when all of it shows (while the mouse moves) and what a click does. Nothing here touches the world or the picture.
-import {diet} from './world/world.js';
-import {genusOf} from './animals/waders.js';
+import {LORE} from './world/lore.js';
 
 /* tools/headless.mjs runs the page without a page: then there is nothing to paint or to point at */
 const real=typeof document.createElement==='function',$=id=>document.getElementById(id);
@@ -9,21 +8,8 @@ const real=typeof document.createElement==='function',$=id=>document.getElementB
 /* THE GLASS is nearly white by day and a pale blue grey at night, so that it does not glare in a dark world. sky: the colours of the world's sky (uSky in brush.js) */
 export function tone(sky){if(!real)return;const l=sky.reduce((s,v)=>s+v,0)/sky.length,t=Math.max(0,Math.min(1,(l-.1)/.1));document.documentElement.style.setProperty('--paper',[[176,247],[191,249],[208,251]].map(([a,b])=>Math.round(a+(b-a)*t)).join())}
 
-/* WHAT IS KNOWN OF A KIND, in plain words, from nature.js and the world itself */
-const metres=m=>m<1?Math.round(m*100)+' cm':+m.toFixed(1)+' m',range=([a,b])=>a<1&&b<1?`${Math.round(a*100)} to ${Math.round(b*100)} cm`:a<1?`${metres(a)} to ${metres(b)}`:`${+a.toFixed(1)} to ${+b.toFixed(1)} m`;
-const mammal=d=>/(seal|sea lion|whale|dolphin)$/i.test(d.name);
-function sizeOf(d){const s=metres(d.size||d.span||1);switch(d.form){
- case'quad':return s+' high at the shoulder';case'wader':return genusOf(d)==='small'?s+' from bill to tail':s+' tall';case'swim':return s+' from bill to tail';
- case'flock':case'soar':return s+' across the wings';case'glide':return /turtle/i.test(d.name)?s+' across the flippers':s+' from tip to tip';case'jelly':return'a bell '+s+' wide';default:return s+' long'}}
-const EATS={grass:'It grazes',browse:'It eats leaves and twigs',wood:'It forages under the trees'},WHERE={meadow:'in the meadows',field:'in whole fields',shore:'by the water',wood:'under the trees'};
-function facts(W,e){const d=e.defs[0],out=[];
- if(e.kind==='beast'){out.push(sizeOf(d));const gs=W.groups.filter(g=>e.defs.includes(g.sp.def)),n=gs.reduce((s,g)=>s+g.n,0);out.push(n===1?'Only one here':`${n} here`+(gs.length>1?`, in ${gs.length} groups`:n>2?', all together':''));
-  const eats=d.hunt?'It hunts':EATS[diet(d)];if(eats)out.push(eats)}
- else{out.push(range(d.h)+' high');if(e.kind==='plant'){const f=W.flora.find(f=>f.def===d),n=W.plants.reduce((s,p)=>s+(e.defs.includes(W.flora[p.sp].def)?1:0),0);out.push(n===1?'Only one here':n+' here');if(f&&f.bloom)out.push('In flower now')}
-  else if(!W.under&&WHERE[d.where])out.push('Grows '+WHERE[d.where])}
- return out}
-
 /* THE LISTS, under the headings a walker would give them. A kind has a dot of its own two colours before its name */
+const mammal=d=>/(seal|sea lion|whale|dolphin)$/i.test(d.name);
 const BEASTS=[['On the land',d=>d.form==='quad'||d.form==='wader'&&d.hab==='meadow'],['At the water’s edge',d=>d.form==='wader'],['On the water',d=>d.form==='swim'],['In the water',d=>d.form==='croc'],['In the air',d=>d.form==='flock'||d.form==='soar'],
  ['At sea',d=>d.form==='whale'||d.form==='dolphin'],['Whales and seals',mammal],['Turtles and rays',d=>d.form==='glide'],['Jellyfish',d=>d.form==='jelly'],['Fish',()=>true]];
 const low=d=>!!d.kind,PLANTS=[['Trees',d=>!low(d)&&!d.small&&d.form!=='cactus'],['Cacti',d=>d.form==='cactus'],['Shrubs',d=>!low(d)],['Grasses and reeds',d=>d.kind!=='flower'&&d.kind!=='cushion'],['Flowers and low plants',()=>true]];
@@ -35,17 +21,18 @@ function dot(W,e){const d=e.defs[0],now=o=>!o||Array.isArray(o)?o:o[W.season]||o
  else{a=first(now(d.col))||W.ground.grassA;b=d.kind==='flower'||d.kind==='cushion'?W.ground.grassA:a}
  a=a||[.4,.35,.3];b=b||a;
  return`<span class="dot" style="background:linear-gradient(135deg,${css(a)} 38%,${css(b)} 78%)"></span>`}
-const rows=new Map();let W=null,lit=null,doing='';
+const rows=new Map();let lit=null,doing='';
 /* a list is written once for a world; after that only what can be clicked changes, as visit.js finds it out. pick(e): a name was clicked */
-export function fill(id,L,w,pick){W=w;const box=$(id);let R=rows.get(id);
+export function fill(id,L,w,pick){const box=$(id);let R=rows.get(id);
  if(R?.L!==L){const heads=id==='fauna'?BEASTS:w.under?SEABED:PLANTS,by=heads.map(()=>[]);for(const e of L)by[heads.findIndex(h=>h[1](e.defs[0]))].push(e);const es=by.flat();R={L,es,li:[]};rows.set(id,R);point(null);
-  box.innerHTML=by.map((g,i)=>g.length?`<section${g.length<6?' class="few"':''}><h3>${heads[i][0]}</h3><ul>${g.map(e=>`<li><button type="button">${dot(w,e)}<span><b>${e.name}</b> <i>${e.latin}</i></span></button></li>`).join('')}</ul></section>`:'').join('');
+  box.innerHTML=by.map((g,i)=>g.length?`<section${g.length<6?' class="few"':''}><h3>${heads[i][0]}</h3><ul>${g.map(e=>`<li><button type="button">${dot(w,e)}<span>${e.name}</span></button></li>`).join('')}</ul></section>`:'').join('');
   box.querySelectorAll('li').forEach((li,i)=>{R.li[i]=li;const b=li.querySelector('button');b.onclick=ev=>{if(ev.detail)b.blur();pick(es[i])};hint(li,()=>card(es[i]),true)})}
  R.li.forEach((li,i)=>{const e=R.es[i];li.querySelector('button').disabled=!e.go;li.classList.toggle('no',e.go===false);li.classList.toggle('at',e===lit)});again()}
 /* the kind the eye is sent to, or is looking at (what: its state in visit.js), marked in its list */
 export function mark(e,what){if(e===lit&&what===doing)return;lit=e;doing=what;for(const R of rows.values())R.li.forEach((li,i)=>li.classList.toggle('at',!!e&&R.es[i]===e));again()}
+/* what is worth knowing of it (lore.js), and whether the eye can go there */
 function card(e){const say=e===lit?(doing==='go'?'The eye is on its way there':'The eye is there now'):e.go?(touch()?'Tap':'Click')+', and the eye goes there':e.go===null?'Looking for a place to see it from…':'No place here shows it well';
- return`<h4>${e.name}</h4><i>${e.latin}</i><ul>${facts(W,e).map(f=>`<li>${f}</li>`).join('')}</ul><p>${say}</p>`}
+ return`<h4>${e.name}</h4><i>${e.latin}</i><p>${LORE.get(e.name)||''}</p><small>${say}</small>`}
 
 /* THE CARD. It comes when the mouse has rested on a thing for a moment, or the keyboard is on it, and at once on the next thing while one is showing. Above a button; beside a panel, so that
    it hides none of the names */

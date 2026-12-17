@@ -56,10 +56,10 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | N | A new world |
 | W, A, S, D | Go ahead, left, back and right from where the eye looks, anywhere in the world it visits, a bit faster than it drifts. It keeps its height over the ground and the trees by itself, and goes round the kelps under water. Eight seconds after the last key it goes back to its loop |
 | Arrow keys | Turn the head: left, right, up and down |
-| L | Who lives here: the animals of this world, with their scientific names |
+| L | Who lives here: the animals of this world |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
 | A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
-| The mouse on a name | A card beside the list: how large the kind is, how many live here, what it eats or where it grows, and whether the eye can go to it |
+| The mouse on a name | A card beside the list: its scientific name, something worth knowing of the kind, and whether the eye can go to it |
 | H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
@@ -175,6 +175,7 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 | `src/eye/sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
 | `src/world/world.js` | A world from a seed: its shape, land, light, season, where each plant and animal is, the loop the eye goes and where on it the eye begins, and its sky (the weather, where the sun stands, or a night) |
 | `src/world/nature.js` | The regions, the shapes their worlds can have, their weather, and their plants and animals |
+| `src/world/lore.js` | Something worth knowing of every kind, a line each, for its card |
 | `src/paint/brush.js` | The brush: every mark is one stroke, drawn by one shader |
 | `src/paint/paint.js` | Sky, land, water, light, the weather (the moon and the stars, rain far off, falling snow), and the picture as a whole |
 | `src/plants/flora.js`, `src/animals/fauna.js` | Where the plants are painted and how far off they let their strokes go; how the animals are moved and painted |

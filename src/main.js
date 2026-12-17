@@ -140,7 +140,7 @@ const said=()=>{if(W)$('seed').textContent='world '+W.seed+(fps===30?'':' · '+f
 function words(){$('title').textContent=W.title;$('sub').textContent=W.sub+' · '+W.where;said();
  lists();document.title=W.title+' · Landskip'}
 /* the two lists (ui.js writes them). A name is a button: it can be clicked once it is known that the eye can be sent there (visit.js reckons that in the first seconds of a world), and is plain text until then, or for good */
-function lists(){const pick=e=>{if(!next)send(e);list();awake(6000)};fill('fauna',names.who,W,pick);fill('flora',names.grows,W,pick)}
+function lists(){const pick=e=>{if(!next)send(e);list();awake(10000)};fill('fauna',names.who,W,pick);fill('flora',names.grows,W,pick)}
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
 const askSky=new URLSearchParams(location.search).get('sky'),askScene=new URLSearchParams(location.search).get('scene');   /* ?scene=crossing: every world of this visit holds that scene (ford in world.js) */
