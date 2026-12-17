@@ -62,10 +62,10 @@ const BUILD={deer:{},
  tanuki:{pace:1,up:.3,nl:.9,croup:1,dip:-.04,rump:.12,tuck:1,nbf:.42,nbu:.74,face:-.3,hdd:.76,mz:.5,nk:.95,arm:.19,gask:.22,can:.11,fh:.05,lat:.1,lift:.07,tail:'bush',ear:.5,foot:'paw',head:'tanuki',hq:1.05,str:1.05},
  /* a monkey: arms as long as its legs, both long and straight under a short body, the feet set down whole; a round head with a bare face. It goes hind foot, then the fore foot
     of the other side, and sits where it rests, hands on its knees. A baboon: the shoulders higher than the rump, a long muzzle like a dog's, the tail up from its root and then down */
- monkey:{pace:1,up:.5,nl:1,croup:.97,dip:-.01,tuck:.86,nbf:.42,nbu:.82,face:-.45,hdd:.95,mz:.5,nk:.8,arm:.14,gask:.16,can:.085,fh:.04,lat:.08,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.62,
+ monkey:{pace:1,up:.5,nl:1,croup:.97,dip:-.01,tuck:.86,nbf:.42,nbu:.82,face:-.3,hdd:.95,mz:.5,nk:.8,arm:.14,gask:.16,can:.085,fh:.04,lat:.08,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.62,
   th:.4,sh:.41,hft:.2,hipf:-.33,hipd:.16,hfo:.2,fj:(Lq,br,wt,fh)=>[[.25*Lq,.92*wt],[.39*Lq,br+.16],[.26*Lq,fh+(br+.1-fh)*.52],[.3*Lq,fh+.05],[.3*Lq,fh]],ffx:[0,.2,.5,-.5],fhi:3.2,str:1.05,sw:.33,ord:[0,.75,.5,.25],
   sit:.85,sita:.95,sitb:.4,sitd:.5,sitn:.45,sitv:2,hand:'knee',hgf:.05,hgu:.04},
- baboon:{pace:1.12,up:.3,nl:1,hs:1.15,croup:.87,dip:0,tuck:.8,nbf:.42,nbu:.84,face:-.5,hdd:.7,mz:.5,nk:.8,arm:.125,gask:.145,can:.08,fh:.04,lat:.085,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.75,
+ baboon:{pace:1.12,up:.3,nl:1,hs:1.15,croup:.87,dip:0,tuck:.8,nbf:.42,nbu:.84,face:-.4,hdd:.7,mz:.5,nk:.8,arm:.125,gask:.145,can:.08,fh:.04,lat:.085,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.75,
   th:.37,sh:.38,hft:.21,hipf:-.33,hipd:.14,hfo:.2,fj:(Lq,br,wt,fh)=>[[.25*Lq,.92*wt],[.39*Lq,br+.16],[.26*Lq,fh+(br+.1-fh)*.52],[.3*Lq,fh+.05],[.3*Lq,fh]],ffx:[0,.2,.5,-.5],fhi:3.2,str:1.15,sw:.35,ord:[0,.75,.5,.25],
   sit:.8,sita:.9,sitb:.36,sitd:.42,sitn:.45,sitv:2,hand:'knee',hgf:.05,hgu:.04}};
 /* which frame a kind is built on, by its genus */
