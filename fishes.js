@@ -28,26 +28,27 @@ const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c
    how far behind its base the tip lies]; pen: a pennant (the long first spines of a bannerfish), fil: a male's long dorsal spine, thr: the
    thread off the back of a butterflyfish's fin; fins: finlets (a tuna's); scute: the hard scales of a jack's tail stalk; gill: a shark's
    gill slits; pec: the breast fins [where, how long, how far they row; form: sickle, wing, flip]; swing: the fins on the back and the belly
-   beat from side to side (a sunfish).
+   beat from side to side (a sunfish); web: the fins on the back and the belly are a membrane that runs out of the body all along it (the
+   round fish of the reef), and a band across the body ends in a point inside its outline.
    How it swims: amp, how far the tail goes to the side (in shares of the length); bp, how much of the body bends (more: only the tail);
    h0, how far the head goes along; kw, how far the wave falls behind from head to tail (radians); stride, how far it goes on one beat (in
    lengths); idle, how fast its fins go on when it hangs still; row, how far the breast fins row (they swim, and the tail is held).
    Of the frames whale and dolphin only how they swim counts here: whales and dolphins are painted in whales.js. */
 const FISH={plane:0,eye:.05,wd:.45,mx:.36,tl:.2,ped:.12,hd:'',sn:0,hu:0,tail:'fork',tsp:.55,tw:.32,dor:[[.28,.72,.25,0]],anal:[[.58,.76,.22,0]],pen:0,fil:0,thr:0,fins:0,scute:0,gill:0,
- pec:[.25,.15,0,''],swing:0,amp:.07,bp:2,h0:.05,kw:3.5,stride:.8,idle:.3,row:0};
+ pec:[.25,.15,0,''],swing:0,web:0,amp:.07,bp:2,h0:.05,kw:3.5,stride:.8,idle:.3,row:0};
 const damsel={mx:.38,wd:.38,dor:[[.26,.76,.32,.04]],anal:[[.58,.78,.32,.04]],tail:'fork',tsp:.5,row:.8,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.26,.17,1,'']};
-const disc={mx:.45,wd:.26,hd:'point',sn:.04,tl:.15,row:.75,amp:.04,bp:2.5,stride:.6,idle:.5,pec:[.3,.15,1,'']};
+const disc={mx:.45,wd:.26,hd:'point',sn:.04,tl:.15,web:1,row:.75,amp:.04,bp:2.5,stride:.6,idle:.5,pec:[.3,.15,1,'']};
 const BUILD={fusilier:{mx:.38,wd:.5,dor:[[.3,.74,.18,0]],anal:[[.6,.76,.16,0]],tl:.22,tsp:.62,amp:.08,bp:2.2},
  damsel,
  anthias:{...damsel,mx:.37,tail:'lyre',tl:.25,tsp:.55,tw:.26,fil:1},
- tang:{...disc,dor:[[.2,.86,.3,0]],anal:[[.48,.86,.28,0]],tail:'lunate',tl:.16,tsp:.8,tw:.24},
+ tang:{...disc,dor:[[.2,.86,.22,0]],anal:[[.48,.86,.2,0]],tail:'lunate',tl:.16,tsp:.8,tw:.24},
  banner:{...disc,pen:1,dor:[[.3,.82,.45,.03]],anal:[[.5,.84,.5,.05]],tail:'trunc',sn:.06},
  butterfly:{...disc,dor:[[.2,.85,.3,.02]],anal:[[.52,.85,.32,.02]],tail:'round',thr:1},
  jack:{mx:.36,wd:.42,ped:.06,dor:[[.3,.42,.22,0],[.46,.82,.16,0]],anal:[[.56,.82,.15,0]],tl:.24,tsp:.65,tw:.24,amp:.08,bp:2.6,kw:3,scute:1,pec:[.27,.22,0,'sickle']},
  tuna:{eye:.035,mx:.42,wd:.72,ped:.05,dor:[[.26,.4,.16,0],[.45,.53,.32,.05]],anal:[[.52,.6,.3,.05]],fins:7,tail:'lunate',tl:.22,tsp:1.02,tw:.17,amp:.06,bp:6,h0:.02,kw:1.6,stride:.7,pec:[.27,.16,0,'sickle']},
  barracuda:{eye:.035,mx:.45,wd:.75,hd:'jaw',dor:[[.36,.43,.45,.01],[.66,.73,.45,.02]],anal:[[.68,.75,.4,.02]],tl:.15,tsp:.62,amp:.06,bp:1.8,pec:[.22,.1,0,'']},
  wrasse:{mx:.36,wd:.45,dor:[[.24,.84,.18,0]],anal:[[.56,.84,.18,0]],tail:'round',tl:.17,tsp:.4,row:1,amp:.02,bp:3,stride:.55,idle:.5,pec:[.26,.14,1,'']},
- batfish:{mx:.4,wd:.2,tl:.17,tail:'trunc',dor:[[.24,.66,.6,.1]],anal:[[.42,.72,.55,.08]],row:.6,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.3,.12,1,'']},
+ batfish:{mx:.4,wd:.2,tl:.17,web:1,tail:'trunc',dor:[[.24,.66,.45,.1]],anal:[[.42,.72,.42,.08]],row:.6,amp:.035,bp:2.5,stride:.6,idle:.5,pec:[.3,.12,1,'']},
  bass:{mx:.33,wd:.5,hd:'mouth',dor:[[.27,.8,.26,.01]],anal:[[.62,.78,.28,.01]],tail:'round',tl:.18,amp:.08,bp:2,pec:[.3,.15,.2,'']},
  chub:{mx:.42,wd:.4,dor:[[.26,.8,.2,0]],anal:[[.58,.8,.2,0]],tsp:.45,amp:.06},
  herring:{mx:.4,wd:.5,dor:[[.4,.52,.28,.01]],anal:[[.68,.78,.12,0]],tsp:.6,amp:.07},
@@ -208,7 +209,9 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
  {const u0=.1,u1=(mx+e)/2,u2=e-.03,h0=hd(u0),h1=hd(u1),h2=hd(u2);ID=4;side(K(u0,h0*.5+hu*.4,0,u1,h1*.5+hu*.2,0,u2,h2*.4,0,D*hd(mx)*.95,ct,cu,2,.3,.002,nb),u1);
   ID=5;side(K(u0+.04,-hd(u0+.04)*.5,0,u1,-h1*.52,0,u2,-h2*.4,0,D*hd(mx)*.95,cb,mix3(cb,cs,.2),2,.3,.003,nb),u1)}
  /* a deep fish is round: a stroke across it */
- if(d.deep>=.5){const r=Math.min(d.deep*.62,.66)*S,h=hd(mx)*.95;ID=6;side(K(mx+.02,-h,0,mx+.04,0,0,mx+.06,h,0,r,cs,cu,2,.25,.001,nb),mx)}
+ /* a round fish of the reef is a disc: one round mass that fills its outline from the gill to the tail stalk, so that its fins and its bands lie against it */
+ if(B.web){ID=6;side(K(.01,0,0,(e+.02)/2,0,0,e+.01,0,0,D*hd(mx)*2.2,cs,cu,3,.25,.001,nb),mx)}
+ else if(d.deep>=.5){const r=Math.min(d.deep*.62,.66)*S,h=hd(mx)*.95;ID=6;side(K(mx+.02,-h,0,mx+.04,0,0,mx+.06,h,0,r,cs,cu,2,.25,.001,nb),mx)}
  /* from above its back, as broad as it is thick; head-on its depth, across */
  {const lo=eU<0;ID=7;flat(K(.02,0,0,mx,.06,0,e,0,0,wd,lo?cb:ct,lo?cb:mix3(ct,cs,.3),2,.3,.004,nb*smooth(.3,.65,aU)*end),mx);
   ID=8;across(K(mx,-.47,0,mx-.02,0,0,mx,.47+hu*.4,0,wd*1.05,cu,cs,2,.3,.005,nb*smooth(.5,.85,aF)),mx)}
@@ -249,6 +252,12 @@ function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.5
 /* A FIN on the back (up 1) or the belly (-1): [from, to, height, how far back its tip lies]. A tall one is a stroke from its base up to its tip,
    broad at the base; a long low one lies along the back. A sunfish's beat from side to side with the tail's clock */
 function fin(f,up,c,k){const[a,b,h,r]=f,m=(a+b)/2,ta=hd(a)*.75,tb=hd(b)*.75,tm=hd(m)*.75,len=(b-a)*SS,tall=h*DD>len*.7,sw=BF.swing?Math.sin(TH)*h*DD*.5:0,tips=BF.tipc;
+ /* a membrane: its foot lies under the masses of the body, so that no water shows between the fin and the back. A long one is one mass along the back that reaches from the
+    middle of the body out to the fin's edge, pointed where the fin begins and where it ends at the tail stalk; a tall one a mass from inside the body out to its tip */
+ if(BF.web){const c2=mix3(c,BF.cs||c,.2),hm=hd(m),va=hd(a)*.45,vb=Math.max(hd(b),.16)*.5,cm=(hm+h*.8)*.5;
+  if(tall)side(K(lerp(a,b,.25),up*hm*.25,0,m+r*.6,up*(hm*.85+h*.5),0,b+r,up*(hm*.8+h*1.05),0,len*1.1,c,c2,2,.3,-.001,nb),m);
+  else side(K(a,up*va,0,m+r,up*(2*cm-.5*(va+vb)),0,b+r*.3,up*vb,0,(hm+h*.8)*DD,c,c2,2,.3,-.001,nb),m);
+  return}
  if(tall){const i=K(m,up*tm*.9,0,m+r*.4,up*(tm+h*.6),sw*.4,b+r,up*(tm+h*1.1),sw,len*.95,c,mix3(c,BF.cs||c,.2),1,.3,-.001,nb);side(i,m);
   if(tips){ID++;side(K(b+r*.75,up*(tm+h*.78),sw*.8,b+r*.88,up*(tm+h*.9),sw*.9,b+r,up*(tm+h),sw,len*.35,tips,tips,1,.3,.003,n1),b)}}
  else{const i=K(a,up*(ta+h*.35),0,m,up*(tm+h*.62),sw*.5,b+r,up*(tb+h*.3),sw,h*DD*1.25,c,mix3(c,BF.cs||c,.2),2,.3,-.001,nb);side(i,m)}}
@@ -283,7 +292,8 @@ function pecs(B,S,D,c,sg,time){const[u0,len,row,form]=B.pec;if(len<=0)return;con
    to, how high from and to), r the body behind u in the colour, h the head before u, t the tips of the fins. The colour last, else col2 */
 function marks(a,d,B,S,D,Ls,cs,aR,time){const L=B.mk;if(!L.length)return;const vis=smooth(.12,.4,aR),e=1-B.tl;
  for(let j=0;j<L.length;j++){const m=L[j],last=m[m.length-1],c=C(Array.isArray(last)?last:d.col2||mul(d.col,.4),Ls),t=m[0];ID=70+j*8;
-  if(t==='b'){const u=(m[1]+m[2])/2,h=hd(u)*.97,sl=m[3]||0;side(K(u-sl/2,-h,0,u,0,0,u+sl/2,h,0,(m[2]-m[1])*S,c,mul(c,1.05),0,.12,.006,nb*vis),u)}
+  if(t==='b'){const u=(m[1]+m[2])/2,h=hd(u)*.97,sl=m[3]||0;if(B.web)side(K(u-sl/2,-h*1.04,0,u,0,0,u+sl/2,h*1.04,0,(m[2]-m[1])*S*1.3,c,mul(c,1.05),2,.12,.006,nb*vis),u);
+   else side(K(u-sl/2,-h,0,u,0,0,u+sl/2,h,0,(m[2]-m[1])*S,c,mul(c,1.05),0,.12,.006,nb*vis),u)}
   else if(t==='v'){const n=m[1];for(let k=0;k<n;k++){const u=lerp(m[2],m[3],k/(n-1||1)),h=hd(u);ID=70+j*8+(k%8);
    if(k>=8)ID=200+j*16+k;side(K(u+.015,h*.95,0,u-.004,h*.4,0,u-.012,-h*.1,0,S*.022,c,c,1,.4,.006,n1*vis),u)}}
   else if(t==='s'){const u=(m[1]+m[2])/2,v=m[3],w=m[4];side(K(m[1],v*hd(m[1]),0,u,v*hd(u),0,m[2],v*hd(m[2]),0,w*D,c,mul(c,1.06),1,.35,.006,nb*vis),u)}

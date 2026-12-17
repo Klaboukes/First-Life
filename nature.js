@@ -676,7 +676,7 @@ Object.assign(FAUNA,{
  trevally:Fi('Bigeye trevally','Caranx sexfasciatus',.7,[20,50],G(.6,.66,.7),{col2:G(.8,.85,.88),deep:.36,alt:[9,15],speed:1.2}),
  barracuda:Fi('Blackfin barracuda','Sphyraena qenie',1,[20,45],G(.55,.6,.64),{col2:G(.25,.28,.3),belly:G(.8,.82,.84),mk:[['v',14,.22,.8],['t',G(.08,.08,.09)]],deep:.14,alt:[9,15],speed:1}),
  parrotfish:Fi('Spotted parrotfish','Cetoscarus ocellatus',.55,[2,6],G(.1,.65,.6),{col2:G(.9,.5,.6),finc:G(.9,.5,.6),mk:[['s',.02,.24,.05,.12],['p',14,.14,.3,.8,-.7,.8]],deep:.4,alt:[2,5],speed:0.7}),
- batfish:Fi('Longfin batfish','Platax teira',.5,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),mk:[['b',.07,.15,.02],['b',.3,.4,.03]],deep:.9,alt:[6,13],speed:0.5}),
+ batfish:Fi('Longfin batfish','Platax teira',.5,[5,14],G(.7,.7,.66),{col2:G(.2,.2,.2),mk:[['b',.06,.17,.02],['b',.28,.42,.03]],deep:.9,alt:[6,13],speed:0.5}),
  humphead:Fi('Humphead wrasse','Cheilinus undulatus',1.3,[1,2],G(.15,.5,.5),{col2:G(.1,.35,.45),belly:G(.3,.6,.55),mk:[['s',.03,.2,.55,.05],['s',.04,.2,-.1,.05],['p',30,.05,.3,.82,-.7,.8]],deep:.45,alt:[4,9],speed:0.8}),
  blacktip:Fi('Blacktip reef shark','Carcharhinus melanopterus',1.5,[1,3],G(.5,.45,.4),{col2:G(.75,.72,.68),deep:.2,mk:[['t',G(.04,.04,.04)]],alt:[4,10],speed:0.9,groups:[1,2]}),
  greenturtle:Gl('Green sea turtle','Chelonia mydas',1.6,[1,2],G(.24,.26,.17),{shell:G(.27,.23,.13),belly:G(.78,.72,.5),mark:G(.13,.1,.05),pale:G(.5,.44,.27),alt:[5,11],groups:[1,2]}),
