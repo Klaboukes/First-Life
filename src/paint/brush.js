@@ -42,7 +42,7 @@ function noiseTex(){const N=256,d=new Uint8Array(N*N*4),lerp=(a,b,t)=>a+(b-a)*t;
 
 /* Shared by every material. The colours of the light are set by paint.js for each world. */
 export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},uTone:{value:1},uRes:{value:new THREE.Vector2(1,1)},uSun:{value:new THREE.Vector3(0,1,0)},tNoise:{value:noiseTex()},
- tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},uOut:{value:new THREE.Vector4(0,0,1e6,3.7)},uUnder:{value:0},uSilt:{value:0},uFlow:{value:new THREE.Vector3(0,0,0)},
+ tRefl:{value:null},tH:{value:null},uSea:{value:0},uWaterC:{value:new THREE.Vector3(.012,.045,.065)},uLit:{value:new THREE.Vector3(.1,.2,.25)},uBed:{value:-30},uOut:{value:new THREE.Vector4(0,0,1e6,3.7)},uUnder:{value:0},
  uHaze:{value:.0019},uCloud:{value:0},uCloudS:{value:0},
  /* the weather (paint.js sets it from the world's sky). uBank: a bank of heavy cloud on one side of the sky: which way (x, z), how much, how far round it reaches (a cosine).
     uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
@@ -53,7 +53,7 @@ export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder,uSilt;uniform vec3 uFlow;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
+uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
@@ -112,8 +112,7 @@ vec3 skyCol(vec3 d,float t){vec3 c=skyBase(d);
  return uUnder>.5?below:mix(c,mix(dark,bright,l*l),cov*.94);}
 /* the water's own colour seen from above: over the shallows the light that comes up again from the sand, over the deep the dark of it. shoal: 1 at the shore, 0 over the deep */
 float shoal(float depth){return exp(-sq(max(depth,0.)/6.5));}
-/* uSilt: water that carries earth has the colour of it at any depth, and mirrors less */
-vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*mix(shoal(depth),1.,uSilt));}
+vec3 waterBody(float depth){return mix(uWaterC,uLit*.55,.8*shoal(depth));}
 /* what lies between the eye and a thing: water over what is under the surface, and air, thicker low down and the colour of the horizon. Of the thing's own colour
    the share T is left, and A is added: a stroke asks once for both its pigments */
 void hazeOf(vec3 p,out vec3 T,out vec3 A){vec3 v=p-cameraPosition;float d=length(v);v/=d;vec3 air=airCol(v);
@@ -157,7 +156,7 @@ vec3 waterCol(vec3 M,float k,float depth){vec4 cp=projectionMatrix*viewMatrix*ve
  float r1=h11(k*5.3),r2=h11(k*8.9+.3)-.5;
  vec2 off=vec2((r1-.5)*.035,r2>0.?r2*r2*4.*uRipple:-r2*r2*.5);
  vec3 refl=textureLod(tRefl,clamp(s+off,.003,.997),1.5).rgb;
- return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth))*(1.-.72*uSilt))*(.86+.28*r1);}
+ return mix(waterBody(depth)*.7,refl,F*(1.-.45*shoal(depth)))*(.86+.28*r1);}
 #endif
 void main(){
  float surf=0.,deep=99.;
@@ -180,17 +179,15 @@ void main(){
 #ifdef WATER
  /* flecks live in a tile that repeats round the eye: a0 = place in the tile, length, width; a1 = bow, turn; a2 = tile, near edge, far edge */
  {float T=a2.x;vec2 ctr=a0.xy;
-  /* a river that runs (uFlow: which way, how fast): its flecks go with it, each at a pace of its own, and lie along it. They leave the tile where they are not seen */
-  float run=step(.001,uFlow.z);ctr+=uFlow.xy*uFlow.z*uTime*(.65+.7*fract(seed*5.1));ctr+=floor((cameraPosition.xz-ctr)/T+.5)*T;
+  ctr+=floor((cameraPosition.xz-ctr)/T+.5)*T;
   vec3 Mw=vec3(ctr.x,uSea+.04,ctr.y);float dc=distance(Mw,cameraPosition),len=a0.z*clamp(dc/(a2.z*.45),.45,1.6);w*=clamp(dc/(a2.z*.45),.45,1.6);
   op*=smoothstep(a2.y*.72,a2.y,dc)*(1.-smoothstep(a2.z*.8,a2.z,dc));
   float depth=uSea-groundH(ctr);deep=depth;float k=1.-smoothstep(.15,2.4,depth);if(depth<.06)op=0.;
   /* surf: where the water runs out, some of the flecks turn into pale touches laid along the shore */
   surf=(1.-smoothstep(.12,.9,depth))*step(.2,fract(seed*7.13));vec2 g=vec2(0.);
   if(surf>0.){g=vec2(groundH(ctr+vec2(1.2,0.))-groundH(ctr-vec2(1.2,0.)),groundH(ctr+vec2(0.,1.2))-groundH(ctr-vec2(0.,1.2)));surf*=smoothstep(.05,.22,length(g));}   /* only where the ground slopes: not all over a flat sandbank */
-  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf);if(k>0.&&run<.5)shape=surf>.4?0.:2.;op*=mix(1.,smoothstep(.06,.3,depth),run);
+  len*=mix(mix(1.,.4,k),1.05,surf);w*=mix(1.,.6,surf);if(surf>0.)len=mix(len,min(len,7.),surf);op*=mix((1.-.7*k)*(1.-.55*shoal(depth)),.72,surf);if(k>0.)shape=surf>.4?0.:2.;
   vec2 vh=normalize(ctr-cameraPosition.xz+vec2(1e-4)),dr=vec2(-vh.y,vh.x);dr=dr*cos(a1.y)+vec2(-dr.y,dr.x)*sin(a1.y);
-  if(run>.5){vec2 fd=dot(uFlow.xy,dr)<0.?-uFlow.xy:uFlow.xy;dr=normalize(mix(dr,fd,.8)+vec2(1e-5));}
   if(surf>0.){
    if(dot(g,g)>1e-6){vec2 tc=normalize(vec2(-g.y,g.x));if(dot(tc,dr)<0.)tc=-tc;dr=normalize(mix(dr,tc,surf)+vec2(1e-5));}}
   A=Mw-vec3(dr.x,0.,dr.y)*len*.5;B=Mw+vec3(dr.x,0.,dr.y)*len*.5;C=Mw+vec3(-dr.y,0.,dr.x)*a1.x*len;N=vec3(0.,1.,0.);birth=a2.w+uT0;}

@@ -243,7 +243,6 @@ Dusky grouper: It is born female, and turns into a male after many years. It may
 Sicklefin devil ray: It dives almost two kilometres down into cold water. In summer it gathers over the seamounts of the Azores.
 Loggerhead sea turtle: Its strong jaws crack shells. Hatchlings from Florida ride the currents round the whole Atlantic before they come home.
 Mauve stinger: It glows in the dark when it is touched. Its scientific name means light of the night sea.
-Nile crocodile: It can go for months without a meal. The mother carries her hatchlings to the water between her teeth.
 `;
 
 const PLANTS=`

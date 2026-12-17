@@ -25,10 +25,10 @@ for(const s of seeds){PW.another(s);PW.run(1.2,10);PW.live(at,10);const W=PW.W,U
  let plants=0;for(const p of W.plants){const dx=p.x-c.x,dz=p.z-c.z;if(dx*dx+dz*dz>(U?900:4900))continue;const q=on(p.x,p.y+1,p.z);if(q[2]>.5&&Math.abs(q[0])<1&&Math.abs(q[1])<1.2)plants++}
  /* the groups: the middle of each in the picture, large enough, nothing before it */
  let best=0,who='';for(const G of groups()){const d=G.d,f=d.form;if(f==='whale'||!G.list.length)continue;const sea=f==='school'||f==='glide'||f==='jelly',S=d.size||d.span;let x=0,y=0,z=0,k=0;
-  for(const a of G.list){const ax=sea?a.px:a.x,ay=sea?a.py:f==='swim'||f==='croc'||f==='dolphin'?SEA:a.y,az=sea?a.pz:a.z;if(ax===undefined||!Number.isFinite(ax+ay+az))continue;x+=ax;y+=ay;z+=az;k++}if(!k)continue;x/=k;y/=k;z/=k;
+  for(const a of G.list){const ax=sea?a.px:a.x,ay=sea?a.py:f==='swim'||f==='dolphin'?SEA:a.y,az=sea?a.pz:a.z;if(ax===undefined||!Number.isFinite(ax+ay+az))continue;x+=ax;y+=ay;z+=az;k++}if(!k)continue;x/=k;y/=k;z/=k;
   const q=on(x,y+(sea||f==='flock'||f==='soar'?0:S*.5),z);if(q[2]<1||Math.abs(q[0])>.95||Math.abs(q[1])>.95)continue;const dist=Math.hypot(x-c.x,y-c.y,z-c.z),px=S/dist/(2*th)*768;
   if(px<(U&&G.list.length>=40?2:8))continue;const posts=around(x,z,Math.min(dist+3,400));
-  if(shown({x,y:y-(sea?S*.5:0),z,h:S,w:S},c.x,c.y,c.z,posts,true)<.6){let v=0,m=0;for(const a of G.list.slice(0,24)){const ax=sea?a.px:a.x,ay=sea?a.py-S*.5:f==='swim'||f==='croc'||f==='dolphin'?SEA:a.y,az=sea?a.pz:a.z;if(ax===undefined||!Number.isFinite(ax+ay+az))continue;m++;
+  if(shown({x,y:y-(sea?S*.5:0),z,h:S,w:S},c.x,c.y,c.z,posts,true)<.6){let v=0,m=0;for(const a of G.list.slice(0,24)){const ax=sea?a.px:a.x,ay=sea?a.py-S*.5:f==='swim'||f==='dolphin'?SEA:a.y,az=sea?a.pz:a.z;if(ax===undefined||!Number.isFinite(ax+ay+az))continue;m++;
     if(shown({x:ax,y:ay,z:az,h:S,w:S},c.x,c.y,c.z,posts,true)>=.6)v++}if(v*2<m)continue}
   if(px>best){best=px;who=d.name}}
  const ok=[plants>=3,best>0,U?sky+water<=2/3:water<=.4,U||sky<=.5],all=ok.every(v=>v);if(all)met++;else fails.push(s);

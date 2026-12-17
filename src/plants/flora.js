@@ -3,7 +3,7 @@
 // that leans with the wind, reeds along the water, flowers in fields) in herbs.js; what grows under water (corals, sea fans, sponges, kelp, sea grass) in
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
-import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm,wornAt} from '../world/world.js';
+import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm} from '../world/world.js';
 import {NF,layer,put,lie,more,strokeMesh,strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
 import {plant} from './shrubs.js';
@@ -127,9 +127,8 @@ const UPN=[0,1,0];
 function lowKinds(){const rowA=mkRng(W.seed*5+1)()*TAU;return{B:W.biomeDef,grasses:W.low.filter(l=>l.def.kind==='grass'),reed:W.low.find(l=>l.def.kind==='reed'),flowers:W.low.filter(l=>l.def.kind!=='grass'&&l.def.kind!=='reed'),rc:Math.cos(rowA),rs:Math.sin(rowA)}}
 function sow(ci,cj,{B,grasses,reed,flowers,rc,rs},begin,out){const P=mkRng(Math.imul(ci,73856093)^Math.imul(cj,19349663)^Math.imul(W.seed,83492791)),p=(a,b)=>a+(b-a)*P(),id=()=>Math.floor(P()*1e9)+1;
  const x=(ci+P())*CS-AH,z=(cj+P())*CS-AH,h=H(x,z),e=h-SEA;if(e<-.4)return;const nn=nrm(x,z);if(nn[1]<.86)return;begin(x,z,nn,e);
- const bare=1-wornAt(W,x,z);   /* where a herd has trodden the ground bare, little is left (wornAt in world.js) */
  /* reeds: beds in the shallows and on the wet shore */
- if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>.52&&P()<.8*bare){const d=reed.def;for(let k=0;k<3;k++)out(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]))}}
+ if(reed&&e<.9){if(fbm(x*.05+W.nx,z*.05+W.nz,2)>.52&&P()<.8){const d=reed.def;for(let k=0;k<3;k++)out(d,id(),x+p(-.7,.7),z+p(-.7,.7),p(d.h[0],d.h[1]))}}
  if(e<.9)return;
  const wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
  /* under water: sea grass and the crusts in fields of their own, what lies and sits on the floor between the corals */
@@ -137,13 +136,13 @@ function sow(ci,cj,{B,grasses,reed,flowers,rc,rs},begin,out){const P=mkRng(Math.
    if(m>0&&P()<=m*fl.amount*scarce(fl.def))out(fl.def,id(),x+p(-.4,.4),z+p(-.4,.4),p(fl.def.h[0],fl.def.h[1]))}
   return}
  const g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0];
- if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e)*bare)out(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)));
+ if(g&&P()<(g.def.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e))out(g.def,id(),x,z,p(g.def.h[0],g.def.h[1])*(.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2)));
  for(const fl of flowers){const d=fl.def,F=FIELDS.find(f=>f.low===fl);let m;
   if(F)m=fieldMask(F,x,z,e)*1.5;
   else if(d.where==='wood')m=wood*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*1.2;
   else if(d.where==='shore')m=(1-smooth(1.6,3.2,e))*smooth(.46,.56,fieldAt(W,x,z,fl.k+5));
   else m=smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8;
-  if(m<=0||P()>m*fl.amount*bare)continue;
+  if(m<=0||P()>m*fl.amount)continue;
   let fx=x+p(-.4,.4),fz=z+p(-.4,.4);const hh=p(d.h[0],d.h[1]);
   if(d.rows){const u=fx*rc+fz*rs,v=Math.round((fz*rc-fx*rs)/2.3)*2.3+p(-.12,.12);fx=u*rc-v*rs;fz=u*rs+v*rc}
   out(d,id(),fx,fz,hh)}}
@@ -171,9 +170,8 @@ hooks.herbs=function*(t,lv,early){const L=layer(lv?4000:2500),B=W.biomeDef,n=Mat
 const REEDS=.55;
 export function grassAt(x,z){if(!W||W.under)return null;const e=H(x,z)-SEA;
  /* a bed of reeds, which hides a wader that stands behind it */
- const bare=1-wornAt(W,x,z);if(bare<.03)return null;
- if(e<.9){if(e<-.4||fbm(x*.05+W.nx,z*.05+W.nz,2)<=.52)return null;const r=W.low.find(l=>l.def.kind==='reed');return r?[r.def.h[0],r.def.h[1],REEDS*bare]:null}
+ if(e<.9){if(e<-.4||fbm(x*.05+W.nx,z*.05+W.nz,2)<=.52)return null;const r=W.low.find(l=>l.def.kind==='reed');return r?[r.def.h[0],r.def.h[1],REEDS]:null}
  if(nrm(x,z)[1]<.86)return null;
  const gs=W.low.filter(l=>l.def.kind==='grass'&&l.def.where!=='field');if(!gs.length)return null;
  const d=gs[gs.length>1&&fieldAt(W,x,z,7)>.5?1:0].def,B=W.biomeDef,wood=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
- const p=(d.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e)*bare,m=.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2);return p>0?[d.h[0]*m,d.h[1]*m,p]:null}
+ const p=(d.sparse||1)*(1-.6*wood)*(W.snow?.3:1)*smooth(.9,2,e),m=.8+.5*fbm(x*.03+W.nz,z*.03+W.nx,2);return p>0?[d.h[0]*m,d.h[1]*m,p]:null}

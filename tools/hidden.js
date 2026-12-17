@@ -17,7 +17,7 @@ function shot(hide){const r=d.renderer,was=r.render,vis=hide.map(m=>m.visible);r
 /* the box an animal takes on the picture, in its pixels, or null if its middle is outside it */
 function box(a,D){const f=D.form,s=(D.size||D.span)*(a.s||1),sea=SEAF[f],V=d.camera.position.constructor,w=d.picture.width,h=d.picture.height;
  const x=sea?a.px:a.x,z=sea?a.pz:a.z;if(x===undefined)return null;let y0,y1,hw;
- if(sea){y0=a.py-s*.5;y1=a.py+s*.5;hw=s*.55}else if(f==='swim'){y0=SEA;y1=SEA+s*.5;hw=s*.5}else if(f==='croc'){y0=SEA;y1=SEA+s*.12;hw=s*.5}else if(f==='wader'){y0=a.by!==undefined?a.by:a.y;y1=y0+s;hw=s*.4}else{y0=a.y;y1=a.y+s*1.15;hw=s*(D.len||1.2)*.6}
+ if(sea){y0=a.py-s*.5;y1=a.py+s*.5;hw=s*.55}else if(f==='swim'){y0=SEA;y1=SEA+s*.5;hw=s*.5}else if(f==='wader'){y0=a.by!==undefined?a.by:a.y;y1=y0+s;hw=s*.4}else{y0=a.y;y1=a.y+s*1.15;hw=s*(D.len||1.2)*.6}
  const m=new V(x,(y0+y1)/2,z).project(d.camera);if(m.z>1||Math.abs(m.x)>.92||Math.abs(m.y)>.92)return null;
  let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;for(const dx of [-hw,hw])for(const dz of [-hw,hw])for(const y of [y0,y1]){const p=new V(x+dx,y,z+dz).project(d.camera);X0=Math.min(X0,p.x);X1=Math.max(X1,p.x);Y0=Math.min(Y0,p.y);Y1=Math.max(Y1,p.y)}
  const px=v=>Math.round((v*.5+.5)*w),py=v=>Math.round((v*.5+.5)*h);return[Math.max(0,px(X0)),Math.min(w-1,px(X1)),Math.max(0,py(Y0)),Math.min(h-1,py(Y1))]}
@@ -29,9 +29,8 @@ export function view(G){const pl=plants(),F=shot([]),A=shot(pl),B=shot([...pl,..
   if(rows>=4)out.push([rows,+(hid/rows).toFixed(2)])}
  return out}
 /* is the eye at a look with its lens in, and at which group */
-const own=()=>PW.visit&&PW.visit.own!==undefined;
-const lookAt=()=>own()?(PW.visit.own&&PW.visit.ph==='look'&&PW.visit.p&&PW.visit.p.G?PW.visit.p.G:null):(PW.near.G&&PW.near.on&&PW.near.c>.9?PW.near.G:null);
-const turning=()=>own()?!!(PW.visit.own&&PW.visit.ph):!!PW.near.G;
+const lookAt=()=>PW.visit.own&&PW.visit.ph==='look'&&PW.visit.p&&PW.visit.p.G?PW.visit.p.G:null;
+const turning=()=>!!(PW.visit.own&&PW.visit.ph);
 /* a turn for the page: by a message, not a timer, which a pane that is not on screen gets once a second only */
 const CH=new MessageChannel(),nap=()=>new Promise(r=>{CH.port1.onmessage=()=>r();CH.port2.postMessage(0)});
 export async function drive(seed,looks=10,most=20000){Object.assign(state,{seed,looks:[],views:0,over:0,worst:0,done:false,t:0,note:''});

@@ -35,7 +35,9 @@ Every world comes from one number, its seed. The same seed always gives the same
 and animals in the same places. A new seed gives another world. The eye goes round each world on a loop of its own, and begins at the place
 on it where the first half minute shows the most: land, sky and water, plants near and far, flowers, and a herd, a flock or a
 school. Where the loop shows no animal on the ground at all (a coral island, whose waders stand on the shore), the world begins
-beside a herd instead, and the eye makes for its loop from there.
+beside a herd instead, and the eye makes for its loop from there. Some worlds open on a high, wide view and others low over the
+grass, as the seed has it; and now and then, where the land is open, the eye comes down from the one to the other and rises again before
+the trees. `?view=low` or `?view=high` in the address (before the `#`) gives every world of that visit the one opening, where it has room for it.
 
 ## Running it yourself
 
@@ -85,9 +87,6 @@ The seed is in the address after `#`, so a world can be kept or passed on as a l
 A world's sky comes from its seed. To look at one sky on any world, `?sky=night` in the address (before the `#`) gives every world of that
 visit that sky: `fair`, `before`, `behind`, `noon`, `grey`, `mist`, `rain`, `storm`, `snow` or `night`; `night:half` also names the moon
 (`crescent`, `half`, `gibbous`, `full`).
-
-Now and then a world holds a scene: a place where something happens, over and over, and the eye keeps close to it. There is one so far, the river crossing (below): about one savanna in
-three has it (world 113 is one), and `?scene=crossing` in the address gives it to every world of that visit.
 
 ## What there is
 
@@ -159,15 +158,6 @@ A world also has a shape, and a region has the shapes that suit it:
 
 In all but the first row the land goes on past what the eye visits, to the horizon.
 
-**The river crossing.** In the dry season the wildebeest of the Serengeti and the Mara go north after the rain, and the river lies across their way. A world that holds this scene is made for it: a brown, fast river
-in a cut some six metres under the plain, between steep bluffs of earth and rock, with a gully worn down each bank at the ford. More than a thousand blue wildebeest and some plains zebras come over
-the plain in a broad column, on a trail they have worn. On the bluff, which they have trodden bare, they mass and wait: none wants to be the first. Then one goes, and for a minute or more the others
-pour down the gully after it, the nearest first, at a gallop in their own dust, into the shallows in thrown-up water, and swim, heads high, in one dark stream that the river carries a little down.
-On the far side they climb the steeper gully at a run and go on over the plain; those that come after them mass again. One that stands small in the picture is a few strokes; the eye keeps near the
-ford, and low. Nile
-crocodiles lie in the deep water beside the ford, no more of them showing than the eyes, the nostrils and the ridges of the back. When the herd swims, one closes in under water and lunges; most
-often it misses and the animal bolts; now and then it holds one, the two thrash, and it drags it under. All of them move as fast as they really do, and the eye that watches stays as calm as anywhere.
-
 ## The files
 
 | File | What it holds |
@@ -188,8 +178,6 @@ often it misses and the animal bolts; now and then it holds one, the two thrash,
 | `src/plants/herbs.js` | The low growth of the land (grasses, reeds, flowers, cushions): the frame of each habit, a tussock, the turf it stands in (two marks of leafage, so that a meadow closes) and the head its grass carries, a reed with its plume, a daisy, a poppy, a bell, a spike, an umbel on its stem, a pad on a stone, and how each is painted in single touches from far and petal by petal through the lens |
 | `src/plants/seabed.js` | What grows under water, and what sits on the floor there (corals, sea fans, whips, sponges, anemones, kelps; sea grass, coralline crusts, clams, sea stars, urchins): the frame of each growth form, and how each is painted, a mound by touches that lie on its skin, a kelp by how it carries its blades |
 | `src/animals/beasts.js` | The four-legged animals: the frame of each kind, how it walks with its feet on the ground, trots, gallops and swims with its head up, how it is painted |
-| `src/animals/crossing.js` | The scene of the river crossing: the herd's way, how it gathers, when it goes, how each runs, swims and comes out, how the crocodiles hunt, and the dust, the thrown-up water and the foam |
-| `src/animals/crocs.js` | The crocodile: its frame, how it lies and swims in the water and lifts its head to strike, how it is painted where the water cuts it |
 | `src/animals/waders.js` | The waders (cranes, herons, storks, flamingos, ibises, the small waders of the shore) and the big birds that walk the plains: the frame of each kind, how it stalks and feeds, how it is painted |
 | `src/animals/swimmers.js` | The birds on the water (swans, geese, ducks, loons, grebes, coots, pelicans): the frame of each kind, how it paddles, feeds and dives, how it is painted where it meets the water, and the wake it leaves |
 | `src/animals/fliers.js` | Birds in the air (geese, gulls, terns, swifts and starlings in flocks; vultures, eagles, storks and the others that soar): the frame of each kind, its wing and how it beats or is held, the shape a flock keeps, how each is painted |

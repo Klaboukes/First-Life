@@ -26,7 +26,6 @@ function ours(k,d){const f=d.form,S=d.size||d.span;
  if(f==='glide'){const B=GL.glideFrame(d);return{pace:B.pace,beat:B.pace/(B.stride*S)}}
  if(f==='jelly'){const B=GL.glideFrame(d);return{pace:null,beat:1/B.per}}
  if(f==='whale'||f==='dolphin'){const B=WH.whaleFrame(d);return{pace:B.v,beat:null}}
- if(f==='croc')return{pace:.35,beat:null};   /* crocs.js: it drifts at 0.05 to 0.35 m/s, closes at 2.5 and lunges at 7.5 */
  return null}
 
 /* THE TRUE FIGURES: [pace m/s, beats a second], by genus; a kind's own where it differs from its genus */
@@ -58,7 +57,6 @@ function real(k,d,o){const g=genus(d),f=d.form,S=d.size||d.span;
  if(f==='glide'){const t=GLK[k]||GLD[g];return t?{pace:t[0],beat:t[1]}:{}}
  if(f==='jelly')return{beat:JEL[g]};
  if(f==='whale'||f==='dolphin')return{pace:CETK[k]||CET[g]};
- if(f==='croc')return{pace:.3};
  return{}}
 /* why a figure may stay under three quarters of the true one */
 function reason(k,d,o,t){const f=d.form,lowP=o.pace!==null&&t.pace&&o.pace<.75*t.pace,lowB=o.beat!==null&&o.beat!==undefined&&t.beat&&o.beat<.75*t.beat;if(!lowP&&!lowB)return'';
@@ -71,7 +69,7 @@ function reason(k,d,o,t){const f=d.form,lowP=o.pace!==null&&t.pace&&o.pace<.75*t
 
 const names={quad:'Four-legged (walk; strides a second)',wader:'Waders and walking birds (walk; steps a second)',swim:'Birds on the water (paddling)',flock:'Birds in the air, flocks (level flight; wing beats a second)',
  soar:'Birds in the air that soar (the pace they circle at; wing beats a second when they beat)',whale:'Whales (travelling at the surface)',dolphin:'Dolphins and porpoises (travelling)',
- school:'Fish, seals and the whales of the deep (cruising; tail beats a second)',glide:'Turtles and rays (cruising; beats of the flippers or wings)',jelly:'Jellyfish (pulses a second)',croc:'Crocodile (afloat)'};
+ school:'Fish, seals and the whales of the deep (cruising; tail beats a second)',glide:'Turtles and rays (cruising; beats of the flippers or wings)',jelly:'Jellyfish (pulses a second)'};
 const now={};for(const k in N.FAUNA){const d=N.FAUNA[k],o=ours(k,d);if(o)now[k]={name:d.name,form:d.form,pace:r2(o.pace),beat:r2(o.beat),small:o.small,frame:o.frame,hover:o.hover,bob:o.bob}}
 if(arg.json){writeFileSync(arg.json,JSON.stringify(now));console.log('written',arg.json,Object.keys(now).length,'kinds');process.exit(0)}
 const was=arg.was?JSON.parse(readFileSync(arg.was,'utf8')):null,f1=x=>x===null||x===undefined?'':x>=10?x.toFixed(0):x>=3?x.toFixed(1):x.toFixed(2);
