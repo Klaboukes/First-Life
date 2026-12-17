@@ -146,7 +146,7 @@ A new kind is held to the same standard as a reworked one, and is never a copy o
 7. **Check** as `/check` says for `nature.js`: World (the same seed gives the same world; say that seeds now give other worlds
    where they do), Picture, and Speed if a painter changed. Find a seed where it lives (the World check prints them) and show
    that world in Firefox.
-8. **On record**: `README.md` where it counts the kinds or names the families; `docs/ROADMAP.md` if it was a step. Tell the owner
+8. **On record**: its line in `lore.js`, under the same name (something worth knowing, two short sentences); `README.md` where it counts the kinds or names the families; `docs/ROADMAP.md` if it was a step. Tell the owner
    the seed, and what is weak.
 
 ## No picture of every kind
