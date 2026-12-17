@@ -8,9 +8,9 @@
 // A kind is built on a frame: a green turtle or a loggerhead; a manta, an eagle ray, a bat ray; a moon jelly, a sea nettle, a mauve stinger.
 // Wings and flippers are flat: their strokes lie in the plane of the wing, tilted a little toward the eye, so that seen edge-on a ray is a
 // thin line with its wings bent, as it is, and not a kite.
-import {TAU,WS,lerp,smooth,mul,mix3} from './world.js';
-import {put,lie} from './brush.js';
-import {H,nrm,lit,cam,SURF,W,GLINT} from './paint.js';
+import {TAU,WS,lerp,smooth,mul,mix3} from '../world/world.js';
+import {put,lie} from '../paint/brush.js';
+import {H,nrm,lit,cam,SURF,W,GLINT} from '../paint/paint.js';
 
 const rnd=Math.random,PI=Math.PI,clamp=(x,a,b)=>x<a?a:x>b?b:x,ONE=[1,1,1],ez=x=>x*x*(3-2*x);
 const cap=c=>{const m=Math.max(c[0],c[1],c[2]);if(m>1.2){const k=1.2/m;c[0]*=k;c[1]*=k;c[2]*=k}return c};

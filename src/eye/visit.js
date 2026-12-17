@@ -12,17 +12,17 @@
 // BY ITSELF   now and then the eye looks closer with nobody asking (OWN, fancy): it picks a kind that is near, finds a place for it in the same way, and goes there, but only a little way from its loop,
 //             as calmly as the loop itself (CALM in eye.js), and only where every animal in the picture stands clear. Not to birds in the air or to whales.
 // What is needed for it is reckoned a few milliseconds a frame (the generators).
-import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WY} from './world.js';
-import {cam,camera,SUNH,SHL,UNDER,SURF,T0,shadeAt} from './paint.js';
-import {U} from './brush.js';
+import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WY} from '../world/world.js';
+import {cam,camera,SUNH,SHL,UNDER,SURF,T0,shadeAt} from '../paint/paint.js';
+import {U} from '../paint/brush.js';
 import {eye,FAST,FASTSEA,WAIT,lowest,CALM} from './eye.js';
-import {plots} from './flora.js';
-import {groups,aloft} from './fauna.js';
-import {birdAt} from './fliers.js';
-import {breaths,sails} from './whales.js';
-import {tallNow} from './beasts.js';
-import {fishSpeed} from './fishes.js';
-import {glideSpeed} from './gliders.js';
+import {plots} from '../plants/flora.js';
+import {groups,aloft} from '../animals/fauna.js';
+import {birdAt} from '../animals/fliers.js';
+import {breaths,sails} from '../animals/whales.js';
+import {tallNow} from '../animals/beasts.js';
+import {fishSpeed} from '../animals/fishes.js';
+import {glideSpeed} from '../animals/gliders.js';
 import {TAN25,shown,around,tall,through} from './sight.js';
 
 /* how far the lens draws in at most, and how fast (of its length, a second); how high a thing stands on the picture at the least, as a share of it (60 px of 768, and a little); and how

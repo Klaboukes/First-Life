@@ -6,9 +6,9 @@
 // heads as one touch each, and far off one patch of colour for the whole clump. Level 1 are the fine touches, petals and leaves and the heads of the grass,
 // painted only where the lens comes near (tiles in paint.js). Each touch has a rank (how far off it lets go) and may have a
 // distance from which it comes in (RANK and HERB in brush.js), so that one way of painting runs over into the other and nothing pops.
-import {TAU,lerp,mul,mix3,mkRng} from './world.js';
-import {W,lit,SUN,SUNH,norm,GLINT} from './paint.js';
-import {leafage} from './brush.js';
+import {TAU,lerp,mul,mix3,mkRng} from '../world/world.js';
+import {W,lit,SUN,SUNH,norm,GLINT} from '../paint/paint.js';
+import {leafage} from '../paint/brush.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, sway of b, light through, glow, grow, from, reach).
    grow: how much broader it gets far off; from: how far off it comes in (a share of the way, 0 always there); reach: how much further than the grass it shows */

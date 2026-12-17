@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Landskip: the logo</title>
-<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each. logo.png and favicon.png are pictures of this page at 1024 x 1024,
+<!-- Paints the logo with the project's own brush: the sky, the glow, the sun and the land, one stroke each. pictures/logo.png and pictures/favicon.png are pictures of this page at 1024 x 1024,
      made smaller: to change the logo, change STROKES, take the picture again on a clear ground and cut the icon closer. -->
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
 <style>html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block}</style>
@@ -11,7 +11,7 @@
 <body>
 <script type="module">
 import * as THREE from 'three';
-import {NF,layer,put,lie,U,commonGLSL,strokeMesh,strokeMat} from '../brush.js';
+import {NF,layer,put,lie,U,commonGLSL,strokeMesh,strokeMat} from '../src/paint/brush.js';
 /* on a canvas of 100 x 100, y up: start, middle, end, width, pigment one and two, shape (brush.js), dryness, seed.
    The sun is one stroke that goes round: middle of the sun, how far out the brush goes, from and to which angle, width, pigments, seed. Its bristles run round with it, so that
    its paint has a body of its own and does not look like the glow under it; its yellow is deep enough for the light on that body to show */
@@ -28,12 +28,12 @@ flat(STROKES[2]);
 /* the brush's own paint (its fragment shader), but laid flat: no eye, no air, no light of a world */
 const mat=strokeMat(commonGLSL(1000,2),['WORLD'],{blend:true,depthTest:false});
 mat.vertexShader=`in vec4 a0;in vec4 a1;in vec4 a2;in vec4 a3;in vec4 a4;in vec4 a5;uniform vec2 uRes;
-out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;
+out vec2 vUV;flat out vec3 vC1;flat out vec3 vC2;flat out vec3 vOld;flat out vec4 vP;flat out vec4 vQ;flat out float vPx;out float vY;out float vPf;   /* the same list as in brush.js (VS): what the fragment shader takes in has to be given here too */
 void main(){vec2 A=a0.xy,C=a1.xy,B=a2.xy;float w=a0.w,t=position.x,s=1.-t;vec2 p=A*s*s+C*2.*s*t+B*t*t,g=normalize(mix(C-A,B-C,t)+1e-5);
  float len=(length(C-A)+length(B-C)+length(B-A))*.5;
  if(a5.x>0.){float q=mix(a5.y,a5.z,t);vec2 d=vec2(cos(q),sin(q));p=A+d*a5.x;g=vec2(d.y,-d.x);len=a5.x*abs(a5.z-a5.y);}   /* the stroke that goes round */
  p+=vec2(-g.y,g.x)*position.y*w*.5;gl_Position=vec4(p/50.-1.,0.,1.);
- vUV=vec2(position.y,t);vC1=a3.rgb;vC2=a4.rgb;vOld=vec3(0.);vPx=w*uRes.y/100.;vY=1e3;
+ vUV=vec2(position.y,t);vPf=1.;vC1=a3.rgb;vC2=a4.rgb;vOld=vec3(0.);vPx=w*uRes.y/100.;vY=1e3;
  vP=vec4(len/w,a1.w,2.,0.);vQ=vec4(a3.w,a4.w,a5.w,0.);}`;
 const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
 R.outputColorSpace=THREE.LinearSRGBColorSpace;R.setClearColor(0,0);R.setSize(SIZE,SIZE);document.body.append(R.domElement);

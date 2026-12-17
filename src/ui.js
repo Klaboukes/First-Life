@@ -1,7 +1,7 @@
 // What lies over the picture: the buttons, the panels that open above them, and the card that tells what the mouse rests on: light frosted glass with dark letters (the style is in index.html).
 // main.js says when all of it shows (while the mouse moves) and what a click does. Nothing here touches the world or the picture.
-import {diet} from './world.js';
-import {genusOf} from './waders.js';
+import {diet} from './world/world.js';
+import {genusOf} from './animals/waders.js';
 
 /* tools/headless.mjs runs the page without a page: then there is nothing to paint or to point at */
 const real=typeof document.createElement==='function',$=id=>document.getElementById(id);

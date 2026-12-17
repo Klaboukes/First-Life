@@ -11,7 +11,7 @@
 // A figure here is good to a quarter, not to a tenth: that is why the goal is three quarters of it.
 import {writeFileSync,readFileSync} from 'node:fs';
 const ROOT=process.env.PWROOT||new URL('../',import.meta.url).href,imp=f=>import(ROOT+f);
-const N=await imp('nature.js'),BE=await imp('beasts.js'),WA=await imp('waders.js'),FL=await imp('fliers.js'),SW=await imp('swimmers.js'),FI=await imp('fishes.js'),GL=await imp('gliders.js'),WH=await imp('whales.js');
+const N=await imp('src/world/nature.js'),BE=await imp('src/animals/beasts.js'),WA=await imp('src/animals/waders.js'),FL=await imp('src/animals/fliers.js'),SW=await imp('src/animals/swimmers.js'),FI=await imp('src/animals/fishes.js'),GL=await imp('src/animals/gliders.js'),WH=await imp('src/animals/whales.js');
 const arg={};for(const a of process.argv.slice(2)){const [k,v]=a.split('=');arg[k]=v}
 const genus=d=>d.latin.split(' ')[0],r2=x=>x===null||x===undefined?null:+x.toFixed(2);
 

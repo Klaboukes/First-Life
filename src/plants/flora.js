@@ -3,14 +3,14 @@
 // that leans with the wind, reeds along the water, flowers in fields) in herbs.js; what grows under water (corals, sea fans, sponges, kelp, sea grass) in
 // seabed.js. What is left here paints the boulders and the far forms.
 import * as THREE from 'three';
-import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm,wornAt} from './world.js';
-import {NF,layer,put,lie,more,strokeMesh,strokeMat} from './brush.js';
+import {RS,RG,AH,HALF,TAU,SEA,lerp,smooth,mix3,mul,mkRng,woodAt,fieldAt,fbm,wornAt} from '../world/world.js';
+import {NF,layer,put,lie,more,strokeMesh,strokeMat} from '../paint/brush.js';
 import {tree} from './trees.js';
 import {plant} from './shrubs.js';
 import {rooted,floor as floorP,scarce} from './seabed.js';
 import {grass as grassP,reed as reedP,flower as flowerP,cushion as cushionP} from './herbs.js';
-import {W,T0,NOW,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,reg,scene} from './paint.js';
-import {FLORA,LOW} from './nature.js';
+import {W,T0,NOW,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,reg,scene} from '../paint/paint.js';
+import {FLORA,LOW} from '../world/nature.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.','RANK','CULL'],{uniforms:{uRank:{value:RANKD}}}),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
 const herbMat=strokeMat(COMMON,['WORLD','LENS 1.','THIN','RANK','HERB','CULL'],{blend:true,minPx:2,uniforms:{uLod:{value:LOWLOD},uRank:{value:RANKL}}});

@@ -67,7 +67,7 @@ If the thing is the same in all three while the strokes under it differ, it belo
 When a screen-space texture is the suspect, rebuild it outside the page and cross-correlate. For `noiseTex` in `brush.js` (the `tNoise` tile, four channels), this writes its 256x256x4 bytes:
 
 ```js
-// $S/scripts/noise.mjs   usage: node noise.mjs <repo>/brush.js noise.bin
+// $S/scripts/noise.mjs   usage: node noise.mjs <repo>/src/paint/brush.js noise.bin
 import fs from 'fs';
 const [,, src, out] = process.argv, js = fs.readFileSync(src, 'utf8');
 const body = js.slice(js.indexOf('function noiseTex(){'), js.indexOf(' const t=new THREE.DataTexture(d,N,N)'));
