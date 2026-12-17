@@ -67,5 +67,5 @@ export async function far(name,keys,x,z,o={}){const F=await import('/nature.js')
   const shot=(up,lens,row,mag,t)=>{aim(a,d,Math.PI/2,up,S*768/(dist*2*TAN(lens)),lens,0);PW.paint.render(PW.now,0);const cn=cv(),Y=24+row*CH,w=CW/kk/mag,h=CH/kk/mag;
    g.drawImage(cn,(cn.width-w)/2,(cn.height-h)/2,w,h,X,Y,CW,CH);label(g,t,X+4,Y+4);g.strokeStyle='#000';g.strokeRect(X,Y,CW,CH)};
   shot(-1.25,50,0,1,'from below, '+dist+' m, the eye\'s own lens');shot(-1.25,50,1,zoom,'the same, '+zoom+' times enlarged');shot(-1.25,long,2,1,'from below, the lens drawn in '+Z+' times');shot(side,long,3,1,'from the side, the lens drawn in '+Z+' times');
-  label(g,d.name+', '+d.span+' m: '+Math.round(S*1080/(dist*2*T25))+' px wide, '+Math.round(S*1080*Z/(dist*2*T25))+' drawn in',X+2,2,1)});
+  label(g,d.name+', '+d.span+' m: '+Math.round(S*1080/(dist*2*T25))+' px, '+Math.round(S*1080*Z/(dist*2*T25))+' at '+Z+'x',X+2,2,1)});
  return send(c,name)}
