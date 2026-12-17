@@ -71,7 +71,7 @@ const GEN={Zanclus:{sn:.13,tail:'lunate',tsp:.75,tw:.22},
  Caranx:{hu:.08,pec:[.27,.26,0,'sickle']},
  Trachurus:{mx:.38,dor:[[.3,.42,.2,0],[.46,.84,.12,0]],anal:[[.58,.84,.11,0]]},
  Cetoscarus:{hd:'beak',tail:'lunate',tsp:.55,tw:.28,tl:.19},
- Cheilinus:{hd:'hump',hu:.18},
+ Cheilinus:{hd:'hump',hu:.18,tl:.2,dor:[[.26,.86,.2,.04]],anal:[[.56,.86,.2,.04]]},
  Bodianus:{hd:'big',tail:'trunc',hu:.06},
  Oxyjulis:{wd:.55,mx:.4},
  Medialuna:{tail:'lunate',tsp:.8,tw:.22},
@@ -241,7 +241,14 @@ export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.dee
 function head(a,d,B,S,D,cs,ct,cb,cu,sg,aR){const h=B.hd,wd=B.wd*D,dark=mul(cs,.55);
  if(h==='point'){ID=18;side(K(.12,-.02,0,.05-B.sn*.4,-.05,0,-B.sn,-.08,0,D*.24,cs,cu,1,.3,.002,nb),.05)}
  else if(h==='jaw'){ID=18;side(K(-.02,-.1,0,.06,-.12,0,.16,-.14,0,D*.35,mix3(cs,cb,.5),cs,1,.3,.002,nb),.08)}
- else if(h==='hump'){ID=18;side(K(.03,.22,0,.12,.4,0,.28,.4,0,D*.3,cu,ct,2,.3,.002,nb),.15);ID=19;side(K(-.005,-.04,0,.02,-.06,0,.05,-.07,0,D*.16,mix3(cs,cb,.4),cs,3,.3,.004,nb*n1),.02)}
+ else if(h==='hump'){/* a humphead wrasse's: the forehead rises steeply from the mouth to the hump over the eye and runs into the back (from above it is the head, broad, and no lump of its own);
+    thick pale lips, the upper and the lower, with the dark of the mouth between them */
+  const so=smooth(.2,.5,aR),lip=mix3(cb,cs,.25);
+  ID=18;side(K(.0,.1,0,.055,.47,0,.25,.42,0,D*.3,cu,ct,2,.3,.002,nb*so),.1);
+  ID=17;flat(K(.0,.3,0,.1,.42,0,.27,.42,0,wd*.95,ct,cu,2,.3,.004,nb*smooth(.35,.7,Math.abs(nw(0,1,0)))),.1);
+  ID=19;side(K(-.012,.0,0,.012,.0,0,.045,-.015,0,D*.12,lip,mix3(lip,cs,.3),3,.3,.004,nb*n1),.02);
+  ID=16;side(K(-.008,-.1,0,.014,-.115,0,.05,-.11,0,D*.13,lip,mix3(lip,cs,.3),3,.3,.004,nb*n1),.02);
+  ID=15;side(K(-.004,-.05,sg*wd*.2,.03,-.058,sg*wd*.4,.07,-.035,sg*wd*.48,D*.03,dark,dark,1,.4,.007,n1*so),.03)}
  else if(h==='beak'){ID=18;side(K(-.01,-.02,0,.01,-.03,0,.04,-.04,0,D*.2,mix3(cb,[.9*GLINT[0],.95*GLINT[1],.9*GLINT[2]],.3),cb,3,.3,.004,nb),.02)}
  else if(h==='mouth'||h==='big'){ID=18;side(K(.01,-.06,sg*wd*.3,.08,-.13,sg*wd*.45,.15,-.18,sg*wd*.45,D*.04,dark,dark,1,.4,.006,n1*smooth(.25,.55,aR)),.08);
   if(h==='big'){ID=19;side(K(.04,-.3,0,.1,-.36,0,.18,-.34,0,D*.22,cb,cb,2,.3,.004,nb),.1)}}
