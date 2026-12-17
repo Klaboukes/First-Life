@@ -18,7 +18,7 @@ const genus=d=>d.latin.split(' ')[0],r2=x=>x===null||x===undefined?null:+x.toFix
 /* what the code gives. A frame that is not exported is built by calling something of its file that builds it first (an older version exports less) */
 function ours(k,d){const f=d.form,S=d.size||d.span;
  if(f==='quad'){if(!d._b)try{BE.mouth(d,S)}catch{}const B=d._b,v=B.pace*1.15*Math.sqrt(S);return{pace:v,beat:v/((B.str||.9)*S),turn:B.turn}}
- if(f==='wader'){if(!d._w)try{WA.wade({},{s:1},d,0,()=>true,null,0)}catch{}const B=d._w,v=B.pace*Math.sqrt(S);return{pace:v,beat:2*v/((B.tib+B.tar)*S*1.05),bob:B.hk===undefined?B.bob*.7:B.bob,frame:WA.genusOf(d)}}
+ if(f==='wader'){if(!d._w)try{WA.wade({},{s:1},d,0,()=>true,null,0)}catch{}const B=d._w,v=B.pace*Math.sqrt(S);return{pace:v,beat:2*v/((B.tib+B.tar)*S*(B.str||1.05)),bob:B.hk===undefined?B.bob*.7:B.bob,frame:WA.genusOf(d)}}
  if(f==='swim'){const B=SW.swimFrame(d);return{pace:B.pace*Math.sqrt(S),beat:null}}
  if(f==='flock'||f==='soar'){const B=FL.flyFrame(d),old=B.pace!==undefined;
   return{pace:old?(d.swirl?Math.min(6,B.pace):B.pace*(f==='flock'?Math.min(d.fast||1,1.4):1)):d.swirl&&B.small?Math.min(6,N.flightPace(d)):N.flightPace(d),beat:old?Math.min(3,B.fq/Math.sqrt(d.span)):B.hz,small:old?undefined:B.small,frame:B.kind}}
