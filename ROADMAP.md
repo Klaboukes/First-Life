@@ -19,7 +19,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 28 | The weakest birds | busy | 25 |
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | busy | 25 |
 | 30 | The weakest trees and shrubs | busy | |
-| 31 | Meadows that close, and flowers that stand out | to do | |
+| 31 | Meadows that close, and flowers that stand out | busy | |
 | 32 | The weakest corals, and who covers the sea floor | to do | |
 | 33 | The weakest skies | to do | |
 | 34 | Who is about at night, and in bad weather | to do | |
@@ -987,6 +987,30 @@ cut straight at the foot of a tuft. Then, by `/kind`, moss campion and saxifrage
 
 Done when: in prairie 8 and alpine 17 no bare ground shows between tufts at 10 m where the grass is dense; poppies stand out from their field; no more flicker than before, also through the lens, where step 17 nearly doubled it on the prairie.
 
+### Built on 2026-12-17: `busy`
+
+Run lean. Built, of the three parts, the meadow and the fields; the `/kind` list is left.
+
+- **Turf** (`herbs.js`, `grass`, `TURF`). The soft dark patch at a tuft's foot and the three short blades between tufts are gone (two strokes fewer a tuft). In their place two upright marks of leafage (step 30) that
+  face the eye, one at the foot and a smaller one toward the next tuft, as broad as the step between tufts (1.4 to 2 m), as high as the grass is thick, in two tones of the meadow there. Near by they are
+  flecks the size of a blade; from some ten metres whole and soft, mark behind mark. First tried as bands along the ground: one seen end-on is a sliver, and through the lens the flicker doubled.
+- **Fields** (`paint.js`, `FIELDS`). On land the ground takes a tenth of its flowers' colour (three tenths before) and a fifth under cushions (six tenths). Under water nothing changed (step 32).
+
+Measured, prairie 8, in the pane at 1024x768, before and after by the same steps (the world's own rain; moved / turned / still, `S.still`): as the world opens 1968-2269 / 4580-4683 / 504-693 before,
+1481-1516 / 3542-3554 / 287-304 after; through a lens of 8 from there 5708 / 1369 / 345 before, 5627 / 1281 / 332 after; from 1.7 m over the ground 26013 / 6215 / 423 before, 36310 / 4280 / 116 after
+(moved: the flecks of the near turf sliding by). Ground covered by low growth, at least (pixels that differ by more than 4 levels with the herbs hidden; turf in the ground's own colour is not counted):
+prairie 8 short grass .49 at 4-6 m, .59 at 6-8, .81 at 8-12, .89 at 12-20; tall grass .93 / 1 / .90; alpine 17 (in a red light) .58 / .59 / .62 / .67. Scan of prairie 8, 48 views: nothing below 0, none over 4 (3.1 the
+most); black light, 32 views: 0. 300 seeds give the same worlds. Firefox, `still=1&same=1&mp=2.07`, on mains, one run each: prairie 8 8.4 ms before and 8.5 after, palm shore 168 10.2 and 10.3.
+
+Weak: nearer than 4 m the ground between tufts is bare paint still, and a turf mark there is a soft block (it fades before the lens); under trees the turf is lighter than the shaded ground; on a
+beach the first tufts are green lumps on sand. The alpine figure is low for what the eye sees there.
+
+Left: moss campion and saxifrage as tight domes, lavender's foot, skunk cabbage's hood, the florets of lupine and fireweed. The heads of grass in a red light: looked for in alpine 17 under the
+`ember` light toward the sun and not seen to glow; what would do it is `thru` in `brush.js`, which counts the light's tint a second time on a mark that lets light through (heads: .5). There the
+heather's sprays are what glows pink.
+
+To look for: a meadow from the eye's own height in prairie 8 and alpine 17; poppies in 124 (temperate, spring) against green; a field of flowers from far off; flicker while the eye pans over grass.
+
 ## 32. The weakest corals, and who covers the sea floor
 
 By `/kind`. Table coral (a lily pad from above), carnation coral (balls on sticks), lobe coral, the puffball sponge, the net of the sea fans, the crusts. Sea grass as a meadow that closes. Fewer of the anemones and carnation corals that take up half of all plants, so that the large
@@ -1181,10 +1205,10 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
 | Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |
 | Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |
-| Grass far off | Flecks on the paint of the ground, no meadow that closes | 17 | `herbs.js` |
+| Grass, near and far | Step 31 gave each tuft two low marks of leafage (turf): the meadow closes from some 6 m. Nearer than 4 m the ground between is still bare paint and the marks are soft blocks; in the shade of a wood the turf is as light as in the sun | 17, 31 | `herbs.js` |
 | Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
 | Heads of grass in a red light | Glow orange or pink | 17 | `herbs.js` |
-| Fields of flowers | The ground has the colour of the flowers so strongly that they hardly stand out (poppy, saxifrage) | 17 | `paint.js` (`FIELDS`) |
+| Fields of flowers | Since step 31 the ground keeps its green (a tenth of the flowers' colour, a fifth under cushions): to look at is whether a field still reads as a field from far off, past where its flowers are painted | 17, 31 | `paint.js` (`FIELDS`) |
 | Lobe coral, near by | Flat facets with hard edges more than round lobes | 23 | `seabed.js` |
 | Carnation coral | Its heads are round dabs, a bunch of balls on sticks | 23 | `seabed.js` |
 | Table coral | The stalk is heavy, and the plate with its pale rim reads as a lily pad from above | 23 | `seabed.js` |
@@ -1198,7 +1222,6 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Falling snow | Shows against the sky and the trees only: on snow that lies a flake is white on white | 20 | `paint.js` (`FLAKES`) |
 | The snow sky | Bands of cream and slate, where it would be one even grey | 20 | `brush.js` (`skyCol`, `uBank`) |
 | The band of light under the stars | Reads as grey smudges more than as the Milky Way | 20 | `paint.js` (`paintStars`) |
-| Grass tufts, from a few metres | The soft shade at a tuft's foot is a dark patch cut off straight below; the ground between plants is bare strokes | 21 (17) | `herbs.js` |
 | The shadow of a tree, through a long lens | Lies .28 over the ground: a small animal in it has it before its legs and looks veiled (the eye avoids those now) | 21 | `flora.js` (`castShade`) |
 | Looking at a dolphin or a whale | Since step 29 its shape shows through the water before it comes up (`shade`): a humpback's reads; a dolphin's is a few blue-green dashes that say something is there, not what | 21 (15), 29 | `whales.js`, `visit.js` |
 | Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds. Step 26 did not change it | 21 | `visit.js` (`birds`) |
