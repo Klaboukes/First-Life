@@ -398,7 +398,7 @@ Object.assign(LOW,{
 /* four-legged animals: size is the height at the shoulder; the rest are shares of it (len: the body, deep: its depth, leg, neck, na: how high the
    neck is carried, head). coat and coat2 are the two pigments of the body: where they differ much the coat is patched or striped.
    What shows from near by only: mark (stripe, spot or patch: the marks of the coat, in coat2), ear (how long, 1 is a deer's), ruff (the mane
-   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat).
+   of a male), fleck (the few dark spots of a lynx; bars: on its legs too), muz (a pale muzzle and chin), scut (a hare's tail, dark on top), face (the bare skin of a monkey's face and seat), mask (a raccoon dog's dark eye patches, back stripe and chest).
    wint: its coat in winter, where that turns white (the mountain hare).
    In winter: lichen, it scrapes the snow off lichen (the reindeer); bare, it grazes where the wind has blown the ground bare (the muskox).
    eats: browse (the leaves and twigs of trees and shrubs: a giraffe, a moose, the chital of the Sundarbans that eat what the monkeys drop of the
@@ -551,7 +551,7 @@ Object.assign(FAUNA,{
  macaque:Q('Japanese macaque','Macaca fuscata',.5,[5,12],'wood',G(.42,.36,.3),G(.52,.46,.4),{...monkey,tail:0,face:G(.66,.2,.16),groups:[1,1]}),
  serow:Q('Japanese serow','Capricornis crispus',.75,[1,2],'wood',G(.2,.19,.2),G(.34,.33,.33),{deep:.54,neck:.3,na:.5,horn:1,groups:[1,2],eats:'browse'}),
  moonbear:Q('Asian black bear','Ursus thibetanus',1.0,[1,1],'wood',G(.045,.04,.04),G(.09,.08,.08),bear),
- tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.36,.3,.24),G(.16,.13,.11),{len:1.4,deep:.56,leg:.36,neck:.2,na:.2,head:.4,brush:1,groups:[1,2],eats:'wood'}),
+ tanuki:Q('Raccoon dog','Nyctereutes viverrinus',.34,[1,3],'wood',G(.3,.26,.18),G(.4,.35,.25),{len:1.5,deep:.66,leg:.34,neck:.16,na:.2,head:.4,legc:G(.07,.06,.055),mask:G(.06,.05,.045),muz:G(.52,.48,.4),groups:[1,2],eats:'wood'}),
  whitetail:Q('White-tailed deer','Odocoileus virginianus',1.0,[2,7],'meadow',G(.5,.32,.17),G(.6,.42,.26),{antler:'branch',groups:[1,2],eats:'browse'}),
  swiftfox:Q('Swift fox','Vulpes velox',.3,[1,2],'meadow',G(.6,.46,.3),G(.72,.62,.46),{...dog,len:1.5,leg:.5,groups:[1,2]}),
  blackbear:Q('American black bear','Ursus americanus',.95,[1,2],'wood',G(.05,.04,.04),G(.1,.08,.07),{...bear,groups:[1,1]}),

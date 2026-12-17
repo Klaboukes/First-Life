@@ -56,6 +56,8 @@ const BUILD={deer:{},
  /* a marmot: low, long and stout on short legs, a blunt head, a short bushy tail; it sits bolt upright on its haunches to look about, its fore paws before its chest */
  marmot:{pace:.95,up:.3,nl:1,croup:1,dip:-.07,rump:.3,tuck:1,nbf:.43,nbu:.62,face:-.12,hdd:.82,mz:.72,nk:.62,arm:.2,gask:.2,can:.13,fh:.05,lat:.12,lift:.08,tail:'bush',ear:.3,foot:'paw',head:'marmot',hq:1.05,sq:.9,
   th:.34,sh:.34,hft:.36,hipf:-.3,hipd:.36,hfo:.24,fhi:3.4,str:1,sit:.7,sita:1.25,sitb:0,sitd:.2,sitn:.75,sitv:2.2,hand:'hang',hgf:.28,hgu:-.42},
+ /* a raccoon dog: short legs under a long coat, a back a little arched, a short muzzle, a short bushy tail that hangs */
+ tanuki:{pace:1,up:.3,nl:.9,croup:1,dip:-.04,rump:.12,tuck:1,nbf:.42,nbu:.74,face:-.3,hdd:.76,mz:.5,nk:.95,arm:.19,gask:.22,can:.11,fh:.05,lat:.1,lift:.07,tail:'bush',ear:.5,foot:'paw',head:'tanuki',hq:1.05,str:1.05},
  /* a monkey: arms as long as its legs, both long and straight under a short body, the feet set down whole; a round head with a bare face. It goes hind foot, then the fore foot
     of the other side, and sits where it rests, hands on its knees. A baboon: the shoulders higher than the rump, a long muzzle like a dog's, the tail up from its root and then down */
  monkey:{pace:1,up:.5,nl:1,croup:.97,dip:-.01,tuck:.86,nbf:.42,nbu:.82,face:-.45,hdd:.95,mz:.5,nk:.8,arm:.14,gask:.16,can:.085,fh:.04,lat:.08,lift:.07,tail:'ape',ear:.4,foot:'paw',head:'ape',hq:.8,sq:.62,
@@ -67,7 +69,7 @@ const BUILD={deer:{},
 /* which frame a kind is built on, by its genus */
 const KIND={Bison:'bison',Ovibos:'muskox',Syncerus:'ox',Taurotragus:'ox',Connochaetes:'gnu',Alces:'moose',Equus:'horse',Loxodonta:'elephant',Giraffa:'giraffe',
  Eudorcas:'antelope',Aepyceros:'antelope',Antilocapra:'antelope',Ovis:'goat',Capra:'goat',Rupicapra:'goat',Capricornis:'goat',Ursus:'bear',Vulpes:'dog',Canis:'dog',Lupulella:'dog',
- Nyctereutes:'dog',Crocuta:'hyena',Lynx:'lynx',Panthera:'cat',Acinonyx:'cheetah',Sus:'pig',Phacochoerus:'pig',Dicotyles:'pig',Hippopotamus:'hippo',Lepus:'hare',Marmota:'marmot',Papio:'baboon',Macaca:'monkey'};
+ Nyctereutes:'tanuki',Crocuta:'hyena',Lynx:'lynx',Panthera:'cat',Acinonyx:'cheetah',Sus:'pig',Phacochoerus:'pig',Dicotyles:'pig',Hippopotamus:'hippo',Lepus:'hare',Marmota:'marmot',Papio:'baboon',Macaca:'monkey'};
 
 /* a leg as a chain of bones, from where they lie when the animal stands (J: the joints, along the body and up). Each bone keeps its angle to
    the line from the first joint to the last; flex is what the joints do besides when the foot is carried forward */
@@ -377,8 +379,19 @@ const HEAD={
   ID=206;Hd(-.1,.33,0,.26,.4,0,.64,.2,0,.36,cd,cd,2,.35,.035,n1);Hd(.2,.34,-.3,.26,.38,0,.2,.34,.3,.3,cd,cd,3,.35,.03+.02*FRN,n1);
   for(let s=-1;s<=1;s+=2)Hd(.02,.1,s*.47,0,.18,s*.52,-.02,.26,s*.48,.15,ch1,cd,2,.35,.03,n1);
   Hd(.9,-.03,0,.935,-.06,0,.965,-.11,0,.2,ck,ck,2,.4,.05,n1);
-  if(n2>0)for(let s=-1;s<=1;s+=2)Hd(.42,.14,s*.42,.455,.14,s*.43,.49,.13,s*.42,.12,ck,ck,3,.3,.06,n2)}};
-
+  if(n2>0)for(let s=-1;s<=1;s+=2)Hd(.42,.14,s*.42,.455,.14,s*.43,.49,.13,s*.42,.12,ck,ck,3,.3,.06,n2)},
+ /* a raccoon dog: a broad face with long fur at the cheeks, a short pointed muzzle, pale, and over each eye a dark patch that runs down and back to the cheek; pale above
+    the eyes, small round ears */
+ tanuki(a,d,B,C,kn,side,ch1,ch2,headA,nb,n1,n2){const ck=C(d.mask||BLACK,kn),cm=C(d.muz||mul(headA,1.5),kn),cd=C(mul(headA,.4),kn);ID=200;
+  Hd(-.22,.02,0,.2,.12,0,.66,-.02,0,1.04,ch1,ch2,2,.25,.02,1);
+  Hd(.44,-.1,0,.68,-.14,0,.94,-.19,0,B.mz,mix3(ch1,cm,.5),cm,0,.3,.03,1);
+  if(nb<=0)return;
+  Hd(.24,-.02,-.58,.3,.03,0,.24,-.02,.58,1.08,ch1,ch2,3,.3,.012+.03*FRN,nb);Hd(.72,-.16,-.22,.78,-.16,0,.72,-.16,.22,B.mz*.9,cm,cm,3,.3,.035+.02*FRN,nb*FRN);
+  if(n1<=0)return;
+  ID=206;Hd(.3,.3,-.32,.37,.34,0,.3,.3,.32,.2,cm,cm,3,.35,.03+.02*FRN,n1);
+  for(let s=-1;s<=1;s+=2){Hd(.54,.12,s*.2,.42,.02,s*.4,.24,-.22,s*.54,.22,ck,ck,2,.35,.04+.012*FRN,n1);
+   Hd(.02,.3,s*.36,-.02,.47,s*.44,-.05,.62,s*.44,.3,ch1,cd,2,.35,.03,n1)}
+  Hd(.86,-.11,0,.9,-.135,0,.94,-.18,0,.17,ck,ck,2,.4,.05,n1)}};
 
 
 /* a wildebeest: a lank black mane along the neck and over the withers, a pale beard down its throat (the white-bearded ones of East Africa),
@@ -424,6 +437,11 @@ function bushTail(a,d,B,S,L,D,time,n1,kn,C,cb1){const si=B.sit?a.si||0:0,sw=Math
  turn(-.46*L,(B.top(-.46)-.1)*S);const f0=QF,u0=QU,was=SIT;SIT=0;const f2=f0-ln*(tan?.5:.95),u2=lerp(u0-ln*(tan?.85:.2),gr,si),f1=(f0+f2)*.5-ln*.06,u1=(u0+u2)*.5+ln*(tan?0:.08)*(1-si);
  K(f0+.06*S,u0+.02*S,0,f1,u1,sw*.5,f2,u2,sw*1.4,D*(tan?.5:.42),cb1,mul(cb1,.8),2,.3,0,1);
  if(n1>0)K(lerp(f1,f2,.55),lerp(u1,u2,.55),sw,lerp(f1,f2,.8),lerp(u1,u2,.8),sw*1.2,f2,u2,sw*1.4,D*(tan?.3:.26),ct,ct,2,.35,.012,n1);SIT=was}
+/* a raccoon dog: dark along the back and across the shoulders, a dark throat and chest */
+function tanukiCoat(a,d,B,S,L,D,n1,kn,C){const T=B.top,Bo=B.bot,ck=C(mul(d.coat,.4),kn),cc=C(d.mask||BLACK,kn);ID=176;
+ K(-.36*L,(T(-.36)-.06)*S,0,-.05*L,(T(-.05)-.05)*S,0,.26*L,(T(.26)-.06)*S,0,D*.14,ck,ck,2,.4,.02,n1*.8);
+ K(.22*L,(T(.22)-.05)*S,0,.25*L,lerp(Bo(.25),T(.25),.6)*S,0,.29*L,lerp(Bo(.29),T(.29),.3)*S,0,D*.14,ck,ck,1,.4,.02,n1*.8);
+ K(.36*L,(Bo(.36)+.06)*S,0,.42*L,(Bo(.42)+.05)*S,0,.47*L,(Bo(.45)+.12)*S,0,D*.22,cc,cc,2,.4,.015,n1)}
 /* what a kind has besides: horns and antlers, a mane, a beard, a trunk, the marks of its coat */
 function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL,HD}=h,T=B.top,Bo=B.bot,kind=B.kind,grown=a.male&&a.s>.8;
  /* a place on the skull: back (-) or forward along the animal, up, and out to the side, turning with the head as it is lowered */
@@ -443,7 +461,7 @@ function extras(a,d,B,S,L,D,time,n1,n2,side,kn,C,h){const{pf,pu,c0f,c0u,cf,sf,HL
   else{horn(-.02,.1,.14,-.35,.85,.5,.05,1.45,.7,wa,ac,1);horn(-.18,.6,.4,.08,.75,.5,.34,1.0,.5,wa*.8,ac,1);horn(-.22,.9,.55,-.4,1.1,.62,-.52,1.38,.62,wa*.75,ac,1);horn(0,.2,.16,.2,.3,.2,.4,.52,.22,wa*.75,ac,1)}}
  /* the neck from the withers to the poll, for what grows along it */
  const wf=.22*L,wu=(T(.22)-.02)*S;
- if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);else if(B.tail==='ape')apeCoat(a,d,B,S,L,D,time,n1,kn,C,h.cb1);else if(B.tail==='bush')bushTail(a,d,B,S,L,D,time,n1,kn,C,h.cb1);
+ if(kind==='gnu')gnuCoat(a,d,B,S,L,D,n1,n2,kn,C,h);else if(kind==='lynx')lynxCoat(a,d,B,S,L,D,time,n1,n2,side,kn,C);else if(kind==='hare')hareCoat(a,d,B,S,L,n1,kn,C);else if(B.tail==='ape')apeCoat(a,d,B,S,L,D,time,n1,kn,C,h.cb1);else if(B.tail==='bush'){bushTail(a,d,B,S,L,D,time,n1,kn,C,h.cb1);if(kind==='tanuki')tanukiCoat(a,d,B,S,L,D,n1,kn,C)}
  else if(d.mane){const cm=C(d.mane,kn);ID=110;K(wf+S*.06,wu,0,(wf+S*.06+pf)*.5-D*B.nk*.05,(wu+pu)*.5+D*B.nk*.05,0,pf-HL*.02,pu+HL*.04,0,S*.07,cm,cm,0,.45,.05,n1);
   if(kind==='horse'&&!d.mark)K(pf-HL*.05,pu+HL*.08,0,pf+cf*HL*.18-sf*HD*.3,pu+sf*HL*.18+cf*HD*.3,side*HD*.1,pf+cf*HL*.36-sf*HD*.2,pu+sf*HL*.36+cf*HD*.2,side*HD*.15,S*.06,cm,cm,1,.5,.07,n1)}
  if(kind==='bison'||(kind==='goat'&&d.horn>1&&d.latin.startsWith('Capra'))){const cbd=C(mul(h.headA,.7),kn),bf=c0f+cf*HL*.72+sf*HD*.32,bu=c0u+sf*HL*.72-cf*HD*.32,ln=HL*(kind==='bison'?.5:.3);ID=114;
