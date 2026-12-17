@@ -252,6 +252,438 @@ dolphins, seals, large fish, rays, turtles). The small birds keep the beat they 
 Done when (reworded on 2026-12-16 after the owner's word above): a table here gives for every kind that moves its pace and its beat beside the true one, none of the larger animals under three quarters
 of it without a reason, the small birds' beat left as it was with the owner's word as the reason; the flicker by the `check` skill is no more than before; the eye keeps to its limits when it follows them.
 
+### Built on 2026-12-16 and 17: `busy`
+
+`busy` and not `look`, because one clause of "Done when" is not met as it is worded: the flicker count is higher where animals fill the view. It counts paint that moves, and the
+animals move twice as fast. For each metre a second it is what it was. The owner has to say whether that clause may be reworded ("Not met" below).
+
+**What was built, and where.**
+
+- **Four-legged** (`beasts.js`): each build walks at the pace of the real one, about twice what it was (a bison 0.78 → 1.52 m/s, an elephant 1.01 → 1.28). The stride grows with
+  the pace sooner (`strideOf`), the gallop begins later, a head goes down to graze and comes up two and a half times as fast, a turn is up to 0.8 rad/s (was 0.45) and speed is gained
+  at up to 1 m/s² (was 0.5). A step while grazing is as slow as it was.
+- **Waders and the birds that walk** (`waders.js`): crane, stork, flamingo, ibis, egret, ostrich and secretarybird at their pace. A crane's, a stork's and a heron's head is held still
+  in the air for the first part of a step and then thrust forward, the whole way it really goes; a heron strikes fast after its long wait; an ibis probes about once a second.
+  The small waders and the roadrunner are left as they were: at their true pace the legs, a few pixels long, would be a blur.
+- **Birds on the water** (`swimmers.js`): they paddle at 0.5 to 0.8 m/s, two and a half times what it was, and heads go under and come up faster. Loons and grebes swim faster under water
+  and come up some way on; ducks, eiders and coots feed on the bottom and come up near where they went under.
+- **Birds in the air** (`fliers.js`; `AIR` and `flightPace` in `nature.js`): each genus flies at its own speed, 9 to 17 m/s (all flew 8 to 12.6, the small ones that wheel 6). The larger ones beat as often as they do
+  (a greylag 4.0 times a second, was 1.9) and no longer more shallowly far off. A bird that soars takes no circle tighter than it can bank into at its pace.
+  The small birds, by the owner's word: their beat is left (three a second at the most), and those that wheel go at 6 m/s as they did.
+- **Fish, seals** (`nature.js`, `fishes.js`): the pace they keep, not the dash they can make (a sardine 3.0 → 0.8 m/s, its tail 19 → 5 beats a second). This slows them, because they
+  were too fast: it is reality that asks for it, not calm. Bluefin tuna and whale shark got a truer length of stroke.
+- **Jellyfish** (`gliders.js`): a pulse every 2.5 s (was 3.2), the mauve stinger every 1.2 s (was 2.1).
+- **Whales, dolphins, turtles, rays, the crocodile, the crossing**: gone through and left: all were within three quarters of the true figure (the table).
+- **The eye** (`main.js`, `fauna.js`, `visit.js`). A herd that walks at its true pace walked out of a closer look and pulled the head after it (pan 4.4 °/s, the limit is 2): the lens
+  now goes by how fast the herd moves (`spd` in `herds`) and the place looked at stops chasing the animals once the look ends. For a click on a bird in the air the eye may wait further
+  off (165 m), at a flatter slant and nearer the bird's own height: a goose at 17 m/s went by too fast for the places it had.
+- **Tools**: `tools/paces.mjs` prints the table below from the code (and marks what is under three quarters with no reason); `tools/closer.mjs` measures the closer looks in node with
+  the animals moving. The `kind` skill's line "slower than life is fine" now says the opposite, with the small birds as the exception; the `check` skill says what the flicker count does with motion.
+- **Built and taken out again**: starlings as one cloud at the 11 m/s they fly (ff93108). No eye that keeps its limits can show a bird 40 cm wide at that speed: starlings, swallows and
+  queleas lost their link in the lists. They wheel as they did (1bc9ae7).
+
+**Where the true figures come from.** Flight speeds: Alerstam and others, "Flight speeds among bird species", PLoS Biology 2007 (radar tracks; read in summary). Wing beat of the herring
+gull, 2.5 a second: The Condor, 1948. Everything else is from memory of the literature, or reckoned from size (a walk by leg length, a wing beat by span, a tail beat by length and speed):
+not looked up one by one, the pages I tried were closed to a script. `tools/paces.mjs` has the figures in one place, by genus, to be corrected there.
+
+**The table** (`node --import ./tools/headless.mjs tools/paces.mjs`; pace in m/s; "was" is the code before this step). The four-legged ones step 30 to 45% more often than the real
+animal where they are small: their stride is 0.9 of their height at every size (weak, below).
+
+**Four-legged (walk; strides a second)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Moose | 0.98 | 1.55 | 1.50 | 0.54 | 0.86 | 0.69 |  |
+| Reindeer | 0.76 | 1.32 | 1.30 | 0.70 | 1.22 | 0.94 |  |
+| Caribou | 0.77 | 1.35 | 1.30 | 0.69 | 1.20 | 0.92 |  |
+| Red deer | 0.79 | 1.38 | 1.30 | 0.67 | 1.18 | 0.90 |  |
+| Fallow deer | 0.67 | 1.18 | 1.10 | 0.79 | 1.38 | 1.08 |  |
+| Sika deer | 0.65 | 1.15 | 1.10 | 0.81 | 1.41 | 1.12 |  |
+| Exmoor pony | 0.79 | 1.44 | 1.50 | 0.67 | 1.23 | 0.90 |  |
+| Camargue horse | 0.82 | 1.50 | 1.50 | 0.65 | 1.19 | 0.86 |  |
+| African elephant | 1.01 | 1.28 | 1.30 | 0.36 | 0.46 | 0.53 |  |
+| Masai giraffe | 1.08 | 1.29 | 1.30 | 0.41 | 0.50 | 0.55 |  |
+| Plains zebra | 0.80 | 1.47 | 1.50 | 0.66 | 1.21 | 0.88 |  |
+| Blue wildebeest | 0.80 | 1.50 | 1.50 | 0.66 | 1.23 | 0.88 |  |
+| Thomson's gazelle | 0.58 | 1.11 | 1.10 | 0.92 | 1.76 | 1.30 |  |
+| American bison | 0.78 | 1.52 | 1.50 | 0.47 | 0.91 | 0.73 |  |
+| Pronghorn | 0.67 | 1.29 | 1.30 | 0.79 | 1.51 | 1.08 |  |
+| Elk | 0.85 | 1.48 | 1.50 | 0.63 | 1.10 | 0.82 |  |
+| Muskox | 0.59 | 1.10 | 1.10 | 0.50 | 0.94 | 0.90 |  |
+| Polar bear | 0.68 | 1.39 | 1.50 | 0.54 | 1.10 | 0.86 |  |
+| Brown bear | 0.64 | 1.31 | 1.30 | 0.57 | 1.17 | 0.92 |  |
+| Arctic fox | 0.45 | 0.97 | 1.00 | 1.18 | 2.56 | 1.77 |  |
+| Coyote | 0.54 | 1.18 | 1.20 | 0.97 | 2.11 | 1.40 |  |
+| Desert bighorn sheep | 0.69 | 1.12 | 1.10 | 0.77 | 1.24 | 1.05 |  |
+| Mule deer | 0.69 | 1.21 | 1.20 | 0.77 | 1.34 | 1.05 |  |
+| Wild goat | 0.62 | 1.00 | 1.00 | 0.86 | 1.39 | 1.20 |  |
+| Grey wolf | 0.62 | 1.34 | 1.30 | 0.86 | 1.86 | 1.20 |  |
+| Red fox | 0.45 | 0.97 | 1.00 | 1.18 | 2.56 | 1.77 |  |
+| Mountain hare | 0.38 | 0.69 | 0.60 | 1.40 | 2.57 | 2.16 |  |
+| Eurasian lynx | 0.56 | 0.93 | 1.00 | 0.95 | 1.58 | 1.36 |  |
+| Roe deer | 0.59 | 1.02 | 1.00 | 0.90 | 1.58 | 1.28 |  |
+| Wild boar | 0.62 | 1.11 | 1.10 | 0.86 | 1.54 | 1.20 |  |
+| European hare | 0.39 | 0.72 | 0.60 | 1.36 | 2.48 | 2.08 |  |
+| Lion | 0.72 | 1.21 | 1.20 | 0.73 | 1.22 | 0.99 |  |
+| Impala | 0.65 | 1.25 | 1.20 | 0.81 | 1.55 | 1.12 |  |
+| African buffalo | 0.73 | 1.31 | 1.30 | 0.54 | 0.97 | 0.82 |  |
+| Common warthog | 0.56 | 1.00 | 1.10 | 0.95 | 1.71 | 1.36 |  |
+| Hippopotamus | 0.56 | 1.00 | 1.00 | 0.42 | 0.74 | 0.82 |  |
+| Cheetah | 0.62 | 1.03 | 1.10 | 0.86 | 1.43 | 1.20 |  |
+| Spotted hyena | 0.62 | 1.20 | 1.20 | 0.86 | 1.67 | 1.20 |  |
+| Olive baboon | 0.53 | 0.94 | 1.00 | 0.99 | 1.73 | 1.43 |  |
+| Common eland | 0.76 | 1.35 | 1.30 | 0.53 | 0.94 | 0.79 |  |
+| Black-backed jackal | 0.45 | 0.97 | 1.10 | 1.18 | 2.56 | 1.77 |  |
+| Mouflon | 0.59 | 0.95 | 1.10 | 0.90 | 1.46 | 1.28 |  |
+| Golden jackal | 0.48 | 1.04 | 1.10 | 1.11 | 2.40 | 1.63 |  |
+| Collared peccary | 0.49 | 0.88 | 0.90 | 1.08 | 1.95 | 1.59 |  |
+| Kit fox | 0.38 | 0.82 | 0.90 | 1.40 | 3.0 | 2.16 |  |
+| Black-tailed jackrabbit | 0.39 | 0.72 | 0.60 | 1.36 | 2.48 | 2.08 |  |
+| Bobcat | 0.49 | 0.81 | 0.90 | 1.08 | 1.81 | 1.59 |  |
+| Arctic hare | 0.40 | 0.74 | 0.60 | 1.31 | 2.41 | 2.01 |  |
+| Arctic wolf | 0.62 | 1.34 | 1.30 | 0.86 | 1.86 | 1.20 |  |
+| Japanese macaque | 0.49 | 0.85 | 0.80 | 1.08 | 1.90 | 1.59 |  |
+| Japanese serow | 0.60 | 0.97 | 1.00 | 0.89 | 1.43 | 1.25 |  |
+| Asian black bear | 0.57 | 1.17 | 1.30 | 0.64 | 1.30 | 1.05 |  |
+| Raccoon dog | 0.40 | 0.87 | 0.70 | 1.31 | 2.85 | 2.01 |  |
+| White-tailed deer | 0.69 | 1.21 | 1.20 | 0.77 | 1.34 | 1.05 |  |
+| Swift fox | 0.38 | 0.82 | 0.90 | 1.40 | 3.0 | 2.16 |  |
+| American black bear | 0.56 | 1.14 | 1.30 | 0.66 | 1.34 | 1.08 |  |
+| Alpine ibex | 0.65 | 1.06 | 1.00 | 0.81 | 1.31 | 1.12 |  |
+| Chamois | 0.61 | 0.99 | 1.00 | 0.87 | 1.40 | 1.22 |  |
+| Alpine marmot | 0.37 | 0.50 | 0.50 | 1.45 | 1.98 | 2.25 |  |
+| Bengal tiger | 0.69 | 1.15 | 1.20 | 0.77 | 1.28 | 1.05 |  |
+| Chital | 0.65 | 1.15 | 1.10 | 0.81 | 1.41 | 1.12 |  |
+| Rhesus macaque | 0.49 | 0.85 | 0.80 | 1.08 | 1.90 | 1.59 |  |
+
+**Waders and walking birds (walk; steps a second)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Greater flamingo | 0.26 | 0.46 | 0.45 | 0.62 | 1.13 | 1.20 |  |
+| Lesser flamingo | 0.22 | 0.40 | 0.40 | 0.72 | 1.31 | 1.40 |  |
+| American flamingo | 0.25 | 0.46 | 0.45 | 0.63 | 1.15 | 1.20 |  |
+| Grey heron | 0.23 | 0.31 | 0.30 | 1.14 | 1.53 | 1.20 |  |
+| Great egret | 0.23 | 0.31 | 0.30 | 1.14 | 1.53 | 1.20 |  |
+| Common crane | 0.32 | 0.64 | 0.70 | 1.07 | 2.13 | 1.80 |  |
+| Red-crowned crane | 0.36 | 0.72 | 0.70 | 0.95 | 1.90 | 1.80 |  |
+| Sandhill crane | 0.32 | 0.64 | 0.70 | 1.07 | 2.13 | 1.80 |  |
+| Grey crowned crane | 0.31 | 0.61 | 0.65 | 1.12 | 2.23 | 1.90 |  |
+| White stork | 0.29 | 0.56 | 0.65 | 1.16 | 2.27 | 1.90 |  |
+| Eurasian oystercatcher | 0.23 | 0.23 | 0.50 | 4.4 | 4.4 | 4.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Eurasian curlew | 0.27 | 0.27 | 0.50 | 2.89 | 2.89 | 3.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Little egret | 0.19 | 0.39 | 0.50 | 1.44 | 3.0 | 2.00 |  |
+| Eurasian spoonbill | 0.23 | 0.40 | 0.50 | 1.68 | 2.90 | 2.20 |  |
+| Common ostrich | 0.42 | 0.93 | 1.10 | 0.84 | 1.85 | 1.40 |  |
+| Marabou stork | 0.33 | 0.64 | 0.60 | 1.02 | 2.00 | 1.50 |  |
+| Secretarybird | 0.36 | 0.69 | 0.75 | 1.05 | 2.03 | 2.00 |  |
+| African sacred ibis | 0.22 | 0.38 | 0.45 | 1.79 | 3.1 | 2.30 |  |
+| Pacific reef heron | 0.19 | 0.39 | 0.50 | 1.44 | 3.0 | 2.00 |  |
+| Pacific golden plover | 0.18 | 0.18 | 1.00 | 5.0 | 5.0 | 8.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Black-winged stilt | 0.23 | 0.23 | 0.50 | 1.92 | 1.92 | 3.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Glossy ibis | 0.20 | 0.35 | 0.45 | 1.94 | 3.4 | 2.50 |  |
+| Great blue heron | 0.25 | 0.34 | 0.30 | 1.06 | 1.42 | 1.20 |  |
+| Reddish egret | 0.21 | 0.43 | 0.50 | 1.29 | 2.68 | 2.00 |  |
+| Greater roadrunner | 0.22 | 0.22 | 0.80 | 3.3 | 3.3 | 6.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Dunlin | 0.16 | 0.16 | 0.50 | 5.7 | 5.7 | 9.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| White-naped crane | 0.34 | 0.68 | 0.70 | 1.00 | 2.00 | 1.80 |  |
+| Crested ibis | 0.23 | 0.39 | 0.45 | 1.73 | 3.0 | 2.30 |  |
+| American avocet | 0.24 | 0.24 | 0.50 | 2.49 | 2.49 | 3.0 | left as it was: at its true pace its legs are a blur (the owner, 2026-12-16) |
+| Whooping crane | 0.37 | 0.73 | 0.70 | 0.93 | 1.87 | 1.80 |  |
+| Lesser adjutant | 0.31 | 0.60 | 0.60 | 1.08 | 2.13 | 1.50 |  |
+| Black-headed ibis | 0.22 | 0.38 | 0.45 | 1.79 | 3.1 | 2.30 |  |
+| Asian openbill | 0.25 | 0.49 | 0.50 | 1.33 | 2.60 | 1.80 |  |
+| Purple heron | 0.22 | 0.30 | 0.30 | 1.21 | 1.61 | 1.20 |  |
+
+**Birds on the water (paddling)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mute swan | 0.37 | 0.67 | 0.70 |  |  |  |  |
+| Whooper swan | 0.37 | 0.67 | 0.70 |  |  |  |  |
+| Trumpeter swan | 0.38 | 0.70 | 0.70 |  |  |  |  |
+| Black-throated loon | 0.30 | 0.69 | 0.75 |  |  |  |  |
+| Mandarin duck | 0.19 | 0.44 | 0.45 |  |  |  |  |
+| Common eider | 0.22 | 0.60 | 0.65 |  |  |  |  |
+| Mallard | 0.21 | 0.48 | 0.50 |  |  |  |  |
+| Common goldeneye | 0.20 | 0.48 | 0.50 |  |  |  |  |
+| Great crested grebe | 0.21 | 0.57 | 0.55 |  |  |  |  |
+| Tufted duck | 0.20 | 0.47 | 0.50 |  |  |  |  |
+| Eurasian coot | 0.19 | 0.44 | 0.45 |  |  |  |  |
+| Egyptian goose | 0.25 | 0.54 | 0.55 |  |  |  |  |
+| Great white pelican | 0.37 | 0.64 | 0.65 |  |  |  |  |
+| Tundra swan | 0.34 | 0.63 | 0.70 |  |  |  |  |
+| King eider | 0.21 | 0.59 | 0.65 |  |  |  |  |
+| Long-tailed duck | 0.20 | 0.48 | 0.50 |  |  |  |  |
+| Red-throated loon | 0.28 | 0.64 | 0.75 |  |  |  |  |
+| Eastern spot-billed duck | 0.21 | 0.50 | 0.50 |  |  |  |  |
+| American white pelican | 0.37 | 0.64 | 0.65 |  |  |  |  |
+| Blue-winged teal | 0.18 | 0.41 | 0.40 |  |  |  |  |
+| Northern pintail | 0.21 | 0.50 | 0.50 |  |  |  |  |
+| Lesser whistling duck | 0.19 | 0.41 | 0.45 |  |  |  |  |
+| Spot-billed pelican | 0.34 | 0.59 | 0.65 |  |  |  |  |
+
+**Birds in the air, flocks (level flight; wing beats a second)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Herring gull | 9.0 | 12 | 12 | 1.86 | 2.70 | 2.70 |  |
+| Yellow-legged gull | 9.0 | 12 | 12 | 1.86 | 2.70 | 2.70 |  |
+| Arctic tern | 8.0 | 11 | 11 | 2.68 | 4.0 | 4.0 |  |
+| White tern | 8.0 | 9.0 | 9.0 | 2.77 | 4.2 | 4.5 |  |
+| Common swift | 6.0 | 6.0 | 11 | 3.0 | 3.0 | 8.0 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Greylag goose | 11 | 17 | 17 | 1.90 | 4.0 | 4.0 |  |
+| Taiga bean goose | 11 | 17 | 17 | 1.90 | 4.0 | 4.0 |  |
+| Canada goose | 11 | 17 | 17 | 1.84 | 3.8 | 4.2 |  |
+| Snow goose | 11 | 17 | 17 | 1.96 | 4.1 | 4.0 |  |
+| Brown pelican | 9.0 | 13 | 13 | 1.10 | 2.76 | 2.50 |  |
+| Lesser flamingo | 9.0 | 14 | 14 | 2.60 | 4.0 | 4.0 |  |
+| Common starling | 6.0 | 6.0 | 11 | 3.0 | 3.0 | 11 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Rook | 9.0 | 12 | 12 | 2.74 | 4.1 | 3.8 |  |
+| Northern lapwing | 8.0 | 11 | 12 | 2.82 | 3.6 | 3.8 |  |
+| Barn swallow | 6.0 | 6.0 | 10 | 3.0 | 3.0 | 7.0 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Northern gannet | 10 | 15 | 15 | 1.64 | 3.5 | 3.5 |  |
+| Red-billed quelea | 6.0 | 6.0 | 12 | 3.0 | 3.0 | 13 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Western cattle egret | 8.0 | 11 | 11 | 2.32 | 3.8 | 3.8 |  |
+| Red-footed booby | 10 | 14 | 14 | 1.80 | 3.8 | 3.8 |  |
+| Red-tailed tropicbird | 9.0 | 12 | 12 | 2.54 | 4.3 | 4.5 |  |
+| Sooty tern | 8.0 | 11 | 11 | 2.60 | 3.9 | 3.8 |  |
+| Brown noddy | 8.0 | 10 | 10 | 2.68 | 4.0 | 4.0 |  |
+| European bee-eater | 6.0 | 6.0 | 11 | 3.0 | 3.0 | 6.5 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Scopoli's shearwater | 10 | 12 | 12 | 2.37 | 3.6 | 3.6 |  |
+| Great cormorant | 11 | 15 | 15 | 2.20 | 4.6 | 4.7 |  |
+| White-winged dove | 12 | 15 | 15 | 3.0 | 3.0 | 7.0 | beat left as it was: the owner, 2026-12-16 |
+| Heermann's gull | 9.0 | 12 | 12 | 2.01 | 2.92 | 2.70 |  |
+| Blue-footed booby | 10 | 14 | 14 | 1.80 | 3.8 | 3.8 |  |
+| Snow bunting | 6.0 | 6.0 | 12 | 3.0 | 3.0 | 12 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Brant goose | 11 | 17 | 17 | 2.24 | 4.7 | 5.0 |  |
+| Glaucous gull | 9.0 | 12 | 12 | 1.80 | 2.61 | 2.70 |  |
+| Greater white-fronted goose | 11 | 17 | 17 | 1.99 | 4.2 | 4.0 |  |
+| Black-tailed gull | 9.0 | 12 | 12 | 1.97 | 2.86 | 2.70 |  |
+| Large-billed crow | 9.0 | 12 | 12 | 2.60 | 3.9 | 3.8 |  |
+| Red-winged blackbird | 6.0 | 6.0 | 12 | 3.0 | 3.0 | 10 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Franklin's gull | 9.0 | 11 | 11 | 2.32 | 3.4 | 3.5 |  |
+| Alpine chough | 6.0 | 11 | 11 | 2.91 | 4.4 | 4.5 |  |
+| Alpine swift | 6.0 | 6.0 | 12 | 3.0 | 3.0 | 7.0 | wheels at 6 m/s: at the pace it flies the eye could not show one so small; beat left as it was (the owner, 2026-12-16) |
+| Rose-ringed parakeet | 13 | 15 | 15 | 3.0 | 3.0 | 8.5 | beat left as it was: the owner, 2026-12-16 |
+| Brown-headed gull | 9.0 | 11 | 11 | 2.20 | 3.2 | 3.4 |  |
+
+**Birds in the air that soar (the pace they circle at; wing beats a second when they beat)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| White-backed vulture | 7.0 | 11 | 11 | 0.94 | 2.56 | 2.40 |  |
+| Turkey vulture | 7.0 | 10 | 10 | 1.04 | 2.83 | 2.60 |  |
+| White-tailed eagle | 7.0 | 12 | 12 | 0.99 | 2.64 | 2.60 |  |
+| Bald eagle | 7.0 | 12 | 12 | 1.04 | 2.76 | 2.60 |  |
+| Common buzzard | 6.0 | 11 | 11 | 1.79 | 3.5 | 3.5 |  |
+| Black kite | 6.5 | 9.5 | 9.5 | 1.47 | 2.94 | 2.90 |  |
+| Magnificent frigatebird | 7.0 | 10 | 10 | 1.06 | 2.31 | 2.40 |  |
+| Common raven | 9.0 | 12 | 12 | 2.33 | 3.5 | 3.5 |  |
+| White stork | 7.0 | 11 | 11 | 1.34 | 2.69 | 2.70 |  |
+| Harris's hawk | 6.0 | 10 | 10 | 1.87 | 3.6 | 3.6 |  |
+| Osprey | 7.0 | 12 | 12 | 1.50 | 3.3 | 3.3 |  |
+| Red kite | 6.5 | 9.5 | 9.5 | 1.40 | 2.80 | 2.90 |  |
+| Bateleur | 7.0 | 14 | 14 | 1.13 | 3.0 | 3.0 |  |
+| African fish eagle | 7.0 | 12 | 12 | 1.06 | 2.83 | 2.60 |  |
+| Griffon vulture | 7.0 | 11 | 11 | 0.87 | 2.36 | 2.40 |  |
+| Eleonora's falcon | 10 | 12 | 12 | 2.80 | 5.0 | 4.8 |  |
+| Red-tailed hawk | 6.0 | 11 | 11 | 1.79 | 3.5 | 3.5 |  |
+| Snowy owl | 6.0 | 10 | 10 | 1.35 | 2.96 | 3.0 |  |
+| Gyrfalcon | 10 | 12 | 12 | 2.50 | 4.5 | 4.8 |  |
+| Long-tailed jaeger | 9.0 | 12 | 13 | 2.34 | 4.0 | 3.8 |  |
+| Steller's sea eagle | 7.0 | 12 | 12 | 0.99 | 2.64 | 2.60 |  |
+| Golden eagle | 7.0 | 13 | 13 | 1.04 | 2.76 | 2.80 |  |
+| Bearded vulture | 7.0 | 12 | 12 | 0.85 | 2.31 | 2.30 |  |
+| Brahminy kite | 6.5 | 10 | 10 | 1.61 | 3.2 | 3.3 |  |
+| White-bellied sea eagle | 7.0 | 12 | 12 | 1.06 | 2.83 | 2.60 |  |
+| Swainson's hawk | 6.0 | 11 | 11 | 1.79 | 3.5 | 3.5 |  |
+
+**Whales (travelling at the surface)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Humpback whale | 1.70 | 1.70 | 1.80 |  |  |  |  |
+| Gray whale | 1.90 | 1.90 | 2.00 |  |  |  |  |
+| Bowhead whale | 1.20 | 1.20 | 1.30 |  |  |  |  |
+| Beluga | 1.50 | 1.50 | 1.50 |  |  |  |  |
+| Common minke whale | 2.20 | 2.20 | 2.20 |  |  |  |  |
+| Fin whale | 2.60 | 2.60 | 3.0 |  |  |  |  |
+| Narwhal | 1.50 | 1.50 | 1.40 |  |  |  |  |
+
+**Dolphins and porpoises (travelling)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bottlenose dolphin | 2.40 | 2.40 | 2.50 |  |  |  |  |
+| Harbour porpoise | 1.60 | 1.60 | 1.60 |  |  |  |  |
+| Spinner dolphin | 2.60 | 2.60 | 2.80 |  |  |  |  |
+| Pacific white-sided dolphin | 2.60 | 2.60 | 3.0 |  |  |  |  |
+| Irrawaddy dolphin | 1.30 | 1.30 | 1.30 |  |  |  |  |
+
+**Fish, seals and the whales of the deep (cruising; tail beats a second)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Yellowtail fusilier | 3.0 | 1.20 | 1.20 | 11 | 4.3 | 4.9 |  |
+| Blue-green chromis | 0.13 | 0.13 | 0.13 | 2.67 | 2.67 |  |  |
+| Sea goldie | 0.16 | 0.16 | 0.16 | 2.67 | 2.67 |  |  |
+| Blue tang | 1.60 | 0.70 | 0.70 | 11 | 4.7 | 4.0 |  |
+| Yellow tang | 1.40 | 0.50 | 0.50 | 13 | 4.6 | 4.0 |  |
+| Moorish idol | 1.20 | 0.50 | 0.50 | 10 | 4.2 | 3.6 |  |
+| Schooling bannerfish | 1.50 | 0.45 | 0.45 | 14 | 4.2 | 3.6 |  |
+| Threadfin butterflyfish | 0.32 | 0.32 | 0.32 | 2.67 | 2.67 |  |  |
+| Bigeye trevally | 3.5 | 1.20 | 1.20 | 6.3 | 2.14 | 2.45 |  |
+| Blackfin barracuda | 1.80 | 1.00 | 1.00 | 2.25 | 1.25 | 1.43 |  |
+| Spotted parrotfish | 1.20 | 0.70 | 0.70 | 4.0 | 2.31 | 1.82 |  |
+| Longfin batfish | 1.20 | 0.50 | 0.50 | 4.0 | 1.67 | 1.43 |  |
+| Humphead wrasse | 1.20 | 0.80 | 0.80 | 1.68 | 1.12 | 0.88 |  |
+| Blacktip reef shark | 2.60 | 0.90 | 0.90 | 2.17 | 0.75 | 0.86 |  |
+| Garibaldi | 0.28 | 0.28 | 0.28 | 1.56 | 1.56 |  |  |
+| Blacksmith | 1.20 | 0.50 | 0.50 | 8.0 | 3.3 | 2.86 |  |
+| Señorita | 1.50 | 0.50 | 0.50 | 14 | 4.5 | 3.6 |  |
+| Kelp bass | 0.32 | 0.32 | 0.32 | 0.80 | 0.80 |  |  |
+| California sheephead | 1.00 | 0.60 | 0.60 | 3.0 | 1.82 | 1.43 |  |
+| Leopard shark | 1.60 | 0.60 | 0.60 | 1.43 | 0.54 | 0.61 |  |
+| Pacific sardine | 3.0 | 0.80 | 0.80 | 19 | 5.0 | 5.7 |  |
+| Giant sea bass | 0.80 | 0.50 | 0.50 | 0.56 | 0.35 | 0.40 |  |
+| Harbor seal | 3.0 | 1.40 | 1.40 | 2.08 | 0.97 |  |  |
+| California sea lion | 4.0 | 2.50 | 2.50 | 1.90 | 1.19 |  |  |
+| Opaleye | 1.00 | 0.50 | 0.50 | 3.6 | 1.79 | 2.04 |  |
+| Halfmoon | 1.30 | 0.60 | 0.60 | 5.4 | 2.50 | 2.86 |  |
+| Pacific jack mackerel | 2.50 | 1.00 | 1.00 | 6.3 | 2.50 | 2.86 |  |
+| Sperm whale | 2.00 | 1.40 | 1.40 | 0.13 | 0.09 |  |  |
+| Fin whale | 2.60 | 2.60 | 3.0 | 0.14 | 0.14 |  |  |
+| Blue shark | 2.20 | 0.70 | 0.70 | 0.98 | 0.31 | 0.36 |  |
+| Whale shark | 1.60 | 0.90 | 0.90 | 0.16 | 0.20 | 0.22 |  |
+| Atlantic bluefin tuna | 6.0 | 2.20 | 2.20 | 2.73 | 1.43 | 1.43 |  |
+| Blue jack mackerel | 2.50 | 0.90 | 0.90 | 10 | 3.8 | 4.3 |  |
+| Common dolphin | 5.0 | 3.5 | 3.5 | 2.27 | 1.59 |  |  |
+| Ocean sunfish | 0.80 | 0.50 | 0.50 | 0.89 | 0.56 |  |  |
+| Yellowmouth barracuda | 1.80 | 1.00 | 1.00 | 2.81 | 1.56 | 1.79 |  |
+| Greater amberjack | 3.0 | 1.20 | 1.20 | 3.4 | 1.36 | 1.56 |  |
+| Dusky grouper | 0.24 | 0.24 | 0.24 | 0.33 | 0.33 |  |  |
+
+**Turtles and rays (cruising; beats of the flippers or wings)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Green sea turtle | 0.55 | 0.55 | 0.60 | 0.31 | 0.31 | 0.35 |  |
+| Reef manta ray | 0.90 | 0.90 | 1.00 | 0.20 | 0.20 | 0.25 |  |
+| Spotted eagle ray | 0.85 | 0.85 | 0.90 | 0.47 | 0.47 | 0.50 |  |
+| Bat ray | 0.70 | 0.70 | 0.70 | 0.65 | 0.65 | 0.60 |  |
+| Sicklefin devil ray | 0.90 | 0.90 | 1.10 | 0.23 | 0.23 | 0.30 |  |
+| Loggerhead sea turtle | 0.55 | 0.55 | 0.50 | 0.33 | 0.33 | 0.35 |  |
+
+**Jellyfish (pulses a second)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Moon jellyfish |  |  |  | 0.31 | 0.40 | 0.40 |  |
+| Pacific sea nettle |  |  |  | 0.38 | 0.38 | 0.35 |  |
+| Mauve stinger |  |  |  | 0.48 | 0.83 | 0.90 |  |
+
+**Crocodile (afloat)**
+
+| Kind | Pace was | now | true | Beat was | now | true | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Nile crocodile | 0.35 | 0.35 | 0.30 |  |  |  |  |
+
+245 kinds; under three quarters of the true figure with no reason: 0
+
+**Measured, before → after.** "Before" is the code before this step (commit e96c9ce), run beside the new one.
+
+*Flicker* (the `check` skill's count: pixels of 1,228,800 that go up and then down, or down and then up, by 4/255 or more within three frames; eye still; the mean of 24 takes and its
+standard error). Rows of animals on the tundra of seed 7, fair sky:
+
+| View | Before | After |
+| --- | --- | --- |
+| 16 large birds beating on the spot, from the side at 30 m | 120 ±4 | 262 ±22 |
+| the same from below at 10 m | 359 ±16 | 442 ±45 |
+| the same at 120 m | 39 | 72 ±8 |
+| 10 small birds beating on the spot, 30 m (their beat unchanged) | 43 | 45 and 57 ±3 (two sittings) |
+| the same from below | 57 | 56 and 53 ±2 |
+| 10 four-legged animals walking past at 30 m | 2186 ±36, at 0.45 to 1.08 m/s | 3838 ±35, at 0.97 to 1.52 m/s |
+| 4 of them at 10 m | 7620 | 15692 ±138 |
+| 10 four-legged animals grazing at 30 m | 165 ±14 | 132 ±12 |
+| 10 waders walking at 20 m | 217 ±4 | 534 ±12 |
+
+The world as it opens, the same place of the eye before and after, still / moved 1 cm a frame / turned:
+
+| World | Before | After |
+| --- | --- | --- |
+| 8 prairie (bison, geese) | 1149 / 3172 / 11706 | 630 / 2548 / 11105 |
+| 11 oak coast (swans, geese, starlings) | 176 / 2866 / 7756 | 295 / 2485 / 7164 |
+| 30 savanna delta (elephants, antelopes) | 148 / 2361 / 7917 | 210 / 2666 / 8392 |
+| 36 tundra coast (eiders, geese) | 136 / 180 / 818 | 289 / 364 / 991 |
+| 113 the river crossing | 501 / 2153 / 8005 | 710 / 1952 / 7498 |
+
+At a flock or a school in its world, eye still: starlings from 45 m (world 11) 408 ±82 → 510 ±74; greylag geese 1289 ±4 → 1112 ±67; on the reef of world 14 schooling bannerfish
+4960 ±201 → 4648 ±171, yellow tang 3755 ±33 → 3809 ±30, blackfin barracuda 8353 ±322 → 8406 ±312.
+
+*The animals themselves* (in the pane, 100 to 150 s each, 30 frames a second). Four-legged: a planted foot slides 0.000 m at a walk, a trot and a gallop; they gain speed at up to
+1.02 m/s² (was under 0.5), its change from frame to frame under 0.18; they turn at up to 0.80 rad/s. Waders: no slide; 0.63 m/s²; 0.8 rad/s; the head moves at up to 3.9 a second in a
+heron's strike. Birds on the water: up to 0.68 m/s, 0.42 m/s², 0.61 rad/s. Birds in the air of world 11: greylags 15 to 20 m/s, cormorants 13 to 17, gannets 13 to 17, a red kite 9.5,
+starlings 3.5 to 8.5; no position that is not a number. The gaits were looked at in pictures (walk, trot, gallop; the waders' necks), not judged in motion.
+
+*The eye.* Closer looks, `tools/closer.mjs`, 900 s in each of nine worlds (8, 30, 113, 11, 36, 34, 14, 5, 48), the worst of each:
+
+| | Before | After the paces, before the eye was mended | After | At most |
+| --- | --- | --- | --- | --- |
+| Pan | 1.72 °/s | 4.37 | 1.89 | 2 |
+| Tilt | 1.28 °/s | 2.14 | 1.05 | 2 |
+| Turn times the lens | 5.51 °/s | 7.91 | 5.96 | 8 |
+| Change of the pan | 0.35 °/s² | 0.88 | 1.18 | 3 |
+| The lens | | | 0.16 a second | 0.25 |
+
+2 to 7 looks in 900 s. A click on a name, `tools/visits.mjs`, 20 worlds (1, 2, 3, 5, 8, 11, 12, 13, 14, 17, 20, 22, 23, 29, 30, 34, 36, 48, 113, 118), 491 names: the eye on its way there
+and back stays within its limits in every world (speed 7.8 of 8, acceleration 3.3 of 6, turn 7.1 of 8, turn times the lens 7.5 of 8; before 7.8, 3.5, 7.1, 7.4). Names that are no link:
+9 before (Franklin's gull in 8, cattle egret and quelea in 113, brant in 36, barn swallow in 34 and 118, lesser flamingo and quelea in 23, parakeet in 29), 12 after: brant and
+the swallow of 118 gained one; long-tailed jaeger (1), Franklin's gull and Swainson's hawk (2), brown-headed gull (29) and northern lapwing (22) lost theirs. All are birds in the air.
+
+*The world.* The same seed gives the same world twice (300 seeds). Against before: land, light of the season, species, herds and where they stand are the same in all 300; the place
+where the eye begins differs in 40 (6, 10, 34, 38, 41, 45, 51, 66, 75, 76, 84, 99, 103, 128, 141, 149, 151, 152, 153, 154, 190, 197, 203, 205, 207, 208, 209, 226, 238, 240, 250, 252,
+256, 263, 276, 277, 278, 281, 284, 290), because a flock or a school it begins at is elsewhere at that moment; in nine of them the sun stands elsewhere with it. Of the README's
+pictures only world 38 (the coral reef) is among them: it may need taking again.
+
+*Speed* (Firefox, own profile, `tools/bench.html?seeds=29,113,11,14&mp=2.07`, 2021x1025, NVIDIA, on mains, nothing else painting; frames back to back):
+
+| World | Before | After |
+| --- | --- | --- |
+| 29 mangrove | 10.0 ms | 10.1, 10.0 |
+| 113 the river crossing | 9.8 | 9.5, 9.6 |
+| 11 oak coast | 12.4 | 12.7, 12.2 |
+| 14 coral reef | 5.4, 5.6, 5.6 | 6.2, 6.1 |
+
+The land is where it was. The reef costs 0.6 ms more, and I did not find why: it paints as many strokes of animals as before (1400 to 1540 in the first 40 s, both); the schools
+cruise now and stay near the eye longer, so their strokes are larger, which is my guess and not measured. The sweep's bound is half a millisecond in the heaviest world a step touches
+(the oak coast here: kept); on the reef it is over by a tenth, at 6 of the 25 ms a frame may take. (Two runs at the start of the step had the pane painting beside them and do not count.)
+
+*Not checked*: the black light and the picture scan (no paint was changed, only motion); the README's pictures were not taken again; nothing was judged in motion by a person.
+
+**Not met.** "The flicker by the `check` skill is no more than before": it is more wherever animals walk or large birds beat in the view (the first table: 2186 → 3838 for a walking
+herd, 120 → 262 for beating wings; four of the five opening views with the eye still). The count cannot tell flicker from paint that moves, and takes each in proportion to its speed:
+a walking herd gave some 2900 pixels for each metre a second before and after, and where nothing was made faster the count did not rise beyond what two sittings differ by (small birds, grazing animals; the reef's
+schools, which are slower now). I know no way to meet the clause as worded but to slow the animals again. What I would put in its place: "for each metre a second, and each beat a
+second, the count is no more than before; views without animals are unchanged." By that wording the step is done.
+
+**Weak.**
+
+- The four-legged animals step 30 to 45% more often than the real ones where they are small (a fox, a hare, a gazelle): the stride is 0.9 of the height at every size. A heron, a crane
+  and a stork step 15 to 30% more often than they do: their stride is bound by the reach of the leg as it is drawn. Both are forms, for steps 27 and 28.
+- Twelve names of 491 are no link, three more than before. A fast bird leaves the eye few places to wait at: Franklin's gull and the flamingo get their link at the second or third
+  search (half a minute to a minute later), the jaeger never did in what I ran.
+- The gyrfalcon and the jaeger circle at 12 m/s and the lapwing flies at 11, a little under what they travel at (15, 13, 12), so that the eye can show them: slowed for the eye, within three quarters.
+- A large bird beats four to five times a second now: at 30 frames a second that is six to seven pictures a beat. It reads as a beat in the pane; near and from below it is the
+  busiest thing in the picture.
+- Small birds beat three times a second where the real one beats ten, and wheel at 6 m/s where it flies 11; small waders walk at a third of their pace: left, by the owner's word.
+- How long a whale, a loon or a duck stays under is far shorter than true, and was not touched: a dive of ten minutes is not something to watch.
+- Most true figures are from memory or reckoned from size, not looked up one by one.
+
+**To look for.** Geese and pelicans flying over: does the beat look like the bird, or hurried? A herd that walks (bison in world 8, elephants in 30): the legs are twice as busy. A crane's
+and a heron's head as it walks, and the heron's strike. Schools on the reef (world 14): they cruise now; do they look alive or sluggish? A closer look at a herd that walks off: the
+eye lets it go. Ducks and eiders that dive and come up.
+
 ## 26. The eye finds its own look the way a click does
 
 This ends steps 8, 18 and 21. When the eye looks closer by itself it only turns its head to what can be seen from the loop, and finds a heron behind reeds or a gazelle in tall grass. A click (`visit.js`) finds a place
@@ -514,9 +946,20 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | Looking at a dolphin or a whale | Shown for seconds, then empty water; nothing of it shows under the surface | 21 (15) | `whales.js`, `visit.js` |
 | Small birds that wheel (swallow, quelea, dove, parakeet, snow bunting) | Cannot be followed calmly: their names are mostly no link, or they show for four seconds | 21 | `visit.js` (`birds`) |
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
+| Small four-legged animals walking (fox, hare, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height at every size | 25 | `beasts.js` (`strideOf`) |
+| Heron, crane, stork walking | Step 15 to 30% more often than they do: the stride is bound by the reach of the leg as it is drawn | 25 | `waders.js` |
+| Fast birds in the air, clicked (jaeger, Franklin's gull, flamingo, lapwing) | No link, or one only at the second search: at 11 to 14 m/s the eye finds few places where they pass slowly enough | 25 | `visit.js` (`birds`) |
 
 ## Later, perhaps
 
+- (→ 28) Starlings as one cloud that changes its shape as it wheels: built in step 25 (commit ff93108, `place` in `fliers.js`) for the 11 m/s they fly, and taken out with that speed
+  (1bc9ae7). At the 6 m/s they wheel at it would be a form of its own, to be looked at and measured as one.
+- (→ 26) A small bird at the pace it really flies, and a link for every fast bird: the eye would have to wait where the bird comes straight at it, or be allowed a shorter look than four
+  seconds (`SPAN` in `visit.js`). Step 25 left starlings, swallows and queleas at 6 m/s for this, and twelve names of 491 without a link.
+- (→ 35) How long a whale, a loon or a diving duck stays under, as it really does (step 25 left the times: they are far shorter than true).
+- (→ 36) The true paces and beats in `tools/paces.mjs` are mostly from memory or reckoned from size: look them up kind by kind, and correct the code where one is off.
+- (→ 36) The flicker count of the `check` skill takes paint that moves for flicker (step 25): a count that leaves out what moves with an animal would say more.
+- (→ 36) The reef of world 14 costs 0.6 ms more a frame since the fish cruise (step 25: 5.5 → 6.1 ms), with as many strokes: find where it goes.
 - (→ 36) A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
 - (→ 26) A closer look by itself (`closer` in `main.js`) could go by the same finding as a click: leave the loop a little for a herd, instead of only turning to what can be seen from it (step 21).
 
