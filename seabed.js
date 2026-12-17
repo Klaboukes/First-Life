@@ -7,6 +7,7 @@
 // drifts, 1 the fine touches, only where the lens comes near.
 import {TAU,lerp,clamp,mul,mix3,mkRng} from './world.js';
 import {W,SURF,lit,SUN,SUNH,norm,GLINT} from './paint.js';
+import {leafage} from './brush.js';
 
 /* the brush that flora.js lends: PS(rank, a, middle, b, width, colour, colour 2, shape, dry, sway of a, of b, light through, glow, n: the way the
    surface faces that it lies on, none: it faces the eye, how far it covers). R: the dice of this plant */
@@ -305,7 +306,10 @@ const qd=(a,b)=>a+(b-a)*D();
 /* SEA GRASS: shoots of a few straps each, that all lean the way the swell goes: the sickles of turtle grass with their old, pale ends, the long tapes of Enhalus that hang over
    at the top, the fine combed tufts of surfgrass */
 function seagrass(x,y,z,hh,col,n,B,hAt){const cx=Math.cos(CUR),cz=Math.sin(CUR),up=norm([SUNH[0]*.3,.9,SUNH[2]*.3]);
- if(!LV&&T()<.5){/* the depth of the meadow, dark between the blades */const c=L(mix3(dark(col,.7),W.ground.sand,.3),up,y+hh*.3,.72);const g=T()*TAU,u=Math.cos(g),v=Math.sin(g);Z(.1+.4*T(),[x-u,hAt(x-u,z-v)+.06,z-v],[x,y+.08,z],[x+u,hAt(x+u,z+v)+.06,z+v],1.6,c,light(c),4,0,0,0,.1,0,n,.4,.9)}
+ if(!LV){/* the turf the shoots stand in, as on land (herbs.js): two low upright marks of leafage, one at the foot and one toward the next tuft, flecks near by and whole from some way off, so that
+   mark behind mark the meadow closes and no sand shows between the shoots. Upright, so that none is seen end-on; they stay the longest */
+  const tf=(rk,mx,mz,th,wd,k)=>{const yy=hAt(mx,mz)+th*.3,c=L(vary(mix3(col,W.ground.sand,.28),.12),up,yy,k);Z(rk,[mx,yy-th*.5,mz],[mx+q(-.1,.1),yy,mz+q(-.1,.1)],[mx,yy+th*.5,mz],wd,mul(c,.93),c,leafage(2,wd,.03+hh*.04),.3,0,th*.2,.2,0,null,.25,1)};
+  const th=clamp(hh*1.1,.4,.9),g=T()*TAU,o=q(.6,1);tf(.1*T(),x,z,th,(1.3+th*.6)*q(.8,1.2),q(.98,1.08));tf(.1+.1*T(),x+Math.cos(g)*o,z+Math.sin(g)*o,th*.9,(1.1+th*.6)*q(.8,1.2),q(1,1.12))}
  for(let i=0;i<B.shoots;i++){const sx=x+qd(-1,1),sz=z+qd(-1,1),sy=hAt(sx,sz)-.03,sh=hh*qd(.65,1.1),sa=D()*TAU,nl=LV?2:B.leaf;
   for(let k=0;k<nl;k++){const a=sa+k*2.4+q(-.3,.3),l=sh*q(.75,1.08),ln=l*B.lean*q(.35,1),fx=cx*ln+Math.cos(a)*l*B.fan*.5,fz=cz*ln+Math.sin(a)*l*B.fan*.5,hy=Math.sqrt(Math.max(.1,1-Math.min(.85,(fx*fx+fz*fz)/(l*l))));
    const t=[sx+fx,sy+l*hy*(B.tall?.9:1),sz+fz],m=[sx+fx*(B.tall?.2:.3),sy+l*hy*(B.tall?.66:.6),sz+fz*(B.tall?.2:.3)],c=L(vary(col,.3),up,y+l*.6,q(.82,1.2));
