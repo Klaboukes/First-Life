@@ -22,7 +22,7 @@ const along=(a,m,b,t)=>{const s=1-t,o=[0,0,0];for(let i=0;i<3;i++)o[i]=a[i]*s*s+
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
 /* ranks: a touch of rank r is whole while more than r+.06 of the strokes are kept and gone at r (keep: 1 near by, .25 at 70 units, RANKL in paint.js).
    FINE shows from within some 10 units as the lens has it and is gone at 17; LEAF is gone at some 38; BODY stays the longest */
-const FINE=.935,LEAF=.62,BODY=.3,NEARGO=.025,FARIN=.22,TURF=.12;
+const FINE=.935,LEAF=.62,BODY=.3,NEARGO=.025,FARIN=.22,TURF=.12,TURFIN=.055;
 
 /* GRASSES. turf: blades spread over the ground (else they fan out of one foot: a tussock); n, fine: blades at level 0 and the finer ones at level 1; wide: how broad a blade; fan: how far it leans out;
    stiff: 1 straight, 0 arching over; head: what it carries: airy (an open cloud of tiny spikelets), plume (a soft narrow one), brush (a bristly spike), fingers (spikes
@@ -188,9 +188,9 @@ export function grass(ps,lv,seed,d,x,z,hh,al,n,sv,at,rip){PS=ps;LV=lv;SV=sv;D=mk
   const dx=Math.cos(a),dz=Math.sin(a),st=lerp(.2,.45,B.stiff);
   S(rk,[bx,by,bz],[bx+dx*ln*st,by+bh*lerp(.72,.56,B.stiff),bz+dz*ln*st],[bx+dx*ln,by+bh*lerp(.86,1,B.stiff),bz+dz*ln],w*(.75+.5*T()),c,c2,1,.45,0,bh*.3,.35,0,1.7)};
  if(!lv){/* the turf the tuft stands in: two low marks of leafage that face the eye, one at its foot and a smaller one toward the next tuft, each as broad as the step between tufts and as high as the grass
-   is thick, pointed above and below. Near by they are flecks the size of a blade, loose along the top, where the blades stand out; from some ten metres they are whole and soft, and mark behind
+   is thick, pointed above and below. They come in between some 14 and 21 units (TURFIN), where the short grass of sward.js goes; from there they are whole and soft, and mark behind
    mark the meadow closes. They stay the longest of the tuft (TURF). Upright, so that none is ever seen end-on: a sliver of a mark flickers through the lens */
-  const turf=(rk,mx,mz,th,wd,k,lt)=>{const y=at(mx,mz)+th*.3,dk=[c[0]*k,c[1]*k,c[2]*k];S(rk,[mx,y-th*.5,mz],[mx+q(-.1,.1),y,mz+q(-.1,.1)],[mx,y+th*.5,mz],wd,dk,lt,leafage(2,wd,.03+hh*.04),.3,0,0,.2,0,.25)};
+  const turf=(rk,mx,mz,th,wd,k,lt)=>{const y=at(mx,mz)+th*.3,dk=[c[0]*k,c[1]*k,c[2]*k];S(rk,[mx,y-th*.5,mz],[mx+q(-.1,.1),y,mz+q(-.1,.1)],[mx,y+th*.5,mz],wd,dk,lt,leafage(2,wd,.03+hh*.04),.3,0,0,.2,0,.25,TURFIN)};
   {const th=Math.min(1,Math.max(.55,hh*1.3))*B.body;turf(TURF*T(),x,z,th,(1.4+th*.65)*q(.8,1.2),q(.82,.92),[c[0]*1.06,c[1]*1.06,c[2]*1.02])}
   {const aa=T()*TAU,o=q(.55,.95),th=Math.min(.9,Math.max(.5,hh*1.1))*B.body;turf(TURF+TURF*T(),x+Math.cos(aa)*o,z+Math.sin(aa)*o,th,(1.15+th*.65)*q(.8,1.2),q(.84,.96),c)}
   for(let k=0;k<B.n;k++)blade(T()*.62,(.035+hh*.055)*B.wide,k%2?c2:c,k%2?[c2[0]*1.12,c2[1]*1.12,c2[2]*1.1]:c2,k);

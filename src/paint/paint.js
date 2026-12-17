@@ -396,8 +396,12 @@ const frustum=new THREE.Frustum(),pm=new THREE.Matrix4(),sph=new THREE.Sphere();
    RANKD is for the trees. Through a long lens it shows further off, as far as a herd may be looked at (LOWLOD): it comes in there as slowly as the
    lens draws in. A tile is painted a piece at a time (WORKLOW ms a frame), so that a rich one never holds up a frame */
 export const RANKL=new THREE.Vector4(5,70,.25,2.6),LOWLOD=new THREE.Vector2(LOWREACH*.6,LOWREACH*.95);
-const NEARLOW=17,WORKLOW=4,FULL=Math.tan(25*Math.PI/180)/Math.tan(26*Math.PI/180);let lowFar=LOWREACH;
-const tile=(cx,cz,half,k)=>({cx,cz,half,k,lo:0,hi:-1e9,d:1e9,o:null,work:null,sub:k?[]:[-1,0,1].flatMap(b=>[-1,0,1].map(a=>tile(cx+a*half*2/3,cz+b*half*2/3,half/3,1)))});
+/* is a tile of fine touches (k: its level) near enough to be painted, at d through the lens zf. Level 2 is the ground close to the eye (sward.js; not under water): it shows to 30, and through a long lens no further than its REACH */
+const nearBy=(k,d,zf,far=1)=>k<2?d*zf<NEARLOW*far:!UNDER&&d*zf<NEARBED*far&&d<lowFar*.7*far;
+/* the ground close to the eye is painted before it comes into the picture: what lies beside the picture too, as far as some 75 degrees from where the eye looks, or the grass would be seen to grow along its edge as the head turns */
+const beside=t=>{const x=t.cx-cam.x,z=t.cz-cam.z;return x*cF[0]+z*cF[2]>.26*Math.hypot(x,z)-t.half*1.5};
+const NEARLOW=17,NEARBED=31,WORKLOW=4,FULL=Math.tan(25*Math.PI/180)/Math.tan(26*Math.PI/180);let lowFar=LOWREACH;
+const tile=(cx,cz,half,k)=>({cx,cz,half,k,lo:0,hi:-1e9,d:1e9,o:null,work:null,sub:k?[]:[1,2].flatMap(l=>[-1,0,1].flatMap(b=>[-1,0,1].map(a=>tile(cx+a*half*2/3,cz+b*half*2/3,half/3,l))))});
 /* k by k tiles to a region: 2 on land; 4 under water, where a meadow of sea grass has many strokes and most of them are soon too far to show */
 const tilesOf=(r,k)=>Array.from({length:k*k},(_,i)=>tile(r.cx+((i%k+.5)/k-.5)*RS,r.cz+(((i/k|0)+.5)/k-.5)*RS,RS/k/2,0));
 for(const r of reg)r.tiles=tilesOf(r,2);
@@ -412,7 +416,7 @@ function tileShape(t){t.lo=1e9;t.hi=-1e9;for(let j=0;j<=6;j++)for(let i=0;i<=6;i
 /* what is still to be painted of a tile, for the nearest of which is painted first: calls owe(tile, how soon) */
 function tileOwes(t,zf,owe){if(t.hi<-1e8)tileShape(t);if(t.hi<SEA-.4)return;const d=t.d=tileDist(t,true);
  if(!t.o){if(d<lowAll()*1.46||d<lowFar*1.46&&tileSeen(t))owe(t,d+15);return}
- if(d*zf<NEARLOW)for(const s of t.sub)if(!s.o&&(s.d=tileDist(s,true))*zf<NEARLOW&&tileSeen(s))owe(s,s.d-20)}
+ if(d*zf<NEARBED)for(const s of t.sub)if(!s.o&&nearBy(s.k,s.d=tileDist(s,true),zf)){if(tileSeen(s))owe(s,s.d-28+s.k*8);else if(s.k>1&&beside(s))owe(s,s.d+8)}}
 /* paint on it for a while; true when it is done */
 function paintTile(t,early){if(!t.work)t.work=hooks.herbs(t,t.k,early);const t1=performance.now()+WORKLOW;
  try{do{const g=t.work.next();if(g.done){t.o=g.value||{M:null};t.work=null;return true}}while(performance.now()<t1);return false}
@@ -423,10 +427,10 @@ function paintPlants(r,early){if(!r.work)r.work=hooks.plants(r,early);const t1=p
  catch(e){console.error(e);r.pl={Ms:[],parts:[],sm:null};r.work=null;return true}}
 /* a tile in this frame: how many of its strokes are drawn, the nearer tiles over the further ones */
 function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o,d=t.d=tileDist(t),dw=tileDist(t,true);if(!o)return;
- if(dw*zf>(t.k?NEARLOW*1.6:1e9)||dw>lowFar*1.75){dropTile(t);return}   /* by the whole tile, as when it was begun, or one with a few plants in its far corner would come and go */
+ if(t.k&&!nearBy(t.k,dw,zf,1.6)||dw>lowFar*1.75){dropTile(t);return}   /* by the whole tile, as when it was begun, or one with a few plants in its far corner would come and go */
  if(o.M){const M=o.M,rk=o.rk,kp=keepAt(d*zf,RANKL);v=v&&d<lowFar*1.5&&tileSeen(t);let lo=0,hi=rk.length;while(lo<hi){const m=(lo+hi)>>1;if(rk[m]<kp)lo=m+1;else hi=m}
   M.visible=v&&lo>0;M.geometry.instanceCount=lo;M.coarse(d*zf<(t.k?8:16)?0:1);M.renderOrder=order}
- for(const s of t.sub)showTile(s,v,zf,order+1e-4)}
+ for(const s of t.sub)showTile(s,v,zf,order+(s.k>1?-1e-4:1e-4))}   /* the ground under what stands on it */
 
 /* a new world on the easel: the light, the land, the sky; the rest is painted region by region in the frames that follow */
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;

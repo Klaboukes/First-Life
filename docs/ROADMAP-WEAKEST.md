@@ -50,7 +50,7 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 | Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
 | Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |
 | Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |
-| Grass, near and far | Step 31 gave each tuft two low marks of leafage (turf): the meadow closes from some 6 m. Nearer than 4 m the ground between is still bare paint and the marks are soft blocks; in the shade of a wood the turf is as light as in the sun | 17, 31 | `herbs.js` |
+| Grass, near and far | Since step 53 the ground closes near the eye too (`sward.js`). Weak: in snow the turf from some 15 units on lies as brown ellipses on the white; in the shade of a wood turf and short grass are nearly as light as in the sun (→ 54); from very low the sprays are all one height | 17, 31, 53 | `herbs.js`, `sward.js` |
 | Lupine, fireweed | Florets are round dots | 17 | `herbs.js` |
 | Heads of grass and heather's sprays in a red light, seen against the sun | Glow orange or pink: not the light's tint in `thru` (measured 2026-12-17: 5 levels of 255 at the most), but the stroke's lit colour, the same from every side, so the eye sees a lit side where there is shade | 17 | `herbs.js`, `brush.js` |
 | Fields of flowers | Since step 31 the ground keeps its green (a tenth of the flowers' colour, a fifth under cushions): to look at is whether a field still reads as a field from far off, past where its flowers are painted | 17, 31 | `paint.js` (`FIELDS`) |

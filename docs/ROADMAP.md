@@ -41,7 +41,6 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 50 | Bats leaving a cave at dusk | to do | |
 | 51 | Fireflies in a forest at night | to do | |
 | | **Closer to the land** | | |
-| 53 | The ground close to the eye | to do | 52 |
 | 54 | Light and shade on what grows | to do | |
 | 55 | Fuller woods in the middle distance | to do | |
 | 56 | Animals that stand large | to do | |
@@ -61,7 +60,7 @@ About 4 ms always stay spare, so that no single frame jolts. It is not one sum f
 
 | What | Step | Open land | Closed forest, palm shores |
 | --- | --- | --- | --- |
-| The ground close to the eye | 53 | 6 to 7 ms | none |
+| The ground close to the eye | 53, built: 0 to 3.7 ms of the 6 to 7 | 0 to 3.7 ms | 0.3 ms |
 | Light and shade on what grows | 54 | 2 ms | 2 ms |
 | Fuller woods in the middle distance | 55 | what is left | 3 ms |
 | Animals that stand large | 56 | 1 ms | within the rest |
@@ -89,13 +88,6 @@ Moose and giraffes reach up into shrubs and trees instead of grazing; the Arctic
 kelp; a flamingo rests on one leg. And two faults in what lives where: lakes that would be ice in winter lie open, and the coral island mixes birds of the Caribbean and the Pacific.
 
 Done when: each of these is seen in a named world, and no herd is put on top of another of its kind; the hunters keep the distances of step 10.
-
-## 53. The ground close to the eye
-
-From low over the land the ground between the tufts is bare paint and the turf soft blocks (step 31 left it so). A finer level of blades, litter, pebbles and flower heads, painted only near
-the eye. 6 to 7 ms on open land. First on one meadow and one open wood.
-
-Done when: the low openings of a prairie, a savanna, a tundra and a meadow show no bare blocks of paint near by; nothing pops as the eye comes down; the owner finds it good; the flicker from low down is counted; the frame stays within the budget.
 
 ## 54. Light and shade on what grows
 

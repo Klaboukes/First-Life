@@ -56,6 +56,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 44 | The river crossing | dropped (the owner, 2026-12-17; the code is at tag `river-crossing-2026-12-17`, the record below) | |
 | 45 | Salmon up a waterfall, and the bears that fish | dropped (the owner, 2026-12-17, with the crossing) | |
 | 52 | High and low: the eye comes down over open land | done | |
+| 53 | The ground close to the eye | done | 52 |
 
 ## 1. Animals at their true size
 
@@ -2197,3 +2198,29 @@ Measured: over 300 seeds 159 of 244 land worlds have such stretches and 78 open 
 106 5.4 and 5.7, savanna 23 8.0 and 8.1.
 
 Weak: a closer look can cut a low stretch short; the ground near by is bare paint between the tufts (53). Flicker from low down was not counted.
+
+## 53. The ground close to the eye
+
+From low over the land the ground between the tufts is bare paint and the turf soft blocks (step 31 left it so). A finer level of blades, litter, pebbles and flower heads, painted only near
+the eye. 6 to 7 ms on open land. First on one meadow and one open wood.
+
+Done when: the low openings of a prairie, a savanna, a tundra and a meadow show no bare blocks of paint near by; nothing pops as the eye comes down; the owner finds it good; the flicker from low down is counted; the frame stays within the budget.
+
+Built on 2026-12-17: `done`.
+
+`sward.js`, level 2 of the low growth, in tiles of 10 units as the fine touches have (`paint.js`, `nearBy`, `NEARBED`): sprays of short grass that lean one way in patches, thick and dark or short and light; under trees old leaves (in autumn in the
+colours of the trees there) and twigs; pebbles and dry stalks where little grows; stubble in snow; single heads of the flowers that have their field there (`stand` in `flora.js`, the same sum as for the clumps). It shows to 30 units, each mark to a
+distance of its own. The soft turf of step 31 now comes in from 14 to 21 units (`TURFIN` in `herbs.js`), where the short grass goes. Not under water.
+
+Measured, old and new. **Frame**, Firefox, `still=1&mp=2.07`, one world to a window, on mains, one run each: alpine 17 low 9.9 and 12.7 ms, savanna 127 low 8.9 and 12.6, prairie 8 low 7.6 and 8.3, prairie 106 low 6.7 and 6.7, mangrove 29 9.9 and 10.2.
+**Flicker** from the low opening, of 1.23 million pixels (moved / turned / still): alpine 17 4064 / 4155 / 160 and 20595 / 9765 / 162; tundra 102 11226 / 10213 / 290 and 27719 / 13525 / 320; savanna 127 15457 / 14874 / 3216 and 22547 / 16751 / 3882;
+prairie 100 5272 / 3642 / 360 and 13661 / 5471 / 366. So with the eye still nothing is added to speak of; moved by a centimetre a frame it counts two to five times as much: fine paint that slides by, which the count cannot tell from flicker. The first version
+had 29604 / 14359 in 17: tones closer together, broader touches, less dry, and the thin blades only within some 20 units took a third off. **Nothing pops**: over 112 s of the loop in 17, coming down, and 63 s in 30, 125 pieces were painted, none of them in the
+picture nearer than 27 units (6 of 51 before it was painted beside the picture too: `beside`); the longest frame 19 ms in the pane; 42 MB at the most seen. Picture scan, 80 views in three worlds: nothing below 0, 2.4 the most; black light, 44 views: 0. 40 seeds
+give the same worlds, beginnings and low plants.
+
+Looked at: low openings of prairie 100, tundra 102 and alpine 17; before the tones were drawn closer together also savanna 127, prairie 106 (snow), desert 101 (night) and 50, an open wood in 54 (autumn). Not measured: a palm shore, a phone, the closer looks over a whole loop.
+
+Weak: in snow the turf from 15 units on lies as brown ellipses on the white; under trees the short grass is hardly darker than in the sun (54).
+
+To look for: the eye coming down in 17 or 127, and whether the grass that slides by is calm.
