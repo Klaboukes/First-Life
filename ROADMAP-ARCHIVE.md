@@ -40,6 +40,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 19 | An eye that goes where it is steered | done | |
 | 20 | More skies: weather, the height of the sun, night | done | |
 | 18 | The eye begins at the world's best place | look | |
+| 36 | Loose ends | look | |
 
 ## 1. Animals at their true size
 
@@ -1073,3 +1074,31 @@ does not count now), and on a coral island at the shore with its flamingos, whic
 24 of 300 seeds). The measure is kept as `tools/begins.mjs` (the one this record was made with was not kept; "nothing before it" is read there as: the middle of the group shows, or half of its animals do, since a shrub may stand on
 the very middle of a herd of sixteen). The first 35 worlds on land and 15 under water, twelve seconds after the opening: 48 of 50 from the loop (not 3 and 9), **50 of 50** now, 3 and 6 with them. Status `look`: the owner has not yet
 said whether ten beginnings in a row are good. To look for, besides the above: the coral islands 3, 6, 7, 9 and 27 as they open (the shore with its waders), and whether the way from there to the loop, after the first closer look, is calm.
+
+## 36. Loose ends
+
+A second click on a name goes to another of that kind. ~~The eye's loop and the kelp it goes through now and then.~~ `tools/bench.html` that never ends when its window is covered or when a world is asked for twice. The pine numbers in `nature.js` that nothing
+reads. ~~The last sixth of a tree's touches that never shows in full.~~ Drawing only what the nearest plant keeps (`CELLS`) for woods on land too, if it saves time.
+
+Done when: each is done, or struck out here with the reason.
+
+2026-12-17, a lean run while the owner was away: four done, two struck out.
+
+- **The pine numbers** (`lobes`, `deep`, `flat`, `lean` on nine pines in `nature.js`): gone. Nothing read them (`trees.js` has its own frames); 300 seeds give the same worlds as before.
+- **The bench and a world asked for twice** (`seeds=29,29`): each page now has an address of its own (`b=` in `tools/bench.html`), and the run ends: the mangrove twice gave 10.7 and 10.7 ms. **A covered window** was not mended in the bench: a profile
+  with occlusion tracking off goes on painting when covered, the sweep's benches all ran so, and the `check` skill says how. A minimised window still stops.
+- **A second click on a name** (`send`, `past` in `visit.js`): while the eye looks at one, a click on the same name takes it on to another: another group, another plant, or another animal of a herd that stands; a third click to a third.
+  A school, a flock or a pod that is the only one keeps the eye, which stays longer as before; so does a click while it is still on its way. It goes as a click on another name during a look does. The savanna 30 and the reef 14, every name clicked
+  twice: 45 of 47 went on (not the one cheetah group, not the one manta; a 48th, the sea goldie, did not come to its first look within that run's wait), none lost its link; speed 7.4, acceleration 1.7, turn 7.1 (times the lens 7.1), lens 0.20 a second at the most. `tools/visits.mjs` on both: all 48 names linked, none small, limits as before.
+- **Woods on land in pieces** (`CELLS` in `flora.js`, the fineness of a piece in `paint.js`): it does save time. A region the eye can come within 200 units of is cut in 4 by 4 pieces; each draws what its own nearest plant keeps, is left out when
+  it is not in the picture, and has its strokes whole, half or a quarter by its own distance (75 and 180 units, where a region had 85 and 190 from its middle: the same on average, more even). Firefox, `still=1`, `mp=2.07`, one world to a window, on mains,
+  one run each: the mangrove 29 **10.7 → 9.8 ms**, the savanna delta 30 **7.1 → 6.8**. In the mangrove's first picture 152 000 strokes drawn became 114 000, in 461 draws for 137. No seed changes. (With the sea floor's own distances, 12 and 45, it was 9.0 ms, by coarser strokes: not taken.)
+- ~~The last sixth of a tree's touches~~: struck out. Tried in one line of `brush.js` (the fade ends at 1 for ranks above .85: `min(a7.x+.15,1.)`): the mangrove 10.7 → 10.8 ms, and near crowns gain touches (a desert date on the savanna stood visibly fuller). Step 30's
+  crowns were made with those touches dry and have not been looked at yet: it waits for that, under "Later, perhaps".
+- ~~The eye's loop and the kelp~~: struck out for this run. It moves the loop, so what every seed gives, and needs the whole Eye measure over the worlds under water; no small form was found. It stays under "Later, perhaps".
+
+Weak, and not checked: the frame was measured with the eye held still at the beginning of two worlds, one run each; how the page keeps its pace while a world paints on with sixteen pieces to a region was not measured (each piece is sorted and made by itself,
+with a pause after every four, so a single step is smaller than it was). The picture scan, the black light and the flicker count were not run: no colour, shader or stroke changed. Which trees have their strokes whole or halved shifts a little (by a piece's own distance, not its region's).
+A second click was tried in node on two worlds, not on the page by hand.
+
+To look for: a wood at some 80 and 180 units while the eye moves (pieces go to coarser strokes one by one where a whole region did); a second and third click on a tree, a herd and a coral.

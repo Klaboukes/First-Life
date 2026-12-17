@@ -359,7 +359,7 @@ shared profile). The bench itself was left as it is (step 36). A window that is 
 looks by its own dice (step 26), the picture after 40 seconds is another each time, and with it the frame: in step 28 one version gave the mangrove 5.4 and 9.8 ms in two runs. Take the versions in turn, a few runs
 of each, and the old one again in the same hour. **One world to a window** (`seeds=29`, a fresh Firefox for each), or `&same=1`: the worlds after the first are opened in the same page, as the N key does
 (a `+` after the seed). Several pages one after the other in one window cannot be trusted: in step 28 the second and third came out 2 to 4 ms dearer in some runs, for the old code too. On 2026-12-17, still, one to a
-window: the mangrove 29 10.2 ms, the palm shore 168 9.8, the savanna delta 30 6.8, the same to 0.1 ms from run to run.
+window: the mangrove 29 10.2 ms, the palm shore 168 9.8, the savanna delta 30 6.8, the same to 0.1 ms from run to run. After step 36 (woods on land drawn in pieces, `CELLS` in `flora.js`): the mangrove 9.8 ms where it had 10.7 that hour, the savanna delta 6.8 for 7.1.
 
 `&at=330` with `still=1` (since step 32) moves the eye that many seconds along its loop first, without painting, and holds it there (a `>330` after the seed): the cost of a frame at another place than the beginning. On reef 14 the dearest
 place is at 330: 6.4 ms on 2026-12-17 before step 32, against 5.5 where the world begins.

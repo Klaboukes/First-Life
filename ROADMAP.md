@@ -24,7 +24,6 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 33 | The weakest skies | to do | |
 | 34 | Who is about at night, and in bad weather | to do | |
 | 35 | Animals that do what they really do | to do | 25 |
-| 36 | Loose ends | to do | |
 | | **Out into the world** | | |
 | 37 | It runs on a real phone | to do | |
 | 38 | Clips | to do | |
@@ -1060,13 +1059,6 @@ kelp; a flamingo rests on one leg. And two faults in what lives where: lakes tha
 
 Done when: each of these is seen in a named world, and no herd is put on top of another of its kind; the hunters keep the distances of step 10.
 
-## 36. Loose ends
-
-A second click on a name goes to another of that kind. The eye's loop and the kelp it goes through now and then. `tools/bench.html` that never ends when its window is covered or when a world is asked for twice. The pine numbers in `nature.js` that nothing
-reads. The last sixth of a tree's touches that never shows in full. Drawing only what the nearest plant keeps (`CELLS`) for woods on land too, if it saves time.
-
-Done when: each is done, or struck out here with the reason.
-
 ## Out into the world
 
 Asked for by the owner on 2026-12-15: to draw some public attention to the project, as open source. The link preview, the pictures in `README.md`, the licence (GPL-3.0) and the repository's description and
@@ -1261,7 +1253,6 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - (→ 36) A head of its own for the dog, the pig and the bear builds, and a stride of their own for the builds that still step too often (step 27 did both for the kinds it reworked: `HEAD`, `str`).
 - (→ 36) A cheetah's spots and a lynx's flecks by their size on the picture: they are painted at 20 px, where none can be seen (step 27).
 - (→ 35) A marmot at its burrow, a hare in its form, monkeys that groom and climb: step 27 gave them the sitting only.
-- (→ 36) `tools/bench.html` stops at a seed that is named twice in a row (the frame does not load again): step 27 lost a run to it.
 - (→ 36) `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
   do not have it. Find what the pages before leave behind, or make `same=1` the only way.
 - (→ 36) A frame makes some 2.5 to 3.3 MB of garbage (step 28, in node, by the heap's growth; not checked in a browser): if that holds there, it is what the collector's pauses come from.
@@ -1282,7 +1273,7 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - (→ 36) What a flat fish and a dolphin show from before: a face across, as the birds on the water have (step 29 left them a sliver and a dot).
 - (→ 35) A whale that breaches, a tail slap, a dolphin's bow wave: step 29 built the splash they would use (`splash` in `whales.js`).
 - (→ 36) `tools/sheet.js`: a view from above for a fish (the wrasse's hump from above was not looked at in step 29), and a pod near by in `tools/bench.html` (the frame with a splash and shapes in it was not measured).
-- (→ 36) A second click on a name takes the eye to another one of that kind (now it only stays longer), and a word on the page for what it is looking at (step 21).
+- A word on the page for what the eye is looking at (step 21; the second click that goes on to another of the kind is built, step 36).
 - (→ 34) **Who is about at night** (step 10's matter; found 2026-12-15, in step 20). A night has the day's animals now: vultures and storks circle on warm air that is not there, swifts hunt, herds graze.
   What it would take: the sky is drawn before the animals (its dice are its own, so it can be; only `before` and `behind` need the eye's start, which comes after them), a kind says in
   `nature.js` whether it is about by night, by day or both (`when` does it for seasons), `animals()` leaves out or lays down the day's kinds (the four-legged ones can rest: `beasts.js`),
@@ -1295,23 +1286,17 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 - The stars are placed by dice, not as they stand in the sky, and the moon's shape is not tied to where the sun went down: a waxing moon may stand anywhere (step 20).
 - A valley never has the sun set before or behind the eye: it opens toward its sun, which the land needs before the eye's loop is known (step 20).
 
-- (→ 36) The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not.
+- The eye's own loop still goes through a kelp now and then, and close past the crown of a tree alone (`eyeAt` reckons with woods, not with single plants); a steered eye does not. Struck from step 36: it moves the loop, so what every seed gives, and needs the whole Eye measure.
   `between` and `high` in `eye.js` could serve the loop too (found 2026-12-15, in step 19).
 - Flowers that close or turn: crocus and gentian shut in shade, sunflowers stand toward the morning. Seed heads after the flower (the plumes of prairie smoke,
   the down of a fireweed) in the next season (found 2026-12-15, in step 17).
-- (→ 36) The cut of a region in pieces (`CELLS` in `flora.js`), each drawing only what its own nearest plant keeps, is used under water only; the trees and shrubs of a wood near
-  the eye would draw fewer strokes with it too (found 2026-12-15, in step 23).
-- (→ 36) `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends (step 23 measured back to back, with a
-  fresh Firefox for each version: the second world in one window came out up to twice as dear).
+- `tools/bench.html` waits on the frames of the page: a window that another one covers gets none, and it never ends, unless Firefox runs in a profile with occlusion tracking off (the `check` skill; step 36 left the bench as it is). A minimised window still stops.
 - (→ 32) The kelp forest has some 7000 green anemones and the reef some 6000 carnation corals, of 12000 to 15000 plants (`solo: 0` and `small` in `nature.js`, so they stand all over):
   fewer of them would leave more to the large corals and the kelp (step 23; `nature.js` and `world.js` were left alone).
 - (→ 30) In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
   blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
-- (→ 36) Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows
-  in full (found 2026-12-15, in step 22).
-- (→ 36) A bench of one world twice (`seeds=168,168`) never ends: the frame's address does not change, so it does not load again (step 22).
+- Strokes ranked above .85 are partly dry even close by (the fade in `RANK` runs .15 past the rank): the last sixth of a tree's touches never shows in full. Step 36 tried it (`min(a7.x+.15,1.)` as the fade's end in `brush.js`): 0.1 ms in the mangrove, and near crowns stand visibly fuller: for after the owner has looked at step 30's crowns.
 - (→ 30) The snow on a spruce or fir is a scatter of white dots; snow lying along the boughs would read better (found 2026-12-15, in step 16).
-- (→ 36) `nature.js` still has the pine numbers the old painter used (`lobes`, `deep`, `flat`, `lean`); `trees.js` does not read them (step 16).
 
 - (→ 35) The Arctic fox has no `nograze` and so lowers its head to graze like a caribou; it hunts lemmings (step 9 counts it with the grazers).
 - (→ 35) The dice can put two or three herds of one kind on one spot (three reindeer herds in boreal wetland 43); step 9 keeps a moved group off its
