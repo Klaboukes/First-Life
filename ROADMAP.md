@@ -1247,15 +1247,23 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | The eye's own look on a coral island | 3 to 6 in twenty minutes: the waders stand further from the loop than the eye goes | 26 | `visit.js` (`OWN.roam`), `world.js` (`track`) |
 | A storm over a wood | Seen from above the wood is dark and the sky a strip: the lit land that makes the picture is missing (11) | 20 | `world.js` (`skyOf`) |
 | Small four-legged animals walking (fox, jackal, gazelle) | Step 30 to 45% more often than the real one: the stride is 0.9 of the height for their builds. Cats, hares, monkeys, the marmot and the raccoon dog have a stride of their own since step 27 (`str`) | 25, 27 | `beasts.js` (`BUILD`) |
-| Fox, jackal, wolf, hyena, boar, bear | The head is a flick with a soft dab across its end: a tube from beside it, most on the fox and the boar. `HEAD` in `beasts.js` is how the cats lost theirs | 27 | `beasts.js` (`HEAD`) |
+| Fox, jackal, wolf, hyena, boar, bear | A head of their own since 2026-12-17 (`HEAD`: `dog`, `pig`, `bear`; the tube is gone). Still wrong: a dog's muzzle ends frayed and does not taper; the hyena's is hardly darker than its skull; from before a bear's ears are lost against its shoulders; the warthog has no warts and no mane, the Asian black bear no white on its chest; the peccary is a small boar | 27 | `beasts.js` (`HEAD`) |
 | Heron, crane, stork walking | Mended in step 28 (a stride of their own, `str`: heron 1.20 steps a second, cranes 1.6 to 1.9, stork 1.9, as the real ones); the red-crowned crane now steps a little too seldom (1.59 for 1.8). Not looked at by the owner | 25, 28 | `waders.js` |
 | Cranes in the air | New in step 28: the three kinds differ by colour only; they fly their rounds over a world all season and by night, where real ones pass through | 28 | `fliers.js`, `nature.js` |
 | Waders seen from before | A thin column or a lump: what is painted across the head shows at 250 px only (secretarybird, curlew, the small waders) | 28 | `waders.js` |
 | Fast birds in the air, clicked (jaeger, Franklin's gull, flamingo, lapwing) | No link, or one only at the second search: at 11 to 14 m/s the eye finds few places where they pass slowly enough | 25 | `visit.js` (`birds`) |
+**The remaining tube heads, 2026-12-17** (approved by the owner that day; no step of its own). The dog build (wolf, Arctic wolf, coyote, the jackals, the foxes) and the hyena, the pig build (boar,
+warthog, peccary) and the bear build (brown, polar, the two black bears) got a head by the means of step 27 (`HEAD.dog`, `HEAD.pig`, `HEAD.bear` in `beasts.js`: a skull and a muzzle along it, what lies
+across faded in by `FRN`): a dog a stop, a long muzzle and pricked ears, larger on the small kinds (`ear` in `nature.js` for the Arctic fox's small ones); the hyena a blunt muzzle, round ears and a thicker
+neck (`nk` .8 to .92); a pig one wedge to a flat disc, with tusks on the grown boar and on every warthog (`tusk` in `nature.js`); a bear a broad skull, a short muzzle (pale on the black bears: `muz`) and
+round ears, the polar bear's head longer and without a stop. Every frame keeps the keys of `BASE`. Measured: `node --check`; 300 seeds give the same worlds as before; the picture scan (48 views, each kind
+from four sides through a long lens: at most 2.08, none below 0) and the black light (0 in the same 48). Speed, in the pane only (1024x768, in the background, the row of these kinds in the picture, old and
+new in turn): 4.95 and 4.7 to 5.3 ms wide, 6.3 and 6.1 to 6.6 through a long lens, so no difference that the pane can show; a head near by is 2 to 4 strokes more than the tube, far off as many. **The Firefox
+figure is owed**: the owner's Firefox held a quarter of the GPU. One sheet before and after, with the lynx untouched on it. The hoofed kinds keep the old head: on a long face it reads less as a tube.
 
 ## Later, perhaps
 
-- (→ 36) A head of its own for the dog, the pig and the bear builds, and a stride of their own for the builds that still step too often (step 27 did both for the kinds it reworked: `HEAD`, `str`).
+- (→ 36) A stride of their own for the builds that still step too often (step 27 did it for the kinds it reworked: `str`). The heads of the dog, the pig and the bear builds were done on 2026-12-17 (above).
 - (→ 36) A cheetah's spots and a lynx's flecks by their size on the picture: they are painted at 20 px, where none can be seen (step 27).
 - (→ 35) A marmot at its burrow, a hare in its form, monkeys that groom and climb: step 27 gave them the sitting only.
 - (→ 36) `tools/bench.html` with several worlds, each in a page of its own in one window: the later ones come out 2 to 4 ms dearer in some runs (step 28; step 23 saw it too). `same=1` and one world to a window
