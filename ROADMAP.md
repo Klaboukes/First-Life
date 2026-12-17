@@ -18,7 +18,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 27 | The weakest four-legged animals | busy | |
 | 28 | The weakest birds | busy | 25 |
 | 29 | The weakest of the sea: dolphins, whales, fish, turtles | busy | 25 |
-| 30 | The weakest trees and shrubs | to do | |
+| 30 | The weakest trees and shrubs | busy | |
 | 31 | Meadows that close, and flowers that stand out | to do | |
 | 32 | The weakest corals, and who covers the sea floor | to do | |
 | 33 | The weakest skies | to do | |
@@ -953,6 +953,33 @@ grove; the leaf of a fan palm; cypress, juniper, mountain pine and sagebrush, al
 
 Done when: at 15 m a crown shows leaves and gaps and no balls; four conifers are told apart at 60 m; the frame as the sweep says, in the mangrove (29) and on the palm shore (168).
 
+### Built on 2026-12-17: `busy`
+
+Run lean on the owner's word of that day: one line-up sheet before and after for each group, no picture of every kind.
+
+- **Leafage** (`brush.js`: `leafage`, `leafy`, `uLeaf`). A fraction on a stroke's shape breaks its paint into flecks the size of a spray of leaves, from the noise the stroke reads already (no stroke
+  more, no fetch more), dense in its middle and thin at its rim; where a fleck is under 5 to 12 pixels the mark is whole with a soft rim, so a far crown is a mass. A fleck has no relief.
+  With it, **a stroke's across coordinate is straight where the stroke narrows** (it was bent in each triangle: bristles and rims in a herringbone), for every material.
+- **Broadleaf crowns** (`trees.js`: `lump`, `touch`, `broad`): the block-in, the touches and the dark hearts are leafage, the touches in two tones of leaf; boughs bend, and a twig runs on from each
+  into its mass (near by only). Birch, gewa and the mangrove apple are painted by the same hand and changed with them. Shrubs in leaf too (`shrubs.js`, flecks of .2 m).
+- **Spruce, fir, Japanese cedar, hinoki** (`spire`, `SPIRE`): the outline is the boughs', the dark body narrower than they reach; a spruce's boughs sweep down and level out over curtains, a fir is narrow
+  with level tiers, a cedar an egg of tufts on a bare trunk with a round top, a hinoki fans that hang at the tip under a nodding leader; a slim leader. Snow lies in a band across the boughs of a tier.
+- **Bamboo**: culms a greyer green. **A shrub's dark heart** lighter (.72 of the light for .55) and round at its foot.
+- `tools/sheet.js`: `world`, `plants`, `stand`, `still` (`tools/sheet.md`).
+
+Measured, final code. The frame, Firefox on mains, `still=1`, `mp=2.07`, 2021x1025, old and new by turns: mangrove 29 **10.4 before, 10.8 after**; palm shore 168 **10.0 before, 10.2 to 10.3 after** (the
+first build was 11.2 in the mangrove: the block-in 2.3 wide for 2 and two twigs to a bough; taken back to 2.05 and one). Flicker in the mangrove, 786 thousand pixels, moved / turned / still: over the woods
+600 / 3449 / 170 before, 468 / 1946 / 97 after; a crown against the sky from 14 units up **607 / 1293 / 109 before, 1198 / 1486 / 147 after** (flecks have more edge: twice as many pixels change as the
+eye moves, still at the level of a prairie). 300 seeds give the same world as before the step. Picture scan, taiga in snow 80 views, mangrove 48, reef 14 48: nothing below zero or over 4 (most 2.35).
+Black light, taiga in snow: nothing shines (200 thousand tree strokes, none with colour). Not measured: the eye's loop, a click, the long lens, the far woods' tone (looked at once: bands of the
+mangrove within 3%).
+
+**Not done:** the leaf of a fan palm and a doum palm, cypress, the column juniper, the tree's shadow over legs (`castShade`: not looked into further than that animals are drawn after it). **Weak:** a
+conifer's bough that points at the eye is a leaf-shaped mark; the cedar's tufts are plates; a mountain pine is still a dark lump with shoots; the limbs in an ash's crown are pale sabres; crowns at
+60 m in a small window are soft puffs (whole marks), on the owner's screen flecks.
+
+To look for: a crown from 15 m (leaves, gaps, no balls); a crown against the sky while the eye drifts (does it crawl?); spruce, fir, cedar and hinoki side by side; conifers in snow.
+
 ## 31. Meadows that close, and flowers that stand out
 
 Grass far off is flecks on paint, and from a few metres the ground between the tufts is bare: a meadow should close, near and far. The colour of the ground under a field of flowers is so strong that the flowers drown in it. The dark patch
@@ -1143,16 +1170,14 @@ Begun on 2026-12-15; the sections of the steps say more on each.
 | A pod's smooth patches | Where a pod dives in one place the patches its tails leave add up to a grey blot some 4 m wide: through the long lens the largest thing in the picture | 29 (15) | `whales.js` (`water`) |
 | Humpback | Step 29 gave it ragged flukes and a blow of thin streaks; its body from the side is a dark lump still (not touched) | 15, 29 | `whales.js` |
 | Sperm whale, head-on | Step 29 gave the box a flat face, a crown and an underside: head-on a barrel with a flat top | 15, 29 | `whales.js` |
-| Broadleaf crowns, near by (ash, cottonwood most) | Round lumps, like broccoli | 16 | `trees.js` |
-| Spruce, fir, Japanese conifers | Hard to tell apart; snow on a fir is a scatter of white dots | 16 | `trees.js` |
-| Birch, near by | A light, shapeless cloud | 16 | `trees.js` |
-| Gewa in the dry season | Flat orange lumps | 16 | `trees.js` |
-| Mangrove apple | Its crown is a smooth pale disc at 60 to 120 units | 16 | `trees.js` |
-| Bamboo | A thin clump more than a grove; culms too yellow-green | 22 | `shrubs.js` |
+| Broadleaf crowns, near by | Reworked in step 30 (leaves and gaps, for the owner to judge). Against the sky from close by, more of the picture changes as the eye moves than before; a limb in an ash's crown is a pale sabre | 30 | `trees.js`, `brush.js` (`leafy`) |
+| Spruce, fir, Japanese conifers | Told apart since step 30, but a bough that points at the eye is still a leaf-shaped mark on the dark body, and a Japanese cedar's tufts are coarse plates | 30 | `trees.js` (`spire`) |
+| Birch, gewa in the dry season, mangrove apple | In flecks of leaf since step 30 (a birch hangs in sprays, the mangrove apple is no smooth disc); looked at on one sheet only, for the owner to judge | 30 | `trees.js` |
+| Bamboo | A thin clump more than a grove (the culms are a greyer green since step 30) | 22 | `shrubs.js` |
 | Fan palm, doum palm | A leaf is five fingers near by | 22 | `shrubs.js` |
 | Cypress | Smooth | 22 | `shrubs.js` |
 | Juniper, mountain pine | Dark lumps | 22 | `shrubs.js` |
-| Sagebrush, dome shrubs | Too dark on the shaded side; the foot sometimes cut square | 22 | `shrubs.js` |
+| Sagebrush, dome shrubs | The heart is lighter and round at the foot since step 30; near by a sagebrush is still a few grey chips | 30 | `shrubs.js` |
 | Moss campion, purple saxifrage | A loose patch of pink, no tight dome; the stone under it is a grey disc | 17 | `herbs.js` |
 | Lavender | Its foot is a row of grey lumps, like stones | 17 | `herbs.js` |
 | Skunk cabbage (mizubasho) | The white hood is cut in corners | 17 | `herbs.js` |

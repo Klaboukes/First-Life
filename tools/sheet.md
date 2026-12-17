@@ -21,3 +21,9 @@ splash); `on:'rise'`: a whale's back comes out after `down` (6) seconds under (t
 seconds before and after to show. `S.flicker(n)` is the flicker measure of `/check` with the eye where it is and the animals moving: take it before and after on the same view (a seeded `Math.random` gives the same
 leaps twice). After a reload of the pane the page opens its own world some seconds later, over the one just asked for: a sheet taken at once is painted in the wrong world. Check `PW.W.seed` after the first sheet, and
 take that one again. A name's link (`PW.send`) is known only after the world has run some 30 s.
+
+It takes plants since step 30 (2026-12-17). `await S.world(12,{biome:'temperate',layout:'plain',season:'summer',sky:'fair'})` opens a world of level ground and waits until it stands (after a reload the
+page's own world comes over one asked for at once); `S.plants(name, keys, x, z, {season, kinds})` gives for each kind a row: its crown from 15 m with the sun behind the eye and against the light, the
+tree at 60 m both ways, and at 120 m twice enlarged (a small kind from 5, 20 and 45 m); `kinds:{gewa:{season:'dry'}}` gives one kind its own season. `S.stand(name, keys, x, z, {gap})` stands kinds side
+by side at 60 m, sunny side and against the light (the four conifers). A winter world of the taiga (`biome:'boreal', season:'winter'`) has snow. `S.still(view)` is the flicker measure of `/check` for a
+view that holds still, moved / turned / still: a crown against the sky, before and after.
