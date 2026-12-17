@@ -1026,7 +1026,7 @@ Done when: each kind is told from the others without its name, from the side and
 - **The ground of the deep**: under water a field tints its ground as on land since step 31 (`FIELDS` in `paint.js`: cushions .22, the rest .1; .6 and .3 before). Sea grass keeps .55.
 - **Sea grass** stands in turf as the grass on land (`seagrass` in `seabed.js`): two soft upright marks of leafage per tuft, in the grass's colour mixed toward the sand; the dark lying patch at half the tufts is gone.
 - **Table coral** (`plates`): the plate's face is one mat with a loose rim and two rings of small flat scales, paler outward; the 13 petals that met in a dark hole are gone. **Carnation coral** (`posy`): a thick trunk and limbs, on each a bunch
-  that stands and one that lies (so it has breadth from above), closing into one lobed crown; 49 strokes where there were 88.
+  that stands and one that lies (so it has breadth from above), closing into one lobed crown; 56 strokes where there were 88.
 - `tools/bench.html` takes `&at=330`: the eye is moved that many seconds along its loop and held there.
 
 Measured. Step 23 took its three places by hand; its dearest was found again in the pane as the dearest of twelve places along the loop of reef 14 (330 s along: 8.5 ms in the pane against 4.0 to 7.2 elsewhere), and measured in Firefox with
