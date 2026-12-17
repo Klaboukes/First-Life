@@ -15,7 +15,7 @@
 import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WY} from '../world/world.js';
 import {cam,camera,SUNH,SHL,UNDER,SURF,T0,shadeAt} from '../paint/paint.js';
 import {U} from '../paint/brush.js';
-import {eye,FAST,FASTSEA,WAIT,lowest,CALM} from './eye.js';
+import {eye,take,FAST,FASTSEA,WAIT,lowest,CALM} from './eye.js';
 import {plots} from '../plants/flora.js';
 import {groups,aloft} from '../animals/fauna.js';
 import {birdAt} from '../animals/fliers.js';
@@ -46,12 +46,12 @@ let W=null,now=0,RM=165,low=null,reg=null,hunt=null,again=null,loose=0,tellAll=(
 let past=[],fresh=false;   /* past: what was looked at when its name was clicked once more, so that the next of its kind is another (fresh: that is being sought now) */
 let own=false,muse=null,mayOwn=()=>true,lastOwn=null,seenAt=new Map(),OX=0,OZ=0;   /* OX, OZ: where the eye left its loop: the places it may go to are counted from there */
 /* the state of a visit. ph: '' none, 'go' on its way, 'look' there with the lens in, 'out' the lens opens, 'stay' held there. lens: ln of how far it is drawn in */
-export const visit={e:null,ph:'',p:null,t:0,hold:0,hand:0,stay:false,zoom:1,lens:{d:0,v:0,c:0},why:'',f:0,seen:1,up:0,hid:0,chk:0,tries:0,moved:0,got:false,want:null,own:false,need:0,hid2:0,fast:0};   /* own: the eye went by itself, and until it is back on its loop it goes calmly */
+export const visit={e:null,ph:'',p:null,t:0,hold:0,hand:0,stay:false,zoom:1,lens:{d:0,v:0,c:0},why:'',f:0,seen:1,up:0,hid:0,chk:0,tries:0,moved:0,got:false,want:null,own:false,need:0,hid2:0,fast:0,by:0,w:0,mine:null,quick:0};   /* own: the eye went by itself, and until it is back on its loop it goes calmly. by: what the wheel adds to the lens of a visit (ln), w: that lens without it; mine: the lens of an eye steered by hand; quick: the wheel was just turned */
 const V=visit;
 
 /* THE NAMES of the two lists: what stands in this world and nothing else. go: can the eye be sent to it (null: not yet known) */
 export let names={who:[],grows:[]};
-export function visitOf(w,tell){W=w;low=null;hunt=again=muse=null;V.own=false;lastOwn=null;seenAt=new Map();tellAll=tell;quit();V.zoom=1;V.lens={d:0,v:0,c:0};RM=Math.max(W.reach,W.ring*1.36)-1;
+export function visitOf(w,tell){W=w;low=null;hunt=again=muse=null;V.own=false;lastOwn=null;seenAt=new Map();tellAll=tell;quit();V.zoom=1;V.lens={d:0,v:0,c:0};V.mine=null;RM=Math.max(W.reach,W.ring*1.36)-1;
  const add=(L,d,kind)=>{const e=L.find(o=>o.name===d.name);if(e){if(!e.defs.includes(d))e.defs.push(d)}else L.push({name:d.name,latin:d.latin,kind,defs:[d],go:null})},who=[],grows=[],n=new Set();
  for(const p of W.plants)n.add(W.flora[p.sp].def);
  for(const f of W.flora)if(n.has(f.def))add(grows,f.def,'plant');for(const l of W.low)add(grows,l.def,'low');for(const g of W.groups)add(who,g.sp.def,'beast');
@@ -70,7 +70,13 @@ export function send(e){if(!e||!e.go)return;V.own=false;eye.calm=false;muse=null
 function* twice(e){for(let k=0;k<(own?1:3);k++){loose=k;const p=yield* planOf(e);if(p)return p}return null}
 function* search(e){for(let k=0;k<10;k++){const p=yield* twice(e);if(p)return p;const t=now+3;while(now<t)yield}return null}
 /* someone steers, or a new world: it is over. The lens opens by itself */
-export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.gaze=null;V.ph='';V.e=V.p=null;V.why=why;hunt=null;V.want=null;past=[]}
+export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.gaze=null;V.ph='';V.e=V.p=null;V.by=V.w=0;V.why=why;hunt=null;V.want=null;past=[]}
+/* THE WHEEL draws the lens in (k above 0, of its length) or opens it. While the eye is at something, or on its way there, it goes on with that; else it is taken over, and stays where it is */
+export function wheel(k){const top=Math.log(ZMAX);V.quick=1.5;
+ if(V.ph==='go'||V.ph==='look'){V.by=clamp(V.w+V.by+k,0,top)-V.w;if(V.ph==='look')V.hold=Math.max(V.hold,8)}
+ else{take();V.mine=clamp((V.mine??V.lens.c)+k,0,top)}}
+/* the lens with which the eye looked closer from its loop (closer in main.js) becomes the hand's: z its length, v how fast ln of it changes */
+export function handOver(z,v){V.lens.d+=Math.log(z);V.lens.c+=Math.log(z);V.lens.v+=v;V.zoom=Math.exp(V.lens.d)}
 /* Space: an eye that stops on the way stops there; what is at its end is left to what is pressed next */
 export function space(){if(V.ph==='stay'){quit('space');eye.idle=WAIT-1;return}V.stay=false}
 
@@ -267,7 +273,7 @@ function passes(X,k,x,y,z,S,Z){const half=Math.atan(TAN25/Z),hx=Math.min(half*cl
 
 /* EACH FRAME, before the eye moves */
 const A=[0,0,0],M={x:0,y:0,z:0,vx:0,vy:0,vz:0,ry:0,rp:0,a:null,mem:null},hold=p=>p.mode==='whale'?18:p.mode==='air'?1e9:LOOK;
-function begin(p,e){const was=V.ph;V.e=e;V.p=p;V.ph='go';V.why='';V.t=0;V.hold=hold(p);V.up=0;V.hid=V.hid2=0;V.fast=0;V.need=p.need||0;V.chk=0;V.seen=1;V.f=0;M.a=null;eye.goal={x:p.x,z:p.z,y:p.y,r1:p.r1,keep:true,there:false,vx:0,vz:0};eye.still=0;if(!was)eye.gk=0}
+function begin(p,e){const was=V.ph;V.e=e;V.p=p;V.ph='go';V.why='';V.t=0;V.hold=hold(p);V.up=0;V.hid=V.hid2=0;V.fast=0;V.need=p.need||0;if(!was)V.by=V.w=0;V.chk=0;V.seen=1;V.f=0;M.a=null;eye.goal={x:p.x,z:p.z,y:p.y,r1:p.r1,keep:true,there:false,vx:0,vz:0};eye.still=0;if(!was)eye.gk=0}
 export function tend(dt,time){now=time;
  /* a few milliseconds: for what was clicked, or else for the names */
  const g=hunt||again||muse||reg,t0=performance.now(),ms=hunt?5:again?2.5:muse?3:2;own=g===muse||g===again&&V.own;fresh=g===hunt&&past.length>0;
@@ -278,9 +284,12 @@ export function tend(dt,time){now=time;
  if(V.ph){
   if(!eye.goal||!eye.goal.keep){quit('steered');V.stay=false;V.own=false}
   else if(V.ph==='stay'){if(!eye.pause){quit('space');eye.idle=WAIT-1}}
-  else{/* Space on the way: it all stands still until it is pressed again */const still=eye.pause&&V.ph==='go';if(!still)V.t+=eye.pause?0:dt;want=attend(p,still?0:dt);if(still)eye.gaze.off=true}}
- /* the lens: what it makes for moves no faster than ZRATE, and it goes after that on a damped spring */
- {const zr=V.own?OWN.zrate:ZRATE,c=clamp((want-L.c)*1.2,-zr,zr)*dt,w=1.2;L.c+=c;const h=Math.min(dt,.1),n=L.v+w*(L.d-L.c),k=Math.exp(-w*h),e=L.d-L.c;L.d=L.c+(e+n*h)*k;L.v=(L.v-w*n*h)*k;V.zoom=L.d<1e-5?1:Math.exp(L.d)}
+  else{/* Space on the way: it all stands still until it is pressed again */const still=eye.pause&&V.ph==='go';if(!still)V.t+=eye.pause?0:dt;want=V.w=attend(p,still?0:dt);if(V.ph==='go'||V.ph==='look')want=clamp(want+V.by,0,Math.log(ZMAX));if(still)eye.gaze.off=true}}
+ /* steered by hand it keeps the lens it had when it was taken over, or that the wheel gives it, until it is time to go back */
+ if(eye.hand&&!V.ph){if(eye.idle>WAIT&&!eye.pause)V.mine=null;else want=V.mine??=L.c}else V.mine=null;
+ /* the lens: what it makes for moves no faster than ZRATE, and it goes after that on a damped spring; both quicker while the wheel turns */
+ V.quick=Math.max(0,V.quick-dt);
+ {const q=smooth(0,.8,V.quick),zr=lerp(V.own?OWN.zrate:ZRATE,1.6,q),c=clamp((want-L.c)*lerp(1.2,5,q),-zr,zr)*dt,w=lerp(1.2,5,q);L.c+=c;const h=Math.min(dt,.1),n=L.v+w*(L.d-L.c),k=Math.exp(-w*h),e=L.d-L.c;L.d=L.c+(e+n*h)*k;L.v=(L.v-w*n*h)*k;V.zoom=L.d<1e-5?1:Math.exp(L.d)}
  return V.zoom}
 /* looks after the eye on its way and as it looks: where to, what at, and how far the lens may draw in. Gives ln of the lens */
 function attend(p,dt){const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.turn[1];V.hand=hand?2.5:Math.max(0,V.hand-dt);
@@ -329,7 +338,7 @@ function attend(p,dt){const g=eye.goal,G=p.G,hand=eye.held||eye.turn[0]||eye.tur
  if(!there&&V.ph!=='look')return p.mode==='along'&&dh<p.d*1.5?Math.log(Math.min(Z,1.5)):0;
  if(p.mode==='whale'){const top=p.a.top>SEA+p.def.size*.03;if(now<p.at-9&&V.ph!=='look')return Math.log(Math.min(Z,1.3));if(top&&V.ph==='look')V.up+=dt;}
  const rate=Math.hypot(eye.gaze.ry,eye.gaze.rp)*360/TAU,zr=Math.min(Z,rate>.2?Math.max(1,5.2/rate):99),zl=Math.min(zr,Math.max(1,.2/Math.max(err,.02)));
- if(V.ph!=='look'&&V.zoom>zr*.9&&err<.3*Math.atan(TAN25/Z))V.ph='look';
+ if(V.ph!=='look'&&V.zoom>zr*Math.exp(Math.min(0,V.by))*.9&&err<.3*Math.atan(TAN25/Z))V.ph='look';
  /* by itself it follows nothing that asks for a faster turn than is calm, and looks at nothing that has gone behind something: it lets go, or on its way there looks for another place once */
  if(V.own){V.fast=V.ph==='look'&&rate>1.5?V.fast+dt:0;if(V.fast>2.5)return out('fast');if(V.ph==='look'&&(V.hid>2||V.hid2>2))return out(V.hid>2?'hid':'mates');
   if(V.ph==='go'&&V.hid>2&&!again){if(V.tries<2){V.tries++;again=twice(V.e)}else return out('hid')}}

@@ -54,7 +54,9 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Key or action | What it does |
 | --- | --- |
 | N | A new world |
-| W, A, S, D | Go ahead, left, back and right from where the eye looks, anywhere in the world it visits, a bit faster than it drifts. It keeps its height over the ground and the trees by itself, and goes round the kelps under water. Eight seconds after the last key it goes back to its loop |
+| W, A, S, D | Fly ahead, left, back and right from where the eye looks: look down and W goes down, look up and it climbs. The eye is taken over right where it is, with its height and its lens, also in the middle of a closer look. It can go down to half a metre over the ground or the water and right up to an animal; it is kept out of the ground and the trunks, and goes slower near the ground. Eight seconds after the last key it goes back to its loop |
+| E, Q | Straight up, straight down |
+| Scroll wheel | Draw the lens in, up to ten times, or open it. While the eye looks at a kind whose name was clicked, or at one of its own choice, it goes on looking; else it stays where it is, as after the other keys |
 | Arrow keys | Turn the head: left, right, up and down |
 | L | Who lives here: the animals of this world |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
@@ -64,16 +66,16 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |
 | F | Full screen |
 | R | 30 or 60 frames a second; 30 is the standard, 60 is for a machine with power to spare, and it is remembered; the rate stands in the panel of the keys, and under the world's name when it is not 30. `?fps=60` in the address sets it for one visit |
-| Drag | Look round; the eye finds its own way back after a few seconds |
+| Drag | Look round; the eye finds its own way back after a few seconds. While it looks closer at something by itself, dragging takes it over where it is |
 
 On a phone or a tablet a tap shows the buttons and dragging looks round. A click or a tap on a name sends the eye, puts the list away and shows the card of that kind over the buttons. "More" holds
 what the keys do elsewhere: hold the eye, full screen, 30 or 60 frames a second.
 
-W, A, S and D are meant by their place on the keyboard: on a French one they are Z, Q, S and D.
+The keys that steer are meant by their place on the keyboard: on a French one W, A, S, D and Q are Z, Q, S, D and A.
 
 **Where a click on a name takes the eye.** It picks one of the kind that is near and stands clear, travels there at the speed of a steered eye, comes down to about its
 height at a place with nothing in the way, and the lens draws in. It looks for a quarter of a minute and goes back. Beside a school of fish, a turtle or a ray it swims along; a
-whale it waits for, as long as that stays under; birds in the air it meets where they will pass. W, A, S or D on the way, or while it looks, takes the eye over, and another name sends
+whale it waits for, as long as that stays under; birds in the air it meets where they will pass. W, A, S, D, E or Q on the way, or while it looks, takes the eye over as it is, and another name sends
 it there instead. Space stops it on the way, and goes on; pressed while it looks, it stays and watches for as long as you like. An eye that was held
 when the name was clicked goes there and is held there. The mouse and the arrow keys look round meanwhile; after a moment the eye turns back to what it was sent to. A pale name cannot
 be clicked: no place was found from which one of that kind shows well (it is tried in the first seconds of a world). The kind the eye is at, or on its way to, is marked in its list.

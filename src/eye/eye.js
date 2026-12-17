@@ -4,6 +4,8 @@
 // THE LOOP    a wide, wandering way round the land, low over the water and the fields (eyeAt in world.js), that looks across the land to a place
 //             that moves ahead of it. A slow sum of sines, so it never starts, stops or turns suddenly.
 // AWAY        it leaves the loop when it is pushed (push) or given a place to go to (goal), travels, waits where it was left, and joins the loop again.
+// BY HAND     the keys W, A, S, D, E, Q, the wheel, or a hand on the picture while it looks closer by itself (hand): it is taken over where it is, at the height and with the lens it has,
+//             and flies where it looks, also up and down. It is kept off the ground and the water by a hand's breadth (NEAR), out of the trunks, and inside the painted land: nothing else holds it.
 // SENT        visit.js sends it to a plant or an animal: goal is then where it is to stand and how high, and goes on as that moves; gaze is what it turns its head to.
 //
 // Everything that is steered goes by one rule: what is wanted moves a carrot, at a speed that is held down, and the eye goes after the carrot
@@ -22,6 +24,9 @@ export const GAZE=6.6*TAU/360;
    land and under water (go, sea; the loop's own pace is some 2.8 and 1), how much faster than the loop it comes back to it (back, backSea), how fast it climbs or sinks (rise, riseSea), and how fast
    its head turns to what it looks at and back (gaze: under the two degrees a second that a closer look always kept). Turn these down for a calmer eye */
 export const CALM={go:3.2,sea:1.8,back:1.6,backSea:1,rise:1.8,riseSea:1,gaze:1.7*TAU/360};
+/* NEAR: steered by hand, how near the ground, the water or a coral it may come, on land and under water, and how near the ground it never is; CLIMB: how fast the ground may lift it, SKY: how far over the loop's
+   own height it may rise; LOWPACE: near the ground it goes this much slower, for what is close by slides past so much faster */
+export const NEAR={land:.55,sea:.45,least:.25},CLIMB=5,SKY=45,LOWPACE=.5;
 const WP=1/TAUP,WG=1/TAUG,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),soft=(x,m)=>m*Math.tanh(x/m);
 
 /* a value d with its speed v that goes after its carrot c: the exact way of a critically damped spring, the same at any frame rate. Its speed is
@@ -33,23 +38,24 @@ function follow(f,w,h){const e=f.d-f.c,n=f.v+w*e,k=Math.exp(-w*h);f.d=f.c+(e+n*h
 function shift(f,s,r,v,a,w){f.d+=s*r;f.v+=s*v;f.c+=s*(r+2*v/w+a/w/w)}
 
 /* px, pz, gy, gp: where the eye is and how its head is turned. On the loop they are counted from where the loop has it, so that all four are nothing when
-   nobody steers; away from it (free) they are the place and the bearing themselves. push: [right, ahead], turn: [right, up], each -1 to 1 */
+   nobody steers; away from it (free) they are the place and the bearing themselves. push: [right, ahead, up], turn: [right, up], each -1 to 1 */
 export const eye={t:0,dir:1,period:780,x:0,y:30,z:0,vy:0,lookY:4,vl:0,yb:0,pb:0,yaw:0,pitch:0,zoom:1,held:false,idle:9,pause:false,fixed:false,
- free:false,goal:null,gaze:null,gk:0,gs:0,push:[0,0],turn:[0,0],keys:false,px:thing(),pz:thing(),gy:thing(),gp:thing(),go:{d:1,v:0,c:1},
- yc:30,hr:0,over:false,wy:.5,base:null,still:0,calm:false};   /* calm: it is out by itself (CALM) */
-let W=null,standOf=()=>null,all=[],stems=[],nearBy=[],scan=0,plan=null,RM=165;
+ free:false,goal:null,gaze:null,gk:0,gs:0,push:[0,0,0],turn:[0,0],keys:false,px:thing(),pz:thing(),gy:thing(),gp:thing(),go:{d:1,v:0,c:1},
+ yc:30,hr:0,over:false,wy:.5,base:null,still:0,calm:false,hand:false};   /* calm: it is out by itself (CALM); hand: it is steered, or rests where a hand left it */
+let W=null,standOf=()=>null,all=[],stems=[],trunks=[],nearBy=[],scan=0,plan=null,RM=165;
 const spot=t=>eyeAt(W,eye.dir*t*TAU/eye.period),track=t=>trackAt(W,eye.dir*t*TAU/eye.period);
 export {spot};
 
-/* into a world, at the beginning of its loop. stand (seabed.js): of a kelp, how high it is bare, how wide there and above */
-export function enter(w,stand){W=w;standOf=stand||standOf;const e=eye;e.dir=W.eye.dir;e.t=W.eye.start*e.period;
- for(const k of ['px','pz','gy','gp'])e[k]=thing();e.go={d:1,v:0,c:1};e.free=e.over=e.calm=false;e.goal=e.gaze=null;e.gk=e.gs=0;e.near=1;e.hr=0;e.wy=.5;e.still=0;
+/* into a world, at the beginning of its loop. stand (seabed.js): of a kelp, how high it is bare, how wide there and above. post (sight.js): of a tree, its place, foot, height, where its crown begins and half the width of its trunk */
+export function enter(w,stand,post){W=w;standOf=stand||standOf;const e=eye;e.dir=W.eye.dir;e.t=W.eye.start*e.period;
+ for(const k of ['px','pz','gy','gp'])e[k]=thing();e.go={d:1,v:0,c:1};e.free=e.over=e.calm=e.hand=false;e.goal=e.gaze=null;e.gk=e.gs=0;e.near=1;e.hr=0;e.wy=.5;e.still=0;
  /* how far out it may be steered: as far as the world lets an eye wander, and as far as its loop ever does (past that nothing is painted to be seen from close by: prune in flora.js) */
  RM=Math.max(W.reach,W.ring*1.36);
  /* the plants that stand up to it: their place, foot, height and half their width. A kelp reaches the surface and is gone round; all others it passes over */
- stems=[];all=[];nearBy=[];scan=0;plan=fresh();
+ stems=[];trunks=[];all=[];nearBy=[];scan=0;plan=fresh();
  for(const p of W.plants){const d=W.flora[p.sp].def,h=lerp(d.h[0],d.h[1],p.s>.5?Math.min(1,(p.s-.5)*1.6):0)*1.1,kp=W.under&&h>4?standOf(d):null;
-  if(kp)stems.push({x:p.x,z:p.z,y:p.y,h,lo:p.y+kp[0]*Math.min(h,W.surf-p.y),r0:kp[2],r1:kp[1]});else if(h>(W.under?.8:3.5))all.push({x:p.x,z:p.z,top:p.y+h,r:h*(d.w||.3)*.5})}
+  if(kp)stems.push({x:p.x,z:p.z,y:p.y,h,lo:p.y+kp[0]*Math.min(h,W.surf-p.y),r0:kp[2],r1:kp[1]});else if(h>(W.under?.8:3.5))all.push({x:p.x,z:p.z,top:p.y+h,r:h*(d.w||.3)*.5});
+  if(post&&!W.under&&h>3.5&&!d.small){const q=post(p);trunks.push({x:p.x,z:p.z,y:p.y,h:q[3]*.8,lo:1e9,r0:q[6],r1:q[6]})}}
  const [x,z,want,lx,lz,ly]=spot(e.t);e.x=x;e.z=z;e.y=e.yc=want;e.vy=0;e.lookY=ly;e.vl=0;e.base=known(e.t)}
 
 /* HOW HIGH, off the loop: as high as the loop would go there (highAt), and over each single tree or coral, which the loop does not reckon with */
@@ -58,10 +64,14 @@ function high(x,z,sw){let h=highAt(W,x,z,sw[0],sw[1])[0];const m=W.under?1.6:4,r
  return W.under?Math.min(t,W.surf-3.5):t}
 /* SENT to a place (goal) with a height of its own (y): over the last r1 units it sinks, or climbs, to that; clear of the ground, and of what stands close by. s: how many seconds from now, for a place that moves */
 export const FOOT=u=>u?1.2:1.5;
-export function lowest(W,x,z){const g=groundAt,u=W.under,c=FOOT(u);let m=Math.max(g(W,x,z),u?-1e9:SEA)+c;for(let k=0;k<6;k++){const a=k*TAU/6;m=Math.max(m,g(W,x+Math.cos(a)*2.5,z+Math.sin(a)*2.5)+c*.7)}return m}
+export function lowest(W,x,z,c=FOOT(W.under),r=2.5){const g=groundAt,u=W.under;let m=Math.max(g(W,x,z),u?-1e9:SEA)+c;for(let k=0;k<6;k++){const a=k*TAU/6;m=Math.max(m,g(W,x+Math.cos(a)*r,z+Math.sin(a)*r)+c*.7)}return m}
 function low(x,z,y){const u=W.under;let m=lowest(W,x,z);
  if(u)for(const p of nearBy){const d=Math.hypot(p.x-x,p.z-z);if(d<p.r+1.1)m=Math.max(m,lerp(m,p.top+.8,smooth(p.r+1.1,p.r+.3,d)))}
  return u?Math.min(Math.max(y,m),W.surf-2):Math.max(y,m)}
+/* by hand: the least height there */
+function least(x,z){const u=W.under,c=u?NEAR.sea:NEAR.land;let m=lowest(W,x,z,c,.8);if(!u)return m;
+ for(const p of nearBy){const d=Math.hypot(p.x-x,p.z-z);if(d<p.r+1.8)m=Math.max(m,lerp(m,p.top+c,smooth(p.r+1.8,p.r+.3,d)))}
+ return Math.min(m,W.surf-.9)}
 function over(x,z,sw,s=0){const g=eye.goal;if(!g||g.y===undefined)return high(x,z,sw);const k=smooth(g.r0||3,g.r1||16,Math.hypot(x-g.x-(g.vx||0)*s,z-g.z-(g.vz||0)*s));return k>=1?high(x,z,sw):k<=0?low(x,z,g.y):lerp(low(x,z,g.y),high(x,z,sw),k)}
 /* where it would go from a place and a speed with the carrot at (cx, cz) and that pushed on at (ux, uz) for hold seconds: n places, h seconds apart */
 function ahead(x,z,vx,vz,cx,cz,ux,uz,hold,n,h,out){const a={d:x,v:vx,c:cx},b={d:z,v:vz,c:cz};
@@ -71,11 +81,11 @@ const AH0=new Float64Array(24),AH1=new Float64Array(64);
 /* BETWEEN THE KELPS. They reach the surface, so the eye has to go round them. Every fifth of a second it tries some ways a little to the side of what is
    wanted, and slower: one will do only if the eye, stopped right after, comes to rest without touching a kelp (so it can always at least stop), and the better
    the less it bends away and the further it could go on. Where a clump holds it up for longer than a moment it gives
-   way to them less and less, until it slips through between the blades, slowly, as the loop does now and then; never through a stem */
+   way to them less and less (steered by hand it keeps out of the stem alone, and so of the trunks on land), until it slips through between the blades, slowly, as the loop does now and then; never through a stem */
 const SIDES=[0,.25,-.25,.5,-.5,.8,-.8,1.15,-1.15,1.6,-1.6,2.1,-2.1,2.7,-2.7],SLOWER=[1,.6,.3,.15],fresh=()=>({a:0,s:1,next:0,held:0});
-function between(dt,x,y,z,vx,vz,cx,cz,ux,uz,far){const V=Math.hypot(ux,uz);if(!stems.length||V<.01)return[ux,uz];
+function between(dt,x,y,z,vx,vz,cx,cz,ux,uz,far){const V=Math.hypot(ux,uz),hand=eye.hand,posts=hand&&!W.under?trunks:stems;if(!posts.length||V<.01)return[ux,uz];
  if((plan.next-=dt)<=0){plan.next=.2;const L=[],t=plan.held=far&&vx*ux+vz*uz<.2*V*V?plan.held+.2:Math.max(0,plan.held-.1);
-  for(const s of stems){if(y-1.2>s.y+s.h)continue;const d=Math.hypot(s.x-x,s.z-z);if(d>26)continue;const r=Math.max((y+1.5<s.lo?s.r0:s.r1)+1-.4*Math.max(0,t-1.5),s.r0);L.push([s.x,s.z,Math.min(r,d-.02)**2])}
+  for(const s of posts){if(y-1.2>s.y+s.h)continue;const d=Math.hypot(s.x-x,s.z-z);if(d>26)continue;const r=hand?s.r0+.5:Math.max((y+1.5<s.lo?s.r0:s.r1)+1-.4*Math.max(0,t-1.5),s.r0);L.push([s.x,s.z,Math.min(r,d-.02)**2])}
   let best=1e9,pa=0,ps=0;
   const hit=(n,o)=>{for(let i=0;i<n;i++)for(const s of L)if((o[i*2]-s[0])**2+(o[i*2+1]-s[1])**2<s[2])return i;return n};
   if(!L.length){pa=0;ps=1}
@@ -102,25 +112,29 @@ function join(){const e=eye,N=156;let best=1e9,bt=e.t;
  /* the height it looks at follows the loop's as a spring, some way behind (ride): it starts as it would be by now */
  e.vl=b.v[4];e.lookY=b.r[4]-4*e.vl;b.r[3]=Math.atan2(e.lookY-e.y,far);b.v[3]=(e.vl-e.vy)/far*Math.cos(b.r[3])**2;b.a[3]=0;
  const f=[e.px,e.pz,e.gy,e.gp];for(let i=0;i<4;i++)shift(f[i],-1,b.r[i],b.v[i],b.a[i],i<2?WP:WG);
- const k=Math.round(e.gy.c/TAU)*TAU;e.gy.c-=k;e.gy.d-=k;e.free=false;e.go={d:1,v:0,c:1};plan.a=0}
+ const k=Math.round(e.gy.c/TAU)*TAU;e.gy.c-=k;e.gy.d-=k;e.free=e.hand=false;e.go={d:1,v:0,c:1};plan.a=0}
+/* a hand takes it over, wherever it is and whatever it was doing: it stays there, with its height and its lens */
+export function take(){const e=eye;e.hand=true;e.calm=false;e.goal=e.gaze=null;e.idle=0}
 
 /* ONE STEP. First where it is (ride), then main.js may have it look closer at something, then how its head is turned (head). pace: how much of its way along
    the loop it goes (less as it looks closer). It gives true at the moment the eye leaves the loop */
-export function ride(dt,pace=1){const e=eye,U=W.under,[kr,ka]=e.push,pushed=kr||ka;let left=false;
- if(e.held||e.keys||e.goal)e.idle=0;else e.idle+=dt;if(pushed)e.calm=false;   /* a hand on the keys: it is no longer out by itself */
- if((pushed||e.goal&&!e.pause)&&!e.free){leave();left=true}
- else if(e.free&&!pushed&&!e.goal&&!e.pause&&e.idle>WAIT)join();
+export function ride(dt,pace=1){const e=eye,U=W.under,[kr,ka,ku]=e.push,pushed=kr||ka||ku;let left=false;
+ if(e.held||e.keys||e.goal)e.idle=0;else e.idle+=dt;if(pushed||e.calm&&e.goal&&(e.turn[0]||e.turn[1]))take();else if(e.goal)e.hand=false;
+ if((e.hand||e.goal&&!e.pause)&&!e.free){leave();left=true}
+ else if(e.free&&!pushed&&!e.goal&&!e.pause&&e.idle>WAIT&&e.zoom<1.45)join();
  let X=0,Z=0,want=0,lv=null;
  if(!e.free){
   /* Space: the loop comes to a stop as softly as all else */
   e.go.c=e.pause?0:1;follow(e.go,1/.7,dt);e.t+=dt*pace*e.go.d;
   const [x,z,w,lx,lz,ly]=spot(e.t);X=x;Z=z;want=w;const h=Math.min(dt,.1),w0=.5;e.vl+=(w0*w0*(ly-e.lookY)-2*w0*e.vl)*h;e.lookY+=e.vl*h;e.look=[lx,lz]}
  const c=Math.hypot(e.px.c,e.pz.c),away=e.free||c>1e-6||Math.hypot(e.px.d,e.pz.d)>1e-6;
- if(away){let ux=0,uz=0,x0=0,z0=0,vx=0,vz=0;
+ if(away){let ux=0,uz=0,uy=0,x0=0,z0=0,vx=0,vz=0;
   if(e.free){
    /* pushed: ahead is where the head looks. Through a long lens it goes as much slower as that enlarges */
    let V=(e.calm?U?CALM.sea:CALM.go:U?FASTSEA:FAST)/e.zoom;
-   if(pushed){const l=Math.hypot(kr,ka),s=Math.sin(e.gy.d),k=Math.cos(e.gy.d);V/=Math.max(1,l);ux=(s*ka+k*kr)*V;uz=(-k*ka+s*kr)*V;e.goal=null}
+   if(pushed){/* it flies where it looks, up and down too; slower near the ground, and through a long lens, but not by all that the lens enlarges: what one looks at through it is far off */
+    V=(U?FASTSEA:FAST)*Math.min(lerp(LOWPACE,1,smooth(0,U?4:8,e.y-least(X+e.px.d,Z+e.pz.d))),Math.pow(e.zoom,-.4));
+    const l=Math.hypot(kr,ka,ku),s=Math.sin(e.gy.d),k=Math.cos(e.gy.d),cp=Math.cos(e.gp.d);V/=Math.max(1,l);ux=(s*cp*ka+k*kr)*V;uz=(-k*cp*ka+s*kr)*V;uy=(Math.sin(e.gp.d)*ka+ku*.7)*V}
    else if(e.goal&&!e.pause){const g=e.goal,dx=g.x+(g.vx||0)*2/WP-e.px.c,dz=g.z+(g.vz||0)*2/WP-e.pz.c,d=Math.hypot(dx,dz)||1e-9;
     /* a place that moves (vx, vz), as beside a school: the carrot goes as far ahead of it as the eye lags, and the eye goes along with it, at its pace also with the lens drawn in (run) */
     if(g.run)V=(e.calm?U?CALM.sea:CALM.go:U?RUNSEA:FAST)/e.near;
@@ -135,17 +149,24 @@ export function ride(dt,pace=1){const e=eye,U=W.under,[kr,ka]=e.push,pushed=kr||
    if(e.free){const rx=e.px.c-W.mid[0],rz=e.pz.c-W.mid[1],r=Math.hypot(rx,rz)||1,o=(ux*rx+uz*rz)/r,most=RM-r;if(o>most){ux+=rx/r*(most-o);uz+=rz/r*(most-o)}}
    if(e.free||c>3||Math.hypot(e.px.d,e.pz.d)>3)[ux,uz]=between(dt,x,e.y,z,wx,wz,cx,cz,ux,uz,e.free?!e.goal||Math.hypot(e.goal.x-x,e.goal.z-z)>8:c>8);
    if((scan-=dt)<=0){scan=.3;nearBy=all.filter(p=>Math.abs(p.x-x)<85&&Math.abs(p.z-z)<85)}
+   if(e.hand){
+    /* by hand: it goes up and down as it is told, and the ground ahead lifts it only where it must; where it would have to climb faster than it can, it goes on the more slowly */
+    const o=ahead(x,z,wx,wz,cx,cz,ux,uz,99,10,.6,AH0),h0=least(x,z),top=U?W.surf-.9:high(x,z,[1,1])+SKY,R=U?CLIMB*.6:CLIMB;let need=h0,f=1;
+    for(let i=0;i<10;i++){const s=(i+1)*.6,h=least(o[i*2],o[i*2+1]),up=h-e.y;need=Math.max(need,h-R*.6*Math.max(0,s-2.8));if(up>0)f=Math.min(f,s/(1.6*Math.min(1,up/.6)+up/R))}
+    const a=(need-e.yc)*4,b=(top-e.yc)*1.5;uy=Math.max(Math.min(uy,b<0?soft(b,R):b),a>0?soft(a,R):a);e.f=f;e.yc+=uy*dt;ux*=f;uz*=f}
+   else{
    /* the ground ahead: it begins to rise in time, and where that is not enough it goes on the more slowly; it comes down only behind a hill */
    const sw=swellAt(W,e.dir*e.t*TAU/e.period),R=Math.min(e.calm?U?CALM.riseSea:CALM.rise:99,e.goal?U?2.2:Math.min(4.2,Math.sqrt(Math.max(4,58-e.px.v**2-e.pz.v**2))):U?RISESEA:RISE),o=ahead(x,z,wx,wz,cx,cz,ux,uz,99,10,.6,AH0);let to=over(x,z,sw),f=1;
    for(let i=0;i<10;i++){const s=(i+1)*.6,h=over(o[i*2],o[i*2+1],sw,s);to=Math.max(to,h-R*.5*Math.max(0,s-2.6));if(h-1.5>e.y)f=Math.min(f,s/(1.6+(h-1.5-e.y)/R))}
-   e.f=f;e.yc+=soft((to-e.yc)*1.2,R)*dt;ux=vx+(ux-vx)*f;uz=vz+(uz-vz)*f}
+   e.f=f;e.yc+=soft((to-e.yc)*1.2,R)*dt;ux=vx+(ux-vx)*f;uz=vz+(uz-vz)*f}}
   e.px.c+=(ux-vx)*dt;e.pz.c+=(uz-vz)*dt;follow(e.px,WP,dt);follow(e.pz,WP,dt);
   /* back on the loop: from here its height is the loop's own again */
   if(!e.free&&e.over&&Math.hypot(e.px.c,e.pz.c)<.5&&Math.hypot(e.px.d,e.pz.d)<2){e.over=false;e.hr=e.yc-want}}
  else e.px=thing(),e.pz=thing();
  if(!e.over){if(Math.abs(e.hr)>1e-4)e.hr-=soft(e.hr*.5,1)*dt;else e.hr=0;e.yc=want+e.hr}
  /* the height is a damped spring too, so that a step in the ground ahead becomes a slow swell; off the loop, where it goes faster, a somewhat quicker one */
- {const h=Math.min(dt,.1),w=e.wy+=((e.over?.8:.5)-e.wy)*(e.over||e.wy>.5001?Math.min(1,dt/1.5):1);e.vy+=(w*w*(e.yc-e.y)-2*w*e.vy)*h;e.y+=e.vy*h}
+ {const h=Math.min(dt,.1),w=e.wy+=((e.over?.8:.5)-e.wy)*(e.over||e.wy>.5001?Math.min(1,dt/1.5):1);e.vy+=(w*w*(e.yc-e.y)-2*w*e.vy)*h;e.y+=e.vy*h;
+  if(e.hand){const m=lowest(W,X+e.px.d,Z+e.pz.d,NEAR.least,.5);if(e.y<m){e.y=m;e.vy=Math.max(0,e.vy);e.hard=(e.hard||0)+1}}}   /* the last stop, over ground too rough for what it saw ahead (hard counts them, for measuring) */
  e.lx=X;e.lz=Z;e.x=X+e.px.d;e.z=Z+e.pz.d;
  if(e.free){e.yb=e.gy.d;e.pb=e.gp.d}
  else{const dx=e.look[0]-X,dz=e.look[1]-Z;e.yb=Math.atan2(dx,-dz);e.pb=Math.atan2(e.lookY-e.y,Math.hypot(dx,dz))}
@@ -166,7 +187,8 @@ function look(dt,zoom){const e=eye,g=e.gaze;if(e.held||e.turn[0]||e.turn[1]||g.o
  const L=2/WG,m=(e.calm?Math.min(CALM.gaze,GAZE/zoom):GAZE/zoom)*smooth(0,1,e.gk),cp=Math.cos(e.gp.d);let a=wrap(g.yaw+g.ry*L-e.gy.c);if(Math.abs(a)>2.4&&e.gs&&Math.sign(a)!==e.gs)a+=e.gs*TAU;e.gs=Math.abs(a)>1?Math.sign(a):0;
  a=a*.9+g.ry;let b=(clamp(g.pitch,-1.1,.8)+g.rp*L-e.gp.c)*.9+g.rp;const l=Math.hypot(a*cp,b);if(l>m){a*=m/l;b*=m/l}e.gy.c+=a*dt;e.gp.c+=b*dt}
 /* a hand on the picture turns it at once */
-export function drag(dy,dp){const e=eye;e.gy.d+=dy;e.gy.c+=dy;const p=clamp(e.gp.c+dp,e.free?-1.1:-.9,e.free?.8:.9)-e.gp.c;e.gp.c+=p;e.gp.d+=p}
+export function drag(dy,dp){const e=eye;if(e.calm&&e.goal||e.near>1.03)take();   /* while it looks closer by itself: from here on it is the hand's */
+ e.gy.d+=dy;e.gy.c+=dy;const p=clamp(e.gp.c+dp,e.free?-1.1:-.9,e.free?.8:.9)-e.gp.c;e.gp.c+=p;e.gp.d+=p}
 /* is it on its loop, its head where the loop has it, and nobody at the keys: then it may look closer at something */
 export const home=()=>!eye.free&&!eye.over&&!eye.held&&!eye.keys&&!eye.pause&&Math.hypot(eye.px.d,eye.pz.d)<.3&&Math.abs(eye.gy.d)<.02;
 /* is it back on its loop after it was away, near enough for it to leave again by itself: its place and its head need not be the loop's to the last hair, as they must for a closer look that only turns the head */
