@@ -253,7 +253,7 @@ function ray(a,d,B,S,time){
  ID=0;let i=K(-dl*.55,T*.2,0,0,T*.35,0,dl*.44,T*.1,0,B.hw*S*1.7,cbd,mix3(cbd,cT,.3),2,.3,.002,1);lay(i,0,1,0);
  /* THE WINGS, the far one first */
  for(let k=0;k<2;k++){const sg=k?side:-side,u1=lift(1,.5)-lift(0,.5),beta=Math.atan2(u1,hs),nu=Math.cos(beta),ns=-sg*Math.sin(beta),fe=nw(0,nu,ns);
-  const Lw=lit(ONE,fe>=0?[NV[0],NV[1],NV[2]]:[-NV[0],-NV[1],-NV[2]],1,OY),cw=fe>=0?C(d.col,Lw):C(d.belly||[.85,.85,.82],mix3(Lw,Lb,.7)),cwn=k?cw:mul(cw,.88);
+  const Lw=lit(ONE,fe>=0?[NV[0],NV[1],NV[2]]:[-NV[0],-NV[1],-NV[2]],1,OY),cw=fe>=0?C(d.col,Lw):C(d.belly||[.85,.85,.82],mix3(Lw,Lb,.4)),cwn=k?cw:mul(cw,.88);   /* the pale underside of a lifted wing takes the light from the side it is turned to */
   for(let b=2;b>=0;b--){const c=[.17,.5,.83][b],P=s=>lerp(le(s),te(s),c),w=(le(.2)-te(.2))*.42,s0=.03,s1=.5,s2=1,kc=[1.08,1,.93][b];ID=2+k*4+b;
    const j=K(P(s0),lift(s0,c)+T*.1,sg*s0*hs,P(s1),lift(s1,c),sg*s1*hs,P(s2),lift(s2,c),sg*s2*hs,w,mul(cwn,kc),mul(cwn,kc*1.04),1,.25,(k?.003:0)+(2-b)*.0004,1);lay(j,0,nu,ns)}
   /* near by: the leading edge, a lighter line */
