@@ -58,7 +58,7 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 | Arrow keys | Turn the head: left, right, up and down |
 | L | Who lives here: the animals of this world, with their scientific names |
 | G | What grows here: its plants (under water its corals, sponges and sea grass too, and what sits on the floor among them) |
-| A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop |
+| A click on a name in either list | The eye goes to one of them for a closer look, and then back to its loop. A click on the same name while it looks takes it on to another of that kind |
 | The mouse on a name | A card beside the list: how large the kind is, how many live here, what it eats or where it grows, and whether the eye can go to it |
 | H | The keys, in a panel; a line in it can be clicked instead. A click anywhere, or Esc, puts an open panel away |
 | Space | Hold the eye still, or let it drift again. An eye that is held can still be steered, and stays where it is left |

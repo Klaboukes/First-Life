@@ -42,6 +42,7 @@ const share=(S,d,Z)=>S*Z/(d*2*TAN25),lensFor=(S,d,f)=>clamp(f*d*2*TAN25/S,1,own|
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),slow=()=>{let t=performance.now();return()=>performance.now()-t>1.2&&(t=performance.now(),true)};
 let W=null,now=0,RM=165,low=null,reg=null,hunt=null,again=null,loose=0,tellAll=()=>{};
 /* own: what is being sought is for the eye's own look; muse: the search for it; mayOwn: may it begin now (main.js says); lastOwn, seenAt: the kind it looked at last, and when each was looked at */
+let past=[],fresh=false;   /* past: what was looked at when its name was clicked once more, so that the next of its kind is another (fresh: that is being sought now) */
 let own=false,muse=null,mayOwn=()=>true,lastOwn=null,seenAt=new Map(),OX=0,OZ=0;   /* OX, OZ: where the eye left its loop: the places it may go to are counted from there */
 /* the state of a visit. ph: '' none, 'go' on its way, 'look' there with the lens in, 'out' the lens opens, 'stay' held there. lens: ln of how far it is drawn in */
 export const visit={e:null,ph:'',p:null,t:0,hold:0,hand:0,stay:false,zoom:1,lens:{d:0,v:0,c:0},why:'',f:0,seen:1,up:0,hid:0,chk:0,tries:0,moved:0,got:false,want:null,own:false,need:0,hid2:0,fast:0};   /* own: the eye went by itself, and until it is back on its loop it goes calmly */
@@ -61,14 +62,14 @@ function* register(){const g=plots(RM+6);let r;while(!(r=g.next()).done)yield;lo
 
 /* A CLICK on a name */
 export function send(e){if(!e||!e.go)return;V.own=false;eye.calm=false;muse=null;   /* from here on it is the hand's */
- /* what it is already at: it stays a little longer */
- if(V.e===e&&(V.ph==='go'||V.ph==='look')){V.hold=Math.max(V.hold,LOOK);return}
- V.stay=eye.pause;eye.pause=false;V.want=e;V.tries=V.moved=0;V.got=false;again=null;hunt=search(e)}
+ /* what it is already at: it stays a little longer, and from a look it goes on to another of that kind, where there is one (none is found: it stays) */
+ if(V.e===e&&(V.ph==='go'||V.ph==='look')){V.hold=Math.max(V.hold,LOOK);if(V.ph==='look'&&V.p&&!hunt){past.push(V.p);V.want=e;again=null;hunt=twice(e)}return}
+ past=[];V.stay=eye.pause;eye.pause=false;V.want=e;V.tries=V.moved=0;V.got=false;again=null;hunt=search(e)}
 /* what is sought when a name is clicked: as for the list; if the animals have just gone behind something, a place from which less of one shows will do; and else again some seconds later */
 function* twice(e){for(let k=0;k<(own?1:3);k++){loose=k;const p=yield* planOf(e);if(p)return p}return null}
 function* search(e){for(let k=0;k<10;k++){const p=yield* twice(e);if(p)return p;const t=now+3;while(now<t)yield}return null}
 /* someone steers, or a new world: it is over. The lens opens by itself */
-export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.gaze=null;V.ph='';V.e=V.p=null;V.why=why;hunt=null;V.want=null}
+export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.gaze=null;V.ph='';V.e=V.p=null;V.why=why;hunt=null;V.want=null;past=[]}
 /* Space: an eye that stops on the way stops there; what is at its end is left to what is pressed next */
 export function space(){if(V.ph==='stay'){quit('space');eye.idle=WAIT-1;return}V.stay=false}
 
@@ -145,6 +146,7 @@ function* planOf(e){return e.kind==='beast'?yield* beasts(e):yield* plants(e)}
 function* plants(e){const tick=slow();let L=[];
  if(e.kind==='low'){while(!low)yield;for(const d of e.defs)for(const q of low.get(d)||[])L.push({d,x:q.x,z:q.z,h:q.h,w:lowWide(d,q.h)})}
  else for(const p of W.plants){const d=W.flora[p.sp].def;if(!e.defs.includes(d)||Math.hypot(p.x-W.mid[0],p.z-W.mid[1])>RM+40)continue;const h=UNDER?Math.min(tall(p),SURF-p.y):tall(p);L.push({d,x:p.x,z:p.z,h,w:h*(d.w||.3),p})}
+ if(past.length&&!own)L=L.filter(q=>!past.some(p=>p.t&&p.t.x===q.x&&p.t.z===q.z));
  /* those near by first, a well-grown one before a small one, one in the light before one in the shade, and a small one where more of its kind stand */
  const hm=L.reduce((m,q)=>Math.max(m,q.h),0);for(const q of L)q.k=Math.sqrt(far2(q.x,q.z))*.02+(1-q.h/hm)*1.5;L.sort((a,b)=>a.k-b.k);let best=null;if(tick())yield;
  for(const q of L.slice(0,60))q.k+=(1-light(q.x,q.z))*.8;if(tick())yield;
@@ -165,20 +167,22 @@ const spotOf=(a,d,o)=>{const f=d.form;if(SEAF[f]){o[0]=a.px;o[1]=a.py;o[2]=a.pz}
 /* by itself: is an animal on land seen down to a fifth of its height through the grass, and one on the water through the reeds (1: all of that line comes through) */
 const legs=(t,x,y,z)=>UNDER||!(t.grass||t.reed)?1:through(t.x,t.z,t.y+t.h*.2,x,y,z);
 const thing=(a,d)=>{const s=(d.size||d.span)*(a.s||1),f=d.form;return f==='croc'?{x:a.x,y:SEA,z:a.z,h:s*.08,w:s,reed:true}:f==='swim'?{x:a.x,y:SEA,z:a.z,h:s*.35,w:s,reed:true}:SEAF[f]?{x:a.px,y:a.py-s*.2,z:a.pz,h:s*.4,w:s*.7}:{x:a.x,y:a.y,z:a.z,h:s,w:f==='wader'?s*.5:s*(d.len||1.2),grass:true}};
-function* beasts(e){const all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
+function* beasts(e){let all=groups().filter(G=>!G.show&&e.defs.includes(G.d)&&G.list.length);
+ if(past.length&&!own){const o=all.filter(G=>!past.some(p=>p.G===G));if(o.length)all=o}   /* clicked once more: another group first, or another animal of this one (still) */
  /* one name may stand for two: lesser flamingos that wade and lesser flamingos in the air. Those on the ground first */
  for(const f of [...new Set(all.map(G=>G.d.form))].sort((a,b)=>(AIRF[a]||0)-(AIRF[b]||0))){const p=yield* beast(all.filter(G=>G.d.form===f),f);if(p)return p}return null}
 function* beast(Gs,f){
  /* what swims or flies is put where it is only once the land is painted */
  if(SEAF[f]||CETF[f])while(now<T0+9.8)yield;
  if(own&&(CETF[f]||AIRF[f]||Gs[0].d.speed>4.6))return null;   /* by itself the eye waits for no whale and for no bird */
+ if(fresh&&(CETF[f]||AIRF[f]||Gs[0].d.speed>4.6||f==='glide'||f==='school'&&!Gs[0].d.hover)&&Gs.every(G=>past.some(p=>p.G===G)))return null;   /* a school, a flock or a pod is one thing to look at */
  return CETF[f]?yield* whales(Gs):AIRF[f]||Gs[0].d.speed>4.6?yield* birds(Gs):f==='glide'||f==='school'&&!Gs[0].d.hover?yield* along(Gs):yield* still(Gs)}
 function* still(Gs){const c=[],tick=slow(),sea=UNDER;
  /* some of each group, those at rest before those that walk; of fish that hover those in the middle of their cloud; of a group that is out of sight its place */
  for(const G of Gs){const d=G.d,L=G.list.filter(a=>!SEAF[d.form]||a.px!==undefined),st=Math.max(1,Math.floor(L.length/(d.form==='school'?14:6)));
-  for(let i=0;i<L.length;i+=st){if(tick())yield;const a=L[i],x=SEAF[d.form]?a.px:a.x,z=SEAF[d.form]?a.pz:a.z;let m=0;if(d.form==='school')for(const b of L)if(Math.hypot(b.px-x,b.pz-z,b.py-a.py)<1.3)m++;
+  for(let i=0;i<L.length;i+=st){if(tick())yield;const a=L[i];if(past.length&&!own&&past.some(p=>p.a===a))continue;const x=SEAF[d.form]?a.px:a.x,z=SEAF[d.form]?a.pz:a.z;let m=0;if(d.form==='school')for(const b of L)if(Math.hypot(b.px-x,b.pz-z,b.py-a.py)<1.3)m++;
    c.push({G,a,k:Math.sqrt(far2(x,z))*.02+(a.st?.5:0)+(1.1-a.s)*.8+(sea||d.form==='swim'||d.form==='croc'?0:(1-light(x,z))*(d.size<.6?1.2:.4))-Math.min(m,10)*.12-(V.p&&V.p.G===G?V.p.a===a?1.5:1:0)})}
-  if(!L.length&&!own)c.push({G,a:G.list[0],k:Math.hypot(G.g.cx-eye.x,G.g.cz-eye.z)*.02+1,blind:true})}
+  if(!L.length&&!own&&!fresh)c.push({G,a:G.list[0],k:Math.hypot(G.g.cx-eye.x,G.g.cz-eye.z)*.02+1,blind:true})}
  c.sort((p,q)=>p.k-q.k);let best=null,n=0;
  for(const q of c){if(best&&(q.k>best.w||n>6)||n>30)break;n++;if(tick())yield;const G=q.G,d=G.d;let t;
   if(q.blind){const g=G.g,y=Math.min(groundAt(W,g.cx,g.cz)+g.alt,SURF-3);t={x:g.cx,y,z:g.cz,h:.3,w:.3}}else t=thing(q.a,d);
@@ -265,10 +269,10 @@ const A=[0,0,0],M={x:0,y:0,z:0,vx:0,vy:0,vz:0,ry:0,rp:0,a:null,mem:null},hold=p=
 function begin(p,e){const was=V.ph;V.e=e;V.p=p;V.ph='go';V.why='';V.t=0;V.hold=hold(p);V.up=0;V.hid=V.hid2=0;V.fast=0;V.need=p.need||0;V.chk=0;V.seen=1;V.f=0;M.a=null;eye.goal={x:p.x,z:p.z,y:p.y,r1:p.r1,keep:true,there:false,vx:0,vz:0};eye.still=0;if(!was)eye.gk=0}
 export function tend(dt,time){now=time;
  /* a few milliseconds: for what was clicked, or else for the names */
- const g=hunt||again||muse||reg,t0=performance.now(),ms=hunt?5:again?2.5:muse?3:2;own=g===muse||g===again&&V.own;
+ const g=hunt||again||muse||reg,t0=performance.now(),ms=hunt?5:again?2.5:muse?3:2;own=g===muse||g===again&&V.own;fresh=g===hunt&&past.length>0;
  if(g)do{const r=g.next();if(r.done){if(g===muse){muse=null;const v=r.value;   /* a place for its own look: it leaves its loop, calmly, and looks for as long as OWN says */
     if(v&&!V.ph&&!V.want&&!eye.pause&&!eye.keys&&!eye.held&&mayOwn()){V.own=true;eye.calm=true;lastOwn=v.e;seenAt.set(v.e,now);V.stay=false;V.tries=V.moved=0;V.got=false;again=null;begin(v.p,v.e);V.hold=OWN.look}}
-   else if(g===hunt){hunt=null;const e=V.want;V.want=null;if(r.value){begin(r.value,e)}else{V.why='none';if(e){e.go=false;tellAll()}if(V.stay)eye.pause=true}}else if(g===again){again=null;if(V.ph&&r.value){const h=V.hold;begin(r.value,V.e);V.hold=h}else V.tries=9}else reg=null   /* nothing better: it goes on to what it was sent to */;break}}while(performance.now()-t0<ms);own=false;
+   else if(g===hunt){hunt=null;const e=V.want;V.want=null;if(r.value){if(past.length)V.tries=V.moved=0,V.got=false;begin(r.value,e)}else if(past.length)past=[];else{V.why='none';if(e){e.go=false;tellAll()}if(V.stay)eye.pause=true}}else if(g===again){again=null;if(V.ph&&r.value){const h=V.hold;begin(r.value,V.e);V.hold=h}else V.tries=9}else reg=null   /* nothing better: it goes on to what it was sent to */;break}}while(performance.now()-t0<ms);own=fresh=false;
  const L=V.lens,p=V.p;let want=0;
  if(V.ph){
   if(!eye.goal||!eye.goal.keep){quit('steered');V.stay=false;V.own=false}
