@@ -98,9 +98,57 @@ export async function far(name,keys,x,z,o={}){const F=await import('/nature.js')
   shot(-1.25,50,0,1,'from below, '+dist+' m, the eye\'s own lens');shot(-1.25,50,1,zoom,'the same, '+zoom+' times enlarged');shot(-1.25,long,2,1,'from below, the lens drawn in '+Z+' times');shot(side,long,3,1,'from the side, the lens drawn in '+Z+' times');
   label(g,d.name+', '+d.span+' m: '+Math.round(S*1080/(dist*2*T25))+' px, '+Math.round(S*1080*Z/(dist*2*T25))+' at '+Z+'x',X+2,2,1)});
  return send(c,name)}
+/* the world for a sheet, opened and waited for: after a reload the page opens its own world some seconds later, over one that was asked for at once (a sheet was painted in the wrong world that way).
+   await S.world(12,{biome:'temperate',layout:'plain',season:'summer',sky:'fair'}) gives the world once it stands, asking again as long as another one does */
+export async function world(seed,o){const is=()=>PW.W&&PW.W.seed===seed&&Object.keys(o).every(k=>k==='sky'?(PW.W.sky&&PW.W.sky.kind)===o.sky.split(':')[0]:PW.W[k]===o[k]),nap=ms=>new Promise(r=>setTimeout(r,ms));
+ for(let i=0;i<60&&!PW.W;i++)await nap(500);
+ for(let k=0;k<5&&!is();k++){PW.another(seed,o);PW.run(3);await nap(1200);PW.run(5,10)}return PW.W}
+/* PLANTS (since step 30): trees and shrubs (keys of FLORA), each standing alone in the line-up (PW.lineup in flora.js), as the eye has them through its own lens (50 degrees) on a screen o.scr
+   (768) high: the crown from 15 m, from the sunny side and against the light, then the whole plant from 60 m and from 120 (that one twice enlarged), both ways. What a plant keeps of its strokes
+   goes by how far off it stands (RANK), so a far tree cannot be judged from a near one made small. A small kind (a shrub) is taken from 5, 20 and 45 m. o: season (the world's own), s (how tall, 0 to
+   1: .8), d ([near, middle, far]), eh (how high the eye is over the ground: 7, a shrub 2.2), sec (how long it is painted on before it is taken: 9), w and rh (a near picture's size), kinds
+   (o.kinds[key]: options for that kind alone). In a world with snow (PW.another(7,{biome:'boreal',layout:'plain',season:'winter'})) it lies on them */
+const crownOf=(T,d)=>{const f=T.crownFoot(d);return f?(f[0]+1)/2:d.small?.5:d.form==='palm'||d.form==='bamboo'?.72:.55};
+function eyeOn(P,ty,dist,sgn,eh,fov){const sun=PW.paint.SUNH,H=PW.paint.H,ey=Math.max(H(P.x,P.z)+eh,0)+0,dy=ty-ey,hd=Math.sqrt(Math.max(dist*dist-dy*dy,dist*dist*.2)),x=P.x+sun[0]*hd*sgn,z=P.z+sun[2]*hd*sgn,y=Math.max(ey,H(x,z)+1.2);
+ PW.look(x,y,z,Math.atan2(P.x-x,-(P.z-z)),Math.atan2(ty-y,hd),fov||50)}
+/* the middle of the picture, as large as it stands on a screen scr high, mag times enlarged, into a cell of w by h */
+function crop(g,X,Y,w,h,scr,mag=1){PW.paint.render(PW.now,0);const c=cv(),kk=scr/c.height*mag,sw=w/kk,sh=h/kk;g.drawImage(c,(c.width-sw)/2,(c.height-sh)/2,sw,sh,X,Y,w,h);g.strokeStyle='#000';g.strokeRect(X,Y,w,h)}
+/* the page's own modules (not another copy of them: the sheet may be taken of an older checkout served from a folder of its own) */
+const own=f=>import(new URL(f,location.href).href);
+export async function plants(name,keys,x,z,o={}){const F=await own('nature.js'),T=await own('trees.js'),scr=o.scr||768,W1=o.w||640,W3=230,W4=190,RH=o.rh||480,c=document.createElement('canvas');
+ c.width=W1*2+W3+W4;c.height=RH*keys.length;const g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ keys.forEach((k,i)=>{const d=F.FLORA[k];if(!d)return;const q={...o,...((o.kinds||{})[k]||{})},Y=i*RH,se=q.season||PW.W.season,s=q.s===undefined?.8:q.s,D=q.d||(d.small?[5,20,45]:[15,60,120]),eh=q.eh||(d.small?2.2:7);
+  const P=PW.lineup([k],x,z,{season:se,s})[0],h=d.h[0]+(d.h[1]-d.h[0])*s,gy=PW.paint.H(P.x,P.z),cy=gy+h*crownOf(T,d),my=gy+h*.5,h2=RH/2;
+  /* painted on from where the first picture is taken, so that the ground near the eye stands too */
+  eyeOn(P,cy,D[0],1,eh);PW.run(q.sec||9,12);
+  eyeOn(P,cy,D[0],1,eh);PW.run(.4,10);crop(g,0,Y,W1,RH,scr);eyeOn(P,cy,D[0],-1,eh);PW.run(.4,10);crop(g,W1,Y,W1,RH,scr);
+  eyeOn(P,my,D[1],1,eh);PW.run(.4,10);crop(g,W1*2,Y,W3,h2,scr);eyeOn(P,my,D[1],-1,eh);PW.run(.4,10);crop(g,W1*2,Y+h2,W3,h2,scr);
+  eyeOn(P,my,D[2],1,eh);PW.run(.4,10);crop(g,W1*2+W3,Y,W4,h2,scr,2);eyeOn(P,my,D[2],-1,eh);PW.run(.4,10);crop(g,W1*2+W3,Y+h2,W4,h2,scr,2);
+  label(g,d.name+' ('+d.latin+'), '+h.toFixed(1)+' m, '+se+(PW.W.snow?', snow':'')+(q.note?' · '+q.note:''),6,Y+6,1);label(g,'the crown from '+D[0]+' m, the sun behind the eye',6,Y+RH-22);label(g,'from '+D[0]+' m, against the light',W1+6,Y+RH-22);
+  label(g,D[1]+' m, sunny side',W1*2+4,Y+4);label(g,D[1]+' m, against the light',W1*2+4,Y+h2+4);label(g,D[2]+' m, twice enlarged',W1*2+W3+4,Y+4);label(g,D[2]+' m, against',W1*2+W3+4,Y+h2+4)});
+ return send(c,name)}
+/* plants side by side in one picture (keys of FLORA: the conifers to tell apart), from o.dist (60) metres through the eye's own lens, as large as on a screen o.scr (1080) high and o.mag (1.5) times
+   enlarged: from the sunny side, and under it against the light. The row runs across the light; o.gap between two (else by their crowns), o.n of each */
+export async function stand(name,keys,x,z,o={}){const F=await own('nature.js'),scr=o.scr||1080,mag=o.mag||1.5,dist=o.dist||60,sun=PW.paint.SUNH,a=Math.atan2(sun[0],-sun[2]),se=o.season||PW.W.season;
+ const L=PW.lineup(keys,x,z,{season:se,s:o.s,a,gap:o.gap,n:o.n}),mx=(L[0].x+L[L.length-1].x)/2,mz=(L[0].z+L[L.length-1].z)/2,P={x:mx,z:mz},gy=PW.paint.H(mx,mz),hm=Math.max(...L.map(l=>l.h[1])),eh=o.eh||7;
+ const span=Math.hypot(L[L.length-1].x-L[0].x,L[L.length-1].z-L[0].z)+hm*.9,ppu=scr/(2*TAN(50)*dist)*mag,CW=Math.round(span*ppu),CH=Math.round((hm*1.25)*ppu),c=document.createElement('canvas');c.width=CW;c.height=CH*2;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';eyeOn(P,gy+hm*.5,dist,1,eh);PW.run(o.sec||10,12);
+ [1,-1].forEach((sg,r)=>{eyeOn(P,gy+hm*.5,dist,sg,eh);PW.run(.4,10);crop(g,0,r*CH,CW,CH,scr,mag);
+  L.forEach(l=>{const d=F.FLORA[l.k],u=((l.x-mx)*Math.cos(a)+(l.z-mz)*Math.sin(a))*sg*-1;label(g,d.name,CW/2+u*ppu-g.measureText(d.name).width/2-4,r*CH+CH-20)});
+  label(g,dist+' m, '+(sg>0?'the sun behind the eye':'against the light')+', '+se+(PW.W.snow?', snow':'')+(o.note?' · '+o.note:''),6,r*CH+6,1)});
+ return send(c,name)}
 /* the flicker measure of the check skill with the eye where it is and the animals moving: over n frames of a thirtieth of a second, how many of the picture's pixels go up and then down again (or down and
    up) by T levels of 255 or more from one frame to the next: the mean of a frame and the most. Paint that moves counts too: compare the same view before and after, or with the animals held (G.hold) */
 export function flicker(n=60,T=4){const gl=PW.paint.debug.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,b=new Uint8Array(w*h*4);let L0=null,L1=null,sum=0,most=0,k=0;
  for(let i=0;i<n;i++){PW.run(1/30,30);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);const L=new Int16Array(w*h);for(let p=0;p<w*h;p++)L[p]=(b[p*4]*3+b[p*4+1]*5+b[p*4+2]*2)/10;
   if(L0){let c=0;for(let p=0;p<w*h;p++){const d1=L1[p]-L0[p],d2=L[p]-L1[p];if((d1>=T&&d2<=-T)||(d1<=-T&&d2>=T))c++}sum+=c;k++;if(c>most)most=c}L0=L1;L1=L}
  return{mean:Math.round(sum/Math.max(k,1)),most,frames:k,px:w*h}}
+/* the flicker measure of the check skill for a view that holds still (a crown against the sky): the eye at view ({x, y, z, yaw, pitch, fov}) and moved step metres to the side each frame of a thirtieth of
+   a second, or turned by yawStep, or left still; how many pixels go up and then down again (or down and up) by T levels of 255 from one frame to the next. still(view) gives the three: moved a
+   centimetre, turned by .0004 (the eye's own pan), still. Compare the same view before and after a change, never one number alone */
+export function flk(view,step=.01,yawStep=0,T=4,n=8){const gl=PW.paint.debug.renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,fr=[];let t=PW.now,all=0;
+ for(let i=0;i<n;i++){const yaw=view.yaw+yawStep*i;PW.look(view.x+Math.cos(yaw)*step*i,view.y,view.z+Math.sin(yaw)*step*i,yaw,view.pitch,view.fov||50);t+=1/30;PW.paint.render(t,1/30);
+  const b=new Uint8Array(w*h*4),L=new Int16Array(w*h);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let p=0;p<w*h;p++)L[p]=(b[p*4]*3+b[p*4+1]*5+b[p*4+2]*2)/10;fr.push(L)}
+ for(let i=1;i<n-1;i++)for(let p=0;p<w*h;p++){const d1=fr[i][p]-fr[i-1][p],d2=fr[i+1][p]-fr[i][p];if((d1>=T&&d2<=-T)||(d1<=-T&&d2>=T))all++}
+ return Math.round(all/(n-2))}
+export const still=v=>[flk(v,.01,0),flk(v,0,.0004),flk(v,0,0)];
