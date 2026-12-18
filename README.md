@@ -170,7 +170,8 @@ far behind the pastures and the rivers of the foothills.
 | File | What it holds |
 | --- | --- |
 | `index.html`, `src/main.js` | The page and its style, the keys, and when the eye looks closer by itself |
-| `src/ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists under their headings, and the card that tells what the mouse rests on |
+| `src/ui.js` | What lies over the picture: the light glass of the buttons and panels (dimmer in a night world), the two lists as a strip at the side, each with the label of one kind on top, and the card of a name that was clicked |
+| `src/sketch.js` | A kind's portrait for its label: a few strokes on the page, from the kind's own build and pigments |
 | `src/eye/eye.js` | The eye: the loop it goes, how it is steered off it, keeps its height and clear of what stands in its way, and finds its way back; and how it goes to a place it is sent to |
 | `src/eye/visit.js` | What a click on a name does: which one of the kind the eye goes to, the place it looks from, how far the lens draws in, and how it keeps with what moves. The eye's own closer look goes by the same finding, calmly: `OWN` says how far and how often |
 | `src/eye/sight.js` | What stands between the eye and a thing: the land, a tree, a kelp, a coral, the grass |
