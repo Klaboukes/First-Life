@@ -2345,3 +2345,9 @@ of near ground were drawn on within 1.3 s of its being laid, which an eye that c
 
 Scan, 44 views in 19 (12 looking down from 3 to 18 units, at 35 to 83 degrees): nothing below 0, 2.01 the most; black light, 24 views: 0. Looked at from 11 units up over a meadow of 19: no rings, no bare patch. Not measured: the frame
 (a few sums more for each mark of low growth), the flicker, and whether the small things still come up too fast in motion: that is for the owner's eye.
+
+**Flowers hinted from far off** (the owner, with a recording, the same evening: "the field shows as plain green from a distance, but when zooming in there are actually a lot of colored flowers"). The flowers that stand in stretches (fireweed,
+globeflower: all but the kinds with a field of their own) are painted one by one within the reach of the low growth (86 units) and left no trace beyond it. The ground now has a breath of their colour where they stand (`BLOOMS` in
+`paint.js`, in `groundAlb`: the same sums as `stand` in `flora.js`, change one and the other must follow): a tenth of it everywhere in the stretch, up to four tenths in touches a unit or so wide. Looked at in 19 from where it opens high:
+a clearing 150 units off is mauve where fireweed stands, the near meadow yellowish under its globeflowers. Scan, 32 views along the loop of 19: nothing below 0, 2.05 the most; black light, 16 views: 0. Not measured: the time a tile of
+ground takes to build (one sum of noise more for each kind of flower at each touch), other regions, a world in snow (the tint lies under the snow).
