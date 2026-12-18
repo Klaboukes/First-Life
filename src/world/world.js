@@ -483,11 +483,16 @@ function hour(W){const s=W.sky,h=HOUR[W.light.a]||W.light.a,m=s.moon?{crescent:'
  return s.kind==='night'?'night, '+m+(s.mist?', mist':''):s.kind==='snow'?'falling snow':s.kind==='rain'?h+', rain far off':s.kind==='mist'?h+', mist in the low ground':h+(s.mist?', mist':'')}
 
 /* one world from one number. opt may name a biome, a layout or a season to have instead of the one the dice gave, or a sky (SKIES): for looking at a kind of world */
-export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*9973+7),W={seed,nx:R()*900,nz:R()*900};
- W.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])W.biome=opt.biome;
- const B=W.biomeDef=BIOMES[W.biome];
- W.season=pick(R,B.seasons);if(opt.season in B.seasons)W.season=opt.season;const S=B.season[W.season]||{};
- W.layout=pick(R,B.layouts);if(LAYOUTS[opt.layout])W.layout=opt.layout;const L=LAYOUTS[W.layout],lay=W.layout;W.hill=lerp(B.hill[0],B.hill[1],R());
+/* the first throws of a seed: its region, season and shape. kindOf gives them without making the world, for choosing a seed unlike the worlds seen last (fresh in main.js) */
+function dice(seed,opt={}){const R=mkRng(seed*9973+7),D={R,nx:R()*900,nz:R()*900};
+ D.biome=pick(R,Object.fromEntries(Object.entries(BIOMES).map(([k,b])=>[k,b.weight||1])));if(BIOMES[opt.biome])D.biome=opt.biome;
+ const B=BIOMES[D.biome];D.season=pick(R,B.seasons);if(opt.season in B.seasons)D.season=opt.season;
+ D.layout=pick(R,B.layouts);if(LAYOUTS[opt.layout])D.layout=opt.layout;return D}
+export function kindOf(seed){const {biome,season,layout}=dice((seed>>>0)||1);return {biome,season,layout}}
+export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const D=dice(seed,opt),R=D.R,W={seed,nx:D.nx,nz:D.nz};
+ W.biome=D.biome;const B=W.biomeDef=BIOMES[W.biome];
+ W.season=D.season;const S=B.season[W.season]||{};
+ W.layout=D.layout;const L=LAYOUTS[W.layout],lay=W.layout;W.hill=lerp(B.hill[0],B.hill[1],R());
  W.under=!!L.under;W.reach=L.reach||165;
  /* the light: one look with some of a second in it, a sun of its own height and bearing, more or less cloud */
  const lw={...B.looks,...(S.looks||{})},la=pick(R,lw),lw2={...lw};delete lw2[la];
