@@ -7,7 +7,7 @@ import {stand} from './plants/seabed.js';
 import {TAN25,clear,through,hidden,sightOf,post} from './eye/sight.js';
 import {census,herds,groups} from './animals/fauna.js';
 import {visit,visitOf,names,send,tend,space,OWN,ponder,pondering,drop,wheel} from './eye/visit.js';
-import {fill,mark,rest,tone} from './ui.js';
+import {fill,mark,rest,tone,caption} from './ui.js';
 import {U} from './paint/brush.js';
 
 const cam=paint.cam,KEY='paintedworld.seed';
@@ -114,7 +114,7 @@ function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
- place(dt);if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);hold()}
+ place(dt);if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);caption(next?null:visit.e,visit.ph,now);hold()}
 setFps(fps,false);
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
