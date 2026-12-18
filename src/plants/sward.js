@@ -11,9 +11,9 @@ import {habit} from './herbs.js';
 /* how many marks to a step of the ground (1.7 units square): across and along, two at each place where the grass is thick. NEARBY: the least rank (RANKL in paint.js: gone at 30 units).
    REACH: through a long lens it shows less far than the tufts do */
 const N=8,NEARBY=.75,REACH=.6,UP=[0,1,0];
-const DEAD=[.3,.2,.11],TWIG=[.2,.15,.11],STRAW=[.52,.43,.24],CONE=[.27,.17,.1],DRIFT=[.5,.47,.42];
+const DEAD=[.3,.2,.11],TWIG=[.2,.15,.11],STRAW=[.52,.43,.24],CONE=[.27,.17,.1],DRIFT=[.5,.47,.42],SHELL=[[.86,.82,.72],[.8,.66,.56],[.2,.19,.24],[.9,.88,.84]];
 /* c: the corners of the step (x, z, the colour of the ground, of the meadow, the way it faces, sun, height over the sea, how much wood, how much snow), as flora.js reckons them: [00, 10, 01, 11];
-   o: for the step: grass (how thick, 0 to 1), tall (how high the grass of the place is), stones (how many lie about), heads [{d, col, m}], leaves (colours of the trees' leaves), shade(x, z): how deep the shadow of a tree lies there (0 to 1), cones: conifers grow in this world, ripe: how far the grass is in seed (0 to 1);
+   o: for the step: grass (how thick, 0 to 1), tall (how high the grass of the place is), stones (how many lie about), heads [{d, col, m}], leaves (colours of the trees' leaves), shade(x, z): how deep the shadow of a tree lies there (0 to 1), cones: conifers grow in this world, salt: the water below is the sea, wrack: the colour of the weed it leaves, ripe: how far the grass is in seed (0 to 1);
    put: the brush, born(): when the next mark is put down, R: dice, at: the height of the ground */
 /* where the stones lie: not spread evenly but gathered, in stretches a few steps wide with hardly any between them, and in a line along the water where the waves leave them */
 const stony=(X,Z,e)=>.1+1.5*smooth(.57,.75,vn(X*.4+31,Z*.4+5)*.7+vn(X*1.3,Z*1.3+11)*.3)+1.7*smooth(.3,.5,e)*smooth(1,.65,e)*smooth(.35,.6,vn(X*.11+3,Z*.11+17));
@@ -32,6 +32,7 @@ export function sward(put,born,R,at,c,o){const q=(a,b)=>a+(b-a)*R(),G=W.ground,[
   if(s>.055){const lt=mul(bd,1.14),tx=SUNH[0]*s*.22,tz=SUNH[2]*s*.22;put(Math.min(.935,rk+.004),[x-dx*.5+tx,y+hh*.62,z-dz*.5+tz],[x+tx,y+hh*.72,z+tz],[x+dx*.5+tx,y+hh*.6,z+dz*.5+tz],hh*.5,lt,tip(lt),3,.2,0,0,0,0,0,0,REACH)}};
  /* a stick that lies, l long the way a: round, so it faces the eye; its light side up. tw: how many twigs it still has */
  const stick=(x,z,l,a,w,alb,sv,tw,rk)=>{const y=at(x,z),dx=Math.cos(a)*l/2,dz=Math.sin(a)*l/2,bw=q(-.12,.12)*l,c=lit(alb,[SUNH[0]*.3,.85,SUNH[2]*.3],sv,y,q(.8,1.12)),p=t=>[x+dx*t-dz/l*bw*(1-t*t)*2,0,z+dz*t+dx/l*bw*(1-t*t)*2];
+  if(w>.07){const sc=lit(mix3(alb,[.3,.27,.22],.6),UP,sv*.45,y,.8);flat(rk-.004,x-SUNH[0]*w,z-SUNH[2]*w,l*1.02,a,w*2.6,sc,sc,4,.1,UP,.015)}
   const p0=p(-1),pm=p(0),p2=p(1);p0[1]=at(p0[0],p0[2])+w*.45;pm[1]=at(pm[0],pm[2])+w*.6;p2[1]=at(p2[0],p2[2])+w*.4;put(rk,p0,pm,p2,w,mul(c,.86),c,1,.4,0,0,0,0,0,0,REACH);
   for(let k=0;k<tw;k++){const t=q(-.5,.6),b=a+(R()<.5?1:-1)*q(.5,.95),tl=l*q(.14,.3),o=p(t),e=[o[0]+Math.cos(b)*tl,0,o[2]+Math.sin(b)*tl];o[1]=at(o[0],o[2])+w*.5;e[1]=at(e[0],e[2])+w*.3+tl*q(0,.25);put(rk+.01,o,[(o[0]+e[0])/2,(o[1]+e[1])/2+tl*.05,(o[2]+e[2])/2],e,w*.5,c,c,1,.3,0,0,0,0,0,0,REACH)}};
  /* THE LARGER THINGS THAT LIE, few to a step: cobbles where the stones are gathered, a fallen branch and cones under the trees, wood the water has left along its line */
@@ -40,7 +41,12 @@ export function sward(put,born,R,at,c,o){const q=(a,b)=>a+(b-a)*R(),G=W.ground,[
    if(R()<o.stones*.55*stony(x0+W.nx,z0+W.nz,e)*(1-.6*o.grass*smooth(.7,2,e))){const m=1+Math.floor(R()*2.6),[cx,cz]=at2();for(let k=0;k<m;k++){const x=cx+(k?q(-.5,.5):0),z=cz+(k?q(-.5,.5):0);pebble(x,z,at(x,z),q(.1,.2)*(k?.75:1),gr,n,sv0*(1-o.shade(x,z)))}}
    if(wood>.25&&R()<.2*wood){const[x,z]=at2();stick(x,z,q(.6,1.7),R()*TAU,q(.035,.075),mix3(TWIG,[.36,.31,.26],q(0,.7)),sv0*(1-o.shade(x,z)),1+Math.floor(R()*2.5),NEARBY+.04*R())}
    if(o.cones&&wood>.3)for(let k=0;k<3;k++)if(R()<.4*wood){const[x,z]=at2(),y=at(x,z),s=q(.03,.055),a=R()*TAU,c=lit(CONE,[SUNH[0]*.3,.9,SUNH[2]*.3],sv0*(1-o.shade(x,z)),y,q(.8,1.2));put(rank(),[x-Math.cos(a)*s,y+s*.28,z-Math.sin(a)*s],[x,y+s*.42,z],[x+Math.cos(a)*s,y+s*.28,z+Math.sin(a)*s],s*.85,mul(c,.85),c,2,.35,0,0,0,0,0,0,REACH)}
-   if(e<.6&&R()<.09){const[x,z]=at2();if(at(x,z)>.2)stick(x,z,q(.5,1.5),Math.atan2(n[0],-n[2])+q(-.5,.5),q(.04,.09),mix3(DRIFT,gr,.2),sv0,R()<.3?1:0,NEARBY+.04*R())}}}
+   /* along the water: driftwood, now and then a whole trunk, bleached; and in stretches heaps of what the water carried: on the sea its weed, dark and wet, on a lake old stalks of reed */
+   if(e<1.15&&R()<.16*smooth(.2,.4,e)){const[x,z]=at2(),big=R()<.16;if(at(x,z)>.2)stick(x,z,big?q(1.8,3.4):q(.5,1.5),Math.atan2(n[0],-n[2])+q(-.5,.5),big?q(.11,.18):q(.05,.1),mix3(DRIFT,gr,.2),sv0,R()<.3?1:0,NEARBY+.04*R())}
+   {const line=smooth(.4,.55,e)*smooth(1,.8,e)*smooth(.36,.52,vn((x0+W.nx)*.21+40,(z0+W.nz)*.21+2));if(R()<line*(o.salt?.9:.45)){const[cx,cz]=at2(),al=Math.atan2(n[0],-n[2]),m=5+Math.floor(R()*5),alb=o.salt?o.wrack:mix3(STRAW,TWIG,q(.2,.6));
+     if(o.salt){const d=lit(mix3(alb,gr,.5),n,sv0,at(cx,cz),.8);flat(NEARBY,cx,cz,q(.9,1.3),al+q(-.2,.2),q(.4,.6),d,d,4,.2,n,.02)}
+     for(let k=0;k<m;k++){const x=cx+q(-.4,.4),z=cz+q(-.22,.22),y=at(x,z),b=lit(mix3(alb,gr,q(0,.2)),n,sv0,y,q(.7,1.15));if(y<.12)continue;
+      if(o.salt)flat(NEARBY+.1*R(),x,z,q(.2,.45),al+q(-.9,.9),q(.1,.2),mul(b,.85),k%3?b:mul(b,1.4),k%2?2:0,.35,n,.03,q(-.35,.35));else flat(NEARBY+.1*R(),x,z,q(.25,.6),al+q(-.4,.4),q(.018,.04),b,tip(b),1,.3,n,.03,q(-.15,.15))}}}}}
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=(i+R())/N,v=(j+R())/N,e=v1('e',u,v);if(e<.03)continue;
   const x=lerp(A.x,B.x,u),z=lerp(A.z,C.z,v),sv=v1('sv',u,v)*(1-o.shade(x,z)),n=v3('n',u,v),wood=v1('wood',u,v),sn=v1('sn',u,v),gr=v3('g',u,v),y=at(x,z),L=(alb,k,nn=n)=>lit(alb,nn,sv,y,k);
   born();
@@ -64,7 +70,11 @@ export function sward(put,born,R,at,c,o){const q=(a,b)=>a+(b-a)*R(),G=W.ground,[
   /* grit: a grain of the ground's stone, seen from near by only */
   if(R()<.14*(1-thick)*(.4+o.stones*2)){const g=.007+.012*R(),c=L(mix3(R()<.5?G.rock:G.rock2,gr,q(.35,.7)),q(.74,1.14)),a=R()*TAU;put(Math.max(.87,rank(.5)),[x-Math.cos(a)*g,y+g*.5,z-Math.sin(a)*g],[x,y+g*.65,z],[x+Math.cos(a)*g,y+g*.5,z+Math.sin(a)*g],g*1.3,c,c,3,.1,0,0,0,0,0,0,REACH)}
   /* the line where the water leaves what it carried: bits of stalk and wood, dark, lying along the shore */
-  {const line=smooth(.2,.3,e)*smooth(.52,.4,e);if(line>0&&R()<.5*line*smooth(.3,.5,vn(X*.21+40,Z*.21+2))){const b=L(mix3(TWIG,STRAW,q(0,.7)),q(.7,1.1));flat(rank(),x,z,q(.1,.38),along+q(-.45,.45),q(.014,.04),b,tip(b),1,.3,n,.03,q(-.3,.3));continue}}
+  {const line=smooth(.48,.58,e)*smooth(.82,.7,e)*smooth(.3,.5,vn(X*.21+40,Z*.21+2));if(line>0&&R()<.8*line){
+    if(o.salt){const b=L(mix3(o.wrack,gr,q(.2,.5)),q(.85,1.3));if(R()<.35){const d=L(mix3(o.wrack,gr,.62),.9);flat(NEARBY,x,z,q(.6,1.1),along+q(-.2,.2),q(.25,.4),d,d,4,.2,n,.02)}flat(NEARBY+.12*R(),x,z,q(.3,.7),along+q(-.35,.35),q(.08,.18),mul(b,.88),b,R()<.4?2:0,.4,n,.03,q(-.25,.25))}
+    else{const b=L(mix3(TWIG,STRAW,q(.2,.8)),q(.75,1.1));flat(rank(),x,z,q(.15,.45),along+q(-.45,.45),q(.016,.04),b,tip(b),1,.3,n,.03,q(-.2,.2))}continue}}
+  /* shells, on a shore of the sea: whole or broken, pale, a few dark ones of mussels; most where the water left its line */
+  if(o.salt&&e<1.3&&R()<.022+.12*smooth(.35,.5,e)*smooth(1,.75,e)){const g=.009+.032*R()*R(),c=L(SHELL[Math.floor(R()*4)],q(.72,.98),[SUNH[0]*.3,.9,SUNH[2]*.3]),a=R()*TAU;put(Math.max(.84,rank(.5)),[x-Math.cos(a)*g,y+g*.45,z-Math.sin(a)*g],[x,y+g*.7,z],[x+Math.cos(a)*g,y+g*.45,z+Math.sin(a)*g],g*1.25,c,mul(c,1.06),R()<.5?2:3,.15,0,0,0,0,0,0,REACH);continue}
   const r=R();
   if(r<wood*.8){/* under trees: an old leaf, or a twig */
    if(R()<.12){const b=L(TWIG,q(.8,1.2));flat(rank(),x,z,q(.2,.55),R()*TAU,q(.018,.035),b,tip(b),1,.2,n,.04,q(-.3,.3))}

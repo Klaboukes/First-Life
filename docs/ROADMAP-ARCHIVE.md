@@ -2316,3 +2316,21 @@ down over a whole loop, the flicker in Firefox.
 
 Weak: from 1.5 units the sprays still show as chips between the blades; clover is hidden where the grass is high (it shows on grazed and alpine ground); a moss pad from a little way off is a flat dark disc; the strand line is thin.
 
+**Filled further, the same evening** (the owner, of a sand shore in 19: "still pretty empty"; asked for more kinds of herbs and mosses, and for seaweed, driftwood "or even crabs" along the shore).
+
+1. **Eight more kinds that cover the ground** (`floor` in `nature.js`, cushions by `/kind`, no sheet): silverweed (*Potentilla anserina*; on shores: boreal, temperate, prairie), common daisy (*Bellis perennis*) and ribwort plantain
+(*Plantago lanceolata*; temperate, Mediterranean), wood sorrel (*Oxalis acetosella*; boreal, temperate, Japan), crowberry (*Empetrum nigrum*; boreal, tundra, Alps), dwarf willow (*Salix herbacea*; tundra, Alps), glittering wood-moss
+(*Hylocomium splendens*; boreal, Japan, Alps), wild strawberry (*Fragaria vesca*; temperate, Alps). A world takes four of those of its region at the most, by the dice of their own (`RF`); they stand a little thicker than that afternoon
+(.5 for .45), those of the shore on the upper beach. `tools/begins.mjs`: 50 of 50.
+2. **What the sea leaves.** The world already knew where the open sea is (`seaOf` in `world.js`, for the whales); it is kept now (`W.toSea`), and a shore is of the sea when the open sea lies within 100 units down its slope (`salt`). There, at
+the height the water reaches (0.5 to 0.8 units up), a ribbon of weed in stretches, broad dark bits on soft paint of its colour, with heaps in it: wrack in cold water, sargassum in the trade winds, the brown ribbons of sea grass by the
+Mediterranean (`WRACK` in `flora.js`); and shells, pale, a few dark ones of mussels, up to 8 cm, most along that line. On a lake the line is of old reed stalks, as it was, higher up the beach than that afternoon and with heaps of them.
+The water of 19 is the open sea by the world's own reckoning (it has minke whales), whatever its title says.
+3. **Driftwood**: twice as often, thicker (5 to 10 cm), up to 1.15 units over the water, and one in six a trunk of 2 to 3.4 units; one that is thick has soft shade beside it.
+4. **Crabs: not built.** They would be a new family of animals (a file of its own, a gait, a sheet, by `/kind`), and belong on warm sea shores only; offered to the owner as a step of its own.
+
+Measured. **Scan**, 54 views in 19 (14 of them along a sea shore from 2 units up, the rest along the loop): nothing below 0, 2.04 the most; black light, 30 views: 0. **Frame, Firefox**, as above, this against the commit before it, in turn:
+alpine 17 22.7 and 24.1 ms against 21.4 and 31.6; boreal 19 13.2 against 12.6. The machine was busy (the same commit had given 15.1 and 15.6 that afternoon): the difference is some 1 ms at the most and is not told from the noise; the
+figures themselves are not to be kept. **Not measured**: the flicker, a tropical and a Mediterranean shore, a lake shore with its heaps, the new kinds each where they grow (daisies were seen in 86, the others not).
+
+Weak: the weed is flat chips from very near; shells are dots from more than a few units; the thin black slivers of the first try are gone but the reed line on a lake was not looked at again.

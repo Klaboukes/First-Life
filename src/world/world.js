@@ -232,7 +232,7 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
   return true};
  /* how far a place is from the loop of the eye */
  const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
- const toSea=seaOf(W);
+ const toSea=W.toSea=seaOf(W);
  const find=(hab,d,rr,R=RW,near=null)=>{if(hab==='sea'&&!toSea)return null;for(let t=0;t<340;t++){let x,z;
    if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
    else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
@@ -503,7 +503,7 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  const leafOf=d=>d.leaf?(W.season in d.leaf?d.leaf[W.season]:d.leaf.all!==undefined?d.leaf.all:d.leaf.summer):null;
  const trees=some(R,B.trees,draw(R,B.treeN)),shrubs=some(R,B.shrubs||[],draw(R,B.shrubN||[2,4]));
  W.flora=[...trees,...shrubs].map((k,i)=>{const d=FLORA[k];return{key:k,def:d,share:lerp(.35,1,R())*(i===0?1.6:1),leaf:leafOf(d),bloom:d.bloom&&(d.bloom[W.season]||d.bloom.all)||null}});
- const lows=(B.low||[]).filter(k=>{const d=LOW[k];return!d.when||d.when.includes(W.season)}),isBase=k=>LOW[k].kind==='grass'||LOW[k].kind==='reed',flowers=lows.filter(k=>!isBase(k)&&!LOW[k].floor),floor=lows.filter(k=>LOW[k].floor),RF=mkRng(W.seed*7+3);
+ const lows=(B.low||[]).filter(k=>{const d=LOW[k];return!d.when||d.when.includes(W.season)}),isBase=k=>LOW[k].kind==='grass'||LOW[k].kind==='reed',flowers=lows.filter(k=>!isBase(k)&&!LOW[k].floor),RF=mkRng(W.seed*7+3),floor=some(RF,lows.filter(k=>LOW[k].floor),4);
  /* the ground cover: two of the grasses, one kind of reed, and a handful of the flowers */
  const base=[...some(R,lows.filter(k=>LOW[k].kind==='grass'),2),...some(R,lows.filter(k=>LOW[k].kind==='reed'),1)];
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
