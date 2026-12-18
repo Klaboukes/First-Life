@@ -2334,3 +2334,14 @@ alpine 17 22.7 and 24.1 ms against 21.4 and 31.6; boreal 19 13.2 against 12.6. T
 figures themselves are not to be kept. **Not measured**: the flicker, a tropical and a Mediterranean shore, a lake shore with its heaps, the new kinds each where they grow (daisies were seen in 86, the others not).
 
 Weak: the weed is flat chips from very near; shells are dots from more than a few units; the thin black slivers of the first try are gone but the reed line on a lake was not looked at again.
+
+**Two faults the owner saw in it that evening** (two recordings; `/recording`): "circles of stripes drawn around the viewpoint center", and "some of the small things come up suddenly when zooming in".
+
+- **The rings.** Looked down on from some 10 units, the low growth that stands (the tufts of `herbs.js` as much as the sprays here) shows its end. A mark that faces the eye then turns its width across the line to the point under the eye, so a
+field of them drew rings of dashes round that point. In the brush, for low growth that stands only (`HERB` in `brush.js`): seen along itself a mark leans over a way of its own (up to 0.8 of its length, from 50 degrees off its own line
+down to 15), and its width turns that way too. Looked down on, grass splays out any way, as it does; from the side nothing changes. A first try that only made such marks narrow left the ground bare in a round patch under the eye.
+- **Coming up at once.** Grit and shells all had one rank (.87, .84) and the single blades a narrow band (.9 to .935), so each lot came in at one distance; they are spread now (.82 to .935, .8 to .935, .84 to .935). And the marks of a tile
+of near ground were drawn on within 1.3 s of its being laid, which an eye that comes down fast saw as a whole tile at once: 4 s now.
+
+Scan, 44 views in 19 (12 looking down from 3 to 18 units, at 35 to 83 degrees): nothing below 0, 2.01 the most; black light, 24 views: 0. Looked at from 11 units up over a meadow of 19: no rings, no bare patch. Not measured: the frame
+(a few sums more for each mark of low growth), the flicker, and whether the small things still come up too fast in motion: that is for the owner's eye.

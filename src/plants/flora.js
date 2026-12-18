@@ -174,7 +174,7 @@ const DOWN=[12,25,45,70,100],WRACK={tropical:[.3,.2,.06],mangrove:[.3,.2,.06],de
 function* nearGround(n,i0,j0,own,L){const K=lowKinds(),{B,grasses}=K,m=n+1,cs=[],leaves=[];
  for(const f of W.flora){if(f.def.small||!f.leaf||f.def.form==='spire')continue;for(const c of Array.isArray(f.leaf[0])?f.leaf:[f.leaf])leaves.push(c)}
  for(let j=0;j<m;j++)for(let i=0;i<m;i++){const x=(i0+i)*CS-AH,z=(j0+j)*CS-AH,h=H(x,z),nn=nrm(x,z);cs.push({x,z,e:h-SEA,n:nn,sv:shadeAt(x,z),g:groundAlb(x,z,h,nn[1]),m:meadowAlb(x,z),sn:snowAt(x,z),wood:smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover)})}
- const born=()=>{PB=NOW+own()*1.3},cones=W.flora.some(f=>f.def.form==='spire'),shade=shades((i0+n/2)*CS-AH,(j0+n/2)*CS-AH,n*CS/2+.5),stones=Math.min(.4,.05+(B.boulders||10)/300),wrack=WRACK[W.biome]||[.17,.13,.05];
+ const born=()=>{PB=NOW+own()*4},cones=W.flora.some(f=>f.def.form==='spire'),shade=shades((i0+n/2)*CS-AH,(j0+n/2)*CS-AH,n*CS/2+.5),stones=Math.min(.4,.05+(B.boulders||10)/300),wrack=WRACK[W.biome]||[.17,.13,.05];
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%2))yield;TL=L;pr=own;const a=cs[j*m+i],c=[a,cs[j*m+i+1],cs[j*m+m+i],cs[j*m+m+i+1]];
   if(Math.max(a.e,c[3].e)<.03||a.n[1]<.86)continue;
   const x=a.x+CS/2,z=a.z+CS/2,hn=Math.hypot(a.n[0],a.n[2]),salt=a.e<1.5&&W.toSea&&hn>.004&&DOWN.some(d=>W.toSea(x+a.n[0]/hn*d,z+a.n[2]/hn*d))?1:0,g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0],heads=[];

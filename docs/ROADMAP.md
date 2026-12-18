@@ -43,6 +43,7 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 54 | Light and shade on what grows | to do | |
 | 55 | Fuller woods in the middle distance | to do | |
 | 56 | Animals that stand large | to do | |
+| 57 | Who lives on the shore | to do | 53 |
 
 ## The budget
 
@@ -99,3 +100,13 @@ Done when: a wood at 80 to 180 units reads fuller side by side with the old one,
 More strokes for head, coat and feathers, only for one that stands large on the picture, by `/kind`. About 1 ms, for few stand large at once.
 
 Done when: in a closer look at a hoofed kind, a hunter and a large bird the owner finds them better than before.
+
+## 57. Who lives on the shore
+
+Asked for on 2026-12-18, when the shore got its weed, shells and driftwood (step 53): "maybe ... or even crabs", then "the crabs and other shore dwellers". Small animals of the water's edge, by `/kind`, as a new family with a file of its own:
+they do not walk as the four-legged ones do. Real kinds only, where they really live, and only on a shore of the open sea (`W.toSea` in `world.js`; `salt` in `flora.js`), unless the kind lives on fresh water. To choose from: fiddler crabs, a crowd on the mud of
+the mangrove, the male waving its one large claw; a ghost crab on the sand of the coral island; a shore crab and sandhoppers in the weed of the temperate coast; hermit crabs; mudskippers in the mangrove; small waders that run with the waves
+(sanderlings), which belong to the waders' file. At their true size and pace: they are a few centimetres, so they are seen only by an eye that is low and near, and the step must say how they are found (a closer look, or only when the eye comes down).
+A crab walks sideways, stops, and runs for its burrow: its feet do not slide and every change of speed is eased. No share of the frame was set aside: few are near enough to be painted at once.
+
+Done when: on a warm sea shore from low down something small is alive at the water's edge, the kinds can be told apart on one sheet, no kind stands where it does not live, and the heaviest world that has them stays under 25 ms.

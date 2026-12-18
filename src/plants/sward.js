@@ -59,7 +59,7 @@ export function sward(put,born,R,at,c,o){const q=(a,b)=>a+(b-a)*R(),G=W.ground,[
    for(let k=0;k<2;k++){const bx=x+q(-.13,.13),bz=z+q(-.13,.13),g=q(.8,1.1);put(rank(1.1),[bx,y-.04,bz],[bx+lx*.25,y+h*.62*g,bz+lz*.25],[bx+lx*g,y+h*g,bz+lz*g],w,md,tip(md),1,.3,0,h*.25,.35,0,.4,0,REACH)}
    /* from some 16 units, and whole at 8: one or two single blades, thin, of uneven height, in tones close to the spray's, so that from near by it is grass and not chips of paint; one in seed where the season has it */
    for(let k=0,nb=R()<.5?2:1;k<nb;k++){const b=a+q(-1.3,1.3),kh=h*q(.6,1.8),r=kh*q(.15,.5),bx=x+q(-.17,.17),bz=z+q(-.17,.17),cb=L(c0,q(.9,1.12)*t,nn),ex=bx+Math.cos(b)*r,ez=bz+Math.sin(b)*r;
-    put(.9+.035*R(),[bx,y-.02,bz],[bx+(ex-bx)*.3,y+kh*.62,bz+(ez-bz)*.3],[ex,y+kh,ez],.012+kh*.035,cb,tip(cb),1,.2,0,kh*.3,.4,0,0,0,REACH);
+    put(.84+.095*R(),[bx,y-.02,bz],[bx+(ex-bx)*.3,y+kh*.62,bz+(ez-bz)*.3],[ex,y+kh,ez],.012+kh*.035,cb,tip(cb),1,.2,0,kh*.3,.4,0,0,0,REACH);
     if(!k&&kh>h&&R()<o.ripe*.45){const hd=L(mix3(c0,STRAW,.6),q(.95,1.12),nn);put(.935,[ex,y+kh*.94,ez],[ex+(ex-bx)*.12,y+kh*1.06,ez+(ez-bz)*.12],[ex+(ex-bx)*.3,y+kh*1.17,ez+(ez-bz)*.3],.018+kh*.03,hd,tip(hd),2,.3,kh*.3,kh*.36,.4,0,0,0,REACH)}}
    continue}
   /* bare ground: so that no broad stroke of it lies bare, thin soft paint of its own colour, a little lighter or darker, and among it a touch of the brush that shows.
@@ -68,13 +68,13 @@ export function sward(put,born,R,at,c,o){const q=(a,b)=>a+(b-a)*R(),G=W.ground,[
   if(R()<.6){const k=q(.86,1.1)*(1-.13*wet),b=L(gr,k),hard=R()<.32;flat(NEARBY+.05*R(),x,z,hard?q(.25,.6):q(.45,1),wet>.5?along+q(-.3,.3):lean+q(-.7,.7),hard?q(.08,.17):q(.22,.45),hard?mul(b,lerp(1,1/k,.5)):b,mul(b,q(.97,1.04)),hard?0:4,.45,n,.025,q(-.2,.2))}
   if(sn>.45){if(R()<.04){const h=q(.1,.28),a=R()*TAU,s=L(STRAW,.8,UP);put(rank(),[x,y-.03,z],[x+Math.cos(a)*h*.1,y+h*.6,z+Math.sin(a)*h*.1],[x+Math.cos(a)*h*.4,y+h,z+Math.sin(a)*h*.4],.02,s,s,1,.3,0,h*.2,.2,0,0,0,REACH)}continue}
   /* grit: a grain of the ground's stone, seen from near by only */
-  if(R()<.14*(1-thick)*(.4+o.stones*2)){const g=.007+.012*R(),c=L(mix3(R()<.5?G.rock:G.rock2,gr,q(.35,.7)),q(.74,1.14)),a=R()*TAU;put(Math.max(.87,rank(.5)),[x-Math.cos(a)*g,y+g*.5,z-Math.sin(a)*g],[x,y+g*.65,z],[x+Math.cos(a)*g,y+g*.5,z+Math.sin(a)*g],g*1.3,c,c,3,.1,0,0,0,0,0,0,REACH)}
+  if(R()<.14*(1-thick)*(.4+o.stones*2)){const g=.007+.012*R(),c=L(mix3(R()<.5?G.rock:G.rock2,gr,q(.35,.7)),q(.74,1.14)),a=R()*TAU;put(.82+.115*R(),[x-Math.cos(a)*g,y+g*.5,z-Math.sin(a)*g],[x,y+g*.65,z],[x+Math.cos(a)*g,y+g*.5,z+Math.sin(a)*g],g*1.3,c,c,3,.1,0,0,0,0,0,0,REACH)}
   /* the line where the water leaves what it carried: bits of stalk and wood, dark, lying along the shore */
   {const line=smooth(.48,.58,e)*smooth(.82,.7,e)*smooth(.3,.5,vn(X*.21+40,Z*.21+2));if(line>0&&R()<.8*line){
     if(o.salt){const b=L(mix3(o.wrack,gr,q(.2,.5)),q(.85,1.3));if(R()<.35){const d=L(mix3(o.wrack,gr,.62),.9);flat(NEARBY,x,z,q(.6,1.1),along+q(-.2,.2),q(.25,.4),d,d,4,.2,n,.02)}flat(NEARBY+.12*R(),x,z,q(.3,.7),along+q(-.35,.35),q(.08,.18),mul(b,.88),b,R()<.4?2:0,.4,n,.03,q(-.25,.25))}
     else{const b=L(mix3(TWIG,STRAW,q(.2,.8)),q(.75,1.1));flat(rank(),x,z,q(.15,.45),along+q(-.45,.45),q(.016,.04),b,tip(b),1,.3,n,.03,q(-.2,.2))}continue}}
   /* shells, on a shore of the sea: whole or broken, pale, a few dark ones of mussels; most where the water left its line */
-  if(o.salt&&e<1.3&&R()<.022+.12*smooth(.35,.5,e)*smooth(1,.75,e)){const g=.009+.032*R()*R(),c=L(SHELL[Math.floor(R()*4)],q(.72,.98),[SUNH[0]*.3,.9,SUNH[2]*.3]),a=R()*TAU;put(Math.max(.84,rank(.5)),[x-Math.cos(a)*g,y+g*.45,z-Math.sin(a)*g],[x,y+g*.7,z],[x+Math.cos(a)*g,y+g*.45,z+Math.sin(a)*g],g*1.25,c,mul(c,1.06),R()<.5?2:3,.15,0,0,0,0,0,0,REACH);continue}
+  if(o.salt&&e<1.3&&R()<.022+.12*smooth(.35,.5,e)*smooth(1,.75,e)){const g=.009+.032*R()*R(),c=L(SHELL[Math.floor(R()*4)],q(.72,.98),[SUNH[0]*.3,.9,SUNH[2]*.3]),a=R()*TAU;put(.8+.135*R(),[x-Math.cos(a)*g,y+g*.45,z-Math.sin(a)*g],[x,y+g*.7,z],[x+Math.cos(a)*g,y+g*.45,z+Math.sin(a)*g],g*1.25,c,mul(c,1.06),R()<.5?2:3,.15,0,0,0,0,0,0,REACH);continue}
   const r=R();
   if(r<wood*.8){/* under trees: an old leaf, or a twig */
    if(R()<.12){const b=L(TWIG,q(.8,1.2));flat(rank(),x,z,q(.2,.55),R()*TAU,q(.018,.035),b,tip(b),1,.2,n,.04,q(-.3,.3))}
