@@ -76,6 +76,16 @@ function farForm(x,y,z,h,f,sv){const d=f.def,leaf=one(f.leaf)||mix3(d.trunk,[.3,
  if(!low){const bk=lit(d.trunk,[-SUNH[0],.2,-SUNH[2]],sv,y+h*.3);PS([x,y-.2,z],[x,y+(cy-y)*.5,z],[x,cy,z],h*.045+.14,bk,mul(bk,1.3),1,.3,0,0,0,0)}
  PS([x,cy-ry*.8,z],[x,cy,z],[x,cy+ry*.8,z],r*2.1,dk,vary(mul(dk,1.2),.15),3,dry,sw*.8,sw,.2,0);
  PS([x+SUNH[0]*r*.35,cy-ry*.1,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.35,cy+ry*.3,z+SUNH[2]*r*.35],[x+SUNH[0]*r*.3,cy+ry*.75,z+SUNH[2]*r*.3],r*1.3,lt,vary(mul(lt,1.15),.2),3,dry+.1,sw*.8,sw,.3,0)}
+/* how high a plant stands (r: the first of its own dice), and how wide and how long its shadow lies on land */
+const highOf=(p,d,r)=>lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*r);
+const wideOf=(d,h)=>d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'||d.form==='kelp'||d.form==='fan'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'||d.form==='dome'?h*d.w*.9:h*d.w*1.7;
+const longOf=(d,h)=>Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95);
+/* the shadows of the plants that fall within r of (cx, cz), as castShade lays them: shade(x, z) is how deep they lie at a place, 0 to 1. What is painted on the ground there after the
+   shadow (sward.js) must take its light from this, or it lies lit in the shade */
+function shades(cx,cz,r){const S=[];for(const p of W.plants){if(Math.abs(p.x-cx)>r+48||Math.abs(p.z-cz)>r+48)continue;const d=W.flora[p.sp].def,h=highOf(p,d,mkRng(p.r*1e9)()),len=longOf(d,h),wid=Math.max(wideOf(d,h),.5);
+  const sx=p.x+SUNH[0]*len*.12,sz=p.z+SUNH[2]*len*.12,ex=p.x-SUNH[0]*len,ez=p.z-SUNH[2]*len;if(Math.min(sx,ex)-wid>cx+r||Math.max(sx,ex)+wid<cx-r||Math.min(sz,ez)-wid>cz+r||Math.max(sz,ez)+wid<cz-r||shadeAt(p.x,p.z)<.35||H((sx+ex)/2,(sz+ez)/2)<SEA+.15)continue;
+  const dx=ex-sx,dz=ez-sz,l=Math.hypot(dx,dz);if(l<.01)continue;S.push([sx,sz,dx/l,dz/l,1/l,2/wid,d.form==='shrub'?.6:.74])}
+ return(x,z)=>{let k=1;for(const s of S){const ax=x-s[0],az=z-s[1],t=(ax*s[2]+az*s[3])*s[4];if(t<=0||t>=1)continue;const u=(ax*s[3]-az*s[2])*s[5];if(u<=-1||u>=1)continue;const a=(1-u*u)*Math.sin(Math.PI*t);k*=1-a*a*s[6]}return(1-k)*.6}}   /* .6: the glaze is thin paint, and lets the lit ground through */
 /* a region's trees, shrubs and boulders, and their shadows. A generator, as hooks.herbs below: paint.js lets it go on for some milliseconds a frame (a reef region
    takes 30), and between two pieces other things are painted, so the layers are taken up again; a stroke is born after the region has come to stand (LATE) */
 const LATE=.35,CELLS=4;
@@ -84,15 +94,15 @@ hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,li
     its own nearest plant still keeps. On land too (step 36), where the eye can come within the 200 units in which a tree lets its strokes go: a piece is also left out when it is not in the picture,
     and has its strokes as fine as its own distance asks (paint.js). In the mangrove that is 1.7 ms of a frame */
  const N=(W.under||!r.rim)&&Math.hypot(r.cx-W.mid[0],r.cz-W.mid[1])-W.ring*1.36<(W.under?110:200)?CELLS:1,T1=[],S1=layer(Math.max(16,list.length+8)),lay1=(x,z)=>{const g=v=>Math.min(N-1,Math.max(0,Math.floor((v/RS+.5)*N))),k=N<2?0:g(z-r.cz)*N+g(x-r.cx);return T1[k]||(T1[k]=layer(Math.max(64,Math.ceil(list.length/N/N)*(W.under?N<2?12:60:r.rim?8:N<2?26:52))))};
- for(const p of list){if(!(c++%8)&&c>1)yield;TL=lay1(p.x,p.z);SL=S1;pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=lerp(d.h[0],d.h[1],p.s-.5>0?Math.min(1,(p.s-.5)*1.6):0)*(.9+.2*pr());
+ for(const p of list){if(!(c++%8)&&c>1)yield;TL=lay1(p.x,p.z);SL=S1;pr=mkRng(p.r*1e9);const f=P.flora[p.sp],d=f.def,h=highOf(p,d,pr());
   PB=Math.max(early?T0+4+pr()*4.5:0,NOW+LATE+pr()*1.5);
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
   const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,W.under?Math.min(h,SURF-.7-p.y):h,f,sv)}else{if(W.under)rooted(brush,dice,p.x,p.y,p.z,h,f,sv);else if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))plant(brush,dice,p.x,p.y,p.z,h,f,sv,den);RK=1;ranks(from,W.under?d.form!=='kelp':d.small);if(W.under)prune(from,p.x,p.z)}
-  const wide=d.form==='column'||d.form==='cactus'||d.form==='wands'||d.form==='bamboo'||d.form==='kelp'||d.form==='fan'?h*.18:d.form==='spire'?h*d.w*1.5:d.form==='shrub'||d.form==='dome'?h*d.w*.9:h*d.w*1.7;
+  const wide=wideOf(d,h);
   /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
   if(W.under&&d.form!=='kelp')castShade(p.x,p.z,h*d.w*.75+.1,h*d.w*1.3+.1,.62);
-  else castShade(p.x,p.z,Math.min(h*SHL,46)*(d.form==='shrub'?1.1:.95),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
+  else castShade(p.x,p.z,longOf(d,h),Math.max(wide,.5),d.form==='shrub'?.6:.74)}
  yield;SL=S1;
  RK=0;if(!SHOW)for(const b of W.boulders){if(Math.abs(b.x-r.cx)>RS/2||Math.abs(b.z-r.cz)>RS/2)continue;TL=lay1(b.x,b.z);pr=mkRng(b.r*1e9);PB=Math.max(early?T0+3.5+pr()*3:0,NOW+LATE+pr());boulder(b,shadeAt(b.x,b.z));castShade(b.x,b.z,Math.min(b.s*.9*SHL,8),b.s*1.3,.7)}
  yield;const parts=[];for(const L of T1)if(L&&L.n){const rk=byRank(L);parts.push({M:strokeMesh(L,treeMat,8),rk,box:reach(L),d:0,cut:N>1});if(N>1&&!(parts.length%4))yield}
@@ -129,6 +139,7 @@ const lay=(rk,p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow,grow,from,reach,nn)=>{
 const UPN=[0,1,0];
 /* how thick the flowers and cushions of one kind (fl, of W.low) stand at a place: in its fields, under the trees, along the shore or in stretches of the open */
 function stand(fl,x,z,e,wood){const F=FIELDS.find(f=>f.low===fl),d=fl.def;if(F)return fieldMask(F,x,z,e)*1.5;
+ if(d.floor)return d.where==='shore'?(1-smooth(1.8,3.6,e))*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*.6:(d.where==='wood'?wood:1-wood)*smooth(.55,.65,fieldAt(W,x,z,fl.k+5))*.5;   /* what covers the ground: in stretches, a patch here and there */
  if(d.where==='wood')return wood*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*1.2;
  if(d.where==='shore')return(1-smooth(1.6,3.2,e))*smooth(.46,.56,fieldAt(W,x,z,fl.k+5));
  return smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8}
@@ -158,15 +169,17 @@ export function* plots(r){const o=new Map(),K=lowKinds(),[mx,mz]=W.mid,a=v=>Math
    sow(i,j,K,()=>{},(d,id,x,z,h)=>{const L=o.get(d);if(!full||L.few||L.length<3){if(full)L.few=1;L.push({x,z,h})}})}}
  return o}
 /* THE GROUND CLOSE TO THE EYE (sward.js): level 2, a tile of it. The colours, the light and what grows are reckoned at the corners of the steps and run over between them */
+/* how far down the slope the open sea is looked for from a shore, and the colour of what it leaves there: sargassum in the trade winds, the brown ribbons of sea grass by the Mediterranean, wrack in cold water */
+const DOWN=[12,25,45,70,100],WRACK={tropical:[.3,.2,.06],mangrove:[.3,.2,.06],desert:[.3,.2,.06],mediterranean:[.24,.18,.09]};
 function* nearGround(n,i0,j0,own,L){const K=lowKinds(),{B,grasses}=K,m=n+1,cs=[],leaves=[];
  for(const f of W.flora){if(f.def.small||!f.leaf||f.def.form==='spire')continue;for(const c of Array.isArray(f.leaf[0])?f.leaf:[f.leaf])leaves.push(c)}
  for(let j=0;j<m;j++)for(let i=0;i<m;i++){const x=(i0+i)*CS-AH,z=(j0+j)*CS-AH,h=H(x,z),nn=nrm(x,z);cs.push({x,z,e:h-SEA,n:nn,sv:shadeAt(x,z),g:groundAlb(x,z,h,nn[1]),m:meadowAlb(x,z),sn:snowAt(x,z),wood:smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover)})}
- const born=()=>{PB=NOW+own()*1.3},stones=Math.min(.4,.05+(B.boulders||10)/300);
+ const born=()=>{PB=NOW+own()*4},cones=W.flora.some(f=>f.def.form==='spire'),shade=shades((i0+n/2)*CS-AH,(j0+n/2)*CS-AH,n*CS/2+.5),stones=Math.min(.4,.05+(B.boulders||10)/300),wrack=WRACK[W.biome]||[.17,.13,.05];
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%2))yield;TL=L;pr=own;const a=cs[j*m+i],c=[a,cs[j*m+i+1],cs[j*m+m+i],cs[j*m+m+i+1]];
-  if(Math.max(a.e,c[3].e)<.2||a.n[1]<.86)continue;
-  const x=a.x+CS/2,z=a.z+CS/2,g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0],heads=[];
+  if(Math.max(a.e,c[3].e)<.03||a.n[1]<.86)continue;
+  const x=a.x+CS/2,z=a.z+CS/2,hn=Math.hypot(a.n[0],a.n[2]),salt=a.e<1.5&&W.toSea&&hn>.004&&DOWN.some(d=>W.toSea(x+a.n[0]/hn*d,z+a.n[2]/hn*d))?1:0,g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0],heads=[];
   for(const fl of K.flowers)if(fl.def.kind==='flower'){const k=stand(fl,x,z,a.e,a.wood)*fl.amount;if(k>.03)heads.push({d:fl.def,col:colOf(fl.def),m:Math.min(1,k)})}
-  sward(lay,born,own,H,c,{grass:g?Math.min(1,(g.def.sparse||1)*.95):0,tall:g?Math.min(.36,Math.max(.12,(g.def.h[0]+g.def.h[1])*.24)):.12,stones,heads,leaves,fresh:W.season==='autumn'?.85:.15})}}
+  sward(lay,born,own,H,c,{grass:g?Math.min(1,(g.def.sparse||1)*.95):0,tall:g?Math.min(.36,Math.max(.12,(g.def.h[0]+g.def.h[1])*.24)):.12,stones,heads,leaves,shade,cones,salt,wrack,ripe:W.snow?0:RIPE[W.season]||1,fresh:W.season==='autumn'?.85:.15})}}
 hooks.herbs=function*(t,lv,early){const L=layer(lv>1?5000:lv?4000:2500),B=W.biomeDef,n=Math.round(t.half*2/CS),i0=Math.round((t.cx+AH)/CS-n/2),j0=Math.round((t.cz+AH)/CS-n/2),rip=RIPE[W.season]||1,own=mkRng(i0*31+j0*977+lv*7+W.seed);TL=L;pr=own;
  const K=lowKinds(),{rc,rs}=K;
 /* one plant, by its kind */

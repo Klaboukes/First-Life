@@ -40,10 +40,10 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 50 | Bats leaving a cave at dusk | to do | |
 | 51 | Fireflies in a forest at night | to do | |
 | | **Closer to the land** | | |
-| 53 | The ground close to the eye: checked and reworked | to do (a Fable session) | 52 |
 | 54 | Light and shade on what grows | to do | |
 | 55 | Fuller woods in the middle distance | to do | |
 | 56 | Animals that stand large | to do | |
+| 57 | Who lives on the shore | to do | 53 |
 
 ## The budget
 
@@ -82,36 +82,6 @@ before a storm. What it takes is in `ROADMAP-LATER.md`.
 
 Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
 
-## 53. The ground close to the eye
-
-From low over the land the ground between the tufts is bare paint and the turf soft blocks (step 31 left it so). A finer level of blades, litter, pebbles and flower heads, painted only near
-the eye. 6 to 7 ms on open land. First on one meadow and one open wood.
-
-Done when: the low openings of a prairie, a savanna, a tundra and a meadow show no bare blocks of paint near by; nothing pops as the eye comes down; the owner finds it good; the flicker from low down is counted; the frame stays within the budget.
-
-**Open again** (the owner, 2026-12-17): a session on the Fable model is to check all the work of this step, and rework it where it falls short. Built by Opus and landed in pull request 56 (commit 7a3a19d): the code, the measures and the
-record below are all to be checked, none of it taken as given. The code is in `sward.js` (new), `flora.js` (`nearGround`, `stand`), `paint.js` (`nearBy`, `beside`, `tileOwes`, `showTile`) and `herbs.js` (`TURFIN`). Open points that are
-known: the flicker while the eye moves, what was not measured, and what is weak, all named below.
-
-First version, built on 2026-12-17.
-
-`sward.js`, level 2 of the low growth, in tiles of 10 units as the fine touches have (`paint.js`, `nearBy`, `NEARBED`): sprays of short grass that lean one way in patches, thick and dark or short and light; under trees old leaves (in autumn in the
-colours of the trees there) and twigs; pebbles and dry stalks where little grows; stubble in snow; single heads of the flowers that have their field there (`stand` in `flora.js`, the same sum as for the clumps). It shows to 30 units, each mark to a
-distance of its own. The soft turf of step 31 now comes in from 14 to 21 units (`TURFIN` in `herbs.js`), where the short grass goes. Not under water.
-
-Measured, old and new. **Frame**, Firefox, `still=1&mp=2.07`, one world to a window, on mains, one run each: alpine 17 low 9.9 and 12.7 ms, savanna 127 low 8.9 and 12.6, prairie 8 low 7.6 and 8.3, prairie 106 low 6.7 and 6.7, mangrove 29 9.9 and 10.2.
-**Flicker** from the low opening, of 1.23 million pixels (moved / turned / still): alpine 17 4064 / 4155 / 160 and 20595 / 9765 / 162; tundra 102 11226 / 10213 / 290 and 27719 / 13525 / 320; savanna 127 15457 / 14874 / 3216 and 22547 / 16751 / 3882;
-prairie 100 5272 / 3642 / 360 and 13661 / 5471 / 366. So with the eye still nothing is added to speak of; moved by a centimetre a frame it counts 1.5 to 5 times as much: fine paint that slides by, which the count cannot tell from flicker. The first version
-had 29604 / 14359 in 17: tones closer together, broader touches, less dry, and the thin blades only within some 20 units took a third off. **Nothing pops**: over 112 s of the loop in 17, coming down, and 63 s in 30, 125 pieces were painted, none of them in the
-picture nearer than 27 units (6 of 51 before it was painted beside the picture too: `beside`); the longest frame 19 ms in the pane; 42 MB at the most seen. Picture scan, 80 views in three worlds: nothing below 0, 2.4 the most; black light, 44 views: 0. 40 seeds
-give the same worlds, beginnings and low plants.
-
-Looked at: low openings of prairie 100, tundra 102 and alpine 17; before the tones were drawn closer together also savanna 127, prairie 106 (snow), desert 101 (night) and 50, an open wood in 54 (autumn). Not measured: a palm shore, a phone, the closer looks over a whole loop.
-
-Weak: in snow the turf from 15 units on lies as brown ellipses on the white; under trees the short grass is hardly darker than in the sun (54).
-
-To look for: the eye coming down in 17 or 127, and whether the grass that slides by is calm.
-
 ## 54. Light and shade on what grows
 
 In the shade of a wood the turf is as light as in the sun, and a low plant is lit alike from every side. Shade under trees and shrubs on what grows there; low plants and heads of grass dark, or glowing, against a low sun; in a closed
@@ -130,3 +100,13 @@ Done when: a wood at 80 to 180 units reads fuller side by side with the old one,
 More strokes for head, coat and feathers, only for one that stands large on the picture, by `/kind`. About 1 ms, for few stand large at once.
 
 Done when: in a closer look at a hoofed kind, a hunter and a large bird the owner finds them better than before.
+
+## 57. Who lives on the shore
+
+Asked for on 2026-12-18, when the shore got its weed, shells and driftwood (step 53): "maybe ... or even crabs", then "the crabs and other shore dwellers". Small animals of the water's edge, by `/kind`, as a new family with a file of its own:
+they do not walk as the four-legged ones do. Real kinds only, where they really live, and only on a shore of the open sea (`W.toSea` in `world.js`; `salt` in `flora.js`), unless the kind lives on fresh water. To choose from: fiddler crabs, a crowd on the mud of
+the mangrove, the male waving its one large claw; a ghost crab on the sand of the coral island; a shore crab and sandhoppers in the weed of the temperate coast; hermit crabs; mudskippers in the mangrove; small waders that run with the waves
+(sanderlings), which belong to the waders' file. At their true size and pace: they are a few centimetres, so they are seen only by an eye that is low and near, and the step must say how they are found (a closer look, or only when the eye comes down).
+A crab walks sideways, stops, and runs for its burrow: its feet do not slide and every change of speed is eased. No share of the frame was set aside: few are near enough to be painted at once.
+
+Done when: on a warm sea shore from low down something small is alive at the water's edge, the kinds can be told apart on one sheet, no kind stands where it does not live, and the heaviest world that has them stays under 25 ms.

@@ -541,6 +541,18 @@ Mountain avens: An age at the end of the Ice Age, the Dryas, is named after it. 
 Arctic lupine: Like other lupines it makes its own fertiliser from the air, and so prepares poor gravel for other plants.
 Woolly lousewort: It wraps itself in wool and comes up early. The Inuit ate its sweet yellow root.
 River beauty: It colours the gravel of Arctic rivers pink. It is the national flower of Greenland, where it is eaten as well.
+Common haircap moss: Each shoot is a tiny upright bottle brush, and a carpet of it holds water like a sponge. It was once twisted into rope and stuffed into mattresses.
+Woolly fringe-moss: Each leaf ends in a long white hair, so a dry mat looks grey and a wet one green. It covers whole lava fields in Iceland.
+White clover: Its roots house bacteria that take nitrogen from the air and feed the soil. Bees make much of the world's honey from it.
+Field pussytoes: Its small white flower heads are soft as a cat's paw. It spreads by runners into grey mats where the prairie is grazed short.
+Silverweed: Its leaves are silver below and turn that side up in the wind. Its roots were eaten like parsnips before the potato came.
+Common daisy: It closes at night and in rain, and opens with the day: the day's eye. Mowing does not harm it, for it lies flat.
+Ribwort plantain: Its pollen in old lake mud tells when the first farmers cleared the forest. Children shoot its heads at each other.
+Wood sorrel: It folds its three leaflets at night and in strong sun. The leaves taste sour, like apple peel.
+Crowberry: It keeps its needle leaves through the Arctic winter under the snow. Bears and geese fatten on the black berries.
+Dwarf willow: It is a tree a few centimetres high, with its trunk under the ground. Ptarmigan live on its buds in winter.
+Glittering wood-moss: It grows one step a year, each above the last, so its age can be counted. It carpets the floor of the northern forest.
+Wild strawberry: The berry is small and tastes stronger than a garden one. The seeds sit on the outside, some two hundred to a berry.
 Reindeer lichen: It is not a plant but a fungus and an alga living as one. It grows only a few millimetres a year.
 Alpine bistort: It carries small bulbs below its flowers, which grow into new plants. Ptarmigan and reindeer seek them out.
 Field mustard: It paints Japanese fields yellow in spring. Turnips, pak choi and Chinese cabbage all come from this one species.

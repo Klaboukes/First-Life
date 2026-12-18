@@ -271,6 +271,10 @@ void main(){
 #ifndef SKY
  A.y=uSea+(A.y-uSea)*uMirror;C.y=uSea+(C.y-uSea)*uMirror;B.y=uSea+(B.y-uSea)*uMirror;N.y*=uMirror;
 #endif
+#ifdef HERB
+ /* low growth that stands, seen from above, shows only its end, and the ground under the eye lay bare in a round patch: there it leans over a way of its own, as grass looked down on splays out */
+ if(dot(a5.xyz,a5.xyz)<=.01){vec3 ab=B-A,mm=A*.25+C*.5+B*.25;float ln=length(ab),fl=1.-smoothstep(.25,.8,length(cross(ab/max(ln,1e-5),normalize(mm-cameraPosition))));vec3 ow=vec3(cos(seed*61.7),0.,sin(seed*61.7))*ln*fl*.8;B+=ow;C+=ow*.4;}
+#endif
  float t=position.x;vec3 p=bez(A,C,B,t),tg=normalize(mix(C-A,B-C,t)+vec3(1e-5,2e-5,0.));
  vec3 vc=cameraPosition-p;float dist=length(vc);vc/=dist;
  vec3 n=dot(a5.xyz,a5.xyz)>.01?N:vc;
@@ -279,6 +283,11 @@ void main(){
  if(dot(a5.xyz,a5.xyz)>.01){float c=dot(N,vc),nd=min(2.2/max(w*uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),1e-3),1.);if(abs(c)<nd)n=normalize(N+vc*(c<0.?-1.:1.)*(nd-abs(c)));}
 #endif
  vec3 sd=cross(tg,n);float sl=length(sd);sd=sl>1e-4?sd/sl:vec3(0.);
+#ifdef HERB
+ /* low growth that stands, seen from above: a touch that faces the eye turns its width across the line to the point under the eye, and a field of them drew rings round that point.
+    Seen along itself it turns its width a way of its own instead, as a tuft seen from above lies any way */
+ if(dot(a5.xyz,a5.xyz)<=.01){float on=smoothstep(.2,.75,sl);vec3 own=vec3(cos(seed*61.7),0.,sin(seed*61.7));own-=tg*dot(own,tg);sd=normalize(mix(own,sd,on)+vec3(1e-4,0.,2e-4));w*=mix(.7,1.,on);}
+#endif
  float L=(length(C-A)+length(B-C)+length(B-A))*.5;
  /* never thinner than a pixel or so: a mark that small is thinned out instead, so it cannot sparkle */
  float ppu=uRes.y*.5*projectionMatrix[1][1]/max(dist,.1),k=max(1.,float(MINPX)/max(w*ppu,1e-4));

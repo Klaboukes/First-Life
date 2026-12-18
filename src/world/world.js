@@ -232,7 +232,7 @@ function animals(W,R){const RW=R,F=mkRng(W.seed*131+17),G=W.groups=[],B=W.biomeD
   return true};
  /* how far a place is from the loop of the eye */
  const T=[];for(let i=0;i<120;i++)T.push(trackAt(W,i/120*TAU));const loopD=(x,z)=>{let m=1e9;for(const p of T)m=Math.min(m,(p[0]-x)**2+(p[1]-z)**2);return Math.sqrt(m)};
- const toSea=seaOf(W);
+ const toSea=W.toSea=seaOf(W);
  const find=(hab,d,rr,R=RW,near=null)=>{if(hab==='sea'&&!toSea)return null;for(let t=0;t<340;t++){let x,z;
    if(near){const a=R()*TAU,r=near[2]*Math.sqrt(R());x=near[0]+Math.cos(a)*r;z=near[1]+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim||loopD(x,z)>near[3]||G.some(o=>!o.air&&o.sp===near[4]&&Math.hypot(o.x-x,o.z-z)<25))continue}
    else if(t<260){const a=R()*TAU,r=t<180?ring*Math.sqrt(lerp(.06,.8,R())):(ring+25)*Math.sqrt(R());x=mx+Math.cos(a)*r;z=mz+Math.sin(a)*r;if(Math.abs(x)>lim||Math.abs(z)>lim)continue}
@@ -325,7 +325,7 @@ function holdsAt(W,[x,z,y,lx,lz,ly],size){const dx=lx-x,dz=lz-z,dl=Math.hypot(dx
  let water=0,sky=0,bare=0,bloom=0,low=1,high=-1;
  for(let c=0;c<7;c++){const s=((c+.5)/7*2-1)*LENSW,ux=fx*cp-fz*s,uz=fz*cp+fx*s,ul=Math.hypot(ux,uz);let t=-1;
   for(let d=10;d<(U?90:800)&&t<1;d*=1.3){const px=x+ux/ul*d,pz=z+uz/ul*d,e=groundAt(W,px,pz),q=on(px,U?e:Math.max(e,SEA),pz);if(q[2]<=0||q[1]<=t)continue;const v=Math.min(q[1],1)-t;t+=v;
-   if(e<SEA&&!U)water+=v;else if(d<80&&!U){let f=0;if(e>1.3)for(const l of W.low)if(l.def.where==='field'||l.def.kind==='cushion')f=Math.max(f,smooth(.52,.62,fieldAt(W,px,pz,l.k)));bloom+=v*f;if(e<1.2)bare+=v}}
+   if(e<SEA&&!U)water+=v;else if(d<80&&!U){let f=0;if(e>1.3)for(const l of W.low)if(!l.def.floor&&(l.def.where==='field'||l.def.kind==='cushion'))f=Math.max(f,smooth(.52,.62,fieldAt(W,px,pz,l.k)));bloom+=v*f;if(e<1.2)bare+=v}}
   sky+=1-t;low=Math.min(low,t);high=Math.max(high,t)}
  water/=14;sky/=14;bare/=14;bloom/=14;
  /* the plants: how much of the picture those near by take, how many stand further off, and whether one stands against the lens (a kelp is a stem, and does not) */
@@ -503,10 +503,12 @@ export function makeWorld(seed,opt={}){seed=(seed>>>0)||1;const R=mkRng(seed*997
  const leafOf=d=>d.leaf?(W.season in d.leaf?d.leaf[W.season]:d.leaf.all!==undefined?d.leaf.all:d.leaf.summer):null;
  const trees=some(R,B.trees,draw(R,B.treeN)),shrubs=some(R,B.shrubs||[],draw(R,B.shrubN||[2,4]));
  W.flora=[...trees,...shrubs].map((k,i)=>{const d=FLORA[k];return{key:k,def:d,share:lerp(.35,1,R())*(i===0?1.6:1),leaf:leafOf(d),bloom:d.bloom&&(d.bloom[W.season]||d.bloom.all)||null}});
- const lows=(B.low||[]).filter(k=>{const d=LOW[k];return!d.when||d.when.includes(W.season)}),isBase=k=>LOW[k].kind==='grass'||LOW[k].kind==='reed',flowers=lows.filter(k=>!isBase(k));
+ const lows=(B.low||[]).filter(k=>{const d=LOW[k];return!d.when||d.when.includes(W.season)}),isBase=k=>LOW[k].kind==='grass'||LOW[k].kind==='reed',flowers=lows.filter(k=>!isBase(k)&&!LOW[k].floor),RF=mkRng(W.seed*7+3),floor=some(RF,lows.filter(k=>LOW[k].floor),4);
  /* the ground cover: two of the grasses, one kind of reed, and a handful of the flowers */
  const base=[...some(R,lows.filter(k=>LOW[k].kind==='grass'),2),...some(R,lows.filter(k=>LOW[k].kind==='reed'),1)];
  W.low=[...base,...some(R,flowers,draw(R,B.flowerN||[4,6]))].map((k,i)=>({key:k,def:LOW[k],k:i,amount:lerp(.6,1,R())}));
+ /* and what covers the ground between them, by dice of its own: it changes nothing else of the world */
+ for(const k of floor)W.low.push({key:k,def:LOW[k],k:W.low.length,amount:lerp(.6,1,RF())});
  W.treeH=0;for(const f of W.flora)if(!f.def.small&&!f.def.solo)W.treeH=Math.max(W.treeH,f.def.h[1]*.9);
  plant(W,R);
  /* mountains far off round land that is gentle itself (peaks.js paints them): how high they go, and from where there are no trees and the snow stays. Dice of their own */

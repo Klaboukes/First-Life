@@ -139,7 +139,7 @@ export function nrm(x,z){const e=1.6,dx=H(x-e,z)-H(x+e,z),dz=H(x,z-e)-H(x,z+e),l
 
 /* what the ground is made of: meadow in two colours, fields of flowers, the darker floor of a wood, rock on the slopes, sand along the
    water and under it, snow in winter. FIELDS: the low plants that colour the ground where they stand in numbers (flora.js plants them there) */
-export let FIELDS=[];
+export let FIELDS=[],BLOOMS=[];
 const SNOW=[.92,.92,.97],BEDC=[.1,.15,.2];
 export let CANOPY=[.06,.12,.05];   /* the woods seen from far off, as one tone: what this world's trees have for leaves */
 export const colOf=d=>d.col&&!Array.isArray(d.col)?(d.col[W.season]||d.col.all):d.col;
@@ -160,6 +160,9 @@ export function groundAlb(x,z,h,ny){const g=W.ground,B=W.biomeDef,e=h-SEA,sl=1-n
  const rock=mix3(g.rock,g.rock2,smooth(.3,.7,n2+(n1-.5)*.6));
  let c=meadowAlb(x,z);
  if(e>1.1)for(const f of FIELDS){const m=fieldMask(f,x,z,e);if(m>0)c=mix3(c,f.col,m*f.tint*(.75+.5*n4))}
+ /* the flowers that stand in stretches (stand in flora.js: the same sums) are painted one by one only near the eye, and from far off their meadow was plain green: a breath of their colour in the ground, and here and there a touch that has more of it */
+ if(e>.9&&BLOOMS.length){const wd=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover),fl=.1+.3*smooth(.5,.8,n3);
+  for(const f of BLOOMS){const v=fieldAt(W,x,z,f.k+5),m=f.where==='wood'?wd*smooth(.5,.6,v):f.where==='shore'?(1-smooth(1.6,3.2,e))*smooth(.46,.56,v):smooth(.52,.62,v)*(1-wd);if(m>0)c=mix3(c,f.col,Math.min(1,m*f.amount)*fl)}}
  if(e>0){const wd=smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover);
   if(UNDER)c=mix3(c,rock,.7*wd);   /* a reef is rock under its corals */
   else{c=mul(c,1-.32*wd);
@@ -441,6 +444,7 @@ function showTile(t,v,zf,order=7.5+.3*Math.max(0,1-tileDist(t)/260)){const o=t.o
 export function setWorld(w,time){W=w;T0=time;NOW=time;U.uT0.value=time;U.uSea.value=SEA;const out=LAYOUTS[w.layout].out;
  UNDER=!!w.under;rankIn(UNDER);SURF=w.surf||0;ATT=w.att||0;U.uUnder.value=UNDER?1:0;U.uBed.value=w.bed;U.uOut.value.set(w.out.dx,w.out.dz,w.out.off,w.out.base);seaM.visible=waterM.visible=!UNDER;
  for(const r of reg){for(const key of['l1','l2','pl']){const o=r[key];if(o){for(const M of o.Ms||[o.M]){scene.remove(M);M.geometry.dispose()}r[key]=null}}r.work=null;for(const t of r.tiles){dropTile(t);t.hi=-1e9}const k=UNDER?4:2;if(r.tiles.length!==k*k)r.tiles=tilesOf(r,k)}
+ BLOOMS=w.under?[]:w.low.filter(l=>l.def.kind==='flower'&&l.def.where!=='field').map(l=>({k:l.k,col:colOf(l.def),amount:l.amount,where:l.def.where}));
  FIELDS=w.low.filter(l=>l.def.where==='field'||l.def.kind==='cushion'&&l.def.where==='meadow').map(l=>({k:l.k,col:colOf(l.def),th:lerp(.6,.5,l.amount),tint:l.def.kind==='grass'?.55:l.def.kind==='cushion'?.22:.1,low:l}));
  {let c=[0,0,0],n=0;for(const f of w.flora){if(f.def.small)continue;const lf=f.leaf?(Array.isArray(f.leaf[0])?f.leaf[0]:f.leaf):mix3(f.def.trunk,w.ground.grassA,.5);c=add(c,mul(lf,f.share));n+=f.share}CANOPY=n?mul(c,.8/n):[.06,.12,.05]}
  setLight();bakeShade();uploadHeights();paintTerrain();

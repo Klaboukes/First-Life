@@ -57,6 +57,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 45 | Salmon up a waterfall, and the bears that fish | dropped (the owner, 2026-12-17, with the crossing) | |
 | 52 | High and low: the eye comes down over open land | done | |
 | 35 | Animals that do what they really do | done | 25 |
+| 53 | The ground close to the eye | done | 52 |
 
 ## 1. Animals at their true size
 
@@ -2239,3 +2240,114 @@ leave (it ends its look 6 s before they go). Left (in `ROADMAP-LATER.md`): gulls
 how long a whale stays under, a whale that breaches.
 
 To look for: 113 (giraffes at the trees, flamingos asleep), 30 (herds lifting their heads at the lions, walking off), 72 and 8 (a V coming down, a minute or so after the opening), 106 (ice), 1 (a fox leaping).
+
+## 53. The ground close to the eye
+
+From low over the land the ground between the tufts is bare paint and the turf soft blocks (step 31 left it so). A finer level of blades, litter, pebbles and flower heads, painted only near
+the eye. 6 to 7 ms on open land. First on one meadow and one open wood.
+
+Done when: the low openings of a prairie, a savanna, a tundra and a meadow show no bare blocks of paint near by; nothing pops as the eye comes down; the owner finds it good; the flicker from low down is counted; the frame stays within the budget.
+
+First version, built on 2026-12-17.
+
+`sward.js`, level 2 of the low growth, in tiles of 10 units as the fine touches have (`paint.js`, `nearBy`, `NEARBED`): sprays of short grass that lean one way in patches, thick and dark or short and light; under trees old leaves (in autumn in the
+colours of the trees there) and twigs; pebbles and dry stalks where little grows; stubble in snow; single heads of the flowers that have their field there (`stand` in `flora.js`, the same sum as for the clumps). It shows to 30 units, each mark to a
+distance of its own. The soft turf of step 31 now comes in from 14 to 21 units (`TURFIN` in `herbs.js`), where the short grass goes. Not under water.
+
+Measured, old and new. **Frame**, Firefox, `still=1&mp=2.07`, one world to a window, on mains, one run each: alpine 17 low 9.9 and 12.7 ms, savanna 127 low 8.9 and 12.6, prairie 8 low 7.6 and 8.3, prairie 106 low 6.7 and 6.7, mangrove 29 9.9 and 10.2.
+**Flicker** from the low opening, of 1.23 million pixels (moved / turned / still): alpine 17 4064 / 4155 / 160 and 20595 / 9765 / 162; tundra 102 11226 / 10213 / 290 and 27719 / 13525 / 320; savanna 127 15457 / 14874 / 3216 and 22547 / 16751 / 3882;
+prairie 100 5272 / 3642 / 360 and 13661 / 5471 / 366. So with the eye still nothing is added to speak of; moved by a centimetre a frame it counts 1.5 to 5 times as much: fine paint that slides by, which the count cannot tell from flicker. The first version
+had 29604 / 14359 in 17: tones closer together, broader touches, less dry, and the thin blades only within some 20 units took a third off. **Nothing pops**: over 112 s of the loop in 17, coming down, and 63 s in 30, 125 pieces were painted, none of them in the
+picture nearer than 27 units (6 of 51 before it was painted beside the picture too: `beside`); the longest frame 19 ms in the pane; 42 MB at the most seen. Picture scan, 80 views in three worlds: nothing below 0, 2.4 the most; black light, 44 views: 0. 40 seeds
+give the same worlds, beginnings and low plants.
+
+Looked at: low openings of prairie 100, tundra 102 and alpine 17; before the tones were drawn closer together also savanna 127, prairie 106 (snow), desert 101 (night) and 50, an open wood in 54 (autumn). Not measured: a palm shore, a phone, the closer looks over a whole loop.
+
+Weak: in snow the turf from 15 units on lies as brown ellipses on the white; under trees the short grass is hardly darker than in the sun (54).
+
+To look for: the eye coming down in 17 or 127, and whether the grass that slides by is calm.
+
+**Checked and reworked on 2026-12-18** (a Fable session, after the owner found that "the stuff like pebbles on the ground" did not look good, from a picture of a boreal lake shore).
+
+What was wrong, seen in boreal 19 from 1.5 to 3 units up. **Pebbles**: each a soft dark ball with a pale cap set on it, two tones far apart, so that it read as an acorn or a mushroom and seemed to float; and they lay
+evenly over all bare ground, up to 38 to a step of 1.7 units along a shore. **Bare ground**: a touch at six places of ten, each with the ridge of paint a flat stroke has, any way round, in tones from .84 to 1.14: on sand they lay like
+wood shavings. **Shade**: everything of `sward.js` took the light of open ground, also where the shadow of a tree is painted (a glaze under it): pale touches and leaves on dark ground.
+
+Now. A pebble lies: one dab wider than it is high, a little sunk, in one tone of its own that is near the ground's; from 8 cm across a thin shadow beside it on the ground, from 11 cm a touch of light on top (1.14 times its tone). They
+are gathered (`stony` in `sward.js`): stretches a few steps wide and a line along the water, hardly any between, about a third as many in all. Bare ground is thin soft paint (the glaze, shape 4) in the ground's colour, one touch in four a
+stroke that shows, and in one stretch they run much the same way. The shadows of the plants are reckoned as `castShade` lays them (`shades` in `flora.js`; `highOf`, `wideOf`, `longOf` are now the one sum for both), and every mark of the near
+ground takes its light from that, at .6 of the full shade: the glaze is thin. A shadow that is not painted (its middle in the water) is not reckoned.
+
+Checked of the first version, and found right: nothing pops (the marks are born as before; no change), the black light, the scan. Not right in its record: "the owner finds it good" was never met.
+
+Measured, old and new, in the pane at 1280x960 (a guide, not Firefox), the eye fixed at one view, the same for both. **Flicker** of 1.23 million pixels (moved / turned / still): boreal 19 under trees from 1.6 units, 104110 / 7902 / 522 and
+75445 / 9369 / 562; straight down on sand from 3.2, 105603 / 937 / 377 and 45304 / 497 / 52; from 1.3 over flowers, 154135 / 6773 / 8345 and 144398 / 9505 / 57; the low opening of prairie 100 half a minute on (a crown before the lens),
+41762 / 7959 / 182 and 41490 / 7450 / 175 (a second run of the new: 41493 / 7462 / 174); of tundra 102, 51558 / 10115 / 713 and 49766 / 10100 / 165. So less where the ground fills the picture, the same elsewhere. **Frame**, the same views:
+boreal 19 10.4, 6.1, 7.6 and 10.1, 6.3, 6.7 ms; tundra 102 16.4 and 15.2. **Scan**, 56 views from 2.5 units up along the loop of 19: nothing below 0, 2.3 the most; black light, the same 56: 0. `node --check` on every file.
+
+Not measured: Firefox (`tools/bench.html`; the pane gave no difference to speak of), a palm shore, a phone, snow, a night, the eye coming down over a whole loop. Looked at: 19 (shore, sand, under trees, flowers), 102 and 100 as they open low.
+
+Weak: the sprays of short grass are broad chips from close by (tundra 102 from 1.5 units), all much of one height; the shade reckoned is the tree's one glaze, not its crown, and the tufts of `herbs.js` still stand lit in it (54).
+
+To look for: a shore of 19 from low (W, S, E, Q), where the first picture was taken; the shade under the trees there.
+
+**Filled, later that day** (the owner: "the ground seems much emptier now", and the first session had not used the step's share; asked for all four of what was offered).
+
+1. **Finer short grass.** A spray now has one or two single blades, thin (1.2 cm and up), 0.6 to 1.8 times its height, in tones within a tenth of the spray's; they take the place of the one broad blade that stood out. Where the season has
+the grass in seed (`ripe`) one in some bears a head. They have the last ranks (.9 to .935): they come in from some 17 units and are whole at 8. The sprays themselves are a fifth narrower and less of one height (0.6 to 1.45).
+2. **The water's edge.** The near ground was not painted under 0.2 units over the water: a bare band. It goes down to 0.03 now: wet sand darker, its paint running along the shore; a line of what the water leaves (bits of stalk and wood,
+between 0.25 and 0.5 units up, in stretches); now and then a piece of driftwood. No shells: a lake has none, and which water is salt is not told apart here.
+3. **Larger things that lie**, few to a step (1.7 units): cobbles of 20 to 40 cm, one to three together where the stones are gathered (a side away from the sun, a top in the light, a thin shadow); under trees a fallen branch with a twig
+or two, and cones where the world has conifers. Grit, a grain of 1 to 4 cm, from near by only. Pebbles outside their stretches twice as many as that morning (.1 for .05).
+4. **What covers the ground**, four real kinds, by `/kind` (cushions; `floor` in `nature.js`): common haircap moss (*Polytrichum commune*; boreal, temperate, Japan; under trees), woolly fringe-moss (*Racomitrium lanuginosum*; tundra), white
+clover (*Trifolium repens*; temperate, Alps), field pussytoes (*Antennaria neglecta*; prairie). A world has those of its region besides its handful of flowers, by dice of their own (`RF` in `world.js`): 120 seeds give the same land, plants,
+animals, skies and other low kinds as before (compared with main, field by field), and `tools/begins.mjs` 50 of 50. They stand in stretches, a patch here and there (`stand` in `flora.js`), are in the list of plants and have their lines
+in `lore.js`. No sheet was made: the line-up of low plants showed nothing in the pane that day (not looked into); they were looked at where they grow, in 86.
+
+Measured. **Frame, Firefox**, `still=1&view=low&mp=2.07`, one world to a window, on mains, main and this in turn: alpine 17 14.5 and 15.4 ms against 15.1 and 15.6; tundra 102 11.3 against 12.4; temperate 86 (opens 23 units up, the near ground out
+of reach) 9.7 and 9.9 against 10.1 and 10.1. So 0.3 to 1.1 ms. (Runs earlier that hour, with the owner's own Firefox painting the world beside them, gave 17 19.8 to 20.9 against 20.7 to 23.2, and once 86 10.3 against 15.4: not to be
+trusted; they are why the blades were cut from three a spray to one or two in place of the old one. In the pane the blades alone were 0.9 of the 1.05 ms a frame had gained in 17; the soft paint and the new kinds nothing that could be measured.)
+**Flicker**, pane, the same fixed views as above, main / the morning's rework / this, moved: boreal 19 under trees 104110 / 75445 / 78327; down on sand 105603 / 45304 / 46123; low over flowers 154135 / 144398 / 175285; tundra 102
+51558 / 49766 / 57537, turned 10115 / 10100 / 13608. So where grass fills the picture a tenth to a third more than main, as thin blades slide by; less on bare ground. **Scan**, 56 views from 2.5 units up along the loop of alpine 17: nothing
+below 0, 1.85 the most; black light, the same: 0. `node --check` on every file; no errors in the console.
+
+Looked at: 19 (shore down to the water, sand from above, under trees), 102 and 17 from 1.6 units, 86 (a meadow, a wood floor with moss). Not measured: a palm shore, a phone, snow, a night, a savanna and a desert from near by, the eye coming
+down over a whole loop, the flicker in Firefox.
+
+Weak: from 1.5 units the sprays still show as chips between the blades; clover is hidden where the grass is high (it shows on grazed and alpine ground); a moss pad from a little way off is a flat dark disc; the strand line is thin.
+
+**Filled further, the same evening** (the owner, of a sand shore in 19: "still pretty empty"; asked for more kinds of herbs and mosses, and for seaweed, driftwood "or even crabs" along the shore).
+
+1. **Eight more kinds that cover the ground** (`floor` in `nature.js`, cushions by `/kind`, no sheet): silverweed (*Potentilla anserina*; on shores: boreal, temperate, prairie), common daisy (*Bellis perennis*) and ribwort plantain
+(*Plantago lanceolata*; temperate, Mediterranean), wood sorrel (*Oxalis acetosella*; boreal, temperate, Japan), crowberry (*Empetrum nigrum*; boreal, tundra, Alps), dwarf willow (*Salix herbacea*; tundra, Alps), glittering wood-moss
+(*Hylocomium splendens*; boreal, Japan, Alps), wild strawberry (*Fragaria vesca*; temperate, Alps). A world takes four of those of its region at the most, by the dice of their own (`RF`); they stand a little thicker than that afternoon
+(.5 for .45), those of the shore on the upper beach. `tools/begins.mjs`: 50 of 50.
+2. **What the sea leaves.** The world already knew where the open sea is (`seaOf` in `world.js`, for the whales); it is kept now (`W.toSea`), and a shore is of the sea when the open sea lies within 100 units down its slope (`salt`). There, at
+the height the water reaches (0.5 to 0.8 units up), a ribbon of weed in stretches, broad dark bits on soft paint of its colour, with heaps in it: wrack in cold water, sargassum in the trade winds, the brown ribbons of sea grass by the
+Mediterranean (`WRACK` in `flora.js`); and shells, pale, a few dark ones of mussels, up to 8 cm, most along that line. On a lake the line is of old reed stalks, as it was, higher up the beach than that afternoon and with heaps of them.
+The water of 19 is the open sea by the world's own reckoning (it has minke whales), whatever its title says.
+3. **Driftwood**: twice as often, thicker (5 to 10 cm), up to 1.15 units over the water, and one in six a trunk of 2 to 3.4 units; one that is thick has soft shade beside it.
+4. **Crabs: not built.** They would be a new family of animals (a file of its own, a gait, a sheet, by `/kind`), and belong on warm sea shores only; offered to the owner as a step of its own.
+
+Measured. **Scan**, 54 views in 19 (14 of them along a sea shore from 2 units up, the rest along the loop): nothing below 0, 2.04 the most; black light, 30 views: 0. **Frame, Firefox**, as above, this against the commit before it, in turn:
+alpine 17 22.7 and 24.1 ms against 21.4 and 31.6; boreal 19 13.2 against 12.6. The machine was busy (the same commit had given 15.1 and 15.6 that afternoon): the difference is some 1 ms at the most and is not told from the noise; the
+figures themselves are not to be kept. **Not measured**: the flicker, a tropical and a Mediterranean shore, a lake shore with its heaps, the new kinds each where they grow (daisies were seen in 86, the others not).
+
+Weak: the weed is flat chips from very near; shells are dots from more than a few units; the thin black slivers of the first try are gone but the reed line on a lake was not looked at again.
+
+**Two faults the owner saw in it that evening** (two recordings; `/recording`): "circles of stripes drawn around the viewpoint center", and "some of the small things come up suddenly when zooming in".
+
+- **The rings.** Looked down on from some 10 units, the low growth that stands (the tufts of `herbs.js` as much as the sprays here) shows its end. A mark that faces the eye then turns its width across the line to the point under the eye, so a
+field of them drew rings of dashes round that point. In the brush, for low growth that stands only (`HERB` in `brush.js`): seen along itself a mark leans over a way of its own (up to 0.8 of its length, from 50 degrees off its own line
+down to 15), and its width turns that way too. Looked down on, grass splays out any way, as it does; from the side nothing changes. A first try that only made such marks narrow left the ground bare in a round patch under the eye.
+- **Coming up at once.** Grit and shells all had one rank (.87, .84) and the single blades a narrow band (.9 to .935), so each lot came in at one distance; they are spread now (.82 to .935, .8 to .935, .84 to .935). And the marks of a tile
+of near ground were drawn on within 1.3 s of its being laid, which an eye that comes down fast saw as a whole tile at once: 4 s now.
+
+Scan, 44 views in 19 (12 looking down from 3 to 18 units, at 35 to 83 degrees): nothing below 0, 2.01 the most; black light, 24 views: 0. Looked at from 11 units up over a meadow of 19: no rings, no bare patch. Not measured: the frame
+(a few sums more for each mark of low growth), the flicker, and whether the small things still come up too fast in motion: that is for the owner's eye.
+
+**Flowers hinted from far off** (the owner, with a recording, the same evening: "the field shows as plain green from a distance, but when zooming in there are actually a lot of colored flowers"). The flowers that stand in stretches (fireweed,
+globeflower: all but the kinds with a field of their own) are painted one by one within the reach of the low growth (86 units) and left no trace beyond it. The ground now has a breath of their colour where they stand (`BLOOMS` in
+`paint.js`, in `groundAlb`: the same sums as `stand` in `flora.js`, change one and the other must follow): a tenth of it everywhere in the stretch, up to four tenths in touches a unit or so wide. Looked at in 19 from where it opens high:
+a clearing 150 units off is mauve where fireweed stands, the near meadow yellowish under its globeflowers. Scan, 32 views along the loop of 19: nothing below 0, 2.05 the most; black light, 16 views: 0. Not measured: the time a tile of
+ground takes to build (one sum of noise more for each kind of flower at each touch), other regions, a world in snow (the tint lies under the snow).
