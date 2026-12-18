@@ -11,7 +11,7 @@ import {amble,beast,feed,mouth,reachTop,travel} from './beasts.js';
 import {wade,wader} from './waders.js';
 import {paddle,swimmer} from './swimmers.js';
 import {glide,glider,pulse,jelly,glideSpeed} from './gliders.js';
-import {school,swim,fish,fishSpeed} from './fishes.js';
+import {school,swim,fish,fishSpeed,crowded} from './fishes.js';
 import {fly,flier,heading,lead,stops} from './fliers.js';
 import {surface,cetacean,blows,water,splash,shade,SHOWS,underSpine,isWhale,whaleFrame} from './whales.js';
 
@@ -26,7 +26,7 @@ const JL=layer(1500),jM=hang(strokeMesh(JL,strokeMat(COMMON,['WORLD','FORM'],{bl
 /* turtles and rays: large on the picture through the lens, so their strokes are drawn in finer pieces */
 const GL=layer(600),gM=hang(strokeMesh(GL,bodyMat,10),7.2);
 /* fish: their bodies bend as they swim, so their strokes too are drawn in finer pieces */
-const XL=layer(3000),xM=hang(strokeMesh(XL,bodyMat,12),7.2);
+const XL=layer(12000),xM=hang(strokeMesh(XL,bodyMat,12),7.2);
 /* the wings and tails of birds in the air: flat, so their strokes have no round body (fliers.js) */
 const FWL=layer(2000),fwM=hang(strokeMesh(FWL,strokeMat(COMMON,['WORLD']),6),7.2);
 /* whales and dolphins at the surface, cut where they meet the water (whales.js); their blows are soft, in PL */
@@ -251,13 +251,15 @@ function cetaceans(G,d,time,dt,cv){surface(G,d,time,dt);const L=d.size,B=whaleFr
 
 /* UNDER WATER. A SCHOOL goes round its own stretch of water as one; the kinds that hover keep to one place. How each fish swims and how it
    is painted is in fishes.js. A school that is out of sight is not moved; when it comes back each fish is put where it is by then */
-const SC3=[0,0,0];
-function schools(G,d,time,dt,cv){school(G,d,time,dt,SC3);if(!G.show&&!vis(SC3[0],G.y,SC3[1],SIGHT+SC3[2],cv-.45))return;
- const fresh=G.seen===undefined||NOW-G.seen>1;G.seen=NOW;const va=Math.acos(clamp(cv,-1,1));
- for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s,vx=a.x-cam.x,vy=a.y-cam.y,vz=a.z-cam.z,dd=Math.hypot(vx,vy,vz);if(dd>SIGHT)continue;
+/* FAINT: a fish shorter on the picture than a thousandth of its height (one pixel) is not painted, and comes on up to twice that; a school all of whose fish are so far
+   off is not moved either. In the clear water of a reef the eye sees further than the map is wide, and thousands of fish no larger than a point each took their time of every frame */
+const SC3=[0,0,0],FAINT=[.001,.0018];
+function schools(G,d,time,dt,cv){school(G,d,time,dt,SC3);if(!G.show&&!vis(SC3[0],G.y,SC3[1],Math.min(SIGHT,d.size*1.12*ZM/FAINT[0])+SC3[2],cv-.45))return;
+ const fresh=G.seen===undefined||NOW-G.seen>1;G.seen=NOW;if(G.q===undefined)G.q=G.show?1:crowded(G.list.length);const va=Math.acos(clamp(cv,-1,1));
+ for(const a of G.list){swim(G,a,d,dt,time,fresh);a.px=a.x;a.py=a.y;a.pz=a.z;const s=d.size*a.s,vx=a.x-cam.x,vy=a.y-cam.y,vz=a.z-cam.z,dd=Math.hypot(vx,vy,vz),ks=s/dd*ZM;if(dd>SIGHT||ks<=FAINT[0])continue;
   /* a fish wholly outside the picture is not painted: through the long lens a school's fish outside it would all be painted at their finest */
   if(dd>s&&(vx*cF[0]+vy*cF[1]+vz*cF[2])/dd<Math.cos(Math.min(Math.PI,va+Math.asin(Math.min(1,s/dd)))))continue;
-  mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);if(G.wh===undefined)G.wh=isWhale(d);if(G.wh){underSpine(a,d);cetacean(XL,OP,BT,a,d,time)}else fish(XL,OP,BT,a,d,time)}}
+  mark(a.x,a.y,a.z,s,s*Math.max(d.deep||.3,.3)*1.6);if(G.wh===undefined)G.wh=isWhale(d);if(G.wh){underSpine(a,d);cetacean(XL,OP,BT,a,d,time)}else fish(XL,OP*smooth(FAINT[0],FAINT[1],ks),BT,a,d,time,G.q)}}
 /* RAYS AND TURTLES: the group here; how each swims and how it is painted is in gliders.js */
 function glides(G,d,time,dt,cv){G.seen=NOW;for(const a of G.list){glide(G,a,d,dt,time,G.show);a.px=a.x;a.py=a.y;a.pz=a.z;
   if(!vis(a.x,a.y,a.z,SIGHT,cv))continue;const S=d.span*a.s;mark(a.x,a.y,a.z,S,S*.5);glider(GL,OP,BT,a,d,time)}}

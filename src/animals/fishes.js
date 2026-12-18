@@ -186,16 +186,20 @@ const side=(i,u)=>lay(i,-sl(u),0,1),flat=(i,u)=>lay(i,-slu(u),1,0),across=(i,u)=
 const C=(al,L,k=1)=>cap([al[0]*L[0]*k,al[1]*L[1]*k,al[2]*L[2]*k]);
 function Lf(nf,nu,ns){nw(nf,nu,ns);LN[0]=NV[0];LN[1]=NV[1];LN[2]=NV[2];return lit(ONE,LN,1,OY)}
 let nb=0,n1=0,n2=0;
-function sizes(size,dist){const ks=size/dist*.4663/Math.tan(cam.fov*PI/360);nb=smooth(.008,.013,ks);n1=smooth(.02,.036,ks);n2=smooth(.05,.09,ks);return ks}
+function sizes(size,dist,q){const ks=size/dist*.4663/Math.tan(cam.fov*PI/360),kd=ks*q;nb=smooth(.008,.013,kd);n1=smooth(.02,.036,kd);n2=smooth(.05,.09,kd);return ks}
+/* IN A LARGE SCHOOL a fish gets its masses and fins later: a dozen strokes each for thousands of fish is more than a frame has time for, and so many are not seen one by one. Of a school
+   of n fish that fills the picture, some .213 cbrt(n)/ks² are in it when one is ks of the picture's height long: it gets its masses once that is 600 or fewer (a school of 2500 from 66 px on
+   a screen 960 high, where a fish alone has them from 12), and is the one stroke and its tail until then. Up to 500 fish every one is painted as a fish alone */
+export const crowded=n=>n<=500?1:lerp(1,.013/Math.sqrt(.213*Math.cbrt(n)/600),smooth(500,900,n));
 /* half the depth of the body at u, as the two masses paint it: the front one deepest at mx, the hind one tapering to the tail stalk */
 function hd(u){const B=BF,e=1-B.tl,mx=B.mx;let h=0;if(u>0&&u<2*mx)h=Math.pow(Math.max(Math.sin(PI*u/(2*mx)),0),.62);
  if(u>mx&&u<=e){const t=(u-mx)/(e-mx);h=Math.max(h,.98*(1-.9*t*t))}else if(u>e)h=Math.max(h,.1);return .5*h}
 
 /* A FISH. Far off one stroke, and its tail; near by its masses, its fins and tail, the breast fins, an eye, its marks */
-export function fish(Ly,op,bt,a,d,time){const B=frame(d),S=d.size*a.s,D=S*(d.deep||.3);LY=Ly;OP=op;BT=bt;SD=a.sd;ID=0;OX=a.x;OY=a.y;OZ=a.z;BF=B;SS=S;DD=D;
+export function fish(Ly,op,bt,a,d,time,q=1){const B=frame(d),S=d.size*a.s,D=S*(d.deep||.3);LY=Ly;OP=op;BT=bt;SD=a.sd;ID=0;OX=a.x;OY=a.y;OZ=a.z;BF=B;SS=S;DD=D;
  TH=TAU*a.cl;AM=a.am;KB=clamp((a.k||0)*1.3,-.5/S,.5/S);basis(a.h,a.pt||0);
  const vx=cam.x-a.x,vy=cam.y-a.y,vz=cam.z-a.z,dist=Math.hypot(vx,vy,vz)||1;TE[0]=vx/dist;TE[1]=vy/dist;TE[2]=vz/dist;EX=TE[0]*S;EY=TE[1]*S;EZ=TE[2]*S;
- const ks=sizes(S,dist),eU=nw(0,1,0),eF=nw(1,0,0),eR=nw(0,0,1),aU=Math.abs(eU),aF=Math.abs(eF),aR=Math.abs(eR),sg=eR<0?-1:1,e=1-B.tl,wd=B.wd*D;
+ const ks=sizes(S,dist,q),eU=nw(0,1,0),eF=nw(1,0,0),eR=nw(0,0,1),aU=Math.abs(eU),aF=Math.abs(eF),aR=Math.abs(eR),sg=eR<0?-1:1,e=1-B.tl,wd=B.wd*D;
  const Ls=Lf(0,.3,sg),cs=C(d.col,Ls),tailc=d.tail?C(d.tail,Ls):mul(cs,.85);
  /* FAR OFF: a stroke along it, as deep as it shows from here, and its tail */
  if(nb<1){const w=lerp(D,wd,aU*aU);ID=0;K(e,0,0,B.mx+.05,0,0,-.01,0,0,w*.95,mix3(cs,C(B.belly,Ls,.85),.3),cs,2,.3,0,1-nb);
