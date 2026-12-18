@@ -5,8 +5,9 @@ Read this file, and of the others only what the step at hand needs.
 
 | File | What is in it | When to open it |
 | --- | --- | --- |
-| `ROADMAP-PUBLIC.md` | steps 37 to 43, out into the world | for one of those steps |
-| `ROADMAP-SPECTACLES.md` | steps 46 to 51, and what holds for all six | for one of those steps |
+| `ROADMAP-PUBLIC.md` | steps 37 to 43, 64 and 65, out into the world | for one of those steps |
+| `ROADMAP-SPECTACLES.md` | steps 46 to 51, 60 and 61, and what holds for all of them | for one of those steps |
+| `ROADMAP-TIME.md` | steps 59, 62 and 63: the day, the wind and the sound | for one of those steps |
 | `ROADMAP-SWEEP.md` | what the sweep was, and the list of what it left | to take up a loose end, or when the owner approves a kind |
 | `ROADMAP-WEAKEST.md` | the table "Weakest, to rework", by kind and by source file | to rework a kind: search it for the kind or the file |
 | `ROADMAP-LATER.md` | "Later, perhaps": ideas and faults found on the way; `(→ 35)` says which step takes one up | search it for the number of the step |
@@ -28,6 +29,8 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 37 | It runs on a real phone | to do | |
 | 38 | Clips | to do | |
 | 39 | A newcomer begins in a chosen world | to do | |
+| 64 | The Earth to choose a world from: a globe as the opening screen | to do | |
+| 65 | A richer picture for a stronger machine, and a photograph | to do | |
 | 40 | The picture on GitHub | to do (the owner) | |
 | 41 | The first posts | to do (the owner) | 37 to 40 |
 | 42 | Nature lovers | to do (the owner) | 34, 41 |
@@ -39,11 +42,17 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 49 | Snow geese lifting off a marsh | to do | |
 | 50 | Bats leaving a cave at dusk | to do | |
 | 51 | Fireflies in a forest at night | to do | |
+| 60 | A bait ball of sardines | to do | |
+| 61 | A herd far off, under its dust | to do | |
 | | **Closer to the land** | | |
 | 55 | Fuller woods in the middle distance | to do | |
 | 56 | Animals that stand large | to do | |
 | 57 | Who lives on the shore | to do | 53 |
 | 58 | One hand in the whole picture | to do | |
+| | **Time, wind and sound**: sections in `ROADMAP-TIME.md` | | |
+| 63 | One wind through the whole picture | to do | |
+| 59 | A day that passes | to do | 33, 34 |
+| 62 | The world is heard | to do | |
 
 ## The budget
 
