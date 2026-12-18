@@ -23,10 +23,10 @@ What is still to be done, in the order it is best done. Begun on 2026-12-14. A s
 | 47 | Monarchs on their wintering firs | to do | | `SPECTACLES` |
 | 50 | Bats leaving a cave at dusk | to do | | `SPECTACLES` |
 | 51 | Fireflies in a forest at night | to do | | `SPECTACLES` |
-| 37 | It runs on a real phone | to do | | `PUBLIC` |
+| 65 | The picture a machine can carry, and a photograph | to do | | `PUBLIC` |
+| 37 | It runs on a real phone | to do | 65 | `PUBLIC` |
 | 38 | Clips | to do | | `PUBLIC` |
 | 64 | The Earth to choose a world from: a globe as the opening screen | to do | | `PUBLIC` |
-| 65 | A richer picture for a stronger machine, and a photograph | to do | | `PUBLIC` |
 | 39 | A newcomer begins in a chosen world (falls away with 64) | to do | | `PUBLIC` |
 | 40 | The picture on GitHub | to do (the owner) | | `PUBLIC` |
 | 41 | The first posts | to do (the owner) | 37 to 40 | `PUBLIC` |
@@ -52,8 +52,11 @@ steps (40 to 43) wait for the owner's word, not for their place in the table.
 
 ## The budget
 
-The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop. The shares given out on 2026-12-14 are spent: those steps are built. What is left was shared
-out anew on 2026-12-17, with the river crossing dropped and the spectacles (46 to 51) not counted. Frames at the pixels of a 1920x1080 screen (`tools/bench.html`, `mp=2.07`), as measured up to that day:
+The rule is in `CLAUDE.md`: 30 frames a second, and the heaviest world under 25 ms a frame in Firefox on the owner's laptop. It is a measure for building, not what every viewer gets (set on 2026-12-19): it holds on that one
+machine, so that a step's share means the same from one day to the next, and the picture that fits it is the standard. What another machine is given of that picture, less or more, is the scale of step 65, found there by measuring its
+frames; the bench measures at the standard. Until step 65 is built nothing gives way on a weaker machine but the pixels (`resize` in `paint.js`): it drops frames.
+
+The shares given out on 2026-12-14 are spent: those steps are built. What is left was shared out anew on 2026-12-17, with the river crossing dropped and the spectacles (46 to 51) not counted. Frames at the pixels of a 1920x1080 screen (`tools/bench.html`, `mp=2.07`), as measured up to that day:
 
 | Worlds | A frame now | Free under 25 ms | May be spent |
 | --- | --- | --- | --- |
@@ -71,7 +74,7 @@ About 4 ms always stay spare, so that no single frame jolts. It is not one sum f
 | Animals that stand large | 56 | 1 ms | within the rest |
 
 The shares are estimates: each step measures before and after, and says so before it takes more. A palm shore is trimmed only if step 55 takes it too far; the mangrove has room. Not worth spending on: more pixels (the picture has all
-those of the screen), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A spectacle has a world of its own and may spend up to the limit on its crowd.
+those of the owner's screen; a larger screen is step 65's), more glow or blur (it softens the strokes), more large animals (the land could not feed them). Reefs have 19 ms free and no share yet. A spectacle has a world of its own and may spend up to the limit on its crowd.
 
 ## 67. GitHub runs the checks
 
