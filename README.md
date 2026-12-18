@@ -55,7 +55,8 @@ Move the mouse to see the name of the world and the buttons; they go away again 
 
 | Key or action | What it does |
 | --- | --- |
-| N | A new world |
+| N | A new world. It is unlike the last ones: none of the last six regions, and not the shape of the last two |
+| O | Go on to another world by itself after the eye has gone its loop round once (the standard, remembered), or stay in each world. It waits until the eye is back on its loop, nothing is steered or held, and the mouse rests |
 | W, A, S, D | Fly ahead, left, back and right from where the eye looks: look down and W goes down, look up and it climbs. The eye is taken over right where it is, with its height and its lens, also in the middle of a closer look. It can go down to half a metre over the ground or the water and right up to an animal; it is kept out of the ground and the trunks, and goes slower near the ground. Eight seconds after the last key it goes back to its loop |
 | E, Q | Straight up, straight down |
 | Scroll wheel | Draw the lens in, up to ten times, or open it. While the eye looks at a kind whose name was clicked, or at one of its own choice, it goes on looking; else it stays where it is, as after the other keys |

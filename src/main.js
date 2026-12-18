@@ -1,5 +1,5 @@
 // The window: which world is on the easel, the eye that drifts over it, and the few words that show while the mouse moves.
-import {makeWorld,SEA,TAU,clamp,lerp,smooth} from './world/world.js';
+import {makeWorld,kindOf,SEA,TAU,clamp,lerp,smooth} from './world/world.js';
 import {eye,spot,enter,ride,head,drag,back,park} from './eye/eye.js';
 import * as paint from './paint/paint.js';
 import {lineup} from './plants/flora.js';
@@ -55,11 +55,25 @@ function lists(){const pick=e=>{if(!next)send(e);list();awake(10000)};fill('faun
 /* ?sky=night in the address gives every world of this visit that sky (SKIES in world.js: fair, before, behind, noon, grey, mist, rain, storm, snow, night), for looking at
    one; PW.sky('mist') opens the world that is on the easel again under it. Neither shows on the page */
 const askSky=new URLSearchParams(location.search).get('sky'),askView=new URLSearchParams(location.search).get('view');   /* ?view=low or high: every world of this visit opens on that view, where it has room for it (dips in world.js), in place of the one its seed gives. */
-function open(seed){const o={...nextOpt};if(askSky&&!o.sky)o.sky=askSky;if(askView&&!o.view)o.view=askView;W=makeWorld(seed,o);nextOpt={};store.set(String(W.seed));if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
+function open(seed){const o={...nextOpt};if(askSky&&!o.sky)o.sky=askSky;if(askView&&!o.view)o.view=askView;W=makeWorld(seed,o);nextOpt={};store.set(String(W.seed));saw(W);lap=0;lastT=null;if(fromHash()!==W.seed)history.replaceState(null,'','#'+W.seed);
  paint.setWorld(W,now);setEye();words();tone(U.uSky.value)}
-const fresh=()=>1+Math.floor(Math.random()*999983);
+/* A NEW WORLD UNLIKE THE LAST ONES: a number is drawn until its region is none of the last six seen and its shape (LAYOUTS) neither of the last two; the worlds seen are kept
+   between visits. Only which number is drawn is chosen this way: a number still gives the same world. If no such number comes up in some hundreds of throws, the shape is let go, then the region */
+const SEENKEY='paintedworld.seen',REGIONS=6,SHAPES=2;
+let seen=(()=>{try{const a=JSON.parse(localStorage.getItem(SEENKEY));return Array.isArray(a)?a:[]}catch(e){return[]}})();
+function saw(W){seen=[[W.biome,W.layout],...seen].slice(0,REGIONS);try{localStorage.setItem(SEENKEY,JSON.stringify(seen))}catch(e){}}
+function fresh(){const roll=()=>1+Math.floor(Math.random()*999983),rs=seen.map(x=>x[0]),ls=seen.slice(0,SHAPES).map(x=>x[1]);
+ for(let i=0;i<600;i++){const n=roll(),k=kindOf(n);if(rs.includes(k.biome))continue;if(i<300&&ls.includes(k.layout))continue;return n}
+ return roll()}
 /* opt may name a biome, a layout or a season to have in that world, for looking at one kind: PW.another(7,{biome:'reef',layout:'bank'}) */
 let nextOpt={};
+/* ON BY ITSELF: once the eye has gone its loop round (eye.period, counted only while it goes along it), another world is painted, when the eye is back on its loop and nobody is looking
+   at the page's own things or steering. The owner may keep every world (O, or the panel of the keys), which is kept */
+const AUTOKEY='paintedworld.moveon';let lap=0,lastT=null,onward=(()=>{try{return localStorage.getItem(AUTOKEY)!=='0'}catch(e){return true}})();
+const said2=()=>{$('onward').textContent=onward?'Stay in each world':'Go on to another world after one round'};
+function setOnward(v){onward=v;said2();try{localStorage.setItem(AUTOKEY,v?'1':'0')}catch(e){}}
+function round(){if(!W||next||eye.fixed)return;const d=eye.t-lastT;if(lastT!==null&&d>0&&d<2)lap+=d;lastT=eye.t;
+ if(onward&&lap>=eye.period&&!eye.pause&&!eye.free&&!eye.calm&&!eye.hand&&!eye.keys&&!eye.held&&!visit.ph&&!isOpen()&&!isAwake())another()}
 function another(seed,opt){if(!next){next=seed||fresh();nextOpt=opt||{}}}
 
 /* what stands over the picture shows as long as the mouse moves and some three seconds after; an open list, which is read with the mouse at rest, some nine (a finger does not move over the page: six, and twenty). An open list that has gone shows again with the rest */
@@ -83,7 +97,7 @@ function steer(){eye.push[0]=eye.push[1]=eye.push[2]=eye.turn[0]=eye.turn[1]=0;f
 /* what Space will do next, said in the panel of the keys */
 let held=false;const hold=()=>{if(held!==eye.pause){held=eye.pause;$('hold').textContent=held?'Let the eye drift again':'Hold the eye still'}};
 const letAll=()=>{down.clear();steer()};
-const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),h:()=>list('keys'),escape:()=>{if(isOpen())list()},r:()=>{setFps(fps>30?30:60);awake()},' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
+const KEYS={n:()=>another(),l:()=>list('who'),g:()=>list('grows'),h:()=>list('keys'),escape:()=>{if(isOpen())list()},r:()=>{setFps(fps>30?30:60);awake()},o:()=>{setOnward(!onward);awake()},' ':()=>{eye.pause=!eye.pause;space()},f:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}};
 addEventListener('keydown',e=>{if(e.key==='Tab')awake();if(e.ctrlKey||e.altKey||e.metaKey){letAll();return}
  if(STEER[e.code]){down.add(e.code);steer();e.preventDefault();return}
  const k=e.key.length>1||/[ a-z]/i.test(e.key)?e.key.toLowerCase():e.code.slice(3).toLowerCase();if(KEYS[k]&&!e.repeat)KEYS[k]();if(k===' ')e.preventDefault()});
@@ -114,8 +128,8 @@ function step(dt){now+=dt;
  /* another world: the canvas goes bare, the new world is laid on it */
  if(next){veil=Math.min(1,veil+dt/1.1);if(veil>=1){open(next);next=0}}else if(veil>0)veil=Math.max(0,veil-dt/1.6);
  paint.setVeil(veil*veil*(3-2*veil));
- place(dt);if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);caption(next?null:visit.e,visit.ph,now);hold()}
-setFps(fps,false);
+ place(dt);round();if(PW.chase)PW.chase(cam);paint.render(now,dt);mark(visit.ph&&visit.ph!=='out'?visit.e:null,visit.ph);caption(next?null:visit.e,visit.ph,now);hold()}
+setFps(fps,false);said2();
 try{paint.resize();next=fromHash()||parseInt(store.get(),10)||fresh();requestAnimationFrame(frame)}
 catch(e){console.error(e);$('err').style.display='flex'}
 /* a picture of what the eye sees now, for showing the owner: the server (tools/serve.py) writes it as <name>.jpg outside the repo and gives its path back */
