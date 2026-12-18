@@ -91,6 +91,7 @@ function plumage(d,B,fem){const two=' '+(d.two||'')+' ',has=w=>two.includes(' '+
   bill:d.bill||mul(leg,.9),face:d.face||null,crown:d.crown||null,plume:d.plume||null,tip:d.tip||null,stripe:d.stripe||null,streak:d.streak||null,fleck:d.fleck||null,spangle:d.spangle||null,
   patch:d.patch||null,brow:d.brow||null}}
 const frame=d=>d._w||(d._w=build(d));
+export const wadeFrame=frame;
 
 /* THE POSE, from how far the head is down (g), how alert it is (al), and where the bill should come down (tu: how high, from the feet).
    Out in ps, along the bird and up, in shares of its size: 0,1 the knee; 2,3 the middle of the body; 4 its slope; 5,6 the base of the

@@ -92,6 +92,7 @@ function build(d){const kind=KIND[d.latin.split(' ')[0]]||'deer',B={...BASE,...B
  B.hf=[B.th?B.hipf*Lq+B.hfo:lerp(-.385,-.35,col)*Lq,B.fore.ff];   /* where the hind feet and the fore feet stand, along the body */
  return B}
 const frame=d=>d._b||(d._b=build(d));
+export const beastFrame=frame;
 
 /* fold a chain so that it reaches from its first joint (rf, ru) to (tf, tu): all its joints bend more, or less, by the same share; q is how
    far the foot is into being carried (0 on the ground, 1 at the top of its swing). The joints come out in JF and JU */
