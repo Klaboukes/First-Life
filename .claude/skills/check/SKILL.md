@@ -342,6 +342,11 @@ click (it goes there and is held there) and in the look (it stays as long as it 
 in 168, 29, 8 and 14 at the pixels of a 1920x1080 screen a frame cost 9.2, 10.2, 8.0 and 6.6 ms drifting and 3.1 to 14.1 with the lens in (the dearest: ferns
 and a flock of pelicans in 168; the limit is 25), and the page kept 30.0 frames a second, the longest time between two 42 to 49 ms, the same drifting and sent. (The title of a window is cut off after some 250 letters: two worlds at a time.)
 
+Since 2026-12-18 the kinds that mass (sardines, mackerel, fusiliers, anthias, chromis, blacksmith) swim in schools of 500 to 2500, and an underwater world holds 4500 fish on the average (9000 at the most: `MOSTSEA`; 800 to 1700 before). Two things pay for it: a fish in a
+school of more than 500 gets its masses and fins only once few enough fit in the picture (`crowded` in `fishes.js`: a dozen strokes each for a whole school in view gave 44 ms a frame in the pane), and a school whose fish are under a pixel long is neither moved nor painted (`FAINT` in `fauna.js`: in
+a reef the eye sees 327 units, the whole map). After a change to how many fish there are or to either rule: `tools/bench.html?seeds=75,58&visit=1&mp=2.07&names=fusilier,sardine,blacksmith` (`names`: the eye is sent to those, a part of a name will do). On 2026-12-18 the reef 75
+(9087 fish) 13.3 ms drifting and 9.9 beside its fusiliers, the kelp 58 11.8, 4.9 beside the sardines and 8.1 at the blacksmiths, the kelp 40 8.3 and 9.9; all kept 30.0 / 33 / 33 / 42.
+
 ## Speed
 
 The rule (`CLAUDE.md`): 30 frames a second on the owner's laptop, and the heaviest world under 25 ms a frame in Firefox at

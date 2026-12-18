@@ -9,13 +9,13 @@
    Results go into the title, so a script can read them from the window. ?seeds=29,30,14 (&mp=2.07); 28:snow is world 28 under that sky (SKIES in world.js). &look=1: measured while the eye
    looks closer (the world is run on, in steps of a tenth of a second, until it does), where fish or a herd fill the picture. &steer=1:
    not those two, but how the page keeps its pace while the eye is steered at its full speed through the world, against drifting (keep, below). &visit=1: the eye is sent to some names of
-   the lists: the cost of a frame with the lens in, at each, and how the page keeps its pace, drifting and then sent to another and looking at it. For each world: ms a frame drifting, then at each name (the lens after the x), then keep. The title
+   the lists: the cost of a frame with the lens in, at each, and how the page keeps its pace, drifting and then sent to another and looking at it. For each world: ms a frame drifting, then at each name (the lens after the x), then keep. &names=sardine,blacksmith: those names (a part of each will do), not the five it picks itself. The title
    of a window is cut off at some 250 letters: four worlds just fit. &still=1: the eye stays where the world begins, so that two versions are measured on one picture: left to itself it goes
    to its own looks by its own dice, and the picture after 40 s, and with it the cost of a frame, differs by 3 ms and more from run to run (steps 27 and 28). &same=1: the worlds after the first are opened in the same page, as the N key does, not each in a page of its own: what a
    watcher has who goes from world to world. Several pages in one window, one after the other, gave figures that could not be trusted: the second and third came out up to 4 ms dearer in some runs (step 28; see gone, below). &at=330 (with still=1): the eye is first moved that many seconds along its loop, without painting, and stays there: the cost of a frame at a place other than the beginning (on reef 14 the dearest is at 330). A world may be asked for twice (seeds=29,29): each page has an address of its own (b=), or the frame would not load the second.
    A page is taken down before the next is opened (gone, below): until 2026-12-17 the frame was only sent to the next address, and the page before stayed in the frame's history, where a browser may keep it
    whole (to go back to), with its WebGL context and all its buffers at the measured size: two such pages behind the third is what step 28 saw (not with two pages, not with same=1) */
-const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'';
+const Q=new URLSearchParams(location.search),seeds=(Q.get('seeds')||'29,30').split(','),mp=parseFloat(Q.get('mp'))||0,look=Q.get('look')==='1',steer=Q.get('steer')==='1',visit=Q.get('visit')==='1',still=Q.get('still')==='1',at=parseFloat(Q.get('at'))||0,same=Q.get('same')==='1',view=Q.get('view')||'',names=(Q.get('names')||'').toLowerCase().split(',').filter(Boolean);
 let f=document.getElementById('f');const out=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* the page in the frame is truly gone: its eye held, its WebGL context given up and its canvas emptied, and the frame itself taken out of the document, which ends its page and its history
    (nothing of it is kept to go back to); a new, empty frame stands in its place */
@@ -50,7 +50,7 @@ function hold(w){const on=new Set();return t=>{const want=new Set(['KeyW']);if(t
   if(steer){w.PW.near.off=true;say('world '+s+' drifting');const a=await keep(w,42);say('world '+s+' steered');const b=await keep(w,42,hold(w));
    out.push(s+' '+d.picture.width+'x'+d.picture.height+' drift '+a+' steer '+b);continue}
   if(visit){const P=w.PW,v=P.visit,L=P.names(),free=()=>!P.eye.free&&!P.eye.over,can=L.who.filter(e=>e.go),low=L.grows.filter(e=>e.go&&e.kind==='low'),tree=L.grows.filter(e=>e.go&&e.kind==='plant'),r=[],drift=thr(w,60);P.near.off=true;
-   for(const e of [low[0],low[low.length-1],tree[0],can[0],can[can.length-1]].filter(Boolean)){say('world '+s+' to '+e.name);P.send(e.name);
+   for(const e of (names.length?names.map(n=>[...L.who,...L.grows].find(e=>e.go&&e.name.toLowerCase().includes(n))):[low[0],low[low.length-1],tree[0],can[0],can[can.length-1]]).filter(Boolean)){say('world '+s+' to '+e.name);P.send(e.name);
     for(let i=0;i<400&&!(v.ph==='look'&&v.e===e&&v.zoom>.9*v.p.Z);i++){P.run(.5,10);if(!v.ph&&!v.want)break;if(i%20>18)await sleep(0)}
     if(v.ph==='look'){P.eye.pause=true;await sleep(300);const q=[thr(w,60),thr(w,60),thr(w,60)].sort((x,y)=>x-y);r.push(e.name.split(' ').pop().slice(0,6)+'x'+v.zoom.toFixed(0)+' '+q[1].toFixed(1));P.eye.pause=false}}
    for(let i=0;i<200&&!free();i++){P.run(1,10);if(i%10>8)await sleep(0)}

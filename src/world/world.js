@@ -194,7 +194,7 @@ export function eyeAt(W,th){const [x,z]=trackAt(W,th),[want,deep]=highAt(W,x,z,.
 /* how far the eye has come down at th of its loop, 0 to 1 (W.eye.dip, laid by dips below); DY: how high it is there when all the way down */
 let DY=0;
 export function dipAt(W,th){const D=W.eye.dip;if(!D)return 0;const n=D.w.length,f=((th/TAU)%1+1)%1*n,i=f|0,j=(i+1)%n,u=f-i;DY=lerp(D.y[i%n],D.y[j],u);return lerp(D.w[i%n],D.w[j],u)}
-const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=2800;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
+const AIR={flock:1,soar:1,school:1,glide:1,jelly:1},MOST=900,MOSTSEA=9000;   /* no more animals in one world than can be painted with ease; under water there is little else to paint */
 /* how far a group may move from where the dice put it, to stand where its food is */
 const NEAR=60;
 /* fish are painted at their true size, and a small fish alone is not seen: of the kinds that school, the smaller the fish the larger the school */
