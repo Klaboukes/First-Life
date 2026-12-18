@@ -29,6 +29,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2b2219;color:#f3e9d6;
 body.awake .ui{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
 body.awake .ui.live{pointer-events:auto}
 #name{left:36px;bottom:30px;max-width:min(46vw,600px);color:#f2f5f7;text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
+#cap{position:fixed;right:36px;top:26px;max-width:min(40vw,420px);text-align:right;pointer-events:none;color:#f2f5f7;opacity:0;transition:opacity 1.4s ease;
+ text-shadow:0 1px 3px rgba(12,17,22,.6),0 0 16px rgba(12,17,22,.6),0 0 36px rgba(12,17,22,.45)}
+#cap.on{opacity:1;transition:opacity 2.4s ease}
+body.awake:has(.panel.open) #cap{opacity:0;transition:opacity .3s ease}
+@media (max-width:680px){#cap{right:24px;top:18px;max-width:calc(100vw - 48px)}}
+#cap small{display:block;font-size:13.5px;opacity:.85;transition:opacity 2s ease}#cap.there small{opacity:0}#cap b{display:block;font:400 28px/1.2 Hand,cursive;letter-spacing:.5px;margin:2px 0 1px}
 #name h1{font:400 36px/1.15 Hand,cursive;margin:0 0 8px;letter-spacing:.5px}
 #name p{margin:0 0 2px;font-size:15.5px}
 #name small{font-size:13.5px;opacity:.85}
@@ -117,6 +123,7 @@ body.touch #keys kbd{display:none}
 <button type="button" class="row" data-press="r"><span><kbd>R</kbd></span><span id="pace"></span></button>
 <div class="row m"><span><kbd>H</kbd> <kbd>Esc</kbd></span>Open this panel, or close it</div></div>
 <div id="bar" class="ui live"><button type="button" id="bwho" aria-expanded="false" aria-controls="who" data-tip="The animals of this world" data-key="L"><span class="long">Who lives here</span><span class="short">Animals</span></button><button type="button" id="bgrows" aria-expanded="false" aria-controls="grows" data-tip="The plants of this world" data-key="G"><span class="long">What grows here</span><span class="short">Plants</span></button><button type="button" id="bnew" data-tip="Paint another world" data-key="N"><span>New world</span></button><button type="button" id="bkeys" aria-expanded="false" aria-controls="keys" data-tip="How to look round" data-key="H"><span class="m">Keys</span><span class="t">More</span></button></div>
+<div id="cap" aria-live="polite"></div>
 <div id="tip" class="ui" role="tooltip"><div id="tipbody"></div></div>
 <div id="err">This picture needs WebGL 2, and it has to be opened through a web server (python tools/serve.py), not as a file.</div>
 <script type="module" src="src/main.js"></script>

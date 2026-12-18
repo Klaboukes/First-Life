@@ -30,6 +30,15 @@ export function fill(id,L,w,pick){const box=$(id);let R=rows.get(id);
  R.li.forEach((li,i)=>{const e=R.es[i];li.querySelector('button').disabled=!e.go;li.classList.toggle('no',e.go===false);li.classList.toggle('at',e===lit)});again()}
 /* the kind the eye is sent to, or is looking at (what: its state in visit.js), marked in its list */
 export function mark(e,what){if(e===lit&&what===doing)return;lit=e;doing=what;for(const R of rows.values())R.li.forEach((li,i)=>li.classList.toggle('at',!!e&&R.es[i]===e));again()}
+/* THE CAPTION: what the eye is on its way to, by a click or by itself. It fades in as the eye sets off, loses its "Going to see" when it is there, and fades out some seconds after, without the mouse:
+   it tells what the picture is about to show. Another kind on the way: the one fades out before the other comes */
+const cap=real?$('cap'):null;let shown=null,lastGo=0,gone=0;
+/* t: the page's time, in seconds */
+export function caption(e,ph,t){if(!cap)return;const on=cap.classList.contains('on');if(e&&ph==='go')lastGo=t;
+ const aim=e&&(ph==='go'||e===shown&&t-lastGo<6)?e:null;
+ if(aim===shown){if(aim&&!on&&t>gone)cap.classList.add('on');if(aim)cap.classList.toggle('there',ph!=='go');return}
+ if(on){cap.classList.remove('on');gone=t+1.5;return}
+ if(t<gone)return;shown=aim;if(aim){cap.classList.remove('there');cap.innerHTML=`<small>Going to see</small><b>${aim.name}</b>`;cap.classList.add('on')}}
 /* what is worth knowing of it (lore.js), and whether the eye can go there */
 function card(e){const say=e===lit?(doing==='go'?'The eye is on its way there':'The eye is there now'):e.go?(touch()?'Tap':'Click')+', and the eye goes there':e.go===null?'Looking for a place to see it from…':'No place here shows it well';
  return`<h4>${e.name}</h4><i>${e.latin}</i><p>${LORE.get(e.name)||''}</p><small>${say}</small>`}
