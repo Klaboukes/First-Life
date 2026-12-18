@@ -143,7 +143,7 @@ the one ahead of it turned; fish that hover over a coral swim to a place, hang t
 Barracuda, jacks, batfish, bannerfish, blacksmith, halfmoon and opaleye slow to a drift when the eye comes near, as they do round a
 diver, and go on again once it has gone.
 
-A world also has a sky, from its seed, its region and its season. The sun may stand low before the eye, so that the land is dark against it,
+A world also has a sky, from its seed, its region and its season. The sun may stand low before the eye, so that the land is dark against it and the grass glows where the light comes through,
 or low behind it, or high at noon over short shadows and heaped clouds. The sky may be closed and grey, with a soft light and hardly a shadow;
 mist may lie in the low ground, the crowns of the trees standing out of it; rain may fall far off, in veils under a bank of cloud; a dark bank
 may stand over land that is still in the sun, before a storm; and where snow lies, snow may fall. Or it is night: a moon in one of four shapes,

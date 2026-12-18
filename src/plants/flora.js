@@ -10,7 +10,7 @@ import {plant} from './shrubs.js';
 import {rooted,floor as floorP,scarce} from './seabed.js';
 import {sward} from './sward.js';
 import {grass as grassP,reed as reedP,flower as flowerP,cushion as cushionP} from './herbs.js';
-import {W,T0,NOW,H,nrm,lit,sunVis,shadeAt,groundAlb,meadowAlb,snowAt,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,reg,scene} from '../paint/paint.js';
+import {W,T0,NOW,H,nrm,lit,sunVis,shadeAt,SUNK,BACK,groundAlb,meadowAlb,snowAt,fieldMask,FIELDS,SUN,SUNH,SHL,SURF,colOf,hooks,hang,COMMON,RANKD,keepAt,RANKL,LOWLOD,dropTile,reg,scene} from '../paint/paint.js';
 import {FLORA,LOW} from '../world/nature.js';
 
 const treeMat=strokeMat(COMMON,['WORLD','LENS 1.','RANK','CULL'],{uniforms:{uRank:{value:RANKD}}}),shadeMat=strokeMat(COMMON,['WORLD'],{blend:true,minPx:2});
@@ -86,6 +86,10 @@ function shades(cx,cz,r){const S=[];for(const p of W.plants){if(Math.abs(p.x-cx)
   const sx=p.x+SUNH[0]*len*.12,sz=p.z+SUNH[2]*len*.12,ex=p.x-SUNH[0]*len,ez=p.z-SUNH[2]*len;if(Math.min(sx,ex)-wid>cx+r||Math.max(sx,ex)+wid<cx-r||Math.min(sz,ez)-wid>cz+r||Math.max(sz,ez)+wid<cz-r||shadeAt(p.x,p.z)<.35||H((sx+ex)/2,(sz+ez)/2)<SEA+.15)continue;
   const dx=ex-sx,dz=ez-sz,l=Math.hypot(dx,dz);if(l<.01)continue;S.push([sx,sz,dx/l,dz/l,1/l,2/wid,d.form==='shrub'?.6:.74])}
  return(x,z)=>{let k=1;for(const s of S){const ax=x-s[0],az=z-s[1],t=(ax*s[2]+az*s[3])*s[4];if(t<=0||t>=1)continue;const u=(ax*s[3]-az*s[2])*s[5];if(u<=-1||u>=1)continue;const a=(1-u*u)*Math.sin(Math.PI*t);k*=1-a*a*s[6]}return(1-k)*.6}}   /* .6: the glaze is thin paint, and lets the lit ground through */
+/* in a closed wood (den) the trees stand in each other's shade: the light is in the crowns, and what is below them, the trunks and the shrubs between, is in the dark.
+   The more so the lower the sun; not under a closed sky */
+function crowded(from,y,h,den,small){const K=den*(.5*SUNK+.5*BACK);if(K<.03)return;const a=TL.a;
+ for(let i=from;i<TL.n;i++){const o=i*NF,k=small?1-.3*K:lerp(1-.38*K,1+.1*K,smooth(.4,.85,(a[o+5]-y)/h));for(const c of[12,13,14,16,17,18])a[o+c]*=k}}
 /* a region's trees, shrubs and boulders, and their shadows. A generator, as hooks.herbs below: paint.js lets it go on for some milliseconds a frame (a reef region
    takes 30), and between two pieces other things are painted, so the layers are taken up again; a stroke is born after the region has come to stand (LATE) */
 const LATE=.35,CELLS=4;
@@ -98,7 +102,7 @@ hooks.plants=function*(r,early){if(SHOW&&SHOW.W!==W)SHOW=null;const P=SHOW||W,li
   PB=Math.max(early?T0+4+pr()*4.5:0,NOW+LATE+pr()*1.5);
   const sv=sunVis(p.x,p.y+h*.7,p.z),den=d.solo?0:smooth(B.woodAt,B.woodAt+.16,woodAt(W,p.x,p.z))*Math.min(1,B.cover);
   /* a far form is two or three strokes already: it keeps them all (rank 0) */
-  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,W.under?Math.min(h,SURF-.7-p.y):h,f,sv)}else{if(W.under)rooted(brush,dice,p.x,p.y,p.z,h,f,sv);else if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))plant(brush,dice,p.x,p.y,p.z,h,f,sv,den);RK=1;ranks(from,W.under?d.form!=='kelp':d.small);if(W.under)prune(from,p.x,p.z)}
+  const from=TL.n;RK=1;if(Math.max(Math.abs(p.x),Math.abs(p.z))>HALF+70){RK=0;farForm(p.x,p.y,p.z,W.under?Math.min(h,SURF-.7-p.y):h,f,sv)}else{if(W.under)rooted(brush,dice,p.x,p.y,p.z,h,f,sv);else if(!tree(brush,dice,p.x,p.y,p.z,h,f,sv,den))plant(brush,dice,p.x,p.y,p.z,h,f,sv,den);RK=1;if(!W.under)crowded(from,p.y,h,den,d.small);ranks(from,W.under?d.form!=='kelp':d.small);if(W.under)prune(from,p.x,p.z)}
   const wide=wideOf(d,h);
   /* under water the sun stands high and its light is spread: a coral has its shade about its foot */
   if(W.under&&d.form!=='kelp')castShade(p.x,p.z,h*d.w*.75+.1,h*d.w*1.3+.1,.62);
@@ -186,7 +190,8 @@ hooks.herbs=function*(t,lv,early){const L=layer(lv>1?5000:lv?4000:2500),B=W.biom
  const one1=(d,id,x,z,hh,col,al,nn,sv)=>W.under?floorP(lay,lv,id,d,x,z,hh,col,nn,sv,H):d.kind==='grass'?grassP(lay,lv,id,d,x,z,hh,al,nn,sv,H,rip):d.kind==='reed'?reedP(lay,lv,id,d,x,z,hh,col,sv,H,rip):d.kind==='cushion'?cushionP(lay,lv,id,d,x,z,hh,col,al,sv,H,d.rows?rc:undefined,rs,W.ground.rock2||W.ground.rock):flowerP(lay,lv,id,d,x,z,hh,col,al,sv,H);
  if(SHOW&&SHOW.W!==W)SHOW=null;
  if(SHOW&&lv<2)for(const s of SHOW.low)if(Math.abs(s.x-t.cx)<=t.half&&Math.abs(s.z-t.cz)<=t.half){PB=NOW+pr();one1(s.d,s.id,s.x,s.z,s.hh,colOf(s.d),meadowAlb(s.x,s.z),nrm(s.x,s.z),shadeAt(s.x,s.z))}
- let nn=UPN,sv=1,al=0;const begin=(x,z,n,e)=>{nn=n;sv=shadeAt(x,z);PB=Math.max(early?T0+7+pr()*3.5:0,NOW+pr()*1.2);al=e<.9||W.under?0:W.snow?[.5,.42,.26]:meadowAlb(x,z)};   /* by the clock of this frame: the tile may have been begun some frames ago */
+ /* a tuft under a tree stands in its shade, as the short grass of sward.js does */
+ let nn=UPN,sv=1,al=0;const shade=W.under||lv>1||SHOW?null:shades(t.cx,t.cz,t.half+.5),begin=(x,z,n,e)=>{nn=n;sv=shadeAt(x,z);if(shade)sv*=1-shade(x,z);PB=Math.max(early?T0+7+pr()*3.5:0,NOW+pr()*1.2);al=e<.9||W.under?0:W.snow?[.5,.42,.26]:meadowAlb(x,z)};   /* by the clock of this frame: the tile may have been begun some frames ago */
  if(lv>1){if(!SHOW)yield* nearGround(n,i0,j0,own,L)}
  else if(!SHOW)for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%3)){yield;TL=L;pr=own}sow(i0+i,j0+j,K,begin,(d,id,x,z,hh)=>one1(d,id,x,z,hh,colOf(d),al,nn,sv))}
  const m=L.n;if(!m)return{M:null};yield;L.max=m;const rk=byRank(L),box=[1e9,-1e9,1e9,-1e9,1e9,-1e9],a=L.a;   /* where the middles of its strokes are, and a little more for the wind */

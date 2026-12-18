@@ -58,6 +58,7 @@ in two (22 and 23). The owner has not yet said whether the trees (16) should com
 | 52 | High and low: the eye comes down over open land | done | |
 | 35 | Animals that do what they really do | done | 25 |
 | 53 | The ground close to the eye | done | 52 |
+| 54 | Light and shade on what grows | done | |
 
 ## 1. Animals at their true size
 
@@ -2351,3 +2352,25 @@ globeflower: all but the kinds with a field of their own) are painted one by one
 `paint.js`, in `groundAlb`: the same sums as `stand` in `flora.js`, change one and the other must follow): a tenth of it everywhere in the stretch, up to four tenths in touches a unit or so wide. Looked at in 19 from where it opens high:
 a clearing 150 units off is mauve where fireweed stands, the near meadow yellowish under its globeflowers. Scan, 32 views along the loop of 19: nothing below 0, 2.05 the most; black light, 16 views: 0. Not measured: the time a tile of
 ground takes to build (one sum of noise more for each kind of flower at each touch), other regions, a world in snow (the tint lies under the snow).
+
+## 54. Light and shade on what grows
+
+In the shade of a wood the turf is as light as in the sun, and a low plant is lit alike from every side. Shade under trees and shrubs on what grows there; low plants and heads of grass dark, or glowing, against a low sun; in a closed
+wood, light in the crowns. About 2 ms.
+
+Done when: a wood's edge shows its shade on the grass, and a meadow differs seen with the sun and against it; the black light of `/check` finds nothing.
+
+Built on 2026-12-18.
+
+Three things. **Shade on the low growth**: a tuft of grass, a reed or a flower under a tree takes its light from the shadows that fall there (`shades` in `flora.js`, as the short grass of `sward.js` did already): before, it stood lit on top of the dark glaze of the shadow.
+**Against a low sun** (`uBack` in the brush, `BACK` and `SUNK` in `paint.js`: how low the sun stands and how much of the light is its own; 0 at noon, under a closed sky, in falling snow and under water, 1 under a low sun and a moon): low growth seen toward the sun is up to half as light, for the eye
+sees its shaded side, and what is thin (a stroke's "light through" over .3: blades a little, petals, plumes and far patches of flowers more) glows warm; with the sun behind the eye it is a tenth lighter. It turns with the eye, stroke by stroke, so nothing pops.
+**A closed wood** (`crowded` in `flora.js`): by how closed the wood is there, a tree's strokes below four tenths of its height are up to 38% darker and those in the top up to 10% lighter, and shrubs between the trees up to 30% darker; half of it under a high sun, none under a closed sky.
+
+Measured in the prairie hills 2 (a sun at 25 degrees), eye 2.4 units up in the grass, the lower 45% of the picture, mean of 255: toward the sun 152.1 without the term and 142.9 with it, away from it 138.8 and 141.1. In the picture: toward the sun dark blades stand among lit ones, where all were pale;
+at a wood's edge with the sun behind the trees the tufts in the shadow are dark; the mangrove 29 from above has light crowns over dark gaps. Scan, 32 views along the loop, four ways each from the sun round: prairie 2 nothing below 0, 3.70 the most (the sun), mangrove 29 3.46; black light, 32 views: 0.
+Frame, Firefox, `still=1&mp=2.07`, one world to a window, on mains, old and new, one run each: prairie 2 7.6 and 7.5 ms, mangrove 29 9.7 and 9.7. Building a tile of low growth in the mangrove: 0.4 ms for its shadows on the average, 1.3 at the most; the longest piece of any tile 4.4 ms (not measured before).
+No errors under grey, night, noon, storm, snow, and in the reef 14.
+
+Not measured: flicker (the count of `/check`), other regions, how it looks in motion as the eye turns past the sun. Not done: the paint of the ground itself is the same toward the sun and away from it, so the difference is in what stands on it and fades with the tufts far off; trees and shrubs have no such term
+(`ROADMAP-WEAKEST.md`). To look for: a meadow as the eye turns toward a low sun, the foot of a wood's edge, the inside of a closed wood from low down.
