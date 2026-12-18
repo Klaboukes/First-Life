@@ -72,7 +72,7 @@ export const LOOKS={
  indigo:mkLook('indigo',70,[1.0,1.1,1.2],[.06,.16,.42],[.02,.03,.05],[[.012,.06,.2],[.02,.09,.26],[.004,.02,.09],[.03,.14,.36],[.16,.4,.68],Z3,Z3,[.1,.2,.35],[.2,.3,.45],Z3,Z3],[1,1,1],[.006,.03,.08],.0062)};
 LOOKS.moon.disc=[[1,1.08,1.2],[1.25,1.32,1.45]];   /* the moon itself is brighter than the light round it */
 export const SUN=[0,1,0],SUNH=[0,0,-1],SUNC=[0,0,0],AMB=[0,0,0],BNC=[0,0,0];
-export let LIGHT=LOOKS.golden,SUNAZ=0,SUNEL=17,SHL=3;   /* SHL: how many times its height a shadow is long */
+export let LIGHT=LOOKS.golden,SUNAZ=0,SUNEL=17,SHL=3,SUNK=1,BACK=0;   /* SHL: how many times its height a shadow is long; SUNK: how much of the light comes straight from the sun (0 under a closed sky and under water), BACK: that, for a sun that stands low (uBack in the brush) */
 let FALLS=false;   /* snow is falling */
 /* what a highlight is lifted by, in the light's own colour: white by day, less and bluer under the moon (herbs.js, seabed.js; the brush has it as uGlint) */
 export const GLINT=[1,1,1];
@@ -99,7 +99,7 @@ function setLight(){const wl=W.light,sy=W.sky||{},A=LOOKS[wl.a]||LOOKS.golden,B=
  U.uPale.value.set(L.pale[0]*L.tint[0],L.pale[1]*L.tint[1],L.pale[2]*L.tint[2]);U.uHaze.value=L.haze*(sy.thick||1);U.uCloud.value=wl.cloud;U.uWind.value=wl.wind;U.uGlow.value=.45;
  /* the shadows of clouds on the land. Under a closed sky the light is the cloud's already: what drifts over the land then is a little lighter and darker, no more.
     Under water: how strong the net of light on the floor is */
- {const shut=smooth(-.1,-.24,wl.cloud);U.uCloudS.value=lerp(wl.cloud,0,shut);U.uShadow.value=UNDER?.7*Math.exp(-Math.max(SURF-W.hill-4,0)*ATT*1.3)*L.net:lerp(lerp(.85,.35,smooth(-.07,.1,wl.cloud)),.2,shut)}
+ {const shut=smooth(-.1,-.24,wl.cloud);U.uCloudS.value=lerp(wl.cloud,0,shut);SUNK=UNDER?0:smooth(.5,.72,lum(L.sun)/(lum(L.sun)+lum(L.amb)+1e-6))*(1-shut);U.uBack.value=BACK=SUNK*(1-smooth(20,52,SUNEL));U.uShadow.value=UNDER?.7*Math.exp(-Math.max(SURF-W.hill-4,0)*ATT*1.3)*L.net:lerp(lerp(.85,.35,smooth(-.07,.1,wl.cloud)),.2,shut)}
  /* the weather, for the brush: the bank of a storm or of far rain, mist in the low ground, falling snow; and the glint of wet paint, which is the light's own */
  {const b=sy.bank,m=sy.mist||0,R=mkRng(W.seed*29+3),wa=R()*TAU,ws=(.18+.3*R())*Math.min(wl.wind,1.2);
   if(b&&!UNDER)U.uBank.value.set(Math.sin(b.az),-Math.cos(b.az),b.amt,b.wide>3?-2:Math.cos(b.wide));   /* wider than 3: all round */else U.uBank.value.set(1,0,0,0);

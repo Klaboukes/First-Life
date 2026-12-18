@@ -40,7 +40,6 @@ step's "Done when" and is not written out again here; a step says only what is i
 | 50 | Bats leaving a cave at dusk | to do | |
 | 51 | Fireflies in a forest at night | to do | |
 | | **Closer to the land** | | |
-| 54 | Light and shade on what grows | to do | |
 | 55 | Fuller woods in the middle distance | to do | |
 | 56 | Animals that stand large | to do | |
 | 57 | Who lives on the shore | to do | 53 |
@@ -61,7 +60,7 @@ About 4 ms always stay spare, so that no single frame jolts. It is not one sum f
 | What | Step | Open land | Closed forest, palm shores |
 | --- | --- | --- | --- |
 | The ground close to the eye | 53 | 6 to 7 ms, of which the first version takes 0 to 3.7 | none (0.3 ms measured) |
-| Light and shade on what grows | 54 | 2 ms | 2 ms |
+| Light and shade on what grows | 54 | built: nothing that could be measured | the same |
 | Fuller woods in the middle distance | 55 | what is left | 3 ms |
 | Animals that stand large | 56 | 1 ms | within the rest |
 
@@ -81,13 +80,6 @@ A night has the day's animals: vultures circle on warm air that is not there. Wh
 before a storm. What it takes is in `ROADMAP-LATER.md`.
 
 Done when: over 300 seeds no kind is about at an hour or in a weather in which it would not be; a night still has at least one group of animals in view at the beginning.
-
-## 54. Light and shade on what grows
-
-In the shade of a wood the turf is as light as in the sun, and a low plant is lit alike from every side. Shade under trees and shrubs on what grows there; low plants and heads of grass dark, or glowing, against a low sun; in a closed
-wood, light in the crowns. About 2 ms.
-
-Done when: a wood's edge shows its shade on the grass, and a meadow differs seen with the sun and against it; the black light of `/check` finds nothing.
 
 ## 55. Fuller woods in the middle distance
 

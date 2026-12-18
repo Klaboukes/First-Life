@@ -48,13 +48,13 @@ export const U={uTime:{value:0},uT0:{value:0},uMirror:{value:1},uWash:{value:1},
     uMist: mist that lies in the low ground: how thick, how high it reaches, how much of it stands on the horizon; and in w how far the moon is drawn out into a path on the water. uGlint: what wet paint shines with, the light's own.
     uSnow: falling snow: the wind (x, z), how many of the flakes fall, how fast. uFlake: a flake's colour in this light */
  uIce:{value:0},uIceS:{value:new THREE.Vector3(.8,.8,.85)},uIceB:{value:new THREE.Vector3(.3,.36,.4)},
- uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
+ uBank:{value:new THREE.Vector4(1,0,0,0)},uMist:{value:new THREE.Vector4(0,5,0,0)},uGlint:{value:new THREE.Vector3(.1,.1,.1)},uSnow:{value:new THREE.Vector4(0,0,0,1)},uFlake:{value:new THREE.Vector3(1,1,1)},uWind:{value:1},uShadow:{value:.7},uBack:{value:0},uRipple:{value:.8},uRelief:{value:1.7},uExpo:{value:.8},uGlow:{value:.6},uLod:{value:new THREE.Vector2(1e6,1e6)},uLeaf:{value:new THREE.Vector4(5,12,.045,1.5)},
  /* the eleven colours of the sky, in the order skyBase and skyCol take them, the colour of the foam and what the sun does to warm accents */
  uSky:{value:new Float32Array(33)},uTint:{value:new THREE.Vector3(1,1,1)},uPale:{value:new THREE.Vector3(.84,.6,.42)}};
 
 export const OUT='layout(location=0) out highp vec4 oCol;';
 export const commonGLSL=(WS,HN)=>/* glsl */`
-uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
+uniform float uIce;uniform vec3 uIceS,uIceB;uniform float uTime,uT0,uMirror,uWash,uTone,uHaze,uSea,uCloud,uCloudS,uWind,uShadow,uBack;uniform vec2 uRes;uniform vec3 uSun,uWaterC,uLit,uTint,uPale,uGlint,uFlake,uSky[11];uniform float uBed,uUnder;uniform vec4 uOut,uBank,uMist,uSnow;uniform sampler2D tNoise,tH;
 float sq(float x){return x*x;}
 const vec3 CANVAS=vec3(.21,.165,.115);const float WS=${WS.toFixed(1)},HN=${HN.toFixed(1)};
 /* the wash: thin umber at first, values only; it takes its colour as the strokes arrive */
@@ -254,7 +254,14 @@ void main(){
  birth+=uT0;
  c1=mix(c1,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);c2=mix(c2,skyBase(normalize(vec3(vd.x,.03,vd.z))),a6.z);
 #else
+#ifdef HERB
+ /* low growth against a low sun (uBack: how low it stands and how straight its light is; none under a closed sky or at noon): the eye sees the side that is in the shade, so it is darker,
+    and what is thin (a6.z: a blade, a petal, a plume) has the light coming through it and glows. With the sun behind the eye it is lit in full. Under water the light comes from overhead, as it did */
+ float ag=dot(normalize(vd.xz+vec2(1e-5)),normalize(uSun.xz+vec2(1e-5))),bk=uBack*smoothstep(-.25,.9,ag);
+ vec3 thru=(1.-.5*bk+.1*uBack*(1.-smoothstep(-.9,.1,ag))+(min(max(a6.z-.3,0.)*5.,.6)*bk*smoothstep(.15,1.,ag)+(uUnder>.5?a6.z*pow(max(dot(vd,uSun),0.),3.):0.))*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
+#else
  vec3 thru=(1.+a6.z*pow(max(dot(vd,uSun),0.),3.)*vec3(1.5,1.2,.4)*uTint)*dapple(M.xz);c1*=thru;c2*=thru;
+#endif
  float hz=1.-.6*a6.w;vec3 hT,hA;hazeOf(M,hT,hA);c1=mix(c1,c1*hT+hA,hz);c2=mix(c2,c2*hT+hA,hz);
 #ifdef LOD
  op*=1.-smoothstep(uLod.x,uLod.y,distance(M,cameraPosition));

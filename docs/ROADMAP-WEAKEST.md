@@ -9,6 +9,7 @@ A row of "Weakest, to rework" belongs to the step that its file does: `beasts.js
 
 | What | What is wrong | Step | File |
 | --- | --- | --- | --- |
+| Light on the ground and on trees, toward the sun | The paint of the ground is the same toward a low sun and away from it: only the tufts, reeds and flowers on it go dark or glow (step 54), so far off, where they thin out, a meadow is alike from both sides. Crowns and shrubs have no dark side toward the eye either, only the old glow of light through leaf | 54 | `brush.js`, `paint.js` |
 | Hares (mountain, European, jackrabbit, Arctic) | Reworked in step 27 (a crouch, a hop, ears, they sit up): from before, ears over a muddle; fore legs thin; mountain and European hare alike in summer | 5, 27 | `beasts.js` |
 | Macaques, olive baboon | Reworked in step 27 (long arms, a bare face, they sit; the baboon's muzzle, mane and tail): a macaque walking, seen from before, is a brim of fur over a patch of face; legs are plain sticks | 5, 27 | `beasts.js` |
 | Lynx, bobcat | Reworked in step 27 (a cat's head, tufts, a ruff, long legs, a bobbed tail, flecks): the two differ by leg bars and tufts only; hind legs are columns | 5, 27 | `beasts.js` |
