@@ -15,7 +15,7 @@
 import {groundAt,SEA,TAU,clamp,lerp,smooth,way,WY} from '../world/world.js';
 import {cam,camera,SUNH,SHL,UNDER,SURF,T0,shadeAt} from '../paint/paint.js';
 import {U} from '../paint/brush.js';
-import {eye,take,FAST,FASTSEA,WAIT,lowest,CALM} from './eye.js';
+import {eye,take,FAST,FASTSEA,WAIT,HOLD,lowest,CALM} from './eye.js';
 import {plots} from '../plants/flora.js';
 import {groups,aloft} from '../animals/fauna.js';
 import {birdAt,lands} from '../animals/fliers.js';
@@ -62,7 +62,7 @@ function* register(){const g=plots(RM+6);let r;while(!(r=g.next()).done)yield;lo
  for(let k=0;k<3;k++){for(const e of [...names.grows,...names.who])if(!e.go){loose=k?1:0;const p=yield* planOf(e);e.go=!!p;tellAll()}const t=now+25;while(now<t&&k<2)yield}}
 
 /* A CLICK on a name */
-export function send(e){if(!e||!e.go)return;V.own=false;eye.calm=false;muse=null;   /* from here on it is the hand's */
+export function send(e){if(!e||!e.go)return;V.own=false;eye.calm=false;eye.roll=0;muse=null;   /* from here on it is the hand's */
  /* what it is already at: it stays a little longer, and from a look it goes on to another of that kind, where there is one (none is found: it stays) */
  if(V.e===e&&(V.ph==='go'||V.ph==='look')){V.hold=Math.max(V.hold,LOOK);if(V.ph==='look'&&V.p&&!hunt){past.push(V.p);V.want=e;again=null;hunt=twice(e)}return}
  past=[];V.stay=eye.pause;eye.pause=false;V.want=e;V.tries=V.moved=0;V.got=false;again=null;hunt=search(e)}
@@ -71,10 +71,14 @@ function* twice(e){for(let k=0;k<(own?1:3);k++){loose=k;const p=yield* planOf(e)
 function* search(e){for(let k=0;k<10;k++){const p=yield* twice(e);if(p)return p;const t=now+3;while(now<t)yield}return null}
 /* someone steers, or a new world: it is over. The lens opens by itself */
 export function quit(why=''){if(V.ph&&eye.goal&&eye.goal.keep)eye.goal=null;eye.gaze=null;V.ph='';V.e=V.p=null;V.by=V.w=0;V.why=why;hunt=null;V.want=null;past=[]}
-/* THE WHEEL draws the lens in (k above 0, of its length) or opens it. While the eye is at something, or on its way there, it goes on with that; else it is taken over, and stays where it is */
+/* THE WHEEL draws the lens in (k above 0, of its length) or opens it. While the eye is at something, or on its way there, it goes on with that; else it is taken over, and stays where it is.
+   Past the widest lens it draws the eye back and up (eye.roll, four seconds of that a length of the lens), and turned the other way it first comes down as far as it went so */
 export function wheel(k){const top=Math.log(ZMAX);V.quick=1.5;
  if(V.ph==='go'||V.ph==='look'){V.by=clamp(V.w+V.by+k,0,top)-V.w;if(V.ph==='look')V.hold=Math.max(V.hold,8)}
- else{take();V.mine=clamp((V.mine??V.lens.c)+k,0,top)}}
+ else{take();let m=(V.mine??V.lens.c)+k;
+  if(k>0&&eye.rolled>0){const u=Math.min(k*4,eye.rolled);eye.rolled-=u;eye.roll=Math.max(eye.roll-u,-4);m-=u/4}
+  else if(m<0){const u=-m*4;eye.rolled+=u;eye.roll=Math.min(eye.roll+u,4);m=0}
+  V.mine=clamp(m,0,top)}}
 /* Space: an eye that stops on the way stops there; what is at its end is left to what is pressed next */
 export function space(){if(V.ph==='stay'){quit('space');eye.idle=WAIT-1;return}V.stay=false}
 
@@ -286,7 +290,7 @@ export function tend(dt,time){now=time;
   else if(V.ph==='stay'){if(!eye.pause){quit('space');eye.idle=WAIT-1}}
   else{/* Space on the way: it all stands still until it is pressed again */const still=eye.pause&&V.ph==='go';if(!still)V.t+=eye.pause?0:dt;want=V.w=attend(p,still?0:dt);if(V.ph==='go'||V.ph==='look')want=clamp(want+V.by,0,Math.log(ZMAX));if(still)eye.gaze.off=true}}
  /* steered by hand it keeps the lens it had when it was taken over, or that the wheel gives it, until it is time to go back */
- if(eye.hand&&!V.ph){if(eye.idle>WAIT&&!eye.pause)V.mine=null;else want=V.mine??=L.c}else V.mine=null;
+ if(eye.hand&&!V.ph){if(eye.idle>HOLD&&!eye.pause)V.mine=null;else want=V.mine??=L.c}else V.mine=null;
  /* the lens: what it makes for moves no faster than ZRATE, and it goes after that on a damped spring; both quicker while the wheel turns */
  V.quick=Math.max(0,V.quick-dt);
  {const q=smooth(0,.8,V.quick),zr=lerp(V.own?OWN.zrate:ZRATE,1.6,q),c=clamp((want-L.c)*lerp(1.2,5,q),-zr,zr)*dt,w=lerp(1.2,5,q);L.c+=c;const h=Math.min(dt,.1),n=L.v+w*(L.d-L.c),k=Math.exp(-w*h),e=L.d-L.c;L.d=L.c+(e+n*h)*k;L.v=(L.v-w*n*h)*k;V.zoom=L.d<1e-5?1:Math.exp(L.d)}
