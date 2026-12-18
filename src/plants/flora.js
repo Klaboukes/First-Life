@@ -139,6 +139,7 @@ const lay=(rk,p0,pm,p2,w,c1,c2,shape,dry,s0,s2,trans,glow,grow,from,reach,nn)=>{
 const UPN=[0,1,0];
 /* how thick the flowers and cushions of one kind (fl, of W.low) stand at a place: in its fields, under the trees, along the shore or in stretches of the open */
 function stand(fl,x,z,e,wood){const F=FIELDS.find(f=>f.low===fl),d=fl.def;if(F)return fieldMask(F,x,z,e)*1.5;
+ if(d.floor)return(d.where==='wood'?wood:1-wood)*smooth(.56,.66,fieldAt(W,x,z,fl.k+5))*.45;   /* what covers the ground: in stretches, a patch here and there */
  if(d.where==='wood')return wood*smooth(.5,.6,fieldAt(W,x,z,fl.k+5))*1.2;
  if(d.where==='shore')return(1-smooth(1.6,3.2,e))*smooth(.46,.56,fieldAt(W,x,z,fl.k+5));
  return smooth(.52,.62,fieldAt(W,x,z,fl.k+5))*(1-wood)*.8}
@@ -171,12 +172,12 @@ export function* plots(r){const o=new Map(),K=lowKinds(),[mx,mz]=W.mid,a=v=>Math
 function* nearGround(n,i0,j0,own,L){const K=lowKinds(),{B,grasses}=K,m=n+1,cs=[],leaves=[];
  for(const f of W.flora){if(f.def.small||!f.leaf||f.def.form==='spire')continue;for(const c of Array.isArray(f.leaf[0])?f.leaf:[f.leaf])leaves.push(c)}
  for(let j=0;j<m;j++)for(let i=0;i<m;i++){const x=(i0+i)*CS-AH,z=(j0+j)*CS-AH,h=H(x,z),nn=nrm(x,z);cs.push({x,z,e:h-SEA,n:nn,sv:shadeAt(x,z),g:groundAlb(x,z,h,nn[1]),m:meadowAlb(x,z),sn:snowAt(x,z),wood:smooth(B.woodAt,B.woodAt+.13,woodAt(W,x,z))*Math.min(1,B.cover)})}
- const born=()=>{PB=NOW+own()*1.3},shade=shades((i0+n/2)*CS-AH,(j0+n/2)*CS-AH,n*CS/2+.5),stones=Math.min(.4,.05+(B.boulders||10)/300);
+ const born=()=>{PB=NOW+own()*1.3},cones=W.flora.some(f=>f.def.form==='spire'),shade=shades((i0+n/2)*CS-AH,(j0+n/2)*CS-AH,n*CS/2+.5),stones=Math.min(.4,.05+(B.boulders||10)/300);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(!(i%2))yield;TL=L;pr=own;const a=cs[j*m+i],c=[a,cs[j*m+i+1],cs[j*m+m+i],cs[j*m+m+i+1]];
-  if(Math.max(a.e,c[3].e)<.2||a.n[1]<.86)continue;
+  if(Math.max(a.e,c[3].e)<.03||a.n[1]<.86)continue;
   const x=a.x+CS/2,z=a.z+CS/2,g=grasses[grasses.length>1&&fieldAt(W,x,z,7)>.5?1:0],heads=[];
   for(const fl of K.flowers)if(fl.def.kind==='flower'){const k=stand(fl,x,z,a.e,a.wood)*fl.amount;if(k>.03)heads.push({d:fl.def,col:colOf(fl.def),m:Math.min(1,k)})}
-  sward(lay,born,own,H,c,{grass:g?Math.min(1,(g.def.sparse||1)*.95):0,tall:g?Math.min(.36,Math.max(.12,(g.def.h[0]+g.def.h[1])*.24)):.12,stones,heads,leaves,shade,fresh:W.season==='autumn'?.85:.15})}}
+  sward(lay,born,own,H,c,{grass:g?Math.min(1,(g.def.sparse||1)*.95):0,tall:g?Math.min(.36,Math.max(.12,(g.def.h[0]+g.def.h[1])*.24)):.12,stones,heads,leaves,shade,cones,ripe:W.snow?0:RIPE[W.season]||1,fresh:W.season==='autumn'?.85:.15})}}
 hooks.herbs=function*(t,lv,early){const L=layer(lv>1?5000:lv?4000:2500),B=W.biomeDef,n=Math.round(t.half*2/CS),i0=Math.round((t.cx+AH)/CS-n/2),j0=Math.round((t.cz+AH)/CS-n/2),rip=RIPE[W.season]||1,own=mkRng(i0*31+j0*977+lv*7+W.seed);TL=L;pr=own;
  const K=lowKinds(),{rc,rs}=K;
 /* one plant, by its kind */

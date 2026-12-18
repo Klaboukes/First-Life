@@ -153,7 +153,9 @@ const CUSHION={
  Vigna:{body:'runner',lc:[.13,.3,.07],fl:'cups',nf:5,fr:.014},Tribulus:{body:'runner',lc:[.17,.27,.12],fl:'cups',nf:5,fr:.02},
  Abronia:{body:'runner',lc:[.2,.28,.14],fl:'balls',nf:5,fr:.026},Armeria:{body:'blades',lc:[.12,.24,.08],fl:'balls',nf:8,fr:.014,stalk:1,stone:.35},
  Thymbra:{body:'dome',lc:[.18,.23,.13],fl:'balls',nf:10,fr:.012},Wollastonia:{lc:[.09,.2,.05],fl:'rays',nf:5,fr:.018,big:1},
- Cladonia:{body:'puffs',fl:'none'},Sesuvium:{body:'runner',lc:[.2,.28,.08],fl:'stars',nf:4,fr:.01,fleshy:1}};
+ Cladonia:{body:'puffs',fl:'none'},Polytrichum:{body:'pad',lc:[.09,.2,.045],fl:'none'},Racomitrium:{body:'pad',lc:[.3,.35,.24],fl:'none'},
+ 'Trifolium repens':{lc:[.11,.29,.07],fl:'balls',nf:5,fr:.011,stalk:1},Antennaria:{lc:[.3,.36,.27],fl:'balls',nf:4,fr:.009,stalk:1},
+ Sesuvium:{body:'runner',lc:[.2,.28,.08],fl:'stars',nf:4,fr:.01,fleshy:1}};
 
 const frames=new Map();
 /* the frame of a low plant */

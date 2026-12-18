@@ -2290,3 +2290,29 @@ Not measured: Firefox (`tools/bench.html`; the pane gave no difference to speak 
 Weak: the sprays of short grass are broad chips from close by (tundra 102 from 1.5 units), all much of one height; the shade reckoned is the tree's one glaze, not its crown, and the tufts of `herbs.js` still stand lit in it (54).
 
 To look for: a shore of 19 from low (W, S, E, Q), where the first picture was taken; the shade under the trees there.
+
+**Filled, later that day** (the owner: "the ground seems much emptier now", and the first session had not used the step's share; asked for all four of what was offered).
+
+1. **Finer short grass.** A spray now has one or two single blades, thin (1.2 cm and up), 0.6 to 1.8 times its height, in tones within a tenth of the spray's; they take the place of the one broad blade that stood out. Where the season has
+the grass in seed (`ripe`) one in some bears a head. They have the last ranks (.9 to .935): they come in from some 17 units and are whole at 8. The sprays themselves are a fifth narrower and less of one height (0.6 to 1.45).
+2. **The water's edge.** The near ground was not painted under 0.2 units over the water: a bare band. It goes down to 0.03 now: wet sand darker, its paint running along the shore; a line of what the water leaves (bits of stalk and wood,
+between 0.25 and 0.5 units up, in stretches); now and then a piece of driftwood. No shells: a lake has none, and which water is salt is not told apart here.
+3. **Larger things that lie**, few to a step (1.7 units): cobbles of 20 to 40 cm, one to three together where the stones are gathered (a side away from the sun, a top in the light, a thin shadow); under trees a fallen branch with a twig
+or two, and cones where the world has conifers. Grit, a grain of 1 to 4 cm, from near by only. Pebbles outside their stretches twice as many as that morning (.1 for .05).
+4. **What covers the ground**, four real kinds, by `/kind` (cushions; `floor` in `nature.js`): common haircap moss (*Polytrichum commune*; boreal, temperate, Japan; under trees), woolly fringe-moss (*Racomitrium lanuginosum*; tundra), white
+clover (*Trifolium repens*; temperate, Alps), field pussytoes (*Antennaria neglecta*; prairie). A world has those of its region besides its handful of flowers, by dice of their own (`RF` in `world.js`): 120 seeds give the same land, plants,
+animals, skies and other low kinds as before (compared with main, field by field), and `tools/begins.mjs` 50 of 50. They stand in stretches, a patch here and there (`stand` in `flora.js`), are in the list of plants and have their lines
+in `lore.js`. No sheet was made: the line-up of low plants showed nothing in the pane that day (not looked into); they were looked at where they grow, in 86.
+
+Measured. **Frame, Firefox**, `still=1&view=low&mp=2.07`, one world to a window, on mains, main and this in turn: alpine 17 14.5 and 15.4 ms against 15.1 and 15.6; tundra 102 11.3 against 12.4; temperate 86 (opens 23 units up, the near ground out
+of reach) 9.7 and 9.9 against 10.1 and 10.1. So 0.3 to 1.1 ms. (Runs earlier that hour, with the owner's own Firefox painting the world beside them, gave 17 19.8 to 20.9 against 20.7 to 23.2, and once 86 10.3 against 15.4: not to be
+trusted; they are why the blades were cut from three a spray to one or two in place of the old one. In the pane the blades alone were 0.9 of the 1.05 ms a frame had gained in 17; the soft paint and the new kinds nothing that could be measured.)
+**Flicker**, pane, the same fixed views as above, main / the morning's rework / this, moved: boreal 19 under trees 104110 / 75445 / 78327; down on sand 105603 / 45304 / 46123; low over flowers 154135 / 144398 / 175285; tundra 102
+51558 / 49766 / 57537, turned 10115 / 10100 / 13608. So where grass fills the picture a tenth to a third more than main, as thin blades slide by; less on bare ground. **Scan**, 56 views from 2.5 units up along the loop of alpine 17: nothing
+below 0, 1.85 the most; black light, the same: 0. `node --check` on every file; no errors in the console.
+
+Looked at: 19 (shore down to the water, sand from above, under trees), 102 and 17 from 1.6 units, 86 (a meadow, a wood floor with moss). Not measured: a palm shore, a phone, snow, a night, a savanna and a desert from near by, the eye coming
+down over a whole loop, the flicker in Firefox.
+
+Weak: from 1.5 units the sprays still show as chips between the blades; clover is hidden where the grass is high (it shows on grazed and alpine ground); a moss pad from a little way off is a flat dark disc; the strand line is thin.
+
