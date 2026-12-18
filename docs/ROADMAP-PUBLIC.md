@@ -9,7 +9,7 @@ Drafts of the posts and a list of worlds to link to are in `POSTS.md` on the own
 ## 37. It runs on a real phone
 
 Many who follow a link hold a phone. On 2026-12-15 only a window of a phone's size was tried, on the laptop's own graphics card: the page fits, and that says nothing of the speed, the heat or the touch. The owner opens the site on a real
-one; what is wrong there is mended. If a phone cannot carry it, it gets fewer strokes, or the page says kindly that it is at its best on a computer.
+one; what is wrong there is mended. If a phone cannot carry it, it gets fewer strokes (the low end of the scale of step 65, which is built before it), or the page says kindly that it is at its best on a computer.
 
 Done when: on the owner's phone worlds 21, 38 and 29 paint themselves on and drift without a jolt for two minutes, the buttons and the lists can be used by finger, and a phone without WebGL 2 gets words it can understand
 (now it is told to start a web server).
@@ -70,7 +70,7 @@ moves, opened by a button and a key, the region one is in marked.
 
 - the name and the logo, and one line of what this is;
 - the keys, as H gives them;
-- what is remembered: 30 or 60 frames (R), go on by itself or stay (O), later the sound (62) and the richer picture (65);
+- what is remembered: 30 or 60 frames (R), go on by itself or stay (O), later the sound (62) and how rich the picture is (65);
 - the region under the mouse: its name, where it lies, its seasons, a kind or two that live there;
 - small, at the foot: the source on GitHub and the licence.
 
@@ -89,18 +89,36 @@ The address keeps a plain number, so the seed still fixes the world. If a globe 
 Done when: a browser that opens the page without a number sees the globe, ten times out of ten, and a link with a number its world; every region is reached in two clicks, and the world that comes is of that region and season, 50 times
 out of 50; it fits 1366x768 without scrolling and works by touch; opening and closing it costs no frame over 33 ms and nothing pops; the owner finds the globe by the same hand as the picture.
 
-## 65. A richer picture for a stronger machine, and a photograph
+## 65. The picture a machine can carry, and a photograph
 
 Offered on 2026-12-18 and shaped by the owner: a photograph from where the eye stands, which may be richer than the live picture, "as long as we ourselves never advertise it as something you can see in the live version (or maybe a really
 high end machine could?)". It can: one scale of richness, of which the live picture takes what the machine can pay and the photograph takes all.
 
-- **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are. The standard is what the
-  owner's laptop shows now; a key like R lets a stronger machine keep more, remembered, and it falls back by itself if the frames do not hold. Nothing pops when it changes.
+Widened on 2026-12-19, at the owner's question whether the budget should go by the machine one has. It should, and downwards too: the owner's laptop has a graphics card of its own, many who follow a link have none, and they get dropped
+frames now. The 25 ms stays the measure for building (`ROADMAP.md`, "The budget"); this step is what a viewer gets.
+
+- **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are: 1 is the standard, what the
+  owner's laptop shows now, and it goes below 1 as well as above. A lower picture is the higher one with strokes left out, never other strokes, so that they agree in every mass and colour. It is painting alone: a seed gives the same world
+  at every scale.
+- **Found by itself, by measuring.** Not by the machine's name: a browser gives the card's name roughly or not at all, and a name says nothing of the battery, the heat, or which of a laptop's two cards runs the page. The catch: at a fixed
+  30 a frame of 8 ms and one of 20 look alike from outside; missed frames say that it is too heavy, never how much room is left. To be tried, in this order: timing some frames with the card made to finish each one, while a world is
+  painted on; the card's own timer (`EXT_disjoint_timer_query_webgl2`) where the browser has it, which is not checked for Firefox; one level up, and back if frames are missed. Some 4 ms stay spare, as in the budget. A key like R sets the
+  scale by hand, remembered; set by hand it still falls back if the frames do not hold.
+- **Nothing pops when it changes.** The scale has two parts. Where strokes fade with distance (`uLod`) is a number in the shader and may move softly at any time. How many are kept (`RANKD`, `prune` in `flora.js`) is settled when a tile is
+  built. So it goes up only as a new world is painted on, and down softly at any time, by the fade first. Never up and down by turns: after a fall it stays down for that world.
 - **The photograph.** A key, and a button hidden like the rest: this moment, from where the eye stands and through its lens, at the top of the scale and at 7680x4320, saved as a file. The world's name, number and place go in a corner or in
   the file's name: the owner chooses. The live picture stands still for the second it takes and goes on without a jolt in the eye's path.
 - **Its own.** It may not fit the card's memory at once (4 GB on the owner's): painted in tiles and joined, with no seam. The glow, the mirror and a stroke's width are reckoned in pixels of the screen and must be scaled, or the photograph
   is a thinner picture and not a finer one.
 - **What is said of it.** A photograph is never shown as what the page looks like: the pictures in `README.md` and in posts stay live frames at the standard, or say that they are photographs.
 
+**To settle with the owner when it is built:**
+
+- What a stronger machine gets first: more strokes, or 60 frames (R). They spend the same spare time. Proposed: strokes, since beauty goes first.
+- A screen with more pixels than the picture has now (2.1 million, `PIXELS` in `paint.js`): finer pixels first, or more strokes. To be looked at side by side.
+- Whether the owner's own laptop goes above 1 by itself in a light world (open land has 17 to 20 ms free). That time is also what steps 55 and 56 are to spend.
+
 Done when: a photograph of five worlds (a wood, open land, a shore, under water, a night) shows no seam, blob or box, and agrees in every mass and colour with the live frame of the same moment; the owner finds it good on the screen at its
-full size; on the owner's laptop the standard is unchanged (the same frames, within the measure's spread); live at the top of the scale, on a machine that holds it, the picture agrees with the photograph.
+full size; on the owner's laptop at scale 1 the standard is unchanged (the same frames, within the measure's spread); live at the top of the scale, on a machine that holds it, the picture agrees with the photograph; on a weaker card (the
+laptop's built-in one, which Windows can give to Firefox) the heaviest world finds its scale by itself and drifts for two minutes with no frame over 33 ms, and three loads of it find the same scale; a change of scale, by itself or by the
+key, is recorded and shows no pop.
