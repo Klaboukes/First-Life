@@ -1,6 +1,6 @@
 # Roadmap: out into the world
 
-Steps 37 to 43, 64 and 65. Their status is in the table of `ROADMAP.md`.
+Steps 37 to 43, 64 and 65. Their status and their order are in the table of `ROADMAP.md`.
 
 Asked for by the owner on 2026-12-15: to draw some public attention to the project, as open source. The link preview, the pictures in `README.md`, the licence (GPL-3.0) and the repository's description and
 topics are there since that day. What follows is left. Posting is the owner's own, at their word that the project is ready; the sweep does not have to be finished for it, save where a step says so.
@@ -28,7 +28,7 @@ all. A change to `world.js` gives these numbers other worlds: the list is then l
 
 Done when: a browser that has never seen the page begins in a world of the list, ten times out of ten; a link and a second visit do as before.
 
-If step 64 is built first, with the globe as the opening screen, this step falls away or becomes the worlds the globe offers first (see there).
+With the globe of step 64 as the opening screen this step falls away, or becomes the worlds the globe offers first.
 
 ## 40. The picture on GitHub
 
@@ -58,50 +58,49 @@ Done when: the article is out, and the weekly world has run for a month, or is s
 
 ## 64. The Earth to choose a world from
 
-Offered on 2026-12-18, when the owner asked what would show the work best, and taken for later: "that sounds good". A world is reached by a number now, by N, or by itself after a loop; nothing says that the fourteen regions are places on the
-Earth. A small painted globe, a sphere with a few strokes of the project's own brush for land and sea, on which the regions are marked where they lie. It can be turned; a click on a region gives a world of it, and where the region has more
-seasons than one, the season can be chosen too. Then the world begins as every world does: the globe goes away softly and the picture is painted on. No flight down from the globe to the land.
+Offered on 2026-12-18 and taken by the owner: "the globe would be a good opening screen, instead of opening in a random world". Nothing says now that the fourteen regions are places on the Earth. A small painted globe, a few strokes of
+the project's own brush for land and sea, with the regions marked where they lie. It turns; a click on a region gives a world of it, in a season one may choose where there are several. The globe then goes away softly and the world is painted
+on as every world is: no flight down.
 
-**It is the opening screen** (the owner, 2026-12-18: "the globe would be a good opening screen, instead of opening in a random world"). Now the page opens in a world at once: the number in the address, else the last world, else a new one
-(`main.js`). With this step, an address without a number opens on the globe, and the visitor chooses where to go: the first choice anyone makes is a place on the Earth. It is the one thing that stands before the picture, by the owner's word;
-"nothing in the way of the picture" in `CLAUDE.md` gets a line for it. So it must be a picture itself: painted on stroke by stroke as a world is, turning slowly, in a light of its own, calm, nothing that flickers or pops. Still to settle
-when it is built, each with the owner:
+**It is the opening screen.** Now the page opens in a world at once: the number in the address, else the last world, else a new one (`main.js`). With this step an address without a number opens on the globe. It is the one thing that stands
+before the picture, by the owner's word, and `CLAUDE.md` gets a line for it; so it is a picture itself: painted on, turning slowly, nothing that flickers or pops. Inside a world it is also a panel like the lists: hidden until the mouse
+moves, opened by a button and a key, the region one is in marked.
 
-- **A link with a number** goes straight to its world, as now: the pictures in `README.md` and every link passed on depend on it.
-- **A later visit** opens on the globe too, with the last world marked on it and one click away (or it opens in the last world, as now, and only a first visit sees the globe).
-- **Someone who does not choose**: after a while the globe picks a region by itself and goes on, so that a page left open still becomes a picture.
-- **Step 39** (a newcomer begins in a chosen world) falls away if a first visit opens on the globe; its list of some ten worlds could be what the globe offers first in each region. It is not dropped until this is built.
+**Beside the globe** (the owner: "some UI clutter, like the keys explanation and anything else you think fits there"), in the light glass of the panels, on one screen of 1366x768 and of a phone:
 
-**What else stands on it** (the owner, 2026-12-18: "some UI clutter, like the keys explanation and anything else you think fits there"). The opening screen is the one place where things may stand in view without the mouse moving, since no
-picture is behind them yet. Beside the globe, in the light glass of the panels, and all of it on one screen of 1366x768 and of a phone:
+- the name and the logo, and one line of what this is;
+- the keys, as H gives them;
+- what is remembered: 30 or 60 frames (R), go on by itself or stay (O), later the sound (62) and the richer picture (65);
+- the region under the mouse: its name, where it lies, its seasons, a kind or two that live there;
+- small, at the foot: the source on GitHub and the licence.
 
-- **The name and the logo**, and one line of what this is: a painted world to leave open and look at.
-- **The keys**: the list that H gives, as it is, so that it is read once before the picture and need not be looked for after.
-- **What is remembered**, to set before the first world: 30 or 60 frames (R), go on by itself or stay (O), and when they are built the sound on or off (62) and the richer picture (65).
-- **The region under the mouse**: its name, where it lies, its seasons, and a kind or two that live there, as the strip at the side names them.
-- **Small, at the foot**: the link to the source on GitHub and the licence.
+Nothing moves but the globe, and nothing has to be read before one may go on.
 
-Not on it: anything that moves besides the globe, and anything that asks to be read before one may go on. A click on a region goes on at once.
+**To settle with the owner when it is built:**
 
-Inside a world the globe is also a panel like the lists and the keys: hidden until the mouse moves, opened by a button and a key, put away by Esc or a click beside it, with the region one is in marked. It needs: where each region lies (a
-place or more on the Earth for each of the fourteen, in `nature.js`; an underwater world lies in its sea), and a seed for a region and a season, found by trying numbers (`dice` in `world.js` says both without making the world), with the rule
-of N for the shape (none of the last two). The address keeps a plain number, so a link stays a link and the seed still fixes the world. If the globe does not read well, a flat painted map does the same.
+- A link with a number goes straight to its world, as now: the pictures in `README.md` and every link passed on depend on it.
+- A later visit: the globe again, with the last world marked and one click away, or the last world at once as now.
+- Someone who does not choose: after a while the globe picks a region itself, so that a page left open still becomes a picture.
+- Step 39 falls away, or its ten worlds become what the globe offers first. It is not dropped until this is built.
 
-Done when: a browser that opens the page without a number sees the globe, ten times out of ten, and a link with a number its world; every region can be reached from the globe in two clicks, and the world that comes is of that region and season, 50 times out of 50; the globe fits 1366x768 without scrolling and works by touch on a phone; opening and closing it
-costs no frame over 33 ms and nothing pops; the owner finds the globe by the same hand as the picture.
+It needs: where each region lies (`nature.js`; an underwater world lies in its sea), and a seed for a region and a season, found by trying numbers (`dice` in `world.js` says both without making the world), with the rule of N for the shape.
+The address keeps a plain number, so the seed still fixes the world. If a globe does not read well, a flat painted map does the same.
+
+Done when: a browser that opens the page without a number sees the globe, ten times out of ten, and a link with a number its world; every region is reached in two clicks, and the world that comes is of that region and season, 50 times
+out of 50; it fits 1366x768 without scrolling and works by touch; opening and closing it costs no frame over 33 ms and nothing pops; the owner finds the globe by the same hand as the picture.
 
 ## 65. A richer picture for a stronger machine, and a photograph
 
-Offered on 2026-12-18 as a still to hang on a wall, and shaped by the owner into this: a photograph taken from where the eye stands, which may be richer than the live picture, "as long as we ourselves never advertise it as something you
-can see in the live version (or maybe a really high end machine could?)". It can, and that makes it honest: one scale of richness, of which the live picture takes what the machine can pay and the photograph takes all.
+Offered on 2026-12-18 and shaped by the owner: a photograph from where the eye stands, which may be richer than the live picture, "as long as we ourselves never advertise it as something you can see in the live version (or maybe a really
+high end machine could?)". It can: one scale of richness, of which the live picture takes what the machine can pay and the photograph takes all.
 
-- **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are; the standard is what it is
-  now, on the owner's laptop. A key like R (30 or 60 frames) lets a stronger machine keep more, remembered, and it falls back by itself if the frames do not hold. Nothing pops when it is changed: strokes are drawn on, as always.
-- **The photograph.** A key, and a button that is hidden like the rest: the world of this moment, from where the eye stands and through its lens, painted at the top of the scale and at 7680x4320, and saved as a file with the world's name,
-  its number and its place in a corner (or in the file's name only: the owner chooses). The live picture stands still while it is made, a second or some; it says so softly, and goes on without a jolt in the eye's path.
-- **Its own.** A picture of that size may not fit the card's memory at once (4 GB on the owner's): it is painted in tiles and joined, and no seam may show. The glow, the mirror and the width of a stroke are reckoned in pixels of the screen and
-  must be scaled, so that the photograph is the live frame made finer and not a thinner one. Animals are caught as they stand at that moment.
-- **What is said of it.** A photograph is never shown as what the page looks like: the pictures in `README.md` and in posts stay frames of the live picture at the standard, or say that they are photographs.
+- **The scale.** The live picture drops strokes with distance to stay within its frame (`RANKD` in `paint.js`, `uLod` in `brush.js`): a budget, not a law. One number sets how many are kept and how fine they are. The standard is what the
+  owner's laptop shows now; a key like R lets a stronger machine keep more, remembered, and it falls back by itself if the frames do not hold. Nothing pops when it changes.
+- **The photograph.** A key, and a button hidden like the rest: this moment, from where the eye stands and through its lens, at the top of the scale and at 7680x4320, saved as a file. The world's name, number and place go in a corner or in
+  the file's name: the owner chooses. The live picture stands still for the second it takes and goes on without a jolt in the eye's path.
+- **Its own.** It may not fit the card's memory at once (4 GB on the owner's): painted in tiles and joined, with no seam. The glow, the mirror and a stroke's width are reckoned in pixels of the screen and must be scaled, or the photograph
+  is a thinner picture and not a finer one.
+- **What is said of it.** A photograph is never shown as what the page looks like: the pictures in `README.md` and in posts stay live frames at the standard, or say that they are photographs.
 
-Done when: a photograph of five worlds (a wood, open land, a shore, under water, a night) shows no seam, no blob and no box, and laid over the live frame of the same moment agrees with it in every mass and colour; looked at on the screen at its full size the
-owner finds it good; on the owner's laptop the standard is unchanged (the same frames as before, within the measure's spread); at the top of the scale live, on a machine that holds it, the picture agrees with the photograph.
+Done when: a photograph of five worlds (a wood, open land, a shore, under water, a night) shows no seam, blob or box, and agrees in every mass and colour with the live frame of the same moment; the owner finds it good on the screen at its
+full size; on the owner's laptop the standard is unchanged (the same frames, within the measure's spread); live at the top of the scale, on a machine that holds it, the picture agrees with the photograph.
