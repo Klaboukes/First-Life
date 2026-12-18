@@ -14,17 +14,17 @@ The roadmap of the old game is not a source. It is in git history and stays ther
 
 `docs/ROADMAP.md`, when there is one:
 
-- One table at the top: number, name, status (`to do`, `busy`, `done`), and what it comes after. The status column is the only record of where things stand.
+- One table at the top, in the order the steps are best done: number, name, status (`to do`, `busy`, `done`), what it comes after, and the file its section is in. The status column is the only record of where things stand. A new step goes in at the place it is best done, not at the end.
 - One short section per step: what the owner will notice, and "Done when" with a measure where one exists. A group of steps may have its sections in a file of its own; the table says which.
 
 **Read `ROADMAP.md`, and of the others only what the step needs.** They are long: search them, or read one section.
 
 | File in `docs/` | What goes in it | How to read it |
 | --- | --- | --- |
-| `ROADMAP-PUBLIC.md`, `ROADMAP-SPECTACLES.md`, `ROADMAP-TIME.md` | the sections of those groups of steps | its beginning and the step's section |
+| `ROADMAP-LAND.md`, `ROADMAP-TIME.md`, `ROADMAP-SPECTACLES.md`, `ROADMAP-PUBLIC.md` | the sections of those groups of steps | its beginning and the step's section |
 | `ROADMAP-SWEEP.md` | what the sweep left to do or to look at | when a loose end is taken up |
 | `ROADMAP-WEAKEST.md` | kinds and pictures that are weak, a row each | search for the kind or the source file |
-| `ROADMAP-LATER.md` | what turns up on the way, with `(→ number)` if a step takes it up | search for the step's number |
+| `ROADMAP-LATER.md` | what turns up on the way, by subject, with `(→ number)` if a step takes it up; an entry that is built goes out | search for the step's number |
 
 **Keep `ROADMAP.md` short** (under some 12 KB): a step's record goes to the archive, what is weak to `ROADMAP-WEAKEST.md`, an idea to `ROADMAP-LATER.md`. If it grows past that, move a group of steps to a file of its own.
 

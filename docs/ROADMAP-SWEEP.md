@@ -1,17 +1,7 @@
-# Roadmap: the sweep, and what it left
+# Roadmap: what the sweep left
 
-Steps 33 to 35 are what is still to do of it; they are in `ROADMAP.md`. "Weakest, to rework" is `ROADMAP-WEAKEST.md`, "Later, perhaps" is `ROADMAP-LATER.md`.
-
-The sweep was added on 2026-12-15. The sweep (steps 25 to 32 and 36) landed on 2026-12-17. Its built steps, and 8 and 21 with them, were moved to the archive that day at the owner's word, to keep the roadmap readable, though each misses part of its goal: what they left is in one list, "Left over from the sweep" below, and their records are in the archive.
-
-Asked for by the owner on 2026-12-15, after all steps were built: everything I would change, in one phase. It is the table "Weakest, to rework" and what is worth doing of "Later,
-perhaps", put in steps. What the owner finds bad when they look goes first, whatever its step. The steps are in the order I would take them: first what is untrue or misses its goal, then
-what is plain near by, then what is new. They need no share of the budget of their own: each leaves the frame within half a millisecond of where it found it, in Firefox, in the heaviest world it touches.
-
-## Left over from the sweep
-
-Gathered on 2026-12-17, when the sweep landed (steps 25 to 32 and 36, pull request 45). One list of what is owed, so that it need not be
-found again in the records; each step's own record, in `ROADMAP-ARCHIVE.md`, says more. The owner went through the sweep's choices that day and found them fine. A line goes out when it is done.
+The sweep was everything worth changing after the first steps were built, in one phase: asked for by the owner on 2026-12-15, landed on 2026-12-17 (steps 25 to 32 and 36, pull request 45). Its steps are in the archive as `done`, though each
+misses part of its goal. This is the one list of what is owed; a step's record in `ROADMAP-ARCHIVE.md` says more. A line goes out when it is done.
 
 **Yours, the owner's**
 
@@ -36,10 +26,6 @@ found again in the records; each step's own record, in `ROADMAP-ARCHIVE.md`, say
 - [ ] 31: moss campion and saxifrage as domes, lavender, skunk cabbage, the florets of lupine and fireweed; the ground nearer than 4 m; heather and heads of grass that glow against a red sun (a low mark is lit alike from every side: darken it seen against the sun, which touches every low plant).
 - [ ] 32: lobe coral, the puffball sponge, the net of the sea fans, the crusts; sea grass that closes near by (more tufts where a meadow is).
 - [ ] 36, struck there: the eye's loop that goes through a kelp now and then.
-
-**Not begun**
-
-- [ ] Steps 33 (skies), 34 (who is about at night) and 35 (animals that do what they really do): left out of the sweep's run by the owner on 2026-12-17, to keep it lean.
 
 **Small things**
 

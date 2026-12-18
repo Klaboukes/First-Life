@@ -2374,3 +2374,51 @@ No errors under grey, night, noon, storm, snow, and in the reef 14.
 
 Not measured: flicker (the count of `/check`), other regions, how it looks in motion as the eye turns past the sun. Not done: the paint of the ground itself is the same toward the sun and away from it, so the difference is in what stands on it and fades with the tufts far off; trees and shrubs have no such term
 (`ROADMAP-WEAKEST.md`). To look for: a meadow as the eye turns toward a low sun, the foot of a wood's edge, the inside of a closed wood from low down.
+
+## Moved here on 2026-12-18, when the roadmap files were tidied
+
+No steps: entries of `ROADMAP-LATER.md` that are built or settled, and two records that stood in `ROADMAP-WEAKEST.md`, as they were.
+
+- (→ 36) One smooth patch for a pod, or fainter ones (`water` in `whales.js`): eight dolphins that dive in one place leave a grey blot (step 29). *Done 2026-12-17 (`share` in `whales.js`: fainter ones that do not add up, the foam of the splashes too, which was the blot); the row in `ROADMAP-WEAKEST.md` says what was seen.*
+- (→ 32) The kelp forest has some 7000 green anemones and the reef some 6000 carnation corals, of 12000 to 15000 plants (`solo: 0` and `small` in `nature.js`, so they stand all over):
+  fewer of them would leave more to the large corals and the kelp (step 23; `nature.js` and `world.js` were left alone).
+- (→ 30) In the mangrove (29) the crowns of the mangrove apple read as smooth pale discs on a stalk at 60 to 120 units: their masses keep only the
+  blocked-in stroke there. One lit patch to a mass at the same rank, as the shrubs have, would cure it (step 16's trees; found 2026-12-15, in step 22).
+- ~~Strokes ranked above .85 are partly dry even close by~~: built on 2026-12-17, after the owner found step 30's crowns good. The fade in `RANK` (`brush.js`) ends at 1 at the latest (`max(min(a7.x+.15,1.),a7.x+.001)`: the `max` keeps the two edges apart at rank 1), so near by every touch stands in full. In the mangrove 29 it is 6 265 of 201 660 strokes of trees (3%, not a sixth: few are ranked that high); in a near crown seen from 13 m, 6% of the picture's pixels changed by 4 levels or more. Cost: in the pane, old and new in turn in one page at the world's beginning, 6.2 to 6.8 ms both (no difference); in Firefox no figure that counts (the owner's own Firefox held a fifth to a quarter of the GPU: 14.3 and 16.4 ms before, 13.1 and 10.6 after); step 36 had 10.7 → 10.8 for the same line. Scan, 80 views each: mangrove 29 max 3.70 (the sun), reef 14 max 0.94, nothing below 0. Weak: far off, a touch ranked over .85 now comes and goes over a shorter way (rank .95: a third of it). To look for: near crowns fuller, in the mangrove and on the savanna; the sea floor's growth has the same rule.
+- (built in 35) The Arctic fox has no `nograze` and so lowers its head to graze like a caribou; it hunts lemmings (step 9 counts it with the grazers).
+- (built in 35) The dice can put two or three herds of one kind on one spot (three reindeer herds in boreal wetland 43); step 9 keeps a moved group off its
+  own kind, the first placing does not.
+- (built in 35) Browsers lower their heads as grazers do, where a moose or a giraffe would reach into a shrub or a tree. Waders keep to their depth when
+  they wade, but not to still water (step 9 places them there).
+- (built in 35) Blacksmith (Chromis punctipinnis) hang in great clouds in the kelp, picking plankton, as the chromis on the reef do; here they swim as a
+  travelling school (`hover` in `nature.js`, a kind's change for `/kind`). And the chromis' patch is 6 to 14 m wide, so its cloud is thin
+  where on a reef it stands over one coral head (found 2026-12-15, in step 7).
+- (→ 28) A crane in the air: the cranes (Grus, Antigone, Balearica) are waders on the ground only; they fly in a V, neck and legs stretched out,
+  and `fliers.js` has the frame. They would be a flock kind of their own in the regions and seasons where they migrate (found in step 12).
+- (built in 35) Herds that lift their heads, or move off, when a hunter comes near.
+- (built in 35) A flamingo resting on one leg, its head laid on its back (step 6 has the pose for a heron's hunched rest only).
+- An animal that lies down is reckoned as standing by the sight test (`thing` in `visit.js`, `shown` in `sight.js`): a lion lying in the grass counts as seen. The posture would have to come from the animal's own file. *2026-12-17: the sight test takes each animal as high as its back is in the posture it has (`tallNow` in `beasts.js`, asked by `thing` in `visit.js` and `hidden` in `sight.js`): a hare crouched is .8 of its height, one that sits up
+  has its shoulders where the painting turns them (a marmot upright taller than it stands, a baboon on its haunches lower). But no animal lies down in this code: at rest they stand, graze or sit up, so step 26's lion stood, and for a kind that
+  neither crouches nor sits (a lion, a giraffe, a bison) the test is what it was, within 2 in 100. `tools/closer.mjs 30 8 secs=600`, before and after: 5 and 6 looks, then 5 and 5; the eye at most 3.56 fast, 1.27 acc, turn times lens 6.78 (8, 6, 8).
+  `tools/visits.mjs 30`: 22 of 22 names with a link, worst 7.48, 2.6, 7.07. What hides a herd mate in tall grass was not found here: lying down, when a kind is given it, must tell `tallNow`.*
+- (built in 35) Swans and geese that graze on land, on the bank or, in snow, where the wind has blown the ground bare (step 4); the birds on the
+  water only swim. Birds on the water stay on open water in winter, where much of it would be frozen. Found 2026-12-15, in step 11 (the
+  American white pelican no longer winters on the prairie: step 10). The water itself does not freeze in winter: in the taiga, the tundra
+  and a high Alpine valley the lakes would be ice, with mallards and swans only where a river keeps them open (found in step 10).
+- (built in 35) The coral island mixes the Caribbean (American flamingo, brown pelican, magnificent frigatebird) with the Pacific (Pacific reef heron,
+  golden plover, white tern, red-footed booby): each lives in the trade-wind seas, but not all on one island. Found 2026-12-15, in step 10.
+- The bench with several worlds in one window (its record, from the entry that stays in `ROADMAP-LATER.md`): *2026-12-17: the bench only sent its frame to the next address, so the page before stayed in the frame's history, where Firefox may keep it whole, with its WebGL context and its buffers at the
+  measured size; two such behind the third fits what step 28 saw (not with two pages, not with `same=1`). Now a page is taken down first (`gone` in `tools/bench.html`: the context given up, the canvas emptied, the frame itself replaced). That this was
+  the cause is read from the code, not shown. One run in Firefox (`seeds=30,29,168,30&still=1&mp=2.07`, shared profile, on mains, the owner's Firefox open beside it): the savanna delta 6.8 ms as the first page and 6.8 as the fourth
+  (29: 9.8, 168: 8.2). The fault came in some runs only, so one clean run does not prove it gone: take three more when the machine is free.*
+
+**The remaining tube heads, 2026-12-17** (approved by the owner that day; no step of its own). The dog build (wolf, Arctic wolf, coyote, the jackals, the foxes) and the hyena, the pig build (boar,
+warthog, peccary) and the bear build (brown, polar, the two black bears) got a head by the means of step 27 (`HEAD.dog`, `HEAD.pig`, `HEAD.bear` in `beasts.js`: a skull and a muzzle along it, what lies
+across faded in by `FRN`): a dog a stop, a long muzzle and pricked ears, larger on the small kinds (`ear` in `nature.js` for the Arctic fox's small ones); the hyena a blunt muzzle, round ears and a thicker
+neck (`nk` .8 to .92); a pig one wedge to a flat disc, with tusks on the grown boar and on every warthog (`tusk` in `nature.js`); a bear a broad skull, a short muzzle (pale on the black bears: `muz`) and
+round ears, the polar bear's head longer and without a stop. Every frame keeps the keys of `BASE`. Measured: `node --check`; 300 seeds give the same worlds as before; the picture scan (48 views, each kind
+from four sides through a long lens: at most 2.08, none below 0) and the black light (0 in the same 48). Speed, in the pane only (1024x768, in the background, the row of these kinds in the picture, old and
+new in turn): 4.95 and 4.7 to 5.3 ms wide, 6.3 and 6.1 to 6.6 through a long lens, so no difference that the pane can show; a head near by is 2 to 4 strokes more than the tube, far off as many. **The Firefox
+figure is owed**: the owner's Firefox held a quarter of the GPU. One sheet before and after, with the lynx untouched on it. The hoofed kinds keep the old head: on a long face it reads less as a tube.
+
+The row of the pod's foam in `ROADMAP-WEAKEST.md`, in full: | A pod's foam and smooth patches | Mended 2026-12-17, to look at: the blot some 4 m wide where a pod goes down was the foam of its splashes, one on the other (a dolphin under 4 m leaves no smooth patch). A pod's foam and its patches no longer add up (`share` in `whales.js`): where they lie in one place they are as strong as one animal's. Seen only staged (eight splashes set in one place, world 84, `mend1-staged-before.jpg` and `-after.jpg` in `%TEMP%\\painted-world-shots`): a pod that leaps together of itself was not caught. The crowns of spray still add up for the half second they stand. The Firefox figure is owed (a few hundred sums a frame) | 29 (15) | `whales.js` (`share`, `water`, `splash`) |
