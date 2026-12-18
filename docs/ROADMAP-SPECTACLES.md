@@ -1,6 +1,6 @@
 # Roadmap: spectacles
 
-Steps 46 to 51: many small things moving as one, each in a world of its own. Their status is in the table of `ROADMAP.md`.
+Steps 46 to 51, 60 and 61: many small things moving as one, each in a world of its own. Their status is in the table of `ROADMAP.md`.
 
 Asked for by the owner on 2026-12-16 and dropped on 2026-12-17: the river crossing (44) was built twice and did not work well enough in this style, and the salmon (45) were not begun. Both are in the archive. What suits the
 brush better are the spectacles.
@@ -8,7 +8,7 @@ brush better are the spectacles.
 Put on the roadmap by the owner on 2026-12-17, after the crossing was rebuilt: "much better now", but they are not convinced that more scenes of that kind should follow, and asked which spectacles
 of nature suit this style better. What the crossing taught: the brush is good at many small things that move as one shape, and at light, dust and water as masses; it is poor at one animal doing one
 fast thing (a strike, a splash). So in each of these the shape of the crowd is the picture, and nothing hangs on a split second. The monarchs are the owner's idea, the other five were offered and taken.
-The order is the one they were offered in, the surest fit first; the owner picks.
+The order is the one they were offered in, the surest fit first; the owner picks. Two more, 60 and 61, were offered on 2026-12-18 and taken for later.
 
 **Each gets a world of its own** (the owner, 2026-12-17: "Don't paint these in existing worlds, each spectacle gets it's own dedicated world"): land, light, hour and season made for it, as the
 river of the crossing was (`W.gorge` in `world.js` at tag `river-crossing-2026-12-17`), and the eye's loop laid where it is seen best. None is added to the worlds there are, and a seed that gives another world keeps giving it; how a world
@@ -53,3 +53,17 @@ dug), and a ribbon that keeps its shape while every animal in it moves on.
 Fireflies that flash together: *Photinus carolinus* in the Great Smoky Mountains in early summer (or *Pteroptyx* in the mangroves of Southeast Asia, a tree full of them flashing as one). Dark woods,
 and waves of small lights that run through them, stop, and begin again. The world: a broadleaf wood by night, no moon or a thin one. Its own: a light that an animal makes is the one colour that is not
 the world's light (the rule in `CLAUDE.md` and the black light of `/check` must make room for it, by name); a flash comes on and goes softly, or it is a flicker; the wood must read in the dark.
+
+## 60. A bait ball of sardines
+
+Offered on 2026-12-18 and taken for later. Sardines (*Sardinops sagax*; in `nature.js` already, a school of 300 to 600) driven into a ball near the surface, as in the sardine run off South Africa in winter: tens of thousands, a stroke each,
+that turn as one and flash silver where their sides catch the light, open into a hollow where a hunter goes through and close again behind it. Common dolphins (*Delphinus delphis*) round it from below, Cape gannets (*Morus capensis*) come down
+from above as white streaks with a trail of bubbles; the ball is the picture, no single strike need be seen well. The world: open blue water under a bright surface, no floor in view. Its own: the first spectacle under water; a school as a
+cloud that keeps its shape (the way of moving a crowd that 46 finds); the flash from the world's light; new kinds (the two hunters, or those of another sea if the ball is laid there).
+
+## 61. A herd far off, under its dust
+
+Offered on 2026-12-18 and taken for later. Blue wildebeest (*Connochaetes taurinus*; in `nature.js` already) on the move over the short-grass plains of the Serengeti: tens of thousands as dark lines that wind to the horizon, with zebras among
+them, and over them the dust they raise, lit by a low sun. Seen from far and from a rise: no animal stands large, the lines and the dust are the picture. It is what was good in the crossing (the dust, the herd as a mass) without the river and
+the strike. The world: a wide open plain in the dry season, a few kopjes, the sun low. Its own: `mote` in `fauna.js` for one of the crowd; dust as a mass that drifts with the wind and takes the world's light; lines that follow the land and keep
+moving on while their shape stays; whether so many can eat there ("a world that could be": they pass through and do not stay).
